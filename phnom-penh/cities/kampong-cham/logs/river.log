@@ -1,0 +1,5 @@
+$ node tools/fetch-dhrw.mjs --days 60
+bulletin 2026-11-30: new, 7 stations
+2026-11-05: no bulletin (no station rows)
+data/river.json: 60 bulletins, 1 days without one, 0 revisions, snapshot 31099ab6eb6b
+

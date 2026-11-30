@@ -1,0 +1,5 @@
+$ node tools/fetch-streets.mjs --roads
+from https://overpass-api.de/api/interpreter
+913 ways {"residential":802,"unclassified":77,"worship":27,"pedestrian":7} 0.6 MB fetched 2026-11-30T07:30:22.271Z
+155 main and secondary road ways, 29 named
+

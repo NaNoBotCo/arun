@@ -1,0 +1,3 @@
+$ node tools/fetch-today.mjs
+data/today.json 2026-11-30T07:45:49.290Z weather hours 96 air hours 96 sensors 0
+

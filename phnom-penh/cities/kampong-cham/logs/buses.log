@@ -1,0 +1,3 @@
+$ node tools/fetch-places.mjs buses
+bus routes 0 stops 0 named 0 kB 0
+

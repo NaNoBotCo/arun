@@ -1,0 +1,8 @@
+$ python3 tools/fetch-buildings.py
+55064 buildings -> /Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/cities/kampong-cham/raw/buildings.parquet
+
+$ python3 tools/make-buildings.py
+{"measured": 0, "floors": 0, "surface": 73, "estimated": 44103, "dropped_small": 10888} 44176 890072
+/Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/tools/make-buildings.py:56: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0)
+  p = np.array(pts[i]); d = abs(np.cross(b - a, p - a)) / (np.linalg.norm(b - a) + 1e-9)
+
