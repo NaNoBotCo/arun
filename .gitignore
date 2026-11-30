@@ -13,3 +13,8 @@ phnom-penh/test/results/touch/*.png
 phnom-penh/test/results/touch/shade/
 phnom-penh/test/results/touch/reality/
 phnom-penh/test/results/touch/today/
+
+# city factory: raw downloads and the shared download cache stay local
+phnom-penh/cities/*/raw/
+phnom-penh/cities/_cache/
+phnom-penh/cities/scratch-*/

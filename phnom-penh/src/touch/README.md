@@ -235,3 +235,27 @@ The look:
 
 Checks: `test/touch-things.mjs` (48) taps or opens each kind and compares the card with the block files. `test/touch-today.mjs` has two more (46).
 
+
+## City packs and the factory, 30 Nov
+
+One engine, one pack per city. `cities/<id>/city.json` (`arun.city.pack.v1`) holds what makes a page that city's page: names in English, Khmer and Thai, the drawn ground and its origin, time zone, camera poses, first labels, the sun's site, the river gauge (a DHRW station code and a marker that is not a surveyed position) or null, the source registry with each licence as the source states it, and the capability inventory: every capability the Phnom Penh page has, with the status expected before a run. `tools/new-pack.mjs` writes a pack; `tools/build-touch.mjs --city <id>` builds `dist/arun-<id>.html` from the pack and `cities/<id>/data/`.
+
+`src/touch/city.js` is the page's one place for those facts (`DATA.city`, and the small `#arun-city` tag for modules that need a value when they load). A page built without a pack has Phnom Penh's values.
+
+`node tools/city-build.mjs --city <id>` runs the adapters in order for the pack's extent, builds the page, runs `test/touch-city.mjs`, and writes `manifest.json` and `receipt.json` (`arun.city.provision.v1`, checked by `tools/validate-city.mjs` for structure and by `test/kernels/city-pack.test.mjs` for every hash). A step that fails is recorded and the run goes on; the receipt lists what is missing. A template pack (`status: template`) gets a receipt of `not_started`.
+
+| Capability | Adapter | A city page has it when |
+|---|---|---|
+| Buildings | `fetch-buildings.py`, `make-buildings.py` (Overture, DuckDB over the public bucket) | Overture has footprints in the extent |
+| Main roads, small streets, parks, places of worship | `fetch-streets.mjs --roads` (Overpass), `make-geo.mjs` | OpenStreetMap has them |
+| River and lake outlines | `fetch-water.py` (Overture base theme) | Overture has water polygons |
+| Ground heights, satellite water | `fetch-dem.mjs`, `fetch-gsw.mjs`, `make-terrain.mjs` | the tiles cover the extent (worldwide coverage) |
+| People | `make-pop.py` (Meta, Cambodia 2020 from HDX) | the city is in Cambodia |
+| Traffic lights, places, bus lines, landmark names | `fetch-signals.mjs`, `fetch-places.mjs`, `fetch-landmarks.mjs` | OpenStreetMap has them |
+| Street photos | `fetch-panos.mjs` (Mapillary, needs a token in the environment) | Mapillary has panoramas near the junctions |
+| River readings, section and forecast | `fetch-dhrw.mjs --days 60` | the pack names a DHRW station |
+| Weather and air hours | `fetch-today.mjs` (a saved copy; no live route) | the model answers for the point |
+| Names of streets | `make-things.mjs` (no Psar rows outside Phnom Penh) | OpenStreetMap names them |
+| Landmark photos and texts, sensors, live route, live traffic | none | a gap in every city but Phnom Penh |
+
+The storm world is computed from the city's own streets and labelled Simulated. The region view reads `data/region.json` (`tools/make-region.mjs`).
