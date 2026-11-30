@@ -75,7 +75,7 @@ function openArea() {
 layout();
 let pano = null, panoThen = null, signals = null, drive = null, buses = null, spots = null, area = null, popArr = null, placeCells = null; const panoFail = new Set();
 let world, sim, ALERTS = [], FX, grid, airBuf, airLayer, traffic, junc, tbar, prepR, city, reachLayer, scene = null, simMs = 0;
-let lastAirM = 1e9, lastCard = 0, river = null, shade = null, BLD = null;
+let lastAirM = 1e9, lastCard = 0, river = null, shade = null, BLD = null, makeCity = null;
 const LMK = {};
 
 // ---------- the city at minute m ----------
@@ -570,6 +570,7 @@ async function runReach(x, y) {
       reachNote = w({ offline: 'liveOff', limit: 'liveLimit' }[e && e.why] || 'liveFail') + ' ' + w('modelInstead');
     }
   }
+  if (!city && makeCity) makeCity();
   if (!city) return;
   if (!rd) rd = { dist: new Float64Array(city.nN), times: new Float32Array(city.nB) };
   const st = K.startAt(city, x, y);
@@ -687,7 +688,9 @@ function endOpening(hurry) {
 // ---------- press and hold: light runs through the streets as far as a tuk-tuk gets ----------
 const HOLD_MAX = 900, HOLD_RATE = 200;      // seconds of travel in all; seconds of travel per second of holding
 function holdAt(x, y, auto) {
-  if (!S.ready || !city || !reachLayer) return false;
+  if (!S.ready) return false;
+  if (!city && makeCity) makeCity();
+  if (!city || !reachLayer) return false;
   const st = K.startAt(city, x, y); if (!st || st.node < 0) return false;
   closeCard(); clearHold(); if (drive) drive.clear(); if (area) area.clear();
   if (!rd) rd = { dist: new Float64Array(city.nN), times: new Float32Array(city.nB) };
@@ -977,10 +980,15 @@ async function boot() {
   prepR = prepare(terrain); mask = new Uint8Array(prepR.N); T.ground = performance.now() - t0;
   if (DATA.pop) popArr = new Uint16Array(await gunzip(DATA.pop.pop));
   if (DATA.places) placeCells = DATA.places.pts.map(p => cellAt(prepR, p[0], p[1]));
-  const graph = buildGraph(DATA.geo); T.graph = performance.now() - t0;
-  city = K.prepareCity(graph, prepR, K.buildingCentres(new Uint8Array(buildings)), { lazy: true });
-  { const pump = () => { if (!city.snap(6)) setTimeout(pump, 30); }; setTimeout(pump, 600); }   // the buildings' nearest streets, a little at a time once the page is up
-  reachLayer = createStreets(world, city); reachLayer.visible(false);
+  // the street graph, the buildings' nearest streets and the light-in-the-streets layer are made once the page is up
+  // and still (or at the first press that needs them): on a slow phone they would otherwise hold up the first picture
+  makeCity = () => {
+    if (city) return;
+    city = K.prepareCity(buildGraph(DATA.geo), prepR, K.buildingCentres(new Uint8Array(BLD)), { lazy: true });
+    const pump = () => { if (!city.snap(6)) setTimeout(pump, 30); }; setTimeout(pump, 200);
+    reachLayer = createStreets(world, city); reachLayer.visible(false);
+  };
+  { const later = () => { if (city) return; if (S.opening || S.playing || tween) return setTimeout(later, 1200); makeCity(); }; setTimeout(later, 2500); }
   T.city = performance.now() - t0;
   BOOT.set(0.97); await frame();
   makeLabels(); makeEtas(); tbar.resize();
