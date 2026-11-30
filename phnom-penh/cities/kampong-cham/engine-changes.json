@@ -1,0 +1,6 @@
+[
+ {
+  "at": "2026-11-30T07:46:57.126Z",
+  "change": "tools/city-build.mjs: the receipt's test list was emptied by an edit made before the run (tests assembled in the wrong order), so attempt 1's receipt carries one failed validate-city test and fails the validator; the list is assembled again and the pack test runs after the draft receipt exists. Pack edit: kampong-cham/city.json gauge marker moved onto the water (manual step)."
+ }
+]

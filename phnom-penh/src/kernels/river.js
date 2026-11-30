@@ -8,8 +8,9 @@ const ms = d => Date.parse(d + 'T00:00:00Z');
 export const addDays = (iso, n) => new Date(ms(iso) + n * DAY).toISOString().slice(0, 10);
 export const dayDiff = (a, b) => Math.round((ms(a) - ms(b)) / DAY);
 
-// the calendar day in Phnom Penh (UTC+7, no summer time) for an instant
-export const dayInPhnomPenh = (t = Date.now()) => new Date(+t + 7 * 3600e3).toISOString().slice(0, 10);
+// the calendar day in a city for an instant, given the city's offset from UTC in milliseconds (Phnom Penh: UTC+7, no summer time)
+export const dayInCity = (t = Date.now(), offMs = 7 * 3600e3) => new Date(+t + offMs).toISOString().slice(0, 10);
+export const dayInPhnomPenh = (t = Date.now()) => dayInCity(t, 7 * 3600e3);
 
 const stationIn = (b, code) => (b && b.stations ? b.stations.find(s => s.code === code) : null) || null;
 

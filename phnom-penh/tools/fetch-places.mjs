@@ -2,18 +2,12 @@
 // node tools/fetch-places.mjs [places] [buses] → data/places.json (hospitals, schools, markets) and data/buses.json (routes + stops), local metres.
 // Bus routes: ids from Overpass, then each route in full from the OpenStreetMap API (Overpass times out on the geometry).
 import { readFileSync, writeFileSync } from 'node:fs';
-const R = p => new URL('../' + p, import.meta.url);
-const geo = JSON.parse(readFileSync(R('data/geo.json'))), e = geo.extent;
+import { D } from './city-lib.mjs';
+import { overpass as overpassTry } from './overpass.mjs';
+const geo = JSON.parse(readFileSync(D('geo.json'))), e = geo.extent;
 const bb = `(${e.south},${e.west},${e.north},${e.east})`;
 const L = (lon, lat) => [Math.round((lon - geo.origin.lon) * geo.kx), Math.round((lat - geo.origin.lat) * geo.ky)];
-async function overpass(q) {
-  for (const host of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
-    const r = await fetch(host, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'content-type': 'application/x-www-form-urlencoded', 'user-agent': 'arun-demo-build/1.0' } });
-    if (r.ok) return r.json();
-    console.error(host, r.status);
-  }
-  throw new Error('overpass failed');
-}
+const overpass = q => overpassTry(q);   // mirrors, a pause and another try when a mirror answers with an error page
 const nm = t => ({ en: t['name:en'] || '', km: t['name:km'] || '', name: t.name || '' });
 
 const ARGS = process.argv.slice(2), DO = k => !ARGS.length || ARGS.includes(k);
@@ -28,7 +22,7 @@ for (const el of pj.elements) {
   places.push([x, y, KIND[t.amenity], (t['name:en'] || t.name || '').slice(0, 60)]);
 }
 const count = k => places.filter(p => p[2] === k).length;
-writeFileSync(R('data/places.json'), JSON.stringify({ source: 'OpenStreetMap contributors', licence: 'ODbL 1.0', fetched: new Date().toISOString().slice(0, 10), kinds: { h: 'hospital', s: 'school', m: 'market' }, pts: places }));
+writeFileSync(D('places.json'), JSON.stringify({ source: 'OpenStreetMap contributors', licence: 'ODbL 1.0', fetched: new Date().toISOString().slice(0, 10), kinds: { h: 'hospital', s: 'school', m: 'market' }, pts: places }));
 console.log('places', places.length, 'hospitals', count('h'), 'schools', count('s'), 'markets', count('m'));
 }
 
@@ -73,6 +67,6 @@ for (const s of stopPts) {
   if (!st.n && (s.n.en || s.n.name)) st.n = (s.n.en || s.n.name).slice(0, 60);
   if (!st.km && s.n.km) st.km = s.n.km.slice(0, 60);
 }
-writeFileSync(R('data/buses.json'), JSON.stringify({ source: 'OpenStreetMap contributors', licence: 'ODbL 1.0', fetched: new Date().toISOString().slice(0, 10), routes, stops }));
+writeFileSync(D('buses.json'), JSON.stringify({ source: 'OpenStreetMap contributors', licence: 'ODbL 1.0', fetched: new Date().toISOString().slice(0, 10), routes, stops }));
 console.log('bus routes', routes.length, 'stops', stops.length, 'named', stops.filter(s => s.n).length, 'kB', (JSON.stringify({ routes, stops }).length / 1024).toFixed(0));
 }

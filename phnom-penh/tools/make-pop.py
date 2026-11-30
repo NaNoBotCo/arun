@@ -5,8 +5,16 @@ The CSV is streamed from the zip; rows inside the terrain grid are summed into i
 import base64, csv, gzip, io, json, struct, sys, zipfile
 from pathlib import Path
 
+import os
 root = Path(__file__).resolve().parent.parent
-g = json.loads((root / 'data/terrain.json').read_text())['grid']
+city = os.environ.get('ARUN_CITY')
+# a city's files sit in cities/<id>/data (Phnom Penh's pack points at data/); with no city, data/
+if city:
+    pk = json.loads((root / 'cities' / city / 'city.json').read_text())
+    data = root / 'cities' / city / pk['data_dir'] if pk.get('data_dir') else root / 'cities' / city / 'data'
+else:
+    data = root / 'data'
+g = json.loads((data / 'terrain.json').read_text())['grid']
 W, H = g['w'], g['h']
 cells = [0.0] * (W * H)
 n = inside = 0
@@ -32,5 +40,5 @@ out = {'source': 'Meta (Facebook Connectivity Lab) and CIESIN, High Resolution P
        'url': 'https://data.humdata.org/dataset/cambodia-high-resolution-population-density-maps-demographic-estimates',
        'grid': {'w': W, 'h': H}, 'encoding': 'gzip+base64 Uint16 LE, tenths of a person per cell', 'total': round(total),
        'pop': base64.b64encode(gzip.compress(raw, 9)).decode()}
-(root / 'data/pop.json').write_text(json.dumps(out))
+(data / 'pop.json').write_text(json.dumps(out))
 print('rows', n, 'inside', inside, 'people in grid', round(total), 'kB', len(out['pop']) // 1024)

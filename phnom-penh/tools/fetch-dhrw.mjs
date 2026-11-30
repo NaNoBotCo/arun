@@ -11,12 +11,15 @@ import { fileURLToPath } from 'node:url';
 import { parseBulletin, parseTrend, parseCrossSection, parseHydrograph, parseGaugeZero, STATIONS, PROVIDER, SOURCE, addDays, DhrwError } from '../src/live/dhrw.js';
 import { ALGORITHM, canonical } from '../src/live/records.js';
 import { dayInPhnomPenh } from '../src/kernels/river.js';
+import { here, D, RAWP } from './city-lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = 'https://www.dhrw-cam.org/';
 const UA = 'arun-fetch/1.0 (research; daily river bulletin)';
 const arg = k => { const i = process.argv.indexOf(k); return i < 0 ? null : process.argv[i + 1]; };
 const DAYS = +(arg('--days') || 0), PAUSE = 1500;
+// the gauge whose chart feeds are read: Chaktomuk unless a city pack names another (--station <code>, or the pack's gauge)
+const C = arg('--station') || (here.pack && here.pack.gauge ? here.pack.gauge.station_code : '033401');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const sha = s => createHash('sha256').update(s).digest('hex');
 
@@ -41,11 +44,11 @@ async function get(path, { post } = {}) {
 }
 
 const fetchedAt = new Date().toISOString(), today = dayInPhnomPenh();
-const rawDir = join(root, 'data/raw/dhrw', fetchedAt.slice(0, 10));
+const rawDir = join(RAWP('dhrw'), fetchedAt.slice(0, 10));
 await mkdir(rawDir, { recursive: true });
 const keep = async (name, body) => { await writeFile(join(rawDir, name), body); return sha(body); };
 
-const outPath = join(root, 'data/river.json');
+const outPath = D('river.json');
 let prev = null;
 try { prev = JSON.parse(await readFile(outPath, 'utf8')); } catch { /* first run */ }
 const out = prev || { schema: 1, bulletins: {}, revisions: [], missing: {} };
@@ -90,8 +93,8 @@ for (let i = 1; i <= DAYS; i++) {
 }
 
 // Chaktomuk: ten-day readings, the surveyed cross-section, the year-by-year hydrograph, the gauge zero
-const C = '033401', cur = out.bulletins[latest], st = cur.stations.find(s => s.code === C);
-const chak = out.chaktomuk || {};
+const cur = out.bulletins[latest], st = cur.stations.find(s => s.code === C);
+const chak = (C === '033401' ? out.chaktomuk : out.station_charts) || {};
 try {
   await sleep(PAUSE);
   const f = st.forecast.map(x => x.level);
@@ -99,22 +102,22 @@ try {
   chak.trend = { ...parseTrend(t, latest), as_of: latest, fetched_at: fetchedAt, raw_hash: await keep(`trend-${C}.txt`, t), source_url: `${BASE}forecasting_trend.php?StCode=${C}` };
   await sleep(PAUSE);
   const c = await get(`fetch_cs.php?StCode=${C}`);
-  chak.cross = { ...parseCrossSection(c), as_of: latest, fetched_at: fetchedAt, raw_hash: await keep(`cross-${C}.txt`, c), source_url: `${BASE}Schematic.php?StCode=${C}&StName=Chaktomuk` };
+  chak.cross = { ...parseCrossSection(c), as_of: latest, fetched_at: fetchedAt, raw_hash: await keep(`cross-${C}.txt`, c), source_url: `${BASE}Schematic.php?StCode=${C}&StName=${encodeURIComponent(STATIONS[C].name)}` };
   await sleep(PAUSE);
   const h = await get(`fetch_data.php?StCode=${C}`);
-  chak.hydro = { ...parseHydrograph(h), as_of: latest, fetched_at: fetchedAt, raw_hash: await keep(`hydro-${C}.txt`, h), source_url: `${BASE}stations.php?StCode=${C}&StName=Chaktomuk` };
+  chak.hydro = { ...parseHydrograph(h), as_of: latest, fetched_at: fetchedAt, raw_hash: await keep(`hydro-${C}.txt`, h), source_url: `${BASE}stations.php?StCode=${C}&StName=${encodeURIComponent(STATIONS[C].name)}` };
   await sleep(PAUSE);
-  const s = await get(`stations.php?StCode=${C}&StName=Chaktomuk`);
+  const s = await get(`stations.php?StCode=${C}&StName=${encodeURIComponent(STATIONS[C].name)}`);
   const z = parseGaugeZero(s);
   if (z !== null) chak.zeroMsl = z;
   await keep(`station-${C}.html`, s);
-} catch (e) { log.push(`Chaktomuk charts: ${e.message}; the earlier copy stays`); }
+} catch (e) { log.push(`${STATIONS[C].name} charts: ${e.message}; the earlier copy stays`); }
 
 out.schema = 1; out.provider = PROVIDER; out.source_url = SOURCE; out.license = null;
 out.license_note = 'dhrw-cam.org states no licence or terms of reuse (read 30 Nov 2026).';
 out.algorithm_version = ALGORITHM; out.fetched_at = fetchedAt; out.latest = latest;
 out.stations = Object.fromEntries(Object.entries(STATIONS).map(([k, s]) => [k, { name: s.name, river: s.river, order: s.order }]));
-out.chaktomuk = chak;
+if (C === '033401') out.chaktomuk = chak; else { out.station_charts = chak; out.station_code = C; }
 out.bulletins = Object.fromEntries(Object.keys(out.bulletins).sort().map(k => [k, out.bulletins[k]]));
 delete out.hash;
 out.hash = sha(canonical({ bulletins: out.bulletins, chaktomuk: out.chaktomuk, revisions: out.revisions }));

@@ -1,0 +1,44 @@
+ok   kampong-cham 390x844 today: starts without a page error ready
+ok   kampong-cham 390x844 today: the world is today today
+ok   kampong-cham 390x844 today: the city's own name in the header Kampong Cham · ARUN · Kampong Cham
+ok   kampong-cham 390x844 today: buildings drawn 44176 in the world, 44176 in the file
+ok   kampong-cham 390x844 today: the gauge marker sits on river water on the river
+ok   kampong-cham 390x844 today: river card shows Kampong Cham with its own latest reading River at Kampong Cham · 4.28 m · data 4.28 on 2026-11-30 · Measured
+ok   kampong-cham 390x844 today: time zone Asia/Phnom_Penh: the bar's day starts at the city's midnight bar 2026-11-30T08:00:00.000Z · tag Asia/Phnom_Penh
+ok   kampong-cham 390x844 today: a share link opens the same minute, world and language v=1&m=-15&c=0,0,9500,-0.3,0.78&w=today&at=2026-11-30T14:45&l=en&s=3109 -> m -15 today en
+ok   kampong-cham 390x844 today: no console errors none
+ok   kampong-cham 390x844 today: nothing fetched from outside the page none
+ok   kampong-cham 390x844 storm: starts without a page error ready
+ok   kampong-cham 390x844 storm: the world is storm storm
+ok   kampong-cham 390x844 storm: the city's own name in the header (storm: the title) Simulated storm · ARUN · Kampong Cham
+ok   kampong-cham 390x844 storm: buildings drawn 44176 in the world, 44176 in the file
+ok   kampong-cham 390x844 storm: the gauge marker sits on river water on the river
+ok   kampong-cham 390x844 storm: river card shows Kampong Cham with its own latest reading River at Kampong Cham · 4.28 m · data 4.28 on 2026-11-30 · Measured
+ok   kampong-cham 390x844 storm: time zone Asia/Phnom_Penh: the page carries it Asia/Phnom_Penh
+ok   kampong-cham 390x844 storm: a share link opens the same minute, world and language v=1&m=-440&c=0,0,9500,-0.3,0.78&w=storm&l=en&s=31099ab6eb6b&r=2026-11- -> m -440 storm en
+ok   kampong-cham 390x844 storm: no console errors none
+ok   kampong-cham 390x844 storm: nothing fetched from outside the page none
+ok   kampong-cham probes: rise, shade, reach, evidence rise: ok · shade: ok · reach: ok · evidence: ok
+ok   kampong-cham 1366x768 today: starts without a page error ready
+ok   kampong-cham 1366x768 today: the world is today today
+ok   kampong-cham 1366x768 today: the city's own name in the header Kampong Cham · ARUN · Kampong Cham
+ok   kampong-cham 1366x768 today: buildings drawn 44176 in the world, 44176 in the file
+ok   kampong-cham 1366x768 today: the gauge marker sits on river water on the river
+ok   kampong-cham 1366x768 today: river card shows Kampong Cham with its own latest reading River at Kampong Cham · 4.28 m · data 4.28 on 2026-11-30 · Measured
+ok   kampong-cham 1366x768 today: time zone Asia/Phnom_Penh: the bar's day starts at the city's midnight bar 2026-11-30T08:00:00.000Z · tag Asia/Phnom_Penh
+ok   kampong-cham 1366x768 today: a share link opens the same minute, world and language v=1&m=-15&c=0,0,9500,-0.3,0.78&w=today&at=2026-11-30T14:45&l=en&s=3109 -> m -15 today en
+ok   kampong-cham 1366x768 today: no console errors none
+ok   kampong-cham 1366x768 today: nothing fetched from outside the page none
+ok   kampong-cham 1366x768 storm: starts without a page error ready
+ok   kampong-cham 1366x768 storm: the world is storm storm
+ok   kampong-cham 1366x768 storm: the city's own name in the header (storm: the title) Simulated storm · ARUN · Kampong Cham
+ok   kampong-cham 1366x768 storm: buildings drawn 44176 in the world, 44176 in the file
+ok   kampong-cham 1366x768 storm: the gauge marker sits on river water on the river
+ok   kampong-cham 1366x768 storm: river card shows Kampong Cham with its own latest reading River at Kampong Cham · 4.28 m · data 4.28 on 2026-11-30 · Measured
+ok   kampong-cham 1366x768 storm: time zone Asia/Phnom_Penh: the page carries it Asia/Phnom_Penh
+ok   kampong-cham 1366x768 storm: a share link opens the same minute, world and language v=1&m=-440&c=0,0,9500,-0.3,0.78&w=storm&l=en&s=31099ab6eb6b&r=2026-11- -> m -440 storm en
+ok   kampong-cham 1366x768 storm: no console errors none
+ok   kampong-cham 1366x768 storm: nothing fetched from outside the page none
+ok   kampong-cham languages: Khmer and Thai headers carry the city's own name កំពង់ចាម · กำปงจาม
+
+42 of 42 checks

@@ -12,8 +12,9 @@ const NODES = 8, STOP = { from: 9, to: 12 }, DAY = ASSUMED.horizon_h, PLAY_S = 2
 const KIND_COL = ['#f5c451', '#5fd4e6', '#b99cff'];
 const hh = t => { const m = Math.round(t * 60); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
-export function createRegion({ root, data, w, esc, dur, num, lang, reduced, head, onEnter, onLeave }) {
-  const cities = (data && data.cities ? data.cities : []).slice(0, MAX_CITIES);
+export function createRegion({ root, data, here = 'phnom-penh', w, esc, dur, num, lang, reduced, head, onEnter, onLeave }) {
+  // 'active' is the city this page is; on another city's page the file's own active city is one more built city
+  const cities = (data && data.cities ? data.cities : []).slice(0, MAX_CITIES).map(c => ({ ...c, status: c.id === here ? 'active' : c.status === 'active' ? 'built' : c.status }));
   if (!cities.length) return null;
   const el = document.createElement('section'); el.id = 'region'; el.hidden = true;
   el.innerHTML = `<div class="rg-map"><canvas id="rg-cv" aria-hidden="true"></canvas><div id="rg-labels"></div>

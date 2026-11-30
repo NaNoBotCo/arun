@@ -1,6 +1,7 @@
-// Solar position (NOAA's simplified equations) for Phnom Penh on the scenario day.
+import { site } from '../kernels/site.js';
+// Solar position (NOAA's simplified equations) for the city's sun site (Phnom Penh unless a city pack sets another) on the scenario day.
 // Returns elevation and azimuth in degrees (azimuth clockwise from north).
-export function sunPosition(date, lat = 11.5627, lon = 104.9349) {
+export function sunPosition(date, lat = site.lat, lon = site.lon) {
   const rad = Math.PI / 180;
   const jd = date.getTime() / 86400000 + 2440587.5, n = jd - 2451545.0;
   const L = (280.46 + 0.9856474 * n) % 360, g = ((357.528 + 0.9856003 * n) % 360) * rad;
