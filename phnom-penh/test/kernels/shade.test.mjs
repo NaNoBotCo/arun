@@ -120,7 +120,7 @@ function openPoints(n) {
   return pts;
 }
 
-test('the building file decodes', () => { assert.equal(list.length, 81153); });
+test('the building file decodes to the count in data/buildings.json', () => { assert.equal(list.length, JSON.parse(readFileSync(new URL('../../data/buildings.json', import.meta.url), 'utf8')).count); assert.ok(list.length > 150000, 'the whole drawn ground, not the central square alone'); });
 
 test('buildingAt finds a convex building from its centroid', () => {
   let tried = 0, found = 0;

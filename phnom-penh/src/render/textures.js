@@ -72,19 +72,19 @@ export function paintGround(W, H, ext, geo, terrain, detail) {
 // The city after dark, as one grey picture the ground shader lights up: lamp light pooled along the
 // mapped roads, and window light spilled around the mapped buildings (denser where the city is).
 // White = brightest. Which lamps and windows are lit is drawn, not surveyed.
-export function paintLights(W, H, ext, geo, buildings) {
-  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const ctx = cv.getContext('2d', { willReadFrequently: true });      // kept in memory, so handing it to the graphics card is one copy
+// window light around buildings, in three strengths, added onto the lights picture (also for blocks that arrive later);
+// and each footprint's box in the blue channel alone, which the ground reads far from the camera as built-up ground
+export function addWindowLights(cv, ext, buildings) {
+  const ctx = cv.getContext('2d', { willReadFrequently: true }), W = cv.width, H = cv.height;
   const sx = W / (ext.x1 - ext.x0), sy = H / (ext.y1 - ext.y0);
-  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
-  ctx.globalCompositeOperation = 'lighter';
-  // window light around buildings, in three strengths
-  const buckets = [[], [], []];
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const buckets = [[], [], []], boxes = [];
   for (let b = 0; b < buildings.length; b++) {
-    const B = buildings[b]; let cx = 0, cy = 0, x0 = 1e9, x1 = -1e9;
-    for (let k = 0; k < B.n; k++) { cx += B.xs[k]; cy += B.ys[k]; if (B.xs[k] < x0) x0 = B.xs[k]; if (B.xs[k] > x1) x1 = B.xs[k]; }
+    const B = buildings[b]; let cx = 0, cy = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (let k = 0; k < B.n; k++) { cx += B.xs[k]; cy += B.ys[k]; if (B.xs[k] < x0) x0 = B.xs[k]; if (B.xs[k] > x1) x1 = B.xs[k]; if (B.ys[k] < y0) y0 = B.ys[k]; if (B.ys[k] > y1) y1 = B.ys[k]; }
     cx /= B.n; cy /= B.n;
     if (cx < ext.x0 || cx > ext.x1 || cy < ext.y0 || cy > ext.y1) continue;
+    boxes.push((x0 - ext.x0) * sx, (ext.y1 - y1) * sy, Math.max(1.3, (x1 - x0) * sx), Math.max(1.3, (y1 - y0) * sy));
     const seed = (Math.abs(Math.round(B.xs[0] * 7 + B.ys[0] * 13)) % 997) / 997;
     if (seed < 0.22) continue;                                   // dark houses
     buckets[seed < 0.55 ? 0 : seed < 0.85 ? 1 : 2].push((cx - ext.x0) * sx, (ext.y1 - cy) * sy, Math.max(2.4, (x1 - x0) * sx + 2.2));
@@ -93,6 +93,19 @@ export function paintLights(W, H, ext, geo, buildings) {
     ctx.fillStyle = `rgba(255,255,255,${a})`;
     const q = buckets[i]; for (let k = 0; k < q.length; k += 3) ctx.fillRect(q[k] - q[k + 2] / 2, q[k + 1] - q[k + 2] / 2, q[k + 2], q[k + 2]);
   });
+  ctx.fillStyle = 'rgba(0,0,255,0.6)';
+  for (let k = 0; k < boxes.length; k += 4) ctx.fillRect(boxes[k], boxes[k + 1], boxes[k + 2], boxes[k + 3]);
+  ctx.restore();
+}
+
+export function paintLights(W, H, ext, geo, buildings) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });      // kept in memory, so handing it to the graphics card is one copy
+  const sx = W / (ext.x1 - ext.x0), sy = H / (ext.y1 - ext.y0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  addWindowLights(cv, ext, buildings);
+  ctx.globalCompositeOperation = 'lighter';
   // lamp light along the roads: lanes faint, avenues bright with a halo
   const path = flat => { ctx.moveTo((flat[0] - ext.x0) * sx, (ext.y1 - flat[1]) * sy); for (let i = 2; i < flat.length; i += 2) ctx.lineTo((flat[i] - ext.x0) * sx, (ext.y1 - flat[i + 1]) * sy); };
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';

@@ -14,7 +14,7 @@ What the Phnom Penh city page reads, what was checked, and what was not. Dates a
 | Mapbox Directions and Isochrone, driving-traffic | Drive time now against usual; ten-minute drive area, asked when a person taps | From the phone, with the public token | 28 Nov 2026 | Product Terms of 20 Oct 2026: traffic data without a paid order is for internal evaluation; results are not stored | Not stored |
 | Mapillary | 360° street photos at the 28 camera corners, 2023 and 2026 | `tools/fetch-panos.mjs`, files in `data/panos/` | 28 Nov 2026 | CC BY-SA 4.0, credited per photo | In the repo |
 | OpenStreetMap | Streets, water, traffic lights, bus lines and stops, schools, hospitals, markets | Build tools | 27–28 Nov 2026 | ODbL | In the repo |
-| Overture Maps buildings 2026-11-18.0 | 81,153 footprints; height measured for 49, from a floor count for 793, from a surface model for 105, estimated for the rest | `tools/make-buildings.py` | 27 Nov 2026 | Per source inside Overture (OSM, Microsoft, Google) | `data/buildings.bin` |
+| Overture Maps buildings 2026-11-18.0 | 189,258 footprints over the whole drawn ground (lon 104.85–105.00, lat 11.50–11.62); height measured for 52, from a floor count for 975, from a surface model for 175, estimated for the rest; 26,931 footprints under 25 m² left out. Until 30 Nov the file was cut to an 8 km square round the centre (81,153 of them) | `tools/fetch-buildings.py`, `tools/make-buildings.py` | 30 Nov 2026 | Per source inside Overture (OSM, Microsoft, Google) | `data/buildings.bin` |
 | Copernicus GLO-30 | Ground heights | `tools/fetch-dem.mjs` | 27 Nov 2026 | Free with attribution | `data/terrain.json` |
 | JRC Global Surface Water | Share of clear satellite views with water, 1984–2021, 30 m squares | `tools/fetch-gsw.mjs` | 27 Nov 2026 | Free with attribution | `data/terrain.json` |
 | Meta high-resolution population 2020 | People per flood cell | `tools/make-pop.py` | 28 Nov 2026 | CC BY 4.0 | `data/pop.json` |
@@ -38,3 +38,8 @@ DHRW's bulletin of 30 Nov 2026 puts Chaktomuk 1.93 m under its average, which ma
 ## Positions
 
 The DHRW pages read give no coordinates for the gauges. The Chaktomuk marker on the map sits on the water where the rivers meet (`GAUGE_LL` in `src/touch/river.js`) and the page says it is a marker, not a surveyed position. The other six gauges are outside the mapped area and appear only in the card's list.
+
+## Cut smaller than the drawn ground
+
+- Small streets (`geo.streets`, 4,627 of them) cover lon 104.875–104.95, lat 11.515–11.605, the centre only. Main and secondary roads cover the whole map. Outside the centre, street reach and the press-and-hold light run on main and secondary roads alone.
+- Parks and wats are likewise from the centre only.

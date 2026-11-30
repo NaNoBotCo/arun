@@ -1,12 +1,12 @@
 {
- "count": 81153,
- "bytes": 1698759,
+ "count": 189258,
+ "bytes": 3941130,
  "stats": {
-  "measured": 49,
-  "floors": 793,
-  "surface": 105,
-  "estimated": 80206,
-  "dropped_small": 10654
+  "measured": 52,
+  "floors": 975,
+  "surface": 175,
+  "estimated": 188056,
+  "dropped_small": 26931
  },
  "release": "Overture 2026-11-18.0 buildings",
  "licence": "ODbL 1.0 (Overture buildings theme); sources Google Open Buildings, OpenStreetMap, Microsoft ML Buildings",

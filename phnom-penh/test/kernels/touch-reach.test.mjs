@@ -15,7 +15,7 @@ const loc = (lon, lat) => ({ x: (lon - geo.origin.lon) * geo.kx, y: (lat - geo.o
 const MARKET = loc(104.921022, 11.569575);
 const RISES = Array.from({ length: 29 }, (_, i) => i * 0.5);
 
-test('every building is read', () => { assert.equal(city.nB, 81153); });
+test('every building is read', () => { assert.equal(city.nB, JSON.parse(readFileSync(new URL('../../data/buildings.json', import.meta.url), 'utf8')).count); });
 
 test('reach equals shortest paths inside the cutoff', () => {
   const start = K.startAt(city, MARKET.x, MARKET.y);

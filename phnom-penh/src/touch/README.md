@@ -166,3 +166,19 @@ Shadows, frame rate with them off and on (headless Chrome on the M2's GPU, frame
 - Shadows fall on flat ground only: not on walls or roofs, and trees are not in the data. A shade figure for a walking route (`shadeAlongDay` in the kernel) has no screen yet.
 - Share cards with a timestamp per link need a server to draw them; the page's one card is unchanged.
 - No real Android phone, no screen reader, no unbriefed viewer.
+
+## Every building on the drawn ground, 30 Nov
+
+The building file had been cut to an 8 km square round the centre (lon 104.890–104.965, lat 11.525–11.600): 81,153 buildings. Overture has 216,189 on the ground the page draws. `tools/fetch-buildings.py` now fetches all of them and `tools/make-buildings.py` writes 189,258 of them (footprints under 25 m² are left out, as before). `data/buildings.bin` grows from 1.7 MB to 3.9 MB and the page from 4.65 MB to 6.78 MB.
+
+So that a phone copes with 2.3 times the buildings (`render/world.js`, each behind an option the city page sets):
+
+- `lod: metres`. A block of buildings farther than that from the camera is drawn from its first run of triangles alone: every roof and the walls of buildings 18 m and taller. Far ground takes a built-up tone from the footprints, which `addWindowLights` paints into the blue channel of the lights picture. Whole-city view: 0.47 million triangles in place of 4.2 million.
+- `lazyBuildings: metres`. Blocks within that distance of the origin are made at start; the other 45 arrive one a frame, nearest first, each with its night lights.
+- `K.prepareCity(..., { lazy: true })`. Buildings are tied to their nearest street in slices after start; anything that reads them finishes the rest first.
+
+`node test/touch-load.mjs [url]` prints start-up time and frame rate with the CPU slowed four times.
+
+The shade kernel's walk over its grid sampled the ray every half cell and could skip a cell the ray clipped, naming a farther building as the one casting the shadow. It now steps cell by cell. Sun or shade was right before; `by` is right now, and a day's shade takes 2 ms in place of 9.
+
+Still cut to the centre: the small streets (see `data/SOURCES.md`).

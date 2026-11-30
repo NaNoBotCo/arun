@@ -936,10 +936,10 @@ async function boot() {
   const cine = !(LINK || reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
   if (cine) document.documentElement.classList.add('opening');   // under the loader, so nothing is seen to leave
   BOOT.set(0.6, 1); await frame();
-  const buildings = await gunzip(DATA.buildings); BLD = buildings;
+  const buildings = await gunzip(DATA.buildings); BLD = buildings; T.unzip = performance.now() - t0;
   const terrain = decodeTerrain(DATA.terrain);
   const tier = Q.get('tier') || ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ? 'low' : 'mid');
-  world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, shadows: true, reducedMotion: reduced, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
+  world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, shadows: true, lod: Q.has('lod') ? +Q.get('lod') : tier === 'low' ? 4000 : 6000, farRoofs: Q.has('far') ? +Q.get('far') : 0.5, lazyBuildings: 5200, reducedMotion: reduced, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
     onHold: holdStart, onHoldEnd: holdEnd, onZoomLimit: zoomLimit });
   world.setStorm(SIM.storm); world.setRise(1); world.flyTo(LINK && LINK.cam ? LINK.cam : POSE, 0);
   world.onFlash = k => buzz(k > 0.75 ? [24, 40, 70] : [18, 30, 40]);   // lightning, felt in the hand
@@ -973,10 +973,13 @@ async function boot() {
     document.documentElement.style.setProperty('--mb-logo', `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(DATA.mapbox.logo)}")`);
   }
   // the river model and the street graph for "what if the river rises", "how far from here" and press-and-hold
-  prepR = prepare(terrain); mask = new Uint8Array(prepR.N);
+  T.layers = performance.now() - t0;
+  prepR = prepare(terrain); mask = new Uint8Array(prepR.N); T.ground = performance.now() - t0;
   if (DATA.pop) popArr = new Uint16Array(await gunzip(DATA.pop.pop));
   if (DATA.places) placeCells = DATA.places.pts.map(p => cellAt(prepR, p[0], p[1]));
-  city = K.prepareCity(buildGraph(DATA.geo), prepR, K.buildingCentres(new Uint8Array(buildings)));
+  const graph = buildGraph(DATA.geo); T.graph = performance.now() - t0;
+  city = K.prepareCity(graph, prepR, K.buildingCentres(new Uint8Array(buildings)), { lazy: true });
+  { const pump = () => { if (!city.snap(6)) setTimeout(pump, 30); }; setTimeout(pump, 600); }   // the buildings' nearest streets, a little at a time once the page is up
   reachLayer = createStreets(world, city); reachLayer.visible(false);
   T.city = performance.now() - t0;
   BOOT.set(0.97); await frame();

@@ -2,7 +2,7 @@
 // footprints with heights, sky with the real sun for 27 Nov, clouds and rain curtains from the
 // illustrative storm, sensor glyphs, knowledge pulses, the forecast outline. three.js, WebGL2.
 import * as THREE from 'three';
-import { paintGround, paintLights, extentOf, iconCanvas, cloudCanvas, streakCanvas } from './textures.js';
+import { paintGround, paintLights, addWindowLights, extentOf, iconCanvas, cloudCanvas, streakCanvas } from './textures.js';
 import { sunPosition, scenarioDate } from './sun.js';
 import { rainAt, sampleGrid } from '../kernels/storm.js';
 import { PAL } from '../palette.js';
@@ -41,7 +41,8 @@ function decodeBuildings(buf) {
 
 const PALETTE = [[234, 224, 200], [228, 200, 138], [238, 234, 224], [233, 204, 176], [176, 200, 190], [222, 214, 196], [214, 196, 168]];
 
-function buildingChunks(list, tile = 2200) {
+// buildings grouped into square blocks of the map, each with its centre
+function buildingBlocks(list, tile = 2200) {
   const chunks = new Map();
   for (let b = 0; b < list.length; b++) {
     const B = list[b]; let cx = 0, cy = 0;
@@ -51,12 +52,17 @@ function buildingChunks(list, tile = 2200) {
     if (!chunks.has(key)) chunks.set(key, []);
     chunks.get(key).push(B);
   }
-  const meshes = [];
-  for (const [, arr] of chunks) {
+  return [...chunks].map(([key, arr]) => { const [i, j] = key.split(':').map(Number); return { arr, cx: (i + 0.5) * tile, cy: (j + 0.5) * tile }; });
+}
+// one block as one mesh's geometry
+function blockGeometry(arr) {
+  {
     let nv = 0, ni = 0;
     for (const B of arr) { nv += B.n * 2; ni += B.n * 6 + (B.n - 2) * 3; }
-    const pos = new Float32Array(nv * 3), col = new Uint8Array(nv * 4), idx = new Uint32Array(ni);
-    let v = 0, ii = 0;
+    // two runs of triangles: first every roof and the walls of tall buildings, then the walls of low ones,
+    // so a block far from the camera can be drawn from the first run alone (userData.farCount)
+    const pos = new Float32Array(nv * 3), col = new Uint8Array(nv * 4), far = new Uint32Array(ni), low = new Uint32Array(ni);
+    let v = 0, ii = 0, jj = 0;
     for (const B of arr) {
       const h = B.h;
       const seed = (Math.abs(Math.round(B.xs[0] * 7 + B.ys[0] * 13)) % 997);
@@ -70,8 +76,8 @@ function buildingChunks(list, tile = 2200) {
       }
       for (let k = 0; k < B.n; k++) {
         const k2 = (k + 1) % B.n, b0 = base + k * 2, b1 = base + k2 * 2;
-        idx[ii++] = b0; idx[ii++] = b1; idx[ii++] = b1 + 1;
-        idx[ii++] = b0; idx[ii++] = b1 + 1; idx[ii++] = b0 + 1;
+        if (h >= 18) { far[ii++] = b0; far[ii++] = b1; far[ii++] = b1 + 1; far[ii++] = b0; far[ii++] = b1 + 1; far[ii++] = b0 + 1; }
+        else { low[jj++] = b0; low[jj++] = b1; low[jj++] = b1 + 1; low[jj++] = b0; low[jj++] = b1 + 1; low[jj++] = b0 + 1; }
       }
       // roof: fan if convex, otherwise ear clipping
       let convex = true, sgn = 0;
@@ -82,26 +88,26 @@ function buildingChunks(list, tile = 2200) {
         if (!sgn) sgn = Math.sign(cr); else if (Math.sign(cr) !== sgn) convex = false;
       }
       if (convex) {
-        for (let k = 1; k < B.n - 1; k++) { idx[ii++] = base + 1; idx[ii++] = base + k * 2 + 1; idx[ii++] = base + (k + 1) * 2 + 1; }
+        for (let k = 1; k < B.n - 1; k++) { far[ii++] = base + 1; far[ii++] = base + k * 2 + 1; far[ii++] = base + (k + 1) * 2 + 1; }
       } else {
         const contour = []; for (let k = 0; k < B.n; k++) contour.push(new THREE.Vector2(B.xs[k], B.ys[k]));
         const faces = THREE.ShapeUtils.triangulateShape(contour, []);
         for (const f of faces) {
           const cr = (B.xs[f[1]] - B.xs[f[0]]) * (B.ys[f[2]] - B.ys[f[0]]) - (B.ys[f[1]] - B.ys[f[0]]) * (B.xs[f[2]] - B.xs[f[0]]);
           const [a, b, d] = cr >= 0 ? f : [f[0], f[2], f[1]];
-          idx[ii++] = base + a * 2 + 1; idx[ii++] = base + b * 2 + 1; idx[ii++] = base + d * 2 + 1;
+          far[ii++] = base + a * 2 + 1; far[ii++] = base + b * 2 + 1; far[ii++] = base + d * 2 + 1;
         }
-        for (let k = faces.length; k < B.n - 2; k++) { idx[ii++] = base + 1; idx[ii++] = base + 1; idx[ii++] = base + 1; }
+        for (let k = faces.length; k < B.n - 2; k++) { far[ii++] = base + 1; far[ii++] = base + 1; far[ii++] = base + 1; }
       }
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
-    g.setIndex(new THREE.BufferAttribute(idx.subarray(0, ii), 1));
+    const idx = new Uint32Array(ii + jj); idx.set(far.subarray(0, ii)); idx.set(low.subarray(0, jj), ii);
+    g.setIndex(new THREE.BufferAttribute(idx, 1)); g.userData.farCount = ii;
     g.computeBoundingSphere();
-    meshes.push(g);
+    return g;
   }
-  return meshes;
 }
 
 export function createWorld(canvas, data, opts = {}) {
@@ -124,7 +130,7 @@ export function createWorld(canvas, data, opts = {}) {
     // the look of night, first light and the storm: how dark it is (0 day, 1 night), how near sunrise or sunset,
     // the colour low in the sky toward the sun, lightning, and the city's lamp light as a picture
     uNight: { value: 0 }, uTwi: { value: 0 }, uGold: { value: 0 }, uGlowDir: { value: new THREE.Vector3(1, 0, 0) }, uGlowCol: { value: new THREE.Color(0, 0, 0) },
-    uFlash: { value: 0 }, uFlashPos: { value: new THREE.Vector2() }, uCloudDark: { value: new THREE.Color() }, uCloudLit: { value: new THREE.Color() }, uLights: { value: null }, uLightsDom: { value: new THREE.Vector4(0, 0, 1, 1) },
+    uFlash: { value: 0 }, uFlashPos: { value: new THREE.Vector2() }, uCloudDark: { value: new THREE.Color() }, uCloudLit: { value: new THREE.Color() }, uLights: { value: null }, uLightsDom: { value: new THREE.Vector4(0, 0, 1, 1) }, uBuiltNear: { value: +opts.lod > 1 ? +opts.lod : opts.lod ? 6000 : 0 },
   };
 
   // rain field: R rain now, G wetness, B cloud shade, A forecast (+30 min) — all 0..255
@@ -164,7 +170,7 @@ export function createWorld(canvas, data, opts = {}) {
       #include <fog_vertex>
       }`,
     fragmentShader: `${NOISE}${SKYFN}
-      uniform sampler2D uMap, uRain, uFlood, uLights; uniform vec4 uRainDom, uFloodDom, uExt, uLightsDom; uniform float uTime, uFloodOn, uInner, uDusk, uGhost, uNight, uTwi, uGold, uFlash; uniform vec3 uAmb, uSel; uniform vec2 uFlashPos;
+      uniform sampler2D uMap, uRain, uFlood, uLights; uniform vec4 uRainDom, uFloodDom, uExt, uLightsDom; uniform float uTime, uFloodOn, uInner, uDusk, uGhost, uNight, uTwi, uGold, uFlash, uBuiltNear; uniform vec3 uAmb, uSel; uniform vec2 uFlashPos;
       varying vec3 vWorld; varying vec2 vUv;
       #include <fog_pars_fragment>
       void main(){
@@ -190,6 +196,16 @@ export function createWorld(canvas, data, opts = {}) {
         vec3 land = vec3(0.0);
         if (water < 0.99) {
           land = m.rgb * light;
+          // far from the camera low walls are not drawn (see lod below); there the ground itself takes the tone of built-up
+          // land from the footprints in the lights picture's blue channel, so a district of small houses still reads as one
+          if (uBuiltNear > 0.0) {
+            float fk = smoothstep(uBuiltNear + 1000.0, uBuiltNear + 3500.0, length(cameraPosition - vWorld));
+            if (fk > 0.0) {
+              vec4 Lb = textureGrad(uLights, luv, ldx, ldy);
+              float inB = smoothstep(0.0, 0.02, lu.x) * smoothstep(1.0, 0.98, lu.x) * smoothstep(0.0, 0.02, lu.y) * smoothstep(1.0, 0.98, lu.y);
+              land *= 1.0 - 0.52 * clamp((Lb.b - Lb.r) * 1.5, 0.0, 1.0) * fk * inB;
+            }
+          }
           // after dark, and under the storm, the map's colours pull together toward blue
           float cool = max(uNight*0.6, shade*0.55);
           if (cool > 0.0) { float lum = dot(land, vec3(0.3, 0.55, 0.15)); land = mix(land, lum * vec3(0.72, 0.9, 1.3), cool); }
@@ -311,6 +327,9 @@ export function createWorld(canvas, data, opts = {}) {
           vec3 rc = hh < 0.3 ? tile : conc;
           // roofs catch the first and last light while the streets are still in shade
           col = rc * (skyL + sunL * (max(uSunDir.y, 0.0) + 0.6*uTwi) + flashL);
+          #ifdef FAR_ROOFS
+          col *= vec3(FAR_ROOFS, FAR_ROOFS, FAR_ROOFS * 1.06);   // a far block is drawn without its low walls: its roofs carry the walls' and the shade's darker tone
+          #endif
           if (cool > 0.0) { float rl = dot(col, vec3(0.3, 0.55, 0.15)); col = mix(col, rl * vec3(0.72, 0.9, 1.3), cool); }
           // a lamp or a lit skylight on some roofs
           if (lampK > 0.0) {
@@ -348,9 +367,20 @@ export function createWorld(canvas, data, opts = {}) {
         #include <fog_fragment>
       }`,
   });
-  const bList = decodeBuildings(data.buildings);
-  const bGeoms = buildingChunks(bList);
-  for (const g of bGeoms) scene.add(new THREE.Mesh(g, bmat));
+  // the same material for blocks drawn from their far run (roofs and tall walls only)
+  const bmatFar = bmat.clone(); bmatFar.uniforms = bmat.uniforms; bmatFar.defines = { FAR_ROOFS: (opts.farRoofs ?? 0.5).toFixed(2) };
+  const tm = { t0: performance.now() };
+  const bList = decodeBuildings(data.buildings); tm.decode = performance.now() - tm.t0;
+  // with { lazyBuildings: metres }: blocks whose centre is within that distance of the map's origin are made now,
+  // the rest one at a time once the page is drawing, nearest first
+  const blocks = buildingBlocks(bList), lazyR = +opts.lazyBuildings || Infinity;
+  const blocksLater = blocks.filter(b => Math.hypot(b.cx, b.cy) >= lazyR).sort((a, b) => Math.hypot(a.cx, a.cy) - Math.hypot(b.cx, b.cy));
+  const bGeoms = [], bMeshes = [], sMeshes = [];
+  let addShadow = null;
+  let lightsCv = null, lightsTex = null;
+  const addBlock = b => { const g = blockGeometry(b.arr); bGeoms.push(g); const m = new THREE.Mesh(g, bmat); scene.add(m); bMeshes.push(m); if (addShadow) addShadow(g); if (lightsCv) { addWindowLights(lightsCv, innerExt, b.arr); lightsTex.needsUpdate = true; } };
+  for (const b of blocks) if (Math.hypot(b.cx, b.cy) < lazyR) addBlock(b);
+  tm.blocks = performance.now() - tm.t0;
 
   // ---------- building shadows (opt-in: createWorld(..., { shadows: true })) ----------
   // The building meshes are drawn a second time with every vertex slid along the sun ray onto the ground plane
@@ -390,19 +420,23 @@ export function createWorld(canvas, data, opts = {}) {
         }`,
     });
     // each shadow mesh shares the building mesh's buffers; its bounds grow by the longest shadow
-    for (const g of bGeoms) {
+    addShadow = g => {
       const sg = new THREE.BufferGeometry(); sg.setAttribute('position', g.attributes.position); sg.setIndex(g.index);
       sg.boundingSphere = g.boundingSphere.clone(); sg.boundingSphere.radius += SHADOW.uShadowCap.value;
-      const m = new THREE.Mesh(sg, smat); m.renderOrder = -5; shadowGroup.add(m);
-    }
+      const m = new THREE.Mesh(sg, smat); m.renderOrder = -5; shadowGroup.add(m); sMeshes.push(m);
+    };
+    for (const g of bGeoms) addShadow(g);
   }
   function applyShadowVisibility() { shadowGroup.visible = shadowsOn && shadowK > 0.002; }
 
   // ---------- the city after dark: lamp and window light on the ground, lamps along the roads ----------
   {
     const lw = +(opts.lightsPx || (tier === 'high' ? 2048 : tier === 'low' ? 1024 : 1536)), lh = Math.round(lw * (innerExt.y1 - innerExt.y0) / (innerExt.x1 - innerExt.x0));
-    const t = new THREE.CanvasTexture(paintLights(lw, lh, innerExt, geo, bList)); t.flipY = false;      // row 0 = north, like the rain and flood pictures; the shader reads the red channel
+    // the lights of the blocks made at the start; each later block adds its own when it arrives
+    const cvL = paintLights(lw, lh, innerExt, geo, blocksLater.length ? blocks.filter(b => Math.hypot(b.cx, b.cy) < lazyR).flatMap(b => b.arr) : bList);
+    const t = new THREE.CanvasTexture(cvL); t.flipY = false; if (blocksLater.length) { lightsCv = cvL; lightsTex = t; }      // row 0 = north, like the rain and flood pictures; the shader reads the red channel
     t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
+    tm.lights = performance.now() - tm.t0;
     U.uLights.value = t; U.uLightsDom.value.set(innerExt.x0, innerExt.y0, innerExt.x1 - innerExt.x0, innerExt.y1 - innerExt.y0);
   }
   const lampPos = [], lampK = [];
@@ -869,7 +903,7 @@ export function createWorld(canvas, data, opts = {}) {
   function pickGround(cx, cy) { const g = groundAt(cx, cy); return g ? { x: g.x, y: -g.z } : null; }
 
   // ---------- frame ----------
-  let simT = 0, lastFrame = performance.now(), fps = 60, frames = 0, fpsT = performance.now();
+  let simT = 0, lastFrame = performance.now(), fps = 60, frames = 0, fpsT = performance.now(), lastBlock = 0;
   let occ = { right: 0, bottom: 0, left: 0, top: 0 };
   function resize() {
     const r = canvas.getBoundingClientRect();
@@ -903,6 +937,18 @@ export function createWorld(canvas, data, opts = {}) {
     pGeo.setDrawRange(0, n); pGeo.attributes.position.needsUpdate = true; pGeo.attributes.pcol.needsUpdate = true;
     // glyph breathing
     for (const [, sp] of glyphs) { const s = sp.userData.size * (sp.userData.pulse ? 1 + 0.18 * Math.sin(now / 180) : 1) * (sp.userData.sel ? 1.35 : 1); sp.scale.set(s, s, 1); }
+    // with { lod: metres }: a block of buildings farther than that from the camera is drawn as roofs plus the walls of
+    // tall buildings (a low wall is under two pixels there), and its shadows are left out beyond 1.6 times that
+    if (blocksLater.length && now - lastBlock > 30) { addBlock(blocksLater.shift()); lastBlock = performance.now(); }
+    if (opts.lod) {
+      const cp = camera.position, nearD = +opts.lod > 1 ? +opts.lod : 6000;
+      for (let i = 0; i < bGeoms.length; i++) {
+        const g = bGeoms[i], bs = g.boundingSphere, d = Math.hypot(cp.x - bs.center.x, cp.y - bs.center.y, cp.z - bs.center.z) - bs.radius;
+        const n = d < nearD ? g.index.count : g.userData.farCount;
+        g.setDrawRange(0, n); bMeshes[i].material = d < nearD ? bmat : bmatFar;
+        if (sMeshes[i]) { sMeshes[i].geometry.setDrawRange(0, n); sMeshes[i].visible = d < nearD * 1.6; }
+      }
+    }
     renderer.render(scene, camera);
     frames++; if (now - fpsT > 1000) { fps = frames * 1000 / (now - fpsT); frames = 0; fpsT = now; }
   }
@@ -921,7 +967,7 @@ export function createWorld(canvas, data, opts = {}) {
     // the look: setHaze(0..1) veils the day sky when the air is bad; flash(strength 0..1, x, y) is one stroke of
     // lightning (they also come by themselves in heavy rain); onFlash, when set, is called with each stroke's strength
     setHaze, flash, get onFlash() { return look.onFlash; }, set onFlash(f) { look.onFlash = f; },
-    get fps() { return fps; },
+    get fps() { return fps; }, timing: tm, get blocksWaiting() { return blocksLater.length; },
     buildingCount: bList.length,
     setStorm, setTime(t) { simT = t; setTime(t); },
     setForecast(field) { forecastField = field; lastT = -1; setTime(simT); },

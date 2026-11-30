@@ -102,21 +102,25 @@ export function inShade(index, x, y, az, el) {
   const { cell, x0, y0, nx, ny, cells, cellH, list } = index;
   const reach = Math.min(MAX_RAY, index.hmax / t);
   const stamp = index.stamp, tick = ++index.tick;
-  let bestS = Infinity, by = -1, lastC = -1;
-  const step = cell * 0.5;
-  for (let s0 = 0; s0 <= reach + step; s0 += step) {
-    if (s0 > bestS + cell) break;                                        // nothing nearer can still turn up
-    const px = x + dx * s0, py = y + dy * s0;
-    const i = Math.floor((px - x0) / cell), j = Math.floor((py - y0) / cell);
-    if (i < 0 || j < 0 || i >= nx || j >= ny) continue;
-    const c = j * nx + i; if (c === lastC) continue; lastC = c;
-    const lst = cells[c]; if (!lst) continue;
-    for (const b of lst) {
-      if (stamp[b] === tick) continue; stamp[b] = tick;
-      const B = list[b]; if (B.h <= 0) continue;
-      const s = entry(B, x, y, dx, dy);
-      if (s < bestS && s * t < B.h) { bestS = s; by = b; }
-    }
+  let bestS = Infinity, by = -1;
+  // walk the grid cell by cell along the ray (every cell the ray crosses, in order); a cell entered farther
+  // along than the nearest blocker found so far cannot hold a nearer one
+  let i = Math.floor((x - x0) / cell), j = Math.floor((y - y0) / cell);
+  const si = dx > 0 ? 1 : -1, sj = dy > 0 ? 1 : -1;
+  const ddx = dx !== 0 ? cell / Math.abs(dx) : Infinity, ddy = dy !== 0 ? cell / Math.abs(dy) : Infinity;
+  let tx = dx !== 0 ? (dx > 0 ? x0 + (i + 1) * cell - x : x - (x0 + i * cell)) / Math.abs(dx) : Infinity;
+  let ty = dy !== 0 ? (dy > 0 ? y0 + (j + 1) * cell - y : y - (y0 + j * cell)) / Math.abs(dy) : Infinity;
+  for (let enter = 0; enter <= reach && enter <= bestS;) {
+    if (i >= 0 && j >= 0 && i < nx && j < ny) {
+      const lst = cells[j * nx + i];
+      if (lst) for (const b of lst) {
+        if (stamp[b] === tick) continue; stamp[b] = tick;
+        const B = list[b]; if (B.h <= 0) continue;
+        const s = entry(B, x, y, dx, dy);
+        if (s < bestS && s <= MAX_RAY && s * t < B.h) { bestS = s; by = b; }
+      }
+    } else if ((i < 0 && si < 0) || (i >= nx && si > 0) || (j < 0 && sj < 0) || (j >= ny && sj > 0)) break;   // leaving the grid for good
+    if (tx < ty) { enter = tx; tx += ddx; i += si; } else { enter = ty; ty += ddy; j += sj; }
   }
   return by >= 0 ? { shade: true, by, inside: false } : { shade: false, by: -1, inside: false };
 }

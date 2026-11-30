@@ -31,7 +31,9 @@ export function buildingCentres(buf) {
   return { x: Float32Array.from(xs), y: Float32Array.from(ys) };
 }
 
-export function prepareCity(graph, prep, centres) {
+// With { lazy: true } the buildings are tied to their nearest street in slices (city.snap(ms)), so a page can
+// start before all of them are done; anything that reads them finishes the rest first.
+export function prepareCity(graph, prep, centres, { lazy = false } = {}) {
   const nE = graph.edges.length, nN = graph.x.length;
   const len = new Float32Array(nE), cls = new Uint8Array(nE), edgeLevel = new Float32Array(nE);
   for (let e = 0; e < nE; e++) {
@@ -48,15 +50,22 @@ export function prepareCity(graph, prep, centres) {
   }
   const nB = centres.x.length;
   const bNode = new Int32Array(nB), bSnap = new Float32Array(nB), bLevel = new Float32Array(nB);
-  for (let b = 0; b < nB; b++) {
+  let done = 0;
+  const snapTo = limit => {
+    for (let b = done; b < limit; b++) {
     const n = nearestNode(graph, centres.x[b], centres.y[b]);
     bNode[b] = n;
     bSnap[b] = n < 0 ? Infinity : Math.hypot(graph.x[n] - centres.x[b], graph.y[n] - centres.y[b]);
     const c = cellAt(prep, centres.x[b], centres.y[b]);
     bLevel[b] = c < 0 ? Infinity : prep.river[c] ? -1 : prep.level[c];
-  }
+    }
+    done = limit;
+  };
   const heap = { k: new Float64Array(2 * nE + 16), v: new Int32Array(2 * nE + 16) };
-  return { graph, prep, nE, nN, nB, len, cls, edgeLevel, cost, centres, bNode, bSnap, bLevel, heap };
+  // snap(ms): work for about that long; true when every building is tied to a street
+  const snap = (ms = Infinity) => { const t0 = performance.now(); while (done < nB && performance.now() - t0 < ms) snapTo(Math.min(nB, done + 1500)); return done >= nB; };
+  if (!lazy) snap();
+  return { graph, prep, nE, nN, nB, len, cls, edgeLevel, cost, centres, bNode, bSnap, bLevel, heap, snap };
 }
 
 // Streets closed by a river rise of `rise` metres (1 = closed).
@@ -107,6 +116,7 @@ export function reach(city, start, mode, closed, cutoff, dist) {
 
 // Seconds to each building's door (Infinity: no street near it, the river has reached it, or out of reach).
 export function doorTimes(city, dist, rise, out) {
+  city.snap();
   const t = out || new Float32Array(city.nB);
   for (let b = 0; b < city.nB; b++) {
     const n = city.bNode[b], s = city.bSnap[b], l = city.bLevel[b];
@@ -116,7 +126,7 @@ export function doorTimes(city, dist, rise, out) {
 }
 
 export const countWithin = (times, T) => { let c = 0; for (let i = 0; i < times.length; i++) if (times[i] <= T) c++; return c; };
-export const underWater = (city, rise) => { let c = 0; for (let b = 0; b < city.nB; b++) { const l = city.bLevel[b]; if (l >= 0 && l < rise) c++; } return c; };
+export const underWater = (city, rise) => { city.snap(); let c = 0; for (let b = 0; b < city.nB; b++) { const l = city.bLevel[b]; if (l >= 0 && l < rise) c++; } return c; };
 
 // Sorted door times within T: the counter reads the real count at every point of the light's travel.
 export function sortedWithin(times, T) {
