@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync } fro
 const [docs, path = 'city'] = process.argv.slice(2);
 const url = `https://nanobotco.github.io/arun/${path}/`;
 const title = 'ARUN · Phnom Penh, ready for tomorrow';
-const desc = 'Phnom Penh on the real map, for a phone, a laptop or a wall: zoom in on a camera to stand in its 360° street photo, press a street to see how far a tuk-tuk gets, and watch dials on each corner count down to the rain; with the city\'s landmarks, traffic lights and bus lines, drive times, air sensors and weather right now, and a simulated 48 hours of air, rain, water and traffic. English, Khmer, Thai.';
+const desc = 'Phnom Penh on the real map, for a phone, a laptop or a wall: the river at Chaktomuk as Cambodia\'s river office measures it, with its three-day forecast; building shadows that turn with the sun; a 360° street photo at each camera; how far a tuk-tuk gets from any street; with landmarks, traffic lights and bus lines, drive times, air sensors and weather right now, and a simulated 48 hours of air, rain, water and traffic. English, Khmer, Thai.';
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const tags = `<link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="NaNoBotCo">
