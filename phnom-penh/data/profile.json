@@ -1,0 +1,1531 @@
+{
+ "schema": "arun.compute.profile.v1",
+ "status": "Measured, except the block labelled Calculated",
+ "created_at": "2026-11-30T07:19:57.618Z",
+ "machine": {
+  "os": "Darwin 24.6.0",
+  "arch": "arm64",
+  "cpu_model": "Apple M2",
+  "logical_cores": 8,
+  "performance_cores": 4,
+  "efficiency_cores": 4,
+  "memory_gb": 16,
+  "node": "v24.7.0"
+ },
+ "machine_in_use": "The machine was in use by other work during timing (1-minute load average 27.39 then 19.83, 8 logical cores). Timings carry that noise; the spread of every trial is in the receipt.",
+ "harness": {
+  "file": "tools/profile.mjs",
+  "sha256": "63e166cad58409318337a04b382624fc3448c394df5b631c24156a17e901e4e7",
+  "commit_note": "run from the working tree"
+ },
+ "tolerance": {
+  "significant_digits": 9,
+  "rule": "Every number in an output is rounded to this many significant digits, then the output is hashed. The exact hash is stored too, and the same-machine trials are compared on both."
+ },
+ "method": {
+  "job_runs": "One Node process per job, run one at a time. Warm-up runs are not timed. Trials count is set so about 12 s of trials are run (5 to 30). p50 and p95 appear only with 20 or more trials. Set-up (reading data, building graphs) is timed apart and left out of the trial time.",
+  "memory": "Peak resident memory of the job's process (maxRSS), with the bare start for comparison.",
+  "arms": "One batch, same inputs and seeds, on 1, 2, 4 and 8 worker threads. One warm-up run per arm, then 5 timed trials per arm, interleaved across arms. Elapsed time starts before the workers are made and stops when the last result is in, so worker start-up and each worker's data loading are inside it. Units are handed out one at a time to whichever worker is free."
+ },
+ "jobs": [
+  {
+   "id": "sim-48h",
+   "name": "The 48 simulated hours",
+   "what": "Traffic, queues, air quality and rain at 28 junctions for Friday and Saturday, in 5-minute steps (SIM.simulate). The page runs this at start-up.",
+   "class": "latency-critical",
+   "class_reason": "Runs on the visitor's own device while the page opens; a person is waiting for the first frame.",
+   "seed": 1,
+   "kernels": [
+    {
+     "file": "src/kernels/hydro.js",
+     "sha256": "e47ac42347e25dca4e26e2c1a43d1ec395a002942c9b131cb97bc82706bd19c4"
+    },
+    {
+     "file": "src/kernels/rng.js",
+     "sha256": "a192c492e6b7f534dca2ebd695c9323a40e8b62cc2903bdaf7c2c3ed61d6d11b"
+    },
+    {
+     "file": "src/kernels/storm.js",
+     "sha256": "f2d8e789515e2f77bb5bb924d92dda318a301352fdd356c746293c205d0574b3"
+    },
+    {
+     "file": "src/touch/sim.js",
+     "sha256": "84c608b2f29a6ad03888d3c24ca70a7fe1687a120c85f89290b1d7bec1a60742"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/geo.json",
+     "bytes": 565751,
+     "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+    },
+    {
+     "file": "data/terrain.json",
+     "bytes": 1245278,
+     "sha256": "e36cc5cc3873053c2e6235cdfa97499ad784669005563085a040275acd31371f"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 333.8,
+   "warmup_runs": 2,
+   "trials": 30,
+   "min_ms": 25.925,
+   "median_ms": 27.264,
+   "max_ms": 29.794,
+   "p50_ms": 27.264,
+   "p95_ms": 28.929,
+   "trial_ms": [
+    26.809,
+    27.478,
+    27.264,
+    26.647,
+    27.304,
+    28.929,
+    26.179,
+    27.267,
+    29.794,
+    26.772,
+    26.63,
+    28.7,
+    28.402,
+    27.55,
+    27.617,
+    26.673,
+    26.796,
+    26.081,
+    25.925,
+    27.264,
+    26.787,
+    26.53,
+    27.851,
+    27.183,
+    27.247,
+    26.923,
+    27.375,
+    27.899,
+    27.962,
+    26.615
+   ],
+   "peak_rss_mb": 198.7,
+   "baseline_rss_mb": 51.9,
+   "output_sha256": "75b835c1993f112527e8ba8c1ed7d3a855ddec7706555526a5b45b16f73eab65",
+   "output_exact_sha256": "8250e23ee16e7c9f4532e0783e206a0cee3b9e407db709826193429f34ad12f8",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "load_1min_before": 27.39
+  },
+  {
+   "id": "junction-warnings",
+   "name": "Rain warnings at 28 junctions",
+   "what": "The nowcast ensemble for every junction against the simulated storm: when each junction is warned (makeFixture).",
+   "class": "offline",
+   "class_reason": "The page opens on a fixture made when the page is built (tools/build-touch.mjs); nothing waits for it.",
+   "seed": 1,
+   "kernels": [
+    {
+     "file": "data/camera-calibration.json",
+     "sha256": "c2f6f1c75edbb865299f5d889a919be15a668d6fd33a788217980151dea6f1ee"
+    },
+    {
+     "file": "src/kernels/hydro.js",
+     "sha256": "e47ac42347e25dca4e26e2c1a43d1ec395a002942c9b131cb97bc82706bd19c4"
+    },
+    {
+     "file": "src/kernels/nowcast.js",
+     "sha256": "173a374f2b39d195253e988f34556522e13492816310ab8413119e6344d8059e"
+    },
+    {
+     "file": "src/kernels/observe.js",
+     "sha256": "4bf37e4dcb83b5d8ff9585550cafed1a0b31deca184dde406237a297bd3e7ef3"
+    },
+    {
+     "file": "src/kernels/rng.js",
+     "sha256": "a192c492e6b7f534dca2ebd695c9323a40e8b62cc2903bdaf7c2c3ed61d6d11b"
+    },
+    {
+     "file": "src/kernels/route.js",
+     "sha256": "080e8cf590fb4debd543e8f84fd2d2af333b8b8e1c1be831ea8f1713f4a73b93"
+    },
+    {
+     "file": "src/kernels/sensors.js",
+     "sha256": "2616d01a04c1e70d6512be91d9a49b81f06aec2adac9100504270ab9f029f423"
+    },
+    {
+     "file": "src/kernels/storm.js",
+     "sha256": "f2d8e789515e2f77bb5bb924d92dda318a301352fdd356c746293c205d0574b3"
+    },
+    {
+     "file": "src/touch/fixture.js",
+     "sha256": "7c63599472c78482da34c3b11e9b4996647e43c91bb51b31ca3f90c2a2380e0b"
+    },
+    {
+     "file": "src/touch/sim.js",
+     "sha256": "84c608b2f29a6ad03888d3c24ca70a7fe1687a120c85f89290b1d7bec1a60742"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/geo.json",
+     "bytes": 565751,
+     "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 170.6,
+   "warmup_runs": 2,
+   "trials": 30,
+   "min_ms": 99.754,
+   "median_ms": 108.529,
+   "max_ms": 191.408,
+   "p50_ms": 108.529,
+   "p95_ms": 124.797,
+   "trial_ms": [
+    111.134,
+    102.522,
+    105.219,
+    104.586,
+    104.252,
+    124.013,
+    110.249,
+    100.869,
+    101.569,
+    106.219,
+    102.553,
+    99.754,
+    104.193,
+    114.98,
+    112.619,
+    102.832,
+    114.109,
+    111.994,
+    100.649,
+    108.529,
+    116.143,
+    191.408,
+    109.631,
+    121.681,
+    108.877,
+    105.118,
+    103.514,
+    106.095,
+    113.217,
+    124.797
+   ],
+   "peak_rss_mb": 181.3,
+   "baseline_rss_mb": 52,
+   "output_sha256": "ba13b7c38b3471240e5005bafaa1836caeac0ea2e80aa6196ffbb329774751c9",
+   "output_exact_sha256": "ba13b7c38b3471240e5005bafaa1836caeac0ea2e80aa6196ffbb329774751c9",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "load_1min_before": 25.91
+  },
+  {
+   "id": "nowcast-one-spot",
+   "name": "Rain forecast at one spot",
+   "what": "One 48-member nowcast ensemble at one place: the warning minute from the readings, then the forecast range at that minute (warning, members, pointSummary).",
+   "class": "latency-critical",
+   "class_reason": "A tap on a spot asks for it; it is short enough to run on the device.",
+   "seed": 1,
+   "kernels": [
+    {
+     "file": "data/camera-calibration.json",
+     "sha256": "c2f6f1c75edbb865299f5d889a919be15a668d6fd33a788217980151dea6f1ee"
+    },
+    {
+     "file": "src/kernels/nowcast.js",
+     "sha256": "173a374f2b39d195253e988f34556522e13492816310ab8413119e6344d8059e"
+    },
+    {
+     "file": "src/kernels/observe.js",
+     "sha256": "4bf37e4dcb83b5d8ff9585550cafed1a0b31deca184dde406237a297bd3e7ef3"
+    },
+    {
+     "file": "src/kernels/rng.js",
+     "sha256": "a192c492e6b7f534dca2ebd695c9323a40e8b62cc2903bdaf7c2c3ed61d6d11b"
+    },
+    {
+     "file": "src/kernels/sensors.js",
+     "sha256": "2616d01a04c1e70d6512be91d9a49b81f06aec2adac9100504270ab9f029f423"
+    },
+    {
+     "file": "src/kernels/storm.js",
+     "sha256": "f2d8e789515e2f77bb5bb924d92dda318a301352fdd356c746293c205d0574b3"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/geo.json",
+     "bytes": 565751,
+     "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 16.5,
+   "warmup_runs": 2,
+   "trials": 30,
+   "min_ms": 21.634,
+   "median_ms": 25.839,
+   "max_ms": 51.967,
+   "p50_ms": 25.839,
+   "p95_ms": 50.372,
+   "trial_ms": [
+    23.352,
+    28.703,
+    33.893,
+    33.021,
+    26.261,
+    24.516,
+    23.785,
+    22.089,
+    39.096,
+    50.372,
+    45.577,
+    51.967,
+    34.034,
+    24.504,
+    24.229,
+    25.976,
+    24.636,
+    30.944,
+    40.258,
+    27.869,
+    25.839,
+    22.107,
+    22.442,
+    21.915,
+    23.114,
+    25.202,
+    22.216,
+    22.092,
+    21.634,
+    34.846
+   ],
+   "peak_rss_mb": 79.1,
+   "baseline_rss_mb": 52.2,
+   "output_sha256": "46a3928073e0f2bd1bd55d3d748ce58e75c644c79f63a286337732da98e27b6d",
+   "output_exact_sha256": "aaf8cd3ae1e60967f5e112774949a14e5a509211c4a74d18ac43ecadc5afd0b0",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "load_1min_before": 25.91
+  },
+  {
+   "id": "storm-sweep-24",
+   "name": "24 practice storms",
+   "what": "Each of the 24 practice storms, from the sensors' readings to the warning and the lead time at one hotel (tools/sweep.mjs, runScenario).",
+   "class": "embarrassingly parallel",
+   "class_reason": "Every storm is its own run with its own seed; a nightly batch needs no result from another storm.",
+   "seed": 1,
+   "kernels": [
+    {
+     "file": "data/camera-calibration.json",
+     "sha256": "c2f6f1c75edbb865299f5d889a919be15a668d6fd33a788217980151dea6f1ee"
+    },
+    {
+     "file": "src/kernels/hydro.js",
+     "sha256": "e47ac42347e25dca4e26e2c1a43d1ec395a002942c9b131cb97bc82706bd19c4"
+    },
+    {
+     "file": "src/kernels/nowcast.js",
+     "sha256": "173a374f2b39d195253e988f34556522e13492816310ab8413119e6344d8059e"
+    },
+    {
+     "file": "src/kernels/observe.js",
+     "sha256": "4bf37e4dcb83b5d8ff9585550cafed1a0b31deca184dde406237a297bd3e7ef3"
+    },
+    {
+     "file": "src/kernels/rng.js",
+     "sha256": "a192c492e6b7f534dca2ebd695c9323a40e8b62cc2903bdaf7c2c3ed61d6d11b"
+    },
+    {
+     "file": "src/kernels/scenario.js",
+     "sha256": "f68a30e896c979d0e2c69c9b5adf3bcba322311952cd0d1476721cd1c5ec857b"
+    },
+    {
+     "file": "src/kernels/sensors.js",
+     "sha256": "2616d01a04c1e70d6512be91d9a49b81f06aec2adac9100504270ab9f029f423"
+    },
+    {
+     "file": "src/kernels/storm.js",
+     "sha256": "f2d8e789515e2f77bb5bb924d92dda318a301352fdd356c746293c205d0574b3"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/geo.json",
+     "bytes": 565751,
+     "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 10.8,
+   "warmup_runs": 2,
+   "trials": 19,
+   "min_ms": 610.303,
+   "median_ms": 664.646,
+   "max_ms": 1067.111,
+   "trial_ms": [
+    645.592,
+    657.365,
+    776.359,
+    663.226,
+    668.173,
+    914.683,
+    694.827,
+    610.303,
+    664.646,
+    625.802,
+    613.277,
+    621.34,
+    762.023,
+    653.867,
+    658.063,
+    1013.407,
+    899.406,
+    1067.111,
+    713.869
+   ],
+   "peak_rss_mb": 132.7,
+   "baseline_rss_mb": 52.3,
+   "output_sha256": "dfd4269c57b8cf4ce0cbcce53189da4c155f2e22c697d9810b56c3d8b013d024",
+   "output_exact_sha256": "c3258a7015244d99a43521949e3eaeb9aa6ce1c3aa5da8f2e67e476bfbbcc44d",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "load_1min_before": 24.72
+  },
+  {
+   "id": "unseen-storms-48",
+   "name": "48 unseen storms scored",
+   "what": "The 48 held-out storms (seeds 101 to 148) at one hotel: warning, lead, forecast error and spread against what fell (evaluateSet, as the Laboratory and tools/spots.mjs).",
+   "class": "embarrassingly parallel",
+   "class_reason": "Independent storms and independent spots; the batch below runs 48 storms at 12 spots on 1 to 8 workers.",
+   "seed": 101,
+   "kernels": [
+    {
+     "file": "data/camera-calibration.json",
+     "sha256": "c2f6f1c75edbb865299f5d889a919be15a668d6fd33a788217980151dea6f1ee"
+    },
+    {
+     "file": "src/kernels/evaluation.js",
+     "sha256": "731329068c2e2bd6ec6dda523b008e7c2cdc3ac46bba465b2e1a099c9661341d"
+    },
+    {
+     "file": "src/kernels/hydro.js",
+     "sha256": "e47ac42347e25dca4e26e2c1a43d1ec395a002942c9b131cb97bc82706bd19c4"
+    },
+    {
+     "file": "src/kernels/nowcast.js",
+     "sha256": "173a374f2b39d195253e988f34556522e13492816310ab8413119e6344d8059e"
+    },
+    {
+     "file": "src/kernels/observe.js",
+     "sha256": "4bf37e4dcb83b5d8ff9585550cafed1a0b31deca184dde406237a297bd3e7ef3"
+    },
+    {
+     "file": "src/kernels/rng.js",
+     "sha256": "a192c492e6b7f534dca2ebd695c9323a40e8b62cc2903bdaf7c2c3ed61d6d11b"
+    },
+    {
+     "file": "src/kernels/scenario.js",
+     "sha256": "f68a30e896c979d0e2c69c9b5adf3bcba322311952cd0d1476721cd1c5ec857b"
+    },
+    {
+     "file": "src/kernels/sensors.js",
+     "sha256": "2616d01a04c1e70d6512be91d9a49b81f06aec2adac9100504270ab9f029f423"
+    },
+    {
+     "file": "src/kernels/storm.js",
+     "sha256": "f2d8e789515e2f77bb5bb924d92dda318a301352fdd356c746293c205d0574b3"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/geo.json",
+     "bytes": 565751,
+     "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 12.7,
+   "warmup_runs": 2,
+   "trials": 8,
+   "min_ms": 1529.364,
+   "median_ms": 1963.993,
+   "max_ms": 2709.821,
+   "trial_ms": [
+    1569.697,
+    1529.364,
+    1963.993,
+    2313.315,
+    1793.856,
+    2049.698,
+    1629.051,
+    2709.821
+   ],
+   "peak_rss_mb": 131.6,
+   "baseline_rss_mb": 51.9,
+   "output_sha256": "24bd13d722c980773de930bc19e113f23f0f21663eb3bfd00c17c127126e7294",
+   "output_exact_sha256": "456109fd79122bb96586730185931e5b436f870bd15967b01a3a2f391b463739",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "load_1min_before": 21.91
+  },
+  {
+   "id": "river-rise-ladder",
+   "name": "What if the river rises",
+   "what": "The flooded ground at each 0.5 m rise from 0 to 14 m, and the kilometres of mapped street under water at each (skyreach flood and streetsUnder, 29 steps).",
+   "class": "latency-critical",
+   "class_reason": "The slider on the page re-runs one step per drag; the full ladder is shown here as 29 steps, a tap is one of them.",
+   "seed": 0,
+   "kernels": [
+    {
+     "file": "src/kernels/skyreach.js",
+     "sha256": "ff220f6d1436d83b76f501202f7097cba6fbceefd661c2bc215eb948fa572c90"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/geo.json",
+     "bytes": 565751,
+     "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+    },
+    {
+     "file": "data/terrain.json",
+     "bytes": 1245278,
+     "sha256": "e36cc5cc3873053c2e6235cdfa97499ad784669005563085a040275acd31371f"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 169.9,
+   "warmup_runs": 2,
+   "trials": 30,
+   "min_ms": 98.423,
+   "median_ms": 114.546,
+   "max_ms": 167.365,
+   "p50_ms": 114.546,
+   "p95_ms": 161.91,
+   "trial_ms": [
+    137.337,
+    116.278,
+    144.331,
+    102.826,
+    107.507,
+    105.894,
+    118.869,
+    124.265,
+    99.616,
+    104.666,
+    107.331,
+    109.481,
+    101.821,
+    107.264,
+    114.256,
+    98.423,
+    107.153,
+    167.365,
+    118.04,
+    114.546,
+    101.223,
+    101.39,
+    161.91,
+    129.564,
+    138.415,
+    120.915,
+    128.502,
+    106.621,
+    140.933,
+    159.454
+   ],
+   "peak_rss_mb": 96,
+   "baseline_rss_mb": 52.7,
+   "output_sha256": "70d688053a7abac3c0af94da01075bf4124b2fbd48f9df1389f58d2b71564464",
+   "output_exact_sha256": "b2c1334d8cbb5d0f8fe1d7d4dfb790583ab49d11d4b4a377def4aa1759acacfa",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "load_1min_before": 21.04
+  },
+  {
+   "id": "shade-day-spot",
+   "name": "A day of shade at a spot",
+   "what": "Is the open ground nearest the central market in shade, every 5 minutes from sunrise to sunset on 27 Nov 2026, with the building that casts it (shadeDay on 160,000 buildings).",
+   "class": "latency-critical",
+   "class_reason": "A tap on the ground asks for it.",
+   "seed": 0,
+   "kernels": [
+    {
+     "file": "src/kernels/shade.js",
+     "sha256": "dea17e390574f807dd73dab155a9b2411e14b64f3df770b55f822c9097e0a7f2"
+    },
+    {
+     "file": "src/render/sun.js",
+     "sha256": "71aec92bcd65531cef27c3f8f63da2488b163d879bff507337b5a181e95af27c"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/buildings.bin",
+     "bytes": 3941130,
+     "sha256": "0ff2021d2c07bee06cf56f5259d8a663ad941663e4d51edf2bcb001ece794b33"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 129.8,
+   "warmup_runs": 2,
+   "trials": 30,
+   "min_ms": 0.65,
+   "median_ms": 0.99,
+   "max_ms": 3.422,
+   "p50_ms": 0.99,
+   "p95_ms": 2.641,
+   "trial_ms": [
+    1.1,
+    1.126,
+    1.16,
+    3.422,
+    2.641,
+    1.975,
+    1.82,
+    1.193,
+    1.009,
+    0.976,
+    0.999,
+    0.98,
+    0.986,
+    0.774,
+    0.65,
+    1.255,
+    0.904,
+    1.063,
+    0.99,
+    0.678,
+    0.717,
+    0.654,
+    0.66,
+    0.702,
+    2.1,
+    1.634,
+    0.705,
+    0.876,
+    0.895,
+    0.984
+   ],
+   "peak_rss_mb": 274.9,
+   "baseline_rss_mb": 52.4,
+   "output_sha256": "3b7547cdde2e3a6ffbe9067d8e0d7354e0ef405e840c260722b7456f8e026f4c",
+   "output_exact_sha256": "0e934b2bd6283a48b7cbf59e4cb0e46ccea1dd809ba5854eb84e807b0a04023f",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "load_1min_before": 21.04
+  },
+  {
+   "id": "shade-day-street",
+   "name": "A day of shade along a street",
+   "what": "The shaded share of the longest mapped main road inside the junction box, every 15 minutes from sunrise to sunset (shadeAlongDay).",
+   "class": "latency-critical",
+   "class_reason": "Asked for on a street the visitor is looking at.",
+   "seed": 0,
+   "kernels": [
+    {
+     "file": "src/kernels/shade.js",
+     "sha256": "dea17e390574f807dd73dab155a9b2411e14b64f3df770b55f822c9097e0a7f2"
+    },
+    {
+     "file": "src/render/sun.js",
+     "sha256": "71aec92bcd65531cef27c3f8f63da2488b163d879bff507337b5a181e95af27c"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/geo.json",
+     "bytes": 565751,
+     "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+    },
+    {
+     "file": "data/buildings.bin",
+     "bytes": 3941130,
+     "sha256": "0ff2021d2c07bee06cf56f5259d8a663ad941663e4d51edf2bcb001ece794b33"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 106.9,
+   "warmup_runs": 2,
+   "trials": 30,
+   "min_ms": 40.273,
+   "median_ms": 49.791,
+   "max_ms": 84.96,
+   "p50_ms": 49.791,
+   "p95_ms": 80.665,
+   "trial_ms": [
+    40.949,
+    46.303,
+    47.082,
+    49.371,
+    45.578,
+    52.572,
+    50.767,
+    43.09,
+    43.146,
+    40.273,
+    40.506,
+    42.147,
+    54.293,
+    80.665,
+    77.449,
+    43.321,
+    63.506,
+    71.636,
+    76.128,
+    78.014,
+    84.96,
+    80.561,
+    52.887,
+    45.983,
+    49.791,
+    41.448,
+    44.834,
+    42.453,
+    53.556,
+    67.217
+   ],
+   "peak_rss_mb": 312.4,
+   "baseline_rss_mb": 52.7,
+   "output_sha256": "30b14e48e6a66f60b5478b83036feaed8a769e6ffe4c981c282502ab43f3c967",
+   "output_exact_sha256": "6791cf0bdeaab0988b3dc0abdf6d52aa99b443158b69b05f6509228efb2b6ea9",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "note": "street of 11477 m",
+   "load_1min_before": 20.07
+  },
+  {
+   "id": "street-reach-spot",
+   "name": "Ten minutes by tuk-tuk from a spot",
+   "what": "Shortest times over the 31,868-node street graph from the market, with streets closed at a 5 m river rise, and the buildings reached in 10 minutes (reach, doorTimes).",
+   "class": "latency-critical",
+   "class_reason": "A tap on the ground asks for it.",
+   "seed": 0,
+   "kernels": [
+    {
+     "file": "src/kernels/route.js",
+     "sha256": "080e8cf590fb4debd543e8f84fd2d2af333b8b8e1c1be831ea8f1713f4a73b93"
+    },
+    {
+     "file": "src/kernels/skyreach.js",
+     "sha256": "ff220f6d1436d83b76f501202f7097cba6fbceefd661c2bc215eb948fa572c90"
+    },
+    {
+     "file": "src/touch/reach.js",
+     "sha256": "e39b0d31db0e00f65bac12d9aa73efc3b8ddb60e7a980cf99e3ad57993db1223"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/geo.json",
+     "bytes": 565751,
+     "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+    },
+    {
+     "file": "data/terrain.json",
+     "bytes": 1245278,
+     "sha256": "e36cc5cc3873053c2e6235cdfa97499ad784669005563085a040275acd31371f"
+    },
+    {
+     "file": "data/buildings.bin",
+     "bytes": 3941130,
+     "sha256": "0ff2021d2c07bee06cf56f5259d8a663ad941663e4d51edf2bcb001ece794b33"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 935.5,
+   "warmup_runs": 2,
+   "trials": 30,
+   "min_ms": 1.24,
+   "median_ms": 1.38,
+   "max_ms": 3.615,
+   "p50_ms": 1.38,
+   "p95_ms": 3.27,
+   "trial_ms": [
+    2.198,
+    1.492,
+    1.682,
+    1.777,
+    3.27,
+    2.159,
+    1.354,
+    1.312,
+    1.266,
+    1.258,
+    1.298,
+    1.266,
+    1.24,
+    1.257,
+    2.999,
+    1.889,
+    2.542,
+    1.376,
+    1.395,
+    1.462,
+    1.337,
+    1.315,
+    1.606,
+    3.615,
+    2.504,
+    1.374,
+    1.359,
+    1.349,
+    1.38,
+    1.307
+   ],
+   "peak_rss_mb": 200.8,
+   "baseline_rss_mb": 52.3,
+   "output_sha256": "474c733bdbb3b02b636c17cfdd2a960c6b6c58e58099a660105c83338e6b0e93",
+   "output_exact_sha256": "474c733bdbb3b02b636c17cfdd2a960c6b6c58e58099a660105c83338e6b0e93",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "load_1min_before": 20.07
+  },
+  {
+   "id": "reach-ladder-spot",
+   "name": "Reach at every river rise from a spot",
+   "what": "The same ten-minute reach from the market at each of 29 river rises, 0 to 14 m (reach sweep).",
+   "class": "embarrassingly parallel",
+   "class_reason": "One spot is independent of the next; the batch below runs it for hundreds of spots on 1 to 8 workers.",
+   "seed": 0,
+   "kernels": [
+    {
+     "file": "src/kernels/route.js",
+     "sha256": "080e8cf590fb4debd543e8f84fd2d2af333b8b8e1c1be831ea8f1713f4a73b93"
+    },
+    {
+     "file": "src/kernels/skyreach.js",
+     "sha256": "ff220f6d1436d83b76f501202f7097cba6fbceefd661c2bc215eb948fa572c90"
+    },
+    {
+     "file": "src/touch/reach.js",
+     "sha256": "e39b0d31db0e00f65bac12d9aa73efc3b8ddb60e7a980cf99e3ad57993db1223"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/geo.json",
+     "bytes": 565751,
+     "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+    },
+    {
+     "file": "data/terrain.json",
+     "bytes": 1245278,
+     "sha256": "e36cc5cc3873053c2e6235cdfa97499ad784669005563085a040275acd31371f"
+    },
+    {
+     "file": "data/buildings.bin",
+     "bytes": 3941130,
+     "sha256": "0ff2021d2c07bee06cf56f5259d8a663ad941663e4d51edf2bcb001ece794b33"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 848,
+   "warmup_runs": 2,
+   "trials": 30,
+   "min_ms": 39.417,
+   "median_ms": 46.558,
+   "max_ms": 71.649,
+   "p50_ms": 46.558,
+   "p95_ms": 60.453,
+   "trial_ms": [
+    47.165,
+    39.822,
+    45.895,
+    41.299,
+    49.732,
+    46.099,
+    40.989,
+    46.558,
+    44.987,
+    41.021,
+    42.813,
+    45.433,
+    39.417,
+    43.846,
+    52.253,
+    57.151,
+    48.222,
+    56.036,
+    41.648,
+    48.3,
+    60.453,
+    55.719,
+    49.739,
+    49.967,
+    71.649,
+    57.345,
+    47.296,
+    44.375,
+    42.139,
+    41.72
+   ],
+   "peak_rss_mb": 196.9,
+   "baseline_rss_mb": 52.7,
+   "output_sha256": "bb966184f7c2a89243ec7bf5e1166199f6009802653224335a5c168d0e779f75",
+   "output_exact_sha256": "bb966184f7c2a89243ec7bf5e1166199f6009802653224335a5c168d0e779f75",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "load_1min_before": 18.94
+  },
+  {
+   "id": "river-forecast-scoring",
+   "name": "River forecasts scored",
+   "what": "The official forecast and two plain baselines against the readings that came later, for all 7 gauges over 60 days of bulletins (river pairs and score).",
+   "class": "persistent data",
+   "class_reason": "It needs the stored bulletins of earlier days, and grows with each day's bulletin; it runs when a bulletin arrives.",
+   "seed": 0,
+   "kernels": [
+    {
+     "file": "src/kernels/river.js",
+     "sha256": "9b00444772f272be43e3cd303e0c88928e4d27076ebc8ec544062165f57d66e6"
+    }
+   ],
+   "inputs": [
+    {
+     "file": "data/river.json",
+     "bytes": 237921,
+     "sha256": "98dc96e00458102cda0c0e0a11946bb66a954c4daf0e1870346da5186dce3f34"
+    }
+   ],
+   "tolerance": "numbers rounded to 9 significant digits before hashing",
+   "setup_ms": 2.5,
+   "warmup_runs": 2,
+   "trials": 30,
+   "min_ms": 2.146,
+   "median_ms": 2.579,
+   "max_ms": 4.63,
+   "p50_ms": 2.579,
+   "p95_ms": 3.943,
+   "trial_ms": [
+    2.902,
+    3.457,
+    2.853,
+    2.405,
+    2.384,
+    2.544,
+    2.635,
+    3.764,
+    2.387,
+    2.453,
+    2.312,
+    2.546,
+    4.63,
+    3.146,
+    2.583,
+    2.467,
+    2.944,
+    2.747,
+    3.943,
+    2.693,
+    2.613,
+    2.579,
+    2.259,
+    2.298,
+    2.771,
+    2.195,
+    2.15,
+    2.156,
+    2.146,
+    2.254
+   ],
+   "peak_rss_mb": 72.9,
+   "baseline_rss_mb": 52.3,
+   "output_sha256": "6f5963093262ab9e91f65525ce5b8df9354f51de30d80a94805c990f47cc57df",
+   "output_exact_sha256": "8377128927ab407333b76789b64fcd9847f04c7f397873fdb0df5309cc72caeb",
+   "identical_across_trials": true,
+   "bit_identical_across_trials": true,
+   "load_1min_before": 18.94
+  }
+ ],
+ "parallel": {
+  "note": "Speed-up is the 1-worker median over the N-worker median, same machine, same batch. 4 workers is the 4 performance cores; 8 adds the 4 efficiency cores.",
+  "batches": {
+   "storms": {
+    "name": "48 unseen storms at 12 spots",
+    "what": "Each unit is one held-out storm scored at the 12 hotel spots of tools/spots.mjs (576 storm-and-spot runs in all; the readings of a storm are made once and shared by its 12 spots).",
+    "units": 48,
+    "units_per_message": 1,
+    "seed": 101,
+    "kernels": [
+     {
+      "file": "data/camera-calibration.json",
+      "sha256": "c2f6f1c75edbb865299f5d889a919be15a668d6fd33a788217980151dea6f1ee"
+     },
+     {
+      "file": "src/kernels/evaluation.js",
+      "sha256": "731329068c2e2bd6ec6dda523b008e7c2cdc3ac46bba465b2e1a099c9661341d"
+     },
+     {
+      "file": "src/kernels/hydro.js",
+      "sha256": "e47ac42347e25dca4e26e2c1a43d1ec395a002942c9b131cb97bc82706bd19c4"
+     },
+     {
+      "file": "src/kernels/nowcast.js",
+      "sha256": "173a374f2b39d195253e988f34556522e13492816310ab8413119e6344d8059e"
+     },
+     {
+      "file": "src/kernels/observe.js",
+      "sha256": "4bf37e4dcb83b5d8ff9585550cafed1a0b31deca184dde406237a297bd3e7ef3"
+     },
+     {
+      "file": "src/kernels/rng.js",
+      "sha256": "a192c492e6b7f534dca2ebd695c9323a40e8b62cc2903bdaf7c2c3ed61d6d11b"
+     },
+     {
+      "file": "src/kernels/scenario.js",
+      "sha256": "f68a30e896c979d0e2c69c9b5adf3bcba322311952cd0d1476721cd1c5ec857b"
+     },
+     {
+      "file": "src/kernels/sensors.js",
+      "sha256": "2616d01a04c1e70d6512be91d9a49b81f06aec2adac9100504270ab9f029f423"
+     },
+     {
+      "file": "src/kernels/storm.js",
+      "sha256": "f2d8e789515e2f77bb5bb924d92dda318a301352fdd356c746293c205d0574b3"
+     }
+    ],
+    "inputs": [
+     {
+      "file": "data/geo.json",
+      "bytes": 565751,
+      "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+     }
+    ],
+    "arms": [
+     {
+      "workers": 1,
+      "units": 48,
+      "trials": 5,
+      "trial_ms": [
+       15247,
+       13546,
+       14120,
+       14041,
+       13930
+      ],
+      "median_ms": 14041.2,
+      "min_ms": 13546.4,
+      "max_ms": 15247.3,
+      "speedup_median": 1,
+      "speedup_best": 1,
+      "efficiency_median": 1,
+      "startup_ms_max": 44.4,
+      "data_load_ms_mean": 11.5,
+      "rss_mb_at_end": 115.6,
+      "output_sha256": "bccecd4f257a48d5c9aa063f7f3316ac8286dd718e348abd3550a4a1a7920828",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       22.65,
+       19.46,
+       23.49,
+       26.77,
+       28.17
+      ]
+     },
+     {
+      "workers": 2,
+      "units": 48,
+      "trials": 5,
+      "trial_ms": [
+       8023,
+       7465,
+       7460,
+       7223,
+       7548
+      ],
+      "median_ms": 7464.7,
+      "min_ms": 7223.4,
+      "max_ms": 8022.5,
+      "speedup_median": 1.88,
+      "speedup_best": 1.88,
+      "efficiency_median": 0.94,
+      "startup_ms_max": 47.7,
+      "data_load_ms_mean": 14.5,
+      "rss_mb_at_end": 152.3,
+      "output_sha256": "bccecd4f257a48d5c9aa063f7f3316ac8286dd718e348abd3550a4a1a7920828",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       19.3,
+       19.53,
+       23.04,
+       25.74,
+       25.87
+      ]
+     },
+     {
+      "workers": 4,
+      "units": 48,
+      "trials": 5,
+      "trial_ms": [
+       4727,
+       4767,
+       4630,
+       4642,
+       4800
+      ],
+      "median_ms": 4727.4,
+      "min_ms": 4629.8,
+      "max_ms": 4799.5,
+      "speedup_median": 2.97,
+      "speedup_best": 2.93,
+      "efficiency_median": 0.74,
+      "startup_ms_max": 61.8,
+      "data_load_ms_mean": 22.8,
+      "rss_mb_at_end": 194.9,
+      "output_sha256": "bccecd4f257a48d5c9aa063f7f3316ac8286dd718e348abd3550a4a1a7920828",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       19.3,
+       18.57,
+       22.39,
+       24.11,
+       25.27
+      ]
+     },
+     {
+      "workers": 8,
+      "units": 48,
+      "trials": 5,
+      "trial_ms": [
+       4731,
+       4333,
+       3970,
+       4255,
+       4605
+      ],
+      "median_ms": 4333.4,
+      "min_ms": 3970.2,
+      "max_ms": 4731.3,
+      "speedup_median": 3.24,
+      "speedup_best": 3.41,
+      "efficiency_median": 0.41,
+      "startup_ms_max": 134.8,
+      "data_load_ms_mean": 48.2,
+      "rss_mb_at_end": 315.9,
+      "output_sha256": "bccecd4f257a48d5c9aa063f7f3316ac8286dd718e348abd3550a4a1a7920828",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       18.64,
+       18.92,
+       22.83,
+       23.22,
+       26.13
+      ]
+     }
+    ]
+   },
+   "ladder": {
+    "name": "River-rise ladder at 192 spots",
+    "what": "Each unit is the ten-minute reach from one spot at each of 29 river rises (reach sweep). The spots are drawn at random from the 12.4 km by 11.2 km junction box with the seed shown.",
+    "units": 192,
+    "units_per_message": 2,
+    "seed": 20261130,
+    "kernels": [
+     {
+      "file": "src/kernels/route.js",
+      "sha256": "080e8cf590fb4debd543e8f84fd2d2af333b8b8e1c1be831ea8f1713f4a73b93"
+     },
+     {
+      "file": "src/kernels/skyreach.js",
+      "sha256": "ff220f6d1436d83b76f501202f7097cba6fbceefd661c2bc215eb948fa572c90"
+     },
+     {
+      "file": "src/touch/reach.js",
+      "sha256": "e39b0d31db0e00f65bac12d9aa73efc3b8ddb60e7a980cf99e3ad57993db1223"
+     }
+    ],
+    "inputs": [
+     {
+      "file": "data/geo.json",
+      "bytes": 565751,
+      "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+     },
+     {
+      "file": "data/terrain.json",
+      "bytes": 1245278,
+      "sha256": "e36cc5cc3873053c2e6235cdfa97499ad784669005563085a040275acd31371f"
+     },
+     {
+      "file": "data/buildings.bin",
+      "bytes": 3941130,
+      "sha256": "0ff2021d2c07bee06cf56f5259d8a663ad941663e4d51edf2bcb001ece794b33"
+     }
+    ],
+    "arms": [
+     {
+      "workers": 1,
+      "units": 192,
+      "trials": 5,
+      "trial_ms": [
+       7856,
+       7650,
+       7609,
+       8261,
+       7370
+      ],
+      "median_ms": 7650.4,
+      "min_ms": 7370.4,
+      "max_ms": 8260.9,
+      "speedup_median": 1,
+      "speedup_best": 1,
+      "efficiency_median": 1,
+      "startup_ms_max": 778.3,
+      "data_load_ms_mean": 751.3,
+      "rss_mb_at_end": 174.5,
+      "output_sha256": "485731a640b8cd860f25eaf27188624d80782591015e42bc562715cf8732c4af",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       27.49,
+       23.12,
+       22.92,
+       22.78,
+       23
+      ]
+     },
+     {
+      "workers": 2,
+      "units": 192,
+      "trials": 5,
+      "trial_ms": [
+       4205,
+       4451,
+       4360,
+       4702,
+       4357
+      ],
+      "median_ms": 4360.5,
+      "min_ms": 4205,
+      "max_ms": 4702.3,
+      "speedup_median": 1.75,
+      "speedup_best": 1.75,
+      "efficiency_median": 0.88,
+      "startup_ms_max": 815.4,
+      "data_load_ms_mean": 782.4,
+      "rss_mb_at_end": 430.9,
+      "output_sha256": "485731a640b8cd860f25eaf27188624d80782591015e42bc562715cf8732c4af",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       24.53,
+       20.11,
+       21.89,
+       20.57,
+       21.4
+      ]
+     },
+     {
+      "workers": 4,
+      "units": 192,
+      "trials": 5,
+      "trial_ms": [
+       2983,
+       2887,
+       5379,
+       3912,
+       3734
+      ],
+      "median_ms": 3733.9,
+      "min_ms": 2887.3,
+      "max_ms": 5379.3,
+      "speedup_median": 2.05,
+      "speedup_best": 2.55,
+      "efficiency_median": 0.51,
+      "startup_ms_max": 1247.3,
+      "data_load_ms_mean": 1192,
+      "rss_mb_at_end": 705.9,
+      "output_sha256": "485731a640b8cd860f25eaf27188624d80782591015e42bc562715cf8732c4af",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       23.05,
+       20.11,
+       20.7,
+       21.17,
+       20.97
+      ]
+     },
+     {
+      "workers": 8,
+      "units": 192,
+      "trials": 5,
+      "trial_ms": [
+       3900,
+       3458,
+       4481,
+       4470,
+       4281
+      ],
+      "median_ms": 4281.3,
+      "min_ms": 3458.3,
+      "max_ms": 4480.8,
+      "speedup_median": 1.79,
+      "speedup_best": 2.13,
+      "efficiency_median": 0.22,
+      "startup_ms_max": 2514.8,
+      "data_load_ms_mean": 2288.8,
+      "rss_mb_at_end": 1039.3,
+      "output_sha256": "485731a640b8cd860f25eaf27188624d80782591015e42bc562715cf8732c4af",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       23.05,
+       20.74,
+       21.28,
+       21.17,
+       20.97
+      ]
+     }
+    ]
+   },
+   "shade": {
+    "name": "A day of shade at 8,192 spots",
+    "what": "Each unit is one day of shade, every 5 minutes, at one spot drawn from the junction box with the seed shown (shadeDay).",
+    "units": 8192,
+    "units_per_message": 128,
+    "seed": 20261130,
+    "kernels": [
+     {
+      "file": "src/kernels/shade.js",
+      "sha256": "dea17e390574f807dd73dab155a9b2411e14b64f3df770b55f822c9097e0a7f2"
+     },
+     {
+      "file": "src/render/sun.js",
+      "sha256": "71aec92bcd65531cef27c3f8f63da2488b163d879bff507337b5a181e95af27c"
+     }
+    ],
+    "inputs": [
+     {
+      "file": "data/buildings.bin",
+      "bytes": 3941130,
+      "sha256": "0ff2021d2c07bee06cf56f5259d8a663ad941663e4d51edf2bcb001ece794b33"
+     }
+    ],
+    "arms": [
+     {
+      "workers": 1,
+      "units": 8192,
+      "trials": 5,
+      "trial_ms": [
+       4998,
+       4907,
+       4945,
+       5405,
+       5086
+      ],
+      "median_ms": 4998.2,
+      "min_ms": 4906.7,
+      "max_ms": 5404.9,
+      "speedup_median": 1,
+      "speedup_best": 1,
+      "efficiency_median": 1,
+      "startup_ms_max": 102.6,
+      "data_load_ms_mean": 76.3,
+      "rss_mb_at_end": 1077.4,
+      "output_sha256": "241db4aa7fc1a62ecdf5fbfc55d331c76e9cc8f57c0c9c16c96f8312b4a664a6",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       22.28,
+       21.37,
+       19.88,
+       19.87,
+       22.51
+      ]
+     },
+     {
+      "workers": 2,
+      "units": 8192,
+      "trials": 5,
+      "trial_ms": [
+       2632,
+       2717,
+       2834,
+       2895,
+       3715
+      ],
+      "median_ms": 2833.6,
+      "min_ms": 2631.6,
+      "max_ms": 3714.6,
+      "speedup_median": 1.76,
+      "speedup_best": 1.86,
+      "efficiency_median": 0.88,
+      "startup_ms_max": 156.9,
+      "data_load_ms_mean": 114.1,
+      "rss_mb_at_end": 621.1,
+      "output_sha256": "241db4aa7fc1a62ecdf5fbfc55d331c76e9cc8f57c0c9c16c96f8312b4a664a6",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       22.02,
+       20.22,
+       19.73,
+       20.04,
+       21.03
+      ]
+     },
+     {
+      "workers": 4,
+      "units": 8192,
+      "trials": 5,
+      "trial_ms": [
+       1686,
+       1609,
+       1694,
+       2163,
+       1878
+      ],
+      "median_ms": 1694,
+      "min_ms": 1608.6,
+      "max_ms": 2163.1,
+      "speedup_median": 2.95,
+      "speedup_best": 3.05,
+      "efficiency_median": 0.74,
+      "startup_ms_max": 266.3,
+      "data_load_ms_mean": 178,
+      "rss_mb_at_end": 1156.9,
+      "output_sha256": "241db4aa7fc1a62ecdf5fbfc55d331c76e9cc8f57c0c9c16c96f8312b4a664a6",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       22.02,
+       19.88,
+       19.51,
+       20.04,
+       21.03
+      ]
+     },
+     {
+      "workers": 8,
+      "units": 8192,
+      "trials": 5,
+      "trial_ms": [
+       2047,
+       1667,
+       1968,
+       3958,
+       4185
+      ],
+      "median_ms": 2047.4,
+      "min_ms": 1667.5,
+      "max_ms": 4184.9,
+      "speedup_median": 2.44,
+      "speedup_best": 2.94,
+      "efficiency_median": 0.31,
+      "startup_ms_max": 807.7,
+      "data_load_ms_mean": 676.8,
+      "rss_mb_at_end": 2077.2,
+      "output_sha256": "241db4aa7fc1a62ecdf5fbfc55d331c76e9cc8f57c0c9c16c96f8312b4a664a6",
+      "identical": true,
+      "bit_identical": true,
+      "load_1min": [
+       21.37,
+       19.88,
+       19.51,
+       20.12,
+       19.91
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "calculated": {
+  "label": "Calculated",
+  "note": "Measured unit time x assumed count. Counts are assumptions, not demand. Wall time divides CPU time by the speed-up measured on this machine for the same kind of batch; the river rows are single runs and are not divided. Worker start-up is paid once per night and is under 5 seconds in the arms above.",
+  "rows": [
+   {
+    "id": "storms-at-junctions",
+    "what": "Every stored storm scored at every junction",
+    "count_basis": "72 stored storms (24 practice + 48 held-out) x 28 junctions = 2,016 storm-and-spot runs",
+    "count": 2016,
+    "unit_s": 0.024300000000000002,
+    "unit_from": "storms batch, 1-worker arm, per storm-and-spot run, start-up taken out",
+    "batch": "storms",
+    "cpu_seconds": 48.988800000000005,
+    "cpu_hours_one_core": 0.013608000000000002,
+    "wall_hours_4_workers": 0.0045818181818181826,
+    "speedup_used_4": 2.97,
+    "wall_hours_8_workers": 0.004200000000000001,
+    "speedup_used_8": 3.24
+   },
+   {
+    "id": "ladder-every-cell",
+    "what": "River-rise reach ladder for every 100 m cell",
+    "count_basis": "13,888 cells of 100 m in the 12.4 km by 11.2 km junction box, 29 rises each",
+    "count": 13888,
+    "unit_s": 0.035792187499999996,
+    "unit_from": "ladder batch, 1-worker arm, per spot, start-up taken out",
+    "batch": "ladder",
+    "cpu_seconds": 497.08189999999996,
+    "cpu_hours_one_core": 0.13807830555555556,
+    "wall_hours_4_workers": 0.06735527100271003,
+    "speedup_used_4": 2.05,
+    "wall_hours_8_workers": 0.0771387181874612,
+    "speedup_used_8": 1.79
+   },
+   {
+    "id": "shade-every-cell",
+    "what": "A day of shade for every 100 m cell",
+    "count_basis": "13,888 cells of 100 m in the same box, one day (27 Nov 2026)",
+    "count": 13888,
+    "unit_s": 0.0005976074218749999,
+    "unit_from": "shade batch, 1-worker arm, per spot, start-up taken out",
+    "batch": "shade",
+    "cpu_seconds": 8.299571874999998,
+    "cpu_hours_one_core": 0.002305436631944444,
+    "wall_hours_4_workers": 0.0007815039430320149,
+    "speedup_used_4": 2.95,
+    "wall_hours_8_workers": 0.0009448510786657558,
+    "speedup_used_8": 2.44
+   },
+   {
+    "id": "river-scoring",
+    "what": "River forecasts scored for all gauges, once a night",
+    "count_basis": "1 run of 7 gauges over the 60 stored days",
+    "count": 1,
+    "unit_s": 0.002579,
+    "unit_from": "job river-forecast-scoring, median",
+    "batch": null,
+    "cpu_seconds": 0.002579,
+    "cpu_hours_one_core": 7.163888888888889e-7,
+    "wall_hours_4_workers": 7.163888888888889e-7,
+    "speedup_used_4": 1,
+    "wall_hours_8_workers": 7.163888888888889e-7,
+    "speedup_used_8": 1
+   },
+   {
+    "id": "rise-ladder-global",
+    "what": "The river-rise ladder for the whole city, once a night",
+    "count_basis": "1 run of 29 steps",
+    "count": 1,
+    "unit_s": 0.11454600000000001,
+    "unit_from": "job river-rise-ladder, median",
+    "batch": null,
+    "cpu_seconds": 0.11454600000000001,
+    "cpu_hours_one_core": 0.00003181833333333333,
+    "wall_hours_4_workers": 0.00003181833333333333,
+    "speedup_used_4": 1,
+    "wall_hours_8_workers": 0.00003181833333333333,
+    "speedup_used_8": 1
+   }
+  ],
+  "total_cpu_hours_one_core": 0.1540242769097222,
+  "total_wall_hours_4_workers": 0.07275112784978247,
+  "total_wall_hours_8_workers": 0.08231610398834917
+ },
+ "not_shown": [
+  "One laptop only. Nothing here says how any other machine, mini-PC, server or data centre would run these jobs.",
+  "The machine was shared with other work, so times are likely slower than on an idle machine, and the spread is wide.",
+  "The jobs run on a simulated storm, simulated sensors and simulated traffic. Nothing here is field-validated, and the counts in the Calculated block are declared by the author, not observed demand.",
+  "No network, no disk beyond reading the data once, no browser, no phone. The page runs the latency-critical jobs on a phone, which is slower than this laptop.",
+  "No GPU job was run; none of these kernels uses one.",
+  "Storage and history growth, retries, alert delivery and uptime are not measured."
+ ]
+}

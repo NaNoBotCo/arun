@@ -1,0 +1,128 @@
+ARUN compute profile, Phnom Penh city kernels
+Schema arun.compute.profile.v1, made 2026-11-30T07:19:57.618Z
+
+Machine: Apple M2, 4 performance + 4 efficiency cores, 16 GB, Darwin 24.6.0 arm64, Node v24.7.0.
+The machine was in use by other work during timing (1-minute load average 27.39 then 19.83, 8 logical cores). Timings carry that noise; the spread of every trial is in the receipt.
+
+MEASURED: JOBS
+One job per Node process, run one at a time. Milliseconds are for the job itself; set-up (reading data, building the street graph) is listed apart and runs once.
+
+sim-48h  The 48 simulated hours
+  Traffic, queues, air quality and rain at 28 junctions for Friday and Saturday, in 5-minute steps (SIM.simulate). The page runs this at start-up.
+  30 timed trials after 2 warm-ups: p50 27.3  p95 28.9 ms.  Set-up 333.8 ms.  Peak memory 198.7 MB (a bare start is 51.9 MB).
+  Class: latency-critical. Runs on the visitor's own device while the page opens; a person is waiting for the first frame.
+  Output 75b835c1993f1125, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 1.
+
+junction-warnings  Rain warnings at 28 junctions
+  The nowcast ensemble for every junction against the simulated storm: when each junction is warned (makeFixture).
+  30 timed trials after 2 warm-ups: p50 108.5  p95 124.8 ms.  Set-up 170.6 ms.  Peak memory 181.3 MB (a bare start is 52 MB).
+  Class: offline. The page opens on a fixture made when the page is built (tools/build-touch.mjs); nothing waits for it.
+  Output ba13b7c38b347124, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 1.
+
+nowcast-one-spot  Rain forecast at one spot
+  One 48-member nowcast ensemble at one place: the warning minute from the readings, then the forecast range at that minute (warning, members, pointSummary).
+  30 timed trials after 2 warm-ups: p50 25.8  p95 50.4 ms.  Set-up 16.5 ms.  Peak memory 79.1 MB (a bare start is 52.2 MB).
+  Class: latency-critical. A tap on a spot asks for it; it is short enough to run on the device.
+  Output 46a3928073e0f2bd, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 1.
+
+storm-sweep-24  24 practice storms
+  Each of the 24 practice storms, from the sensors' readings to the warning and the lead time at one hotel (tools/sweep.mjs, runScenario).
+  19 timed trials after 2 warm-ups: min 610.3  median 664.6  max 1,067.1 ms.  Set-up 10.8 ms.  Peak memory 132.7 MB (a bare start is 52.3 MB).
+  Class: embarrassingly parallel. Every storm is its own run with its own seed; a nightly batch needs no result from another storm.
+  Output dfd4269c57b8cf4c, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 1.
+
+unseen-storms-48  48 unseen storms scored
+  The 48 held-out storms (seeds 101 to 148) at one hotel: warning, lead, forecast error and spread against what fell (evaluateSet, as the Laboratory and tools/spots.mjs).
+  8 timed trials after 2 warm-ups: min 1,529.4  median 1,964  max 2,709.8 ms.  Set-up 12.7 ms.  Peak memory 131.6 MB (a bare start is 51.9 MB).
+  Class: embarrassingly parallel. Independent storms and independent spots; the batch below runs 48 storms at 12 spots on 1 to 8 workers.
+  Output 24bd13d722c98077, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 101.
+
+river-rise-ladder  What if the river rises
+  The flooded ground at each 0.5 m rise from 0 to 14 m, and the kilometres of mapped street under water at each (skyreach flood and streetsUnder, 29 steps).
+  30 timed trials after 2 warm-ups: p50 114.5  p95 161.9 ms.  Set-up 169.9 ms.  Peak memory 96 MB (a bare start is 52.7 MB).
+  Class: latency-critical. The slider on the page re-runs one step per drag; the full ladder is shown here as 29 steps, a tap is one of them.
+  Output 70d688053a7abac3, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 0.
+
+shade-day-spot  A day of shade at a spot
+  Is the open ground nearest the central market in shade, every 5 minutes from sunrise to sunset on 27 Nov 2026, with the building that casts it (shadeDay on 160,000 buildings).
+  30 timed trials after 2 warm-ups: p50 1  p95 2.6 ms.  Set-up 129.8 ms.  Peak memory 274.9 MB (a bare start is 52.4 MB).
+  Class: latency-critical. A tap on the ground asks for it.
+  Output 3b7547cdde2e3a6f, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 0.
+
+shade-day-street  A day of shade along a street
+  The shaded share of the longest mapped main road inside the junction box, every 15 minutes from sunrise to sunset (shadeAlongDay).
+  30 timed trials after 2 warm-ups: p50 49.8  p95 80.7 ms.  Set-up 106.9 ms.  Peak memory 312.4 MB (a bare start is 52.7 MB).
+  Class: latency-critical. Asked for on a street the visitor is looking at.
+  Output 30b14e48e6a66f60, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 0.
+
+street-reach-spot  Ten minutes by tuk-tuk from a spot
+  Shortest times over the 31,868-node street graph from the market, with streets closed at a 5 m river rise, and the buildings reached in 10 minutes (reach, doorTimes).
+  30 timed trials after 2 warm-ups: p50 1.4  p95 3.3 ms.  Set-up 935.5 ms.  Peak memory 200.8 MB (a bare start is 52.3 MB).
+  Class: latency-critical. A tap on the ground asks for it.
+  Output 474c733bdbb3b02b, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 0.
+
+reach-ladder-spot  Reach at every river rise from a spot
+  The same ten-minute reach from the market at each of 29 river rises, 0 to 14 m (reach sweep).
+  30 timed trials after 2 warm-ups: p50 46.6  p95 60.5 ms.  Set-up 848 ms.  Peak memory 196.9 MB (a bare start is 52.7 MB).
+  Class: embarrassingly parallel. One spot is independent of the next; the batch below runs it for hundreds of spots on 1 to 8 workers.
+  Output bb966184f7c2a892, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 0.
+
+river-forecast-scoring  River forecasts scored
+  The official forecast and two plain baselines against the readings that came later, for all 7 gauges over 60 days of bulletins (river pairs and score).
+  30 timed trials after 2 warm-ups: p50 2.6  p95 3.9 ms.  Set-up 2.5 ms.  Peak memory 72.9 MB (a bare start is 52.3 MB).
+  Class: persistent data. It needs the stored bulletins of earlier days, and grows with each day's bulletin; it runs when a bulletin arrives.
+  Output 6f5963093262ab9e, same in every trial: yes (numbers rounded to 9 digits), bit for bit: yes.  Seed 0.
+
+MEASURED: THE SAME BATCH ON 1, 2, 4 AND 8 WORKERS
+Speed-up is the 1-worker median over the N-worker median, same machine, same batch. 4 workers is the 4 performance cores; 8 adds the 4 efficiency cores.
+
+storms  48 unseen storms at 12 spots  (48 units, seed 101)
+  Each unit is one held-out storm scored at the 12 hotel spots of tools/spots.mjs (576 storm-and-spot runs in all; the readings of a storm are made once and shared by its 12 spots).
+  workers  median ms  min..max ms        speed-up  efficiency  start-up ms  same output
+        1      14041  13546..15247              1        100%           44  yes
+        2       7465  7223..8023             1.88         94%           48  yes
+        4       4727  4630..4800             2.97         74%           62  yes
+        8       4333  3970..4731             3.24         41%          135  yes
+
+ladder  River-rise ladder at 192 spots  (192 units, seed 20261130)
+  Each unit is the ten-minute reach from one spot at each of 29 river rises (reach sweep). The spots are drawn at random from the 12.4 km by 11.2 km junction box with the seed shown.
+  workers  median ms  min..max ms        speed-up  efficiency  start-up ms  same output
+        1       7650  7370..8261                1        100%          778  yes
+        2       4361  4205..4702             1.75         88%          815  yes
+        4       3734  2887..5379             2.05         51%         1247  yes
+        8       4281  3458..4481             1.79         22%         2515  yes
+
+shade  A day of shade at 8,192 spots  (8192 units, seed 20261130)
+  Each unit is one day of shade, every 5 minutes, at one spot drawn from the junction box with the seed shown (shadeDay).
+  workers  median ms  min..max ms        speed-up  efficiency  start-up ms  same output
+        1       4998  4907..5405                1        100%          103  yes
+        2       2834  2632..3715             1.76         88%          157  yes
+        4       1694  1609..2163             2.95         74%          266  yes
+        8       2047  1668..4185             2.44         31%          808  yes
+
+CALCULATED: A DECLARED NIGHTLY BATCH
+Measured unit time x assumed count. Counts are assumptions, not demand. Wall time divides CPU time by the speed-up measured on this machine for the same kind of batch; the river rows are single runs and are not divided. Worker start-up is paid once per night and is under 5 seconds in the arms above.
+
+  batch                                              count   unit ms    one core    4 workers    8 workers
+  Every stored storm scored at every junction          2,016      24.3        49 s       16.5 s       15.1 s
+  River-rise reach ladder for every 100 m cell        13,888     35.79     8.3 min        4 min      4.6 min
+  A day of shade for every 100 m cell                 13,888       0.6       8.3 s        2.8 s        3.4 s
+  River forecasts scored for all gauges, once a night       1      2.58         0 s          0 s          0 s
+  The river-rise ladder for the whole city, once a night       1    114.55       0.1 s        0.1 s        0.1 s
+  Total                                                                    9.2 min      4.4 min      4.9 min
+
+  Columns: CPU time on one core of this machine, then wall time on 4 and on 8 workers using the speed-up measured above.
+
+  storms-at-junctions: 72 stored storms (24 practice + 48 held-out) x 28 junctions = 2,016 storm-and-spot runs. Unit: storms batch, 1-worker arm, per storm-and-spot run, start-up taken out.
+  ladder-every-cell: 13,888 cells of 100 m in the 12.4 km by 11.2 km junction box, 29 rises each. Unit: ladder batch, 1-worker arm, per spot, start-up taken out.
+  shade-every-cell: 13,888 cells of 100 m in the same box, one day (27 Nov 2026). Unit: shade batch, 1-worker arm, per spot, start-up taken out.
+  river-scoring: 1 run of 7 gauges over the 60 stored days. Unit: job river-forecast-scoring, median.
+  rise-ladder-global: 1 run of 29 steps. Unit: job river-rise-ladder, median.
+
+WHAT THIS DOES NOT SHOW
+  One laptop only. Nothing here says how any other machine, mini-PC, server or data centre would run these jobs.
+  The machine was shared with other work, so times are likely slower than on an idle machine, and the spread is wide.
+  The jobs run on a simulated storm, simulated sensors and simulated traffic. Nothing here is field-validated, and the counts in the Calculated block are declared by the author, not observed demand.
+  No network, no disk beyond reading the data once, no browser, no phone. The page runs the latency-critical jobs on a phone, which is slower than this laptop.
+  No GPU job was run; none of these kernels uses one.
+  Storage and history growth, retries, alert delivery and uptime are not measured.
