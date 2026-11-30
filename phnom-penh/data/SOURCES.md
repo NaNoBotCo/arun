@@ -39,7 +39,8 @@ DHRW's bulletin of 30 Nov 2026 puts Chaktomuk 1.93 m under its average, which ma
 
 The DHRW pages read give no coordinates for the gauges. The Chaktomuk marker on the map sits on the water where the rivers meet (`GAUGE_LL` in `src/touch/river.js`) and the page says it is a marker, not a surveyed position. The other six gauges are outside the mapped area and appear only in the card's list.
 
-## Cut smaller than the drawn ground
+## Streets
 
-- Small streets (`geo.streets`, 4,627 of them) cover lon 104.875–104.95, lat 11.515–11.605, the centre only. Main and secondary roads cover the whole map. Outside the centre, street reach and the press-and-hold light run on main and secondary roads alone.
-- Parks and wats are likewise from the centre only.
+- Main and secondary roads (`geo.major`, `geo.minor`): motorway to tertiary, the whole map, from the Phnom Penh map files (NaNoBotCo/phnom-penh `base.js`, OpenStreetMap, fetched 25 Sep 2026).
+- Small streets (`geo.streets`): residential, pedestrian, living-street and unclassified ways. Inside the centre's box (lon 104.875–104.95, lat 11.515–11.605) from the same map files (`core.js`, fetched 29 Sep 2026): 4,627 runs, 759 km. Outside it, across the rest of the drawn ground, from OpenStreetMap through Overpass on 30 Nov 2026 (`tools/fetch-streets.mjs`): 4,491 runs, 809 km, cut at the box's edge on the same 1e-4° grid so the two sets meet. 22 parks and 24 places of worship outside the box came with them.
+- OpenStreetMap has fewer small lanes mapped in the outer districts: 11,932 of 189,258 buildings are still more than 150 m from any mapped street (56,301 before).

@@ -181,4 +181,6 @@ So that a phone copes with 2.3 times the buildings (`render/world.js`, each behi
 
 The shade kernel's walk over its grid sampled the ray every half cell and could skip a cell the ray clipped, naming a farther building as the one casting the shadow. It now steps cell by cell. Sun or shade was right before; `by` is right now, and a day's shade takes 2 ms in place of 9.
 
-Still cut to the centre: the small streets (see `data/SOURCES.md`).
+## Small streets on the whole drawn ground, 30 Nov
+
+`tools/fetch-streets.mjs` fetches residential, pedestrian, living-street and unclassified ways, parks and places of worship for the terrain grid through Overpass; `tools/make-geo.mjs` joins what lies outside the centre's box to the centre's layer, cut at the box edge on the same grid. Small streets go from 759 km to 1,568 km; the street graph from 19,650 to 31,868 nodes. Royal Palace to Central Market is 1,831 m as before. Buildings within ten minutes by tuk-tuk: from a spot on the east bank, 7,081 where there was no street to start from; from the south-west, 43,436 (34,651 before); from the centre, 41,780, unchanged. `streetsUnder` now counts every class everywhere (main roads inside the centre's box were left out before).
