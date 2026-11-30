@@ -38,11 +38,15 @@ if (realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1
     await page.goto(base + '?lang=' + lang);
     await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 40000 });
     const shot = async (name, wait = 900) => { await page.waitForTimeout(wait); await page.screenshot({ path: `${out}/${s.id}-${name}.png` }); };
-    await shot('1-open', 1200);
-    await page.evaluate(() => { __touch.next(); __touch.next(); }); await shot('2-tour-camera', 3200);
-    await page.evaluate(m => { __touch.close(); __touch.setTime(m); }, T(0, 16, 25)); await shot('3-storm', 1500);
+    await shot('0-dawn', 2600);
+    await page.waitForFunction(() => !__S.opening, null, { timeout: 15000 });
+    await shot('1-open', 1800);
+    await page.evaluate(() => { __touch.go(2); }); await shot('2-tour-camera', 3200);
+    await page.evaluate(m => { __touch.close(); __touch.setTime(m); }, T(0, 15, 50)); await shot('3-dials', 1500);
+    await page.evaluate(m => { __touch.setTime(m); }, T(0, 16, 25)); await shot('3-storm', 1500);
     await page.evaluate(() => __touch.open({ kind: 'air' })); await shot('4-air-card', 1200);
     await page.evaluate(m => { __touch.close(); __touch.setTime(m); }, T(0, 20, 30)); await shot('5-night', 1500);
+    await page.evaluate(() => { const p = __touch.pose(); __touch.setTime(-440); __touch.hold(p.x + 600, p.y + 200, 600); }); await shot('6-hold', 3600);
     console.log(s.id, 'errors', JSON.stringify(errs));
     await ctx.close();
   }

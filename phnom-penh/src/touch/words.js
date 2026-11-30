@@ -267,3 +267,38 @@ Object.assign(WORDS.th, {
   temp: 'อุณหภูมิ', humid: 'ความชื้น', windW: 'ลม', wxSrc: 'พนมเปญ เวลา {t}, CC BY 4.0',
   thenBy: 'ก่อน: {d} · {by}', thenNowA: 'ลากระหว่างก่อนและตอนนี้', modelInstead: 'แสดงแบบจำลองตุ๊กตุ๊กแทน:', pkS: 'โรงเรียน', pkH: 'โรงพยาบาล', pkM: 'ตลาด',
 });
+
+// 30 Nov: a tour that can be skipped, a panel at the side on wide screens, dials on warned corners, press and hold.
+Object.assign(WORDS.en, {
+  done: 'Done', tour: 'Tour', skipTour: 'Skip the tour', home: 'Whole city', panelW: 'Panel width',
+  st3: 'A storm is coming. Each dial counts down to the rain.',
+  stTurnM: 'Right-drag to turn the city. The wheel zooms where you point.',
+  stHold: 'Press and hold a street. Light runs as far as a tuk-tuk gets.',
+  stHoldM: 'Click and hold a street. Light runs as far as a tuk-tuk gets.',
+  holdTag: '{t} · {n} buildings', holdCard: '{t} by tuk-tuk from here: {n} buildings', holdMore: 'Hold longer to go farther, up to 15 minutes.',
+  minN: '{n} min',
+  dialNote: 'Dials on the map: each one drains from the moment a corner was warned to the moment heavy rain, then water, reaches it in this simulation.',
+  bootFail: 'This browser could not draw the 3D map.',
+});
+Object.assign(WORDS.km, {
+  done: 'រួចរាល់', tour: 'ការ​ណែនាំ', skipTour: 'រំលង​ការ​ណែនាំ', home: 'ទីក្រុង​ទាំងមូល', panelW: 'ទទឹង​ផ្ទាំង',
+  st3: 'ព្យុះ​កំពុង​មក។ នាឡិកា​នីមួយៗ​រាប់​ថយក្រោយ​រហូត​ដល់​ភ្លៀង។',
+  stTurnM: 'អូស​កណ្ដុរ​ស្ដាំ​ដើម្បី​បង្វិល​ទីក្រុង។ កង់​កណ្ដុរ​ពង្រីក​ត្រង់​កន្លែង​ដែល​អ្នក​ចង្អុល។',
+  stHold: 'ចុច​ឲ្យ​ជាប់​លើ​ផ្លូវ​មួយ។ ពន្លឺ​រត់​ទៅ​ដល់​កន្លែង​ដែល​តុកតុក​ទៅ​ដល់។',
+  stHoldM: 'ចុច​ឲ្យ​ជាប់​លើ​ផ្លូវ​មួយ។ ពន្លឺ​រត់​ទៅ​ដល់​កន្លែង​ដែល​តុកតុក​ទៅ​ដល់។',
+  holdTag: '{t} · អគារ {n}', holdCard: '{t} ជិះ​តុកតុក​ពី​ទីនេះ៖ អគារ {n}', holdMore: 'ចុច​ឲ្យ​យូរ​ជាង​នេះ​ដើម្បី​ទៅ​ឆ្ងាយ​ជាង រហូត​ដល់ ១៥ នាទី។',
+  minN: '{n} នាទី',
+  dialNote: 'នាឡិកា​លើ​ផែនទី៖ នីមួយៗ​ថយ​ចុះ​ពី​ពេល​ដែល​ផ្លូវ​ប្រសព្វ​ត្រូវ​បាន​ព្រមាន រហូត​ដល់​ពេល​ភ្លៀង​ខ្លាំង បន្ទាប់​មក​ទឹក មក​ដល់​ក្នុង​ការ​ក្លែង​ធ្វើ​នេះ។',
+  bootFail: 'កម្មវិធី​រុករក​នេះ​មិន​អាច​គូរ​ផែនទី 3D បាន​ទេ។',
+});
+Object.assign(WORDS.th, {
+  done: 'เสร็จ', tour: 'ทัวร์', skipTour: 'ข้ามทัวร์', home: 'ทั้งเมือง', panelW: 'ความกว้างแผง',
+  st3: 'พายุกำลังมา หน้าปัดแต่ละอันนับถอยหลังจนฝนมาถึง',
+  stTurnM: 'ลากเมาส์ขวาเพื่อหมุนเมือง ล้อเมาส์ซูมตรงจุดที่ชี้',
+  stHold: 'กดค้างบนถนน แสงจะวิ่งไปไกลเท่าที่ตุ๊กตุ๊กไปถึง',
+  stHoldM: 'คลิกค้างบนถนน แสงจะวิ่งไปไกลเท่าที่ตุ๊กตุ๊กไปถึง',
+  holdTag: '{t} · {n} อาคาร', holdCard: '{t} โดยตุ๊กตุ๊กจากตรงนี้: {n} อาคาร', holdMore: 'กดค้างนานขึ้นเพื่อไปไกลขึ้น สูงสุด 15 นาที',
+  minN: '{n} นาที',
+  dialNote: 'หน้าปัดบนแผนที่: แต่ละอันลดลงตั้งแต่ตอนที่ทางแยกได้รับคำเตือน จนถึงตอนที่ฝนหนัก แล้วน้ำ มาถึงในการจำลองนี้',
+  bootFail: 'เบราว์เซอร์นี้วาดแผนที่ 3 มิติไม่ได้',
+});

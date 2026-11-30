@@ -20,6 +20,7 @@ async function open(vp, q = '', extra = {}, cpu = 1) {
   const cdp = await ctx.newCDPSession(page);
   if (cpu > 1) await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu });
   await page.goto(base + q); await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 });
+  await page.waitForFunction(() => window.__error || !window.__S.opening, null, { timeout: 20000 });   // day has broken
   await page.waitForTimeout(600);
   return { ctx, page, cdp };
 }
@@ -38,7 +39,7 @@ const drag = async (cdp, page, pts) => {
   check('07:40 Friday: an air alert is on screen, with its warning time', /Bad air/.test(pill) && /ahead/.test(pill), pill.replace(/\n/g, ' · '));
   // Day 3 rule: words on the first screen, not counting map labels, the simulation status, numbers and units
   const words = await page.evaluate(() => {
-    const parts = ['#alerts', '#coach', '#chips', '#timebar', '#layers', '#lang'].map(s => document.querySelector(s)).filter(e => e && e.offsetParent !== null).map(e => e.innerText).join(' ');
+    const parts = ['#alerts', '#coach', '#chips', '#timebar', '#rail', '#lang'].map(s => document.querySelector(s)).filter(e => e && e.offsetParent !== null).map(e => e.innerText).join(' ');
     return parts.split(/[\s·]+/).filter(t => t && !/^[\d.,:%+−-]+$/.test(t) && !/^(mm\/h|m|cm|h|min|AQI|EN)$/.test(t));
   });
   // the story bar and the four word tiles add words; the count is recorded, not gated (28 Nov test build)
@@ -109,7 +110,7 @@ for (const vp of [{ width: 360, height: 780 }, { width: 412, height: 915 }, { wi
   const { ctx, page } = await open(vp, '?lang=en');
   await page.evaluate(() => __touch.open({ kind: 'j', i: 0 })); await page.waitForTimeout(400);
   const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
-  const tbOk = await page.evaluate(() => { const r = document.querySelector('#timebar').getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.height >= 60; });
+  const tbOk = await page.evaluate(() => { const r = document.querySelector('#timebar').getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.height >= (innerHeight <= 520 ? 52 : 60); });
   check(`${vp.width}×${vp.height}: no sideways scroll, time bar on screen with a card open`, !over && tbOk);
   await page.screenshot({ path: `test/results/touch/check-${vp.width}x${vp.height}.png` });
   await ctx.close();

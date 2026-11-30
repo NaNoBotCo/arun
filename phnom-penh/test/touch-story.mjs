@@ -17,6 +17,7 @@ const page = await ctx.newPage(); const errs = [];
 page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
 await page.goto(base + '?lang=' + lang);
 await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 30000 });
+await page.waitForFunction(() => window.__error || !window.__S.opening, null, { timeout: 20000 });
 console.log('ready', JSON.stringify(await page.evaluate(() => window.__ready?.ms ?? window.__error)));
 await page.waitForTimeout(1200); await page.screenshot({ path: `${out}/00.png` });
 const n = await page.evaluate(() => __touch.story());

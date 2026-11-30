@@ -48,13 +48,23 @@ const data = {
   // real: drive times asked of Mapbox when a person taps (public pk. token; ARUN_NO_MAPBOX=1 leaves it out)
   mapbox: MBT ? { token: MBT, logo: readFileSync(R('data/mapbox-logo.svg'), 'utf8') } : null,
 };
+// the data in pieces, each followed by one line that raises the loader's sun: on a slow connection the
+// page shows how much of itself has arrived
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
+const PIECES = 16; let tags = '', at = 0;
+for (let i = 1; i <= PIECES; i++) {
+  let to = i === PIECES ? json.length : Math.round(json.length * i / PIECES);
+  while (to < json.length && (json.charCodeAt(to) & 0xfc00) === 0xdc00) to++;   // not inside a surrogate pair
+  tags += `<script type="application/json" class="arun-data">${json.slice(at, to)}</script><script>__boot.set(${(0.05 + 0.5 * i / PIECES).toFixed(3)})</script>\n`; at = to;
+}
+const boot = readFileSync(R('src/touch/boot.js'), 'utf8');
 const html = readFileSync(R('src/touch/index.html'), 'utf8')
-  .replace('/*FONTS*/', fonts).replace('/*CSS*/', css)
-  .replace('/*DATA*/', JSON.stringify(data).replace(/</g, '\\u003c'))
+  .replace('/*FONTS*/', () => fonts).replace('/*CSS*/', () => css).replace('/*BOOT*/', () => boot)
+  .replace('/*DATA*/', () => tags)
   .replace('/*JS*/', () => js.replace(/<\/script/g, '<\\/script'));
 // no local paths or private links in the file
 const STR = existsSync(R('private/strings.json')) ? JSON.parse(readFileSync(R('private/strings.json'))).forbidden : ['/Users/', 'claude.ai'];
-const scan = [js, css, readFileSync(R('src/touch/index.html'), 'utf8'), JSON.stringify(landmarks)].join('\n');
+const scan = [js, css, boot, readFileSync(R('src/touch/index.html'), 'utf8'), JSON.stringify(landmarks)].join('\n');
 const hits = STR.filter(s => scan.includes(s));
 if (hits.length) { console.error('touch build carries private strings:', hits.join(', ')); process.exit(2); }
 mkdirSync(R(out.split('/').slice(0, -1).join('/') + '/'), { recursive: true });

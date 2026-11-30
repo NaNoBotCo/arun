@@ -486,7 +486,11 @@ export function createWorld(canvas, data, opts = {}) {
 
   // ---------- camera control ----------
   const ctrl = { target: new THREE.Vector3(-1500, 0, 200), dist: 10500, az: 0.5, el: 0.52, anim: null };
-  const clampCtrl = () => { ctrl.dist = Math.max(opts.minDist || 600, Math.min(60000, ctrl.dist)); ctrl.el = Math.max(0.08, Math.min(1.45, ctrl.el)); };
+  const MIN = opts.minDist || 600, BX = 0.5 * (outerExt.x0 + outerExt.x1), BY = 0.5 * (outerExt.y0 + outerExt.y1), BW = 0.42 * (outerExt.x1 - outerExt.x0), BH = 0.42 * (outerExt.y1 - outerExt.y0);
+  const clampCtrl = () => {
+    ctrl.dist = Math.max(MIN, Math.min(60000, ctrl.dist)); ctrl.el = Math.max(0.08, Math.min(1.45, ctrl.el));
+    ctrl.target.x = Math.max(BX - BW, Math.min(BX + BW, ctrl.target.x)); ctrl.target.z = Math.max(-BY - BH, Math.min(-BY + BH, ctrl.target.z));
+  };
   function applyCam() {
     clampCtrl();
     const ce = Math.cos(ctrl.el);
@@ -495,8 +499,11 @@ export function createWorld(canvas, data, opts = {}) {
     scene.fog.near = ctrl.dist * 1.3; scene.fog.far = ctrl.dist * 7 + 20000;
   }
   function flyTo(pose, ms = 1600) {
+    glide = null; zoomV = 0;
     if (opts.reducedMotion || ms <= 0) { Object.assign(ctrl, { target: new THREE.Vector3(pose.x, 0, -pose.y), dist: pose.dist, az: pose.az, el: pose.el }); ctrl.anim = null; applyCam(); return; }
-    ctrl.anim = { t0: performance.now(), ms, from: { tx: ctrl.target.x, tz: ctrl.target.z, dist: ctrl.dist, az: ctrl.az, el: ctrl.el }, to: { tx: pose.x, tz: -pose.y, dist: pose.dist, az: pose.az, el: pose.el } };
+    // turn the short way round
+    let az = pose.az; while (az - ctrl.az > Math.PI) az -= 2 * Math.PI; while (az - ctrl.az < -Math.PI) az += 2 * Math.PI;
+    ctrl.anim = { t0: performance.now(), ms, from: { tx: ctrl.target.x, tz: ctrl.target.z, dist: ctrl.dist, az: ctrl.az, el: ctrl.el }, to: { tx: pose.x, tz: -pose.y, dist: pose.dist, az, el: pose.el } };
   }
   function stepAnim(now) {
     const A = ctrl.anim; if (!A) return;
@@ -506,47 +513,105 @@ export function createWorld(canvas, data, opts = {}) {
     ctrl.dist = Math.exp(L(Math.log(A.from.dist), Math.log(A.to.dist))); ctrl.az = L(A.from.az, A.to.az); ctrl.el = L(A.from.el, A.to.el);
     if (u >= 1) ctrl.anim = null;
   }
-  // gestures: one finger pans, two fingers pinch-zoom and twist; mouse drag pans, right-drag turns, wheel zooms
-  const ptrs = new Map(); let gest = null, moved = 0, downAt = 0;
+  // gestures. One finger pans and the ground stays under it; let go while moving and the map glides on.
+  // Two fingers: pinch zooms and twist turns about the point between them (the map follows the fingers),
+  // or both fingers up/down tilt. Hold still: opts.onHold. Mouse: drag pans, right-drag (or shift-drag)
+  // turns and tilts, the wheel zooms toward the cursor. A tap is one finger, down and up, nothing else.
+  const ptrs = new Map(); let gest = null, moved = 0, downAt = 0, multi = false, holdT = 0, vel = [], glide = null, zoomV = 0, zoomAt = null, push = 0, pushed = false, lastWheel = 0;
+  const ray = new THREE.Raycaster(), nd2 = new THREE.Vector2();
   const groundAt = (cx, cy) => {
-    const r = canvas.getBoundingClientRect(), nd = new THREE.Vector2(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
-    const ray = new THREE.Raycaster(); ray.setFromCamera(nd, camera);
-    const t = -ray.ray.origin.y / ray.ray.direction.y; if (!(t > 0)) return null;
+    const r = canvas.getBoundingClientRect(); nd2.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(nd2, camera);
+    const t = -ray.ray.origin.y / ray.ray.direction.y; if (!(t > 0) || t > ctrl.dist * 12) return null;
     return ray.ray.origin.clone().addScaledVector(ray.ray.direction, t);
   };
+  const sync = () => { applyCam(); camera.updateMatrixWorld(); };
+  // move the map so ground point g0 sits under screen point (cx, cy)
+  const pin = (g0, cx, cy) => { if (!g0) return; sync(); const g = groundAt(cx, cy); if (g) { ctrl.target.x += g0.x - g.x; ctrl.target.z += g0.z - g.z; } };
+  const atLimit = f => {
+    if (f < 1 && ctrl.dist <= MIN * 1.01) { push -= Math.log(f); if (push > 0.45 && !pushed) { pushed = true; return true; } }
+    else if (f > 1) { push = 0; pushed = false; }
+    return false;
+  };
+  function zoomAbout(cx, cy, f) {
+    sync(); const g0 = groundAt(cx, cy), lim = atLimit(f);
+    ctrl.dist *= f; pin(g0, cx, cy);
+    if (lim && opts.onZoomLimit) opts.onZoomLimit(cx, cy);
+  }
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
-    ctrl.anim = null; moved = 0; downAt = performance.now();
-    gest = ptrs.size === 1 ? { kind: e.button === 2 ? 'turn' : 'pan', g0: groundAt(e.clientX, e.clientY), x: e.clientX, y: e.clientY } : { kind: 'pinch' };
-    if (gest.kind === 'pinch') { const [a, b] = [...ptrs.values()]; gest.d = Math.hypot(a.x - b.x, a.y - b.y); gest.ang = Math.atan2(b.y - a.y, b.x - a.x); gest.my = (a.y + b.y) / 2; gest.a0 = { ...a }; gest.b0 = { ...b }; gest.d0 = gest.d; gest.mode = opts.twoFingerModes ? null : 'all'; }
+    ctrl.anim = null; glide = null; zoomV = 0; clearTimeout(holdT);
+    if (ptrs.size === 1) {
+      moved = 0; downAt = performance.now(); multi = false; push = 0; pushed = false; vel = [];
+      const turn = e.button === 2 || (e.pointerType === 'mouse' && e.shiftKey);
+      sync(); gest = { kind: turn ? 'turn' : 'pan', g0: groundAt(e.clientX, e.clientY), x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
+      if (!turn && opts.onHold) holdT = setTimeout(() => { if (gest && gest.kind === 'pan' && ptrs.size === 1 && moved < 8 && opts.onHold(gest.x0, gest.y0) !== false) { gest = { kind: 'hold' }; multi = true; } }, 420);
+    } else {
+      multi = true; if (gest && gest.kind === 'hold' && opts.onHoldEnd) opts.onHoldEnd(true);
+      const [a, b] = [...ptrs.values()]; sync();
+      gest = { kind: 'pinch', d: Math.hypot(a.x - b.x, a.y - b.y), ang: Math.atan2(b.y - a.y, b.x - a.x), my: (a.y + b.y) / 2, a0: { ...a }, b0: { ...b }, mode: opts.twoFingerModes ? null : 'all' };
+      gest.d0 = gest.d; gest.g0 = groundAt((a.x + b.x) / 2, (a.y + b.y) / 2);
+    }
   });
   canvas.addEventListener('pointermove', e => {
     if (!ptrs.has(e.pointerId)) return;
     const p = ptrs.get(e.pointerId); moved += Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y); p.x = e.clientX; p.y = e.clientY;
     if (!gest) return;
-    if (gest.kind === 'pan' && gest.g0) { applyCam(); const g = groundAt(e.clientX, e.clientY); if (g) { ctrl.target.x += gest.g0.x - g.x; ctrl.target.z += gest.g0.z - g.z; } }
+    if (gest.kind === 'hold') { if (opts.onHoldMove) opts.onHoldMove(e.clientX, e.clientY); return; }
+    if (gest.kind === 'pan') {
+      if (moved >= 8) clearTimeout(holdT);
+      if (gest.g0) pin(gest.g0, e.clientX, e.clientY);
+      vel.push({ t: performance.now(), x: ctrl.target.x, z: ctrl.target.z }); if (vel.length > 8) vel.shift();
+    }
     else if (gest.kind === 'turn') { ctrl.az -= (e.clientX - gest.x) * 0.006; ctrl.el += (e.clientY - gest.y) * 0.004; gest.x = e.clientX; gest.y = e.clientY; }
     else if (gest.kind === 'pinch' && ptrs.size >= 2) {
-      const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x), my = (a.y + b.y) / 2;
+      const [a, b] = [...ptrs.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y), ang = Math.atan2(b.y - a.y, b.x - a.x), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
       if (!gest.mode) {
         const ay = a.y - gest.a0.y, by = b.y - gest.b0.y, ax = a.x - gest.a0.x, bx = b.x - gest.b0.x, dd = Math.abs(d - gest.d0);
         const vy = Math.abs(ay) + Math.abs(by), hx = Math.abs(ax) + Math.abs(bx);
         if (vy + hx > 14) gest.mode = Math.sign(ay) === Math.sign(by) && vy > 2 * hx && dd < 0.3 * vy + 6 ? 'tilt' : 'turn';
       }
       if (gest.mode === 'tilt' || gest.mode === 'all') ctrl.el += (my - gest.my) * (gest.mode === 'tilt' ? 0.006 : 0.004);
-      if (gest.mode === 'turn' || gest.mode === 'all') { ctrl.dist *= gest.d / Math.max(10, d); let da = ang - gest.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI; ctrl.az -= da; }
+      if (gest.mode === 'turn' || gest.mode === 'all') {
+        const f = gest.d / Math.max(10, d), lim = atLimit(f);
+        let da = ang - gest.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+        ctrl.dist *= f; ctrl.az += da;                       // clockwise fingers turn the map clockwise
+        if (gest.mode === 'turn') pin(gest.g0, mx, my);
+        if (lim && opts.onZoomLimit) opts.onZoomLimit(mx, my);
+      }
       gest.d = d; gest.ang = ang; gest.my = my;
     }
   });
-  const up = e => {
-    const p = ptrs.get(e.pointerId); ptrs.delete(e.pointerId);
-    if (p && moved < 10 && performance.now() - downAt < 450 && opts.onTap) opts.onTap(e.clientX, e.clientY);
-    gest = null;
-    if (ptrs.size === 1) { const [q] = [...ptrs.values()]; gest = { kind: 'pan', g0: groundAt(q.x, q.y) }; }
+  const end = (e, cancelled) => {
+    const p = ptrs.get(e.pointerId); if (!p) return;
+    ptrs.delete(e.pointerId); clearTimeout(holdT);
+    const g = gest; gest = null;
+    if (g && g.kind === 'hold') { if (opts.onHoldEnd) opts.onHoldEnd(!!cancelled); }
+    else if (!cancelled && !multi && ptrs.size === 0 && g && g.kind === 'pan') {
+      if (moved < 10 && performance.now() - downAt < 450) { if (opts.onTap) opts.onTap(e.clientX, e.clientY); }
+      else if (!opts.reducedMotion && vel.length > 2) {
+        const now = performance.now(), a = vel.find(v => now - v.t < 110) || vel[vel.length - 1], z = vel[vel.length - 1], dt = Math.max(16, z.t - a.t) / 1000;
+        const vx = (z.x - a.x) / dt, vz = (z.z - a.z) / dt;
+        if (now - z.t < 60 && Math.hypot(vx, vz) > ctrl.dist * 0.12) glide = { vx, vz };
+      }
+    }
+    if (ptrs.size === 1) { const [q] = [...ptrs.values()]; sync(); gest = { kind: 'pan', g0: groundAt(q.x, q.y), x: q.x, y: q.y, x0: q.x, y0: q.y }; vel = []; }
   };
-  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('pointerup', e => end(e, false)); canvas.addEventListener('pointercancel', e => end(e, true));
+  canvas.addEventListener('lostpointercapture', e => end(e, true));
   canvas.addEventListener('contextmenu', e => e.preventDefault());
-  canvas.addEventListener('wheel', e => { e.preventDefault(); ctrl.anim = null; ctrl.dist *= Math.exp(e.deltaY * 0.0012); }, { passive: false });
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault(); ctrl.anim = null; glide = null;
+    const now = performance.now(); if (now - lastWheel > 700) { push = 0; pushed = false; } lastWheel = now;
+    const dy = (e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY) * (e.ctrlKey ? 0.011 : 0.0015);   // a trackpad pinch arrives as ctrl + wheel
+    zoomV += Math.max(-0.6, Math.min(0.6, dy)); zoomAt = { x: e.clientX, y: e.clientY };
+    if (opts.reducedMotion) stepMove(1);
+  }, { passive: false });
+  // the wheel's zoom eased over a few frames, and the glide after a flick
+  function stepMove(dt) {
+    if (zoomAt && Math.abs(zoomV) > 1e-4) { const part = opts.reducedMotion ? zoomV : zoomV * Math.min(1, dt * 14); zoomV -= part; zoomAbout(zoomAt.x, zoomAt.y, Math.exp(part)); }
+    if (glide) { ctrl.target.x += glide.vx * dt; ctrl.target.z += glide.vz * dt; const k = Math.exp(-4.5 * dt); glide.vx *= k; glide.vz *= k; if (Math.hypot(glide.vx, glide.vz) < ctrl.dist * 0.02) glide = null; }
+  }
 
   // ---------- picking and projection ----------
   const v3 = new THREE.Vector3();
@@ -568,23 +633,27 @@ export function createWorld(canvas, data, opts = {}) {
 
   // ---------- frame ----------
   let simT = 0, lastFrame = performance.now(), fps = 60, frames = 0, fpsT = performance.now();
-  let occ = { right: 0, bottom: 0 };
+  let occ = { right: 0, bottom: 0, left: 0, top: 0 };
   function resize() {
     const r = canvas.getBoundingClientRect();
     renderer.setSize(r.width, r.height, false);
-    const vw = r.width - occ.right, vh = r.height - occ.bottom;
-    camera.aspect = r.width / Math.max(1, r.height);
+    const vw = r.width - occ.right - occ.left, vh = r.height - occ.bottom - occ.top;
+    const fw = r.width + occ.right + occ.left, fh = r.height + occ.bottom + occ.top;
+    camera.aspect = fw / Math.max(1, fh);
     camera.fov = vw / Math.max(1, vh) < 0.8 ? 58 : vw / Math.max(1, vh) < 1.2 ? 50 : 40;
-    // centre the view in the part of the screen the sheet leaves open
-    if (occ.right || occ.bottom) camera.setViewOffset(r.width + occ.right, r.height + occ.bottom, occ.right, occ.bottom, r.width, r.height);
+    // centre the view in the part of the screen the panels leave open
+    if (fw !== r.width || fh !== r.height) camera.setViewOffset(fw, fh, occ.right, occ.bottom, r.width, r.height);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix(); pMat.uniforms.uPx.value = renderer.getPixelRatio();
   }
-  function setOcclusion(right, bottom) { if (Math.abs(right - occ.right) < 2 && Math.abs(bottom - occ.bottom) < 2) return; occ = { right, bottom }; resize(); }
+  function setOcclusion(right, bottom, left = 0, top = 0) {
+    if (Math.abs(right - occ.right) < 2 && Math.abs(bottom - occ.bottom) < 2 && Math.abs(left - occ.left) < 2 && Math.abs(top - occ.top) < 2) return;
+    occ = { right, bottom, left, top }; resize();
+  }
   function frame(now = performance.now()) {
     const dt = Math.min(0.1, (now - lastFrame) / 1000); lastFrame = now;
     U.uTime.value += opts.reducedMotion ? 0 : dt;
-    stepAnim(now); applyCam(); U.uCamDist.value = ctrl.dist;
+    stepAnim(now); stepMove(dt); applyCam(); U.uCamDist.value = ctrl.dist;
     updateStormMeshes(simT);
     // pulses
     const tmp = new THREE.Vector3(); let n = 0;
@@ -623,7 +692,8 @@ export function createWorld(canvas, data, opts = {}) {
     addGlyph, finishGlyphs, removeGlyph, moveGlyph, glyph: id => glyphs.get(id), glyphs, setLinks, pulse,
     setTruth(v) { truthOn = !!v; lastT = -1; setTime(simT); }, get truth() { return truthOn; },
     setGlyphState(id, st) { const g = glyphs.get(id); if (!g) return; Object.assign(g.userData, st); if ('off' in st) g.material.map = st.off ? iconTex.off : iconTex[g.userData.kind]; g.material.opacity = st.off ? 0.55 : 1; },
-    flyTo, project, pickGlyph, pickGround, resize, frame, setOcclusion,
+    flyTo, project, pickGlyph, pickGround, resize, frame, setOcclusion, zoomAbout,
+    get busy() { return ptrs.size > 0; },
     innerCanvas: innerCv, innerExt,
   };
 }

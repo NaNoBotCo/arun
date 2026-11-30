@@ -20,7 +20,8 @@ import { WORDS } from './words.js';
 
 const $ = s => document.querySelector(s);
 const needle = document.getElementById('needle');
-const DATA = JSON.parse(document.getElementById('arun-data').textContent);
+const DATA = JSON.parse([...document.querySelectorAll('script.arun-data')].map(e => e.textContent).join(''));
+const BOOT = window.__boot || { set() {}, done() {}, fail() {} };
 const Q = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('still');
 const toLocal = (lon, lat) => ({ x: (lon - DATA.geo.origin.lon) * DATA.geo.kx, y: (lat - DATA.geo.origin.lat) * DATA.geo.ky });
@@ -36,7 +37,32 @@ const DC = { x: 0, y: 1800, h: 900 };                 // the shared computing no
 const POSE = { x: -1700, y: 300, dist: 11500, az: -0.3, el: 0.78 };
 const LABELS = ['central-market', 'royal-palace', 'wat-phnom', 'independence', 'russian-market', 'koh-pich', 'chroy-changvar', 'olympic'];
 
-export const S = { m: START, playing: false, sel: null, layers: { air: true, traffic: true, cams: true, signals: true, buses: true }, jview: null, orbit: null, story: 0, rise: 0, divider: 0.5, ready: false };
+export const S = { m: START, playing: false, sel: null, layers: { air: true, traffic: true, cams: true, signals: true, buses: true }, jview: null, orbit: null, story: 0, rise: 0, divider: 0.5, ready: false, tour: false, opening: false, hold: null, touched: false };
+const coarse = matchMedia('(pointer: coarse)').matches;
+// remembered for this visit only: the tour was seen, the panel's width
+const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
+// a short buzz in the hand, where the phone has one
+const buzz = p => { try { if (S.touched && navigator.vibrate) navigator.vibrate(p); } catch (e) { /* no motor */ } };
+
+// ---------- three layouts: phone upright, phone on its side, wide (tablet, laptop, wall) ----------
+let MODE = 'tall', PW = 0;
+function layout() {
+  const W = innerWidth, H = innerHeight, root = document.documentElement;
+  MODE = W > H && H <= 520 ? 'side' : W >= 900 ? 'wide' : 'tall';
+  root.dataset.mode = MODE;
+  if (MODE === 'wide' && root.dataset.panel !== 'off') { const share = Math.max(0.25, Math.min(0.5, +(store.get('arun.pw') || 1 / 3))); PW = Math.round(Math.max(Math.min(300, W * 0.5), W * share)); }
+  else PW = 0;
+  root.style.setProperty('--pw', PW + 'px');
+}
+const cardOpen = () => !!S.sel && !$('#card').hidden;
+// the part of the screen the map can be seen in, in pixels from each edge
+function openArea() {
+  const tb = $('#timebar').offsetHeight;
+  if (MODE === 'wide') return { l: PW, r: 0, t: 0, b: tb };
+  if (MODE === 'side') return { l: 0, r: cardOpen() ? $('#card').offsetWidth : 0, t: 0, b: tb };
+  return { l: 0, r: 0, t: 0, b: tb + (cardOpen() ? $('#card').offsetHeight : 56) };
+}
+layout();
 let pano = null, panoThen = null, signals = null, drive = null, buses = null, spots = null, area = null, popArr = null, placeCells = null; const panoFail = new Set();
 let world, sim, ALERTS = [], FX, grid, airBuf, airLayer, traffic, junc, tbar, prepR, city, reachLayer, scene = null, simMs = 0;
 let lastAirM = 1e9, lastCard = 0;
@@ -64,9 +90,11 @@ function jState(i, m, k) {
   return { state, rain, water, queue, aqi: a, showWater: true, sel: S.sel && S.sel.kind === 'j' && S.sel.i === i };
 }
 
+let EDGES = [];
 function setTime(m, user) {
   const prev = S.m;
   S.m = Math.max(SIM.M0, Math.min(SIM.M1, m));
+  if (S.touched && !S.opening && prev !== S.m) { const lo = Math.min(prev, S.m), hi = Math.max(prev, S.m); for (const e of EDGES) if (e.m > lo && e.m <= hi) { buzz(e.ev ? [16, 50, 16] : 9); break; } }
   world.setTime(S.m);
   const C = cityNow(S.m);
   // haze: the sky and the far city go brown-grey as the air gets worse
@@ -106,8 +134,8 @@ let lastAlertKey = '';
 function renderAlerts() {
   const act = activeAlerts(S.m);
   junc.alerts(act.filter(a => a.phase === 'a').slice(0, 4).map(a => ({ x: a.x, y: a.y, col: HAZ_COL[a.kind] })));
-  const shown = act.slice(0, S.sel ? 1 : 2);
-  const key = shown.map(a => a.kind + a.phase + alertText(a, S.m).join()).join('|') + lang;
+  const shown = act.slice(0, MODE === 'side' ? 1 : MODE === 'wide' ? 3 : S.sel ? 1 : 2);
+  const key = shown.map(a => a.kind + a.phase + alertText(a, S.m).join()).join('|') + lang + MODE;
   if (key === lastAlertKey) return; lastAlertKey = key;
   const box = $('#alerts'); box.innerHTML = '';
   for (const a of shown) {
@@ -139,10 +167,13 @@ const mapBearing = () => -world.ctrl.az * 180 / Math.PI;
 const fmtDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
 function openCard(sel) {
   killViews(); if (drive) drive.clear(); clearReal();
-  if (reachLayer) reachLayer.visible(false);
-  hideTitle();
+  if (reachLayer && !(sel.kind === 'place' && sel.held)) reachLayer.visible(false);
+  hideTitle(); endOpening();
+  if (!(sel.kind === 'place' && sel.held)) clearHold();
+  if (document.documentElement.dataset.panel === 'off') { delete document.documentElement.dataset.panel; layout(); }
   if (!(history.state && history.state.card)) history.pushState({ card: 1 }, '');
   S.sel = sel; document.documentElement.classList.add('carded');
+  document.querySelectorAll('.cchip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === sel.kind)));
   $('#card').hidden = false; $('#card').scrollTop = 0;
   buildCard(); updateCard(cityNow(S.m));
   lastAlertKey = ''; renderAlerts();
@@ -159,7 +190,9 @@ function dropCard() {
   killViews(); if (drive) drive.clear(); clearReal();
   if (reachLayer) reachLayer.visible(false);
   if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); }
+  clearHold();
   S.sel = null; $('#card').hidden = true; document.documentElement.classList.remove('carded'); lastAlertKey = ''; renderAlerts();
+  document.querySelectorAll('.cchip').forEach(b => b.setAttribute('aria-pressed', 'false'));
   junc.set(sim.J.map((_, i) => jState(i, S.m, sim.idx(S.m))));
 }
 function nearName(x, y) {
@@ -235,7 +268,7 @@ function buildCard() {
           <div><span>${w('leadMed', { t: '' }).trim()}</span><b>${dur(ra.lead)}</b></div>
           <div><span>${w('late', { n: ra.missed })}</span><b>${ra.missed}/${ra.n}</b></div>` : ''}
           ${wa ? `<div><span>${w('aWater')}</span><b>${SIM.label(wa.event).hhmm} · ${w('nJ', { n: wa.n })} · ${w('leadMed', { t: dur(wa.lead) })}</b></div>` : ''}</div>
-        <canvas class="chart" id="rchart"></canvas><p class="fine">${w('rainNote')}</p>
+        <canvas class="chart" id="rchart"></canvas><p class="fine">${w('rainNote')}</p><p class="fine">${w('dialNote')}</p>
         <h3 class="sec">${w('liveTitle')} <span class="tagreal">${w('real')}</span></h3><div id="live-rain"><p class="fine">${w('liveWaitAll')}</p></div>`
       : `<h2>${w('waterTitle')}</h2><div class="sub"><span class="tagsim">${w('sim')}</span></div>
         <div class="list"><div><span>${w('riverNow')}</span><b id="river-v"></b></div><div><span>${w('streetWater')}</span><b id="sw-v"></b></div></div>
@@ -288,8 +321,9 @@ function buildCard() {
       <div class="list"><div><span>AQI</span><b id="p-aqi"></b></div><div><span>${w('rain')}</span><b id="p-rain"></b></div>
         <div><span>${w('water')}</span><b>${Number.isFinite(har) ? w('har', { m: har.toFixed(1) }) : '·'}</b></div></div>
       <p class="fine">${occ === 255 ? '' : occ > 0 ? w('satWater', { p: occ }) : w('satNone')}</p>
+      ${s.held ? `<p class="verdict" style="color:var(--paper)">${esc(w('holdCard', { t: dur(s.sec / 60), n: num(s.n) }))}</p><p class="fine">${esc(w('holdMore'))}</p>` : ''}
       <button class="btn" id="reach-b">${w(drive && drive.on ? 'reach10' : 'reach')}</button><div class="fine" id="reach-o"></div>`;
-    $('#reach-b').onclick = () => runReach(s.x, s.y);
+    $('#reach-b').onclick = () => { clearHold(); runReach(s.x, s.y); };
   }
 }
 function updateCard(C) {
@@ -350,8 +384,7 @@ function fitRoute(pts) {
     x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y);
   }
   const H = cam.view && cam.view.enabled ? cam.view.fullHeight : innerHeight, k = H / (2 * Math.tan(cam.fov * Math.PI / 360));
-  const side = innerWidth > innerHeight && innerHeight <= 520;
-  const visW = innerWidth - (side && S.sel ? $('#card').offsetWidth : 0), visH = innerHeight - (side ? 74 : (S.sel ? $('#card').offsetHeight + 74 : 130)) - 60;
+  const A = openArea(), visW = innerWidth - A.l - A.r, visH = innerHeight - A.t - A.b - 60;
   const dist = Math.max(900, k * Math.max((u1 - u0) / (visW * 0.78), (v1 - v0) * Math.sin(el) / (Math.max(160, visH) * 0.78)));
   return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, dist, az, el };
 }
@@ -542,7 +575,7 @@ function makeStory() {
   const worstAir = () => { let b = 0; sim.J.forEach((j, i) => { if (sim.aqiAt(j, START) > sim.aqiAt(sim.J[b], START)) b = i; }); return b; };
   const st = [];
   st.push({ cap: () => w('st0'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); tweenTime(START); world.flyTo(POSE, 1400); } });
-  st.push({ cap: () => w('stTurn'), go: () => { closeCard(); tweenTime(START); world.flyTo(POSE, 1000); if (!reduced) S.orbit = { left: 2 * Math.PI, wait: performance.now() + 1100, rate: 0.9 }; } });
+  st.push({ cap: () => w(coarse ? 'stTurn' : 'stTurnM'), go: () => { closeCard(); tweenTime(START); world.flyTo(POSE, 1000); if (!reduced) S.orbit = { left: 2 * Math.PI, wait: performance.now() + 1100, rate: 0.9 }; } });
   const i1 = worstAir(), hasPano = () => DATA.panos && DATA.panos.panos[sim.J[i1].id] && !panoFail.has(sim.J[i1].id);
   st.push({ cap: () => w(hasPano() ? 'st1p' : 'st1'), go: () => { S.orbit = null; tweenTime(START); world.flyTo(poseNear(sim.J[i1]), 1400); S.jview = hasPano() ? 'photo' : 'shield'; S.sweepPano = !reduced; if (S.sel && S.sel.kind === 'j') { killViews(); S.sel = { kind: 'j', i: i1 }; buildCard(); updateCard(cityNow(S.m)); } else openCard({ kind: 'j', i: i1 }); if (!hasPano() && !reduced) sweep = { t0: performance.now() + 500 }; } });
   st.push({ cap: () => w('st1'), go: () => { S.jview = 'shield'; if (!(S.sel && S.sel.kind === 'j')) openCard({ kind: 'j', i: i1 }); else { const b = document.querySelector('.tabs [data-v="shield"]'); if (b) b.click(); } if (!reduced) sweep = { t0: performance.now() + 300 }; } });
@@ -556,45 +589,183 @@ function makeStory() {
     if (drive && drive.on) st.push({ cap: () => w('stLive'), go: () => { const b = busiestAt(t); if (!(S.sel && S.sel.kind === 'j' && S.sel.i === b)) openCard({ kind: 'j', i: b }); runDrive(b); } });
   }
   st.push({ cap: () => w('st7', { r: RISE }), go: () => { closeCard(); world.flyTo(RISE_POSE, 1400); if (prepR) setRise(RISE); } });
+  const cm = LMK['central-market'] ? toLocal(LMK['central-market'].lng, LMK['central-market'].lat) : { x: POSE.x, y: POSE.y };
+  st.push({ cap: () => w(coarse ? 'stHold' : 'stHoldM'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); tweenTime(START); world.flyTo({ x: cm.x, y: cm.y - 900, dist: 6200, az: POSE.az, el: 0.86 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => holdAt(cm.x, cm.y, 600), reduced ? 0 : 1200); } });
   st.push({ cap: () => w('st8'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } world.flyTo(POSE, 1400); openCard({ kind: 'dc' }); } });
-  st.push({ cap: () => w('st9'), go: () => { closeCard(); world.flyTo(POSE, 1400); tween = null; setPlaying(true); } });
+  st.push({ cap: () => w('st9'), go: () => { closeCard(); world.flyTo(POSE, 1400); tween = null; setPlaying(true); clearTimeout(tourT); tourT = setTimeout(() => { if (S.tour && S.story === STORY.length - 1) tourOff(true); }, 9000); } });
   return st;
 }
 function renderStory(animate) {
   const t = $('#coach-t'), b = $('#coach-next'), last = S.story >= STORY.length - 1;
   t.textContent = STORY.length ? STORY[S.story].cap() : '';
-  b.textContent = w(last ? 'again' : 'next'); b.classList.toggle('again', last);
+  b.textContent = w(last ? 'done' : 'next'); b.classList.toggle('last', last);
   if (animate) { t.classList.remove('in'); void t.offsetWidth; t.classList.add('in'); }
+  renderSteps();
 }
-function storyNext() {
-  hideTitle();
+// on a wide screen the tour is also a list at the side: every step in view, any of them one click away
+function renderSteps() {
+  const ol = $('#steps'); if (!STORY.length) return;
+  if (ol.children.length !== STORY.length) {
+    ol.innerHTML = '';
+    STORY.forEach((st, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.innerHTML = `<i>${i + 1}</i><span></span>`; b.onclick = () => storyGo(i); li.append(b); ol.append(li); });
+  }
+  [...ol.children].forEach((li, i) => { const b = li.firstChild; b.lastChild.textContent = STORY[i].cap(); if (i === S.story && (S.tour || S.stepped)) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+}
+let tourT = 0, demoT = 0;
+function storyGo(i) {
+  hideTitle(); endOpening(); clearTimeout(tourT); clearTimeout(demoT);
   if (!STORY.length) return;
-  S.story = S.story >= STORY.length - 1 ? 0 : S.story + 1;
+  if (S.hold && S.hold.auto) clearHold();
+  S.story = Math.max(0, Math.min(STORY.length - 1, i)); S.stepped = true;
   STORY[S.story].go(); renderStory(true);
   $('#coach-next').classList.remove('glow');
   $('#live').textContent = STORY[S.story].cap();
+}
+function storyNext() {
+  if (S.story >= STORY.length - 1) { tourOff(true); return; }
+  storyGo(S.story + 1);
+}
+// the tour can be left at any step; this visit remembers it was seen
+function tourOff(remember) { S.tour = false; clearTimeout(tourT); $('#coach').hidden = true; if (remember) store.set('arun.tour', 'seen'); renderSteps(); }
+function tourOn() { S.tour = true; $('#coach').hidden = false; storyGo(0); }
+
+// ---------- the opening: day breaks over the city, and the buildings come up with the sun ----------
+const DAWN = -570, HIGH = { x: POSE.x + 1800, y: POSE.y - 2600, dist: 30000, az: POSE.az - 0.85, el: 1.12 };
+let openT = 0, rise = null;
+function startOpening() { S.opening = true; document.documentElement.classList.add('opening'); world.flyTo(HIGH, 0); world.setRise(0.02); setTime(DAWN, 'force'); }
+function playOpening() {
+  const now = performance.now();
+  world.flyTo(POSE, 6400); tween = { from: DAWN, to: START, t0: now, ms: 6000 }; rise = { t0: now + 300, ms: 4200 };
+  setTimeout(() => { if (S.opening) $('#title').classList.remove('gone'); }, 1100);
+  openT = setTimeout(endOpening, 6600);
+}
+function endOpening(hurry) {
+  if (!S.opening) return;
+  S.opening = false; clearTimeout(openT); document.documentElement.classList.remove('opening');
+  if (hurry) { world.flyTo(POSE, 800); tween = { from: S.m, to: START, t0: performance.now(), ms: 800 }; if (rise) rise = { t0: performance.now() - 3400, ms: 4200 }; }
+  clearTimeout(titleT); titleT = setTimeout(hideTitle, hurry ? 900 : 1600);
+  if (S.tour) setTimeout(() => $('#coach-next').classList.add('glow'), 1500);
+}
+
+// ---------- press and hold: light runs through the streets as far as a tuk-tuk gets ----------
+const HOLD_MAX = 900, HOLD_RATE = 200;      // seconds of travel in all; seconds of travel per second of holding
+function holdAt(x, y, auto) {
+  if (!S.ready || !city || !reachLayer) return false;
+  const st = K.startAt(city, x, y); if (!st || st.node < 0) return false;
+  closeCard(); clearHold(); if (drive) drive.clear(); if (area) area.clear();
+  if (!rd) rd = { dist: new Float64Array(city.nN), times: new Float32Array(city.nB) };
+  K.reach(city, st, 'tuk', null, HOLD_MAX + 60, rd.dist); K.doorTimes(city, rd.dist, 0, rd.times);
+  reachLayer.set(rd.dist, city.cost.tuk, null, null); reachLayer.pin(x, y); reachLayer.U.uBudget.value = HOLD_MAX; reachLayer.U.uFront.value = 0; reachLayer.visible(true); reachAnim = null;
+  S.hold = { x, y, live: true, auto: auto || 0, sec: 0, min: 0, n: 0 };
+  $('#holdtag').hidden = false; buzz(12);
+  return true;
+}
+function holdStart(cx, cy) { if (S.opening) return false; const g = world.pickGround(cx, cy); if (!g) return false; hideTitle(); S.orbit = null; return holdAt(g.x, g.y, 0); }
+function holdEnd(cancelled) {
+  const h = S.hold; if (!h || !h.live) return;
+  h.live = false; $('#holdtag').hidden = true;
+  if (cancelled || h.sec < 45) { clearHold(); return; }
+  openCard({ kind: 'place', x: h.x, y: h.y, held: true, sec: h.sec, n: h.n });
+}
+function clearHold() { if (!S.hold) return; S.hold = null; $('#holdtag').hidden = true; if (reachLayer) reachLayer.visible(false); }
+function stepHold(dt) {
+  const h = S.hold; if (!h || !h.live) return;
+  h.sec = Math.min(h.auto || HOLD_MAX, h.sec + dt * HOLD_RATE * (reduced ? 6 : 1)); reachLayer.U.uFront.value = h.sec;
+  const min = Math.floor(h.sec / 60); if (min !== h.min) { h.min = min; buzz(7); }
+  h.n = K.countWithin(rd.times, h.sec);
+  const tag = $('#holdtag'), q = world.project(h.x, h.y, 300), A = openArea();
+  tag.textContent = w('holdTag', { t: dur(Math.max(1, Math.round(h.sec / 60))), n: num(h.n) });
+  const tw = tag.offsetWidth || 150;
+  tag.style.translate = `${Math.round(Math.max(A.l + 8, Math.min(innerWidth - A.r - tw - 72, q.x - tw / 2)))}px ${Math.round(Math.max(64, Math.min(innerHeight - A.b - 44, q.y - 46)))}px`;
+  if (h.auto && h.sec >= h.auto) { h.live = false; setTimeout(() => { if (S.hold === h) $('#holdtag').hidden = true; }, 3200); }
+}
+// keep pushing in on a camera and you land in its street photo (the dive, when it is part of the build)
+let DIVE = null;
+function zoomLimit(cx, cy) {
+  if (!DIVE || !S.ready || S.opening) return;
+  const g = world.pickGround(cx, cy); if (!g) return;
+  let best = -1, bd = 450; sim.J.forEach((j, i) => { const d = Math.hypot(j.x - g.x, j.y - g.y); if (d < bd && DIVE.has(i)) { bd = d; best = i; } });
+  if (best >= 0) { closeCard(); DIVE.enter(best, { from: 'zoom' }); }
+}
+
+// ---------- dials on warned corners: each drains from its warning to the moment the rain, then the water, arrives ----------
+const etaEls = [], ETA_COL = { rain: '#ffb347', water: '#5fb4ff' };
+function makeEtas() {
+  for (let i = 0; i < FX.junctions.length; i++) {
+    const d = document.createElement('div'), n = document.createElement('div'); d.className = 'eta'; n.className = 'etan'; d.style.display = n.style.display = 'none';
+    $('#labels').append(d, n); etaEls.push({ d, n, on: false, txt: '', p: -1, kind: '', x: 0, y: 0 });
+  }
+}
+function etaOf(i, m) {
+  const f = FX.junctions[i]; if (!(f.tWarn >= 0)) return null;
+  if (f.tHeavy > f.tWarn && m >= f.tWarn && m < f.tHeavy) return { kind: 'rain', left: f.tHeavy - m, p: (f.tHeavy - m) / (f.tHeavy - f.tWarn) };
+  if (f.tWater > f.tWarn && m >= f.tWarn && m < f.tWater && (f.tHeavy < 0 || m >= f.tHeavy)) return { kind: 'water', left: f.tWater - m, p: (f.tWater - m) / (f.tWater - f.tWarn) };
+  return null;
+}
+let lastEtaM = 0;
+function placeEtas() {
+  if (!etaEls.length) return;
+  const A = openArea(), top = MODE === 'tall' ? 118 : 52, fwd = S.m > lastEtaM && S.m - lastEtaM < 12; lastEtaM = S.m;
+  const act = []; let hit = false;
+  etaEls.forEach((E, i) => {
+    const e = S.layers.cams && !S.opening ? etaOf(i, S.m) : null, j = sim.J[i];
+    let vis = false;
+    if (e) { const q = world.project(j.x, j.y, 120); vis = q.on && q.y > top && q.y < innerHeight - A.b - 4 && q.x > A.l + 4 && q.x < innerWidth - A.r - 4; if (vis) { E.x = q.x; E.y = q.y; } }
+    if (vis) {
+      if (!E.on || E.d.classList.contains('hit')) { E.d.classList.remove('hit'); E.d.style.display = ''; E.on = true; }
+      if (E.kind !== e.kind) { E.kind = e.kind; E.d.style.setProperty('--c', ETA_COL[e.kind]); E.n.style.setProperty('--c', ETA_COL[e.kind]); }
+      const p = Math.round(e.p * 200) / 200; if (p !== E.p) { E.p = p; E.d.style.setProperty('--p', p); }
+      E.d.style.translate = `${E.x.toFixed(1)}px ${E.y.toFixed(1)}px`;
+      act.push({ E, left: e.left });
+    } else if (E.on) {
+      E.on = false; E.n.style.display = 'none';
+      if (!e && fwd && !reduced) { hit = true; E.d.classList.add('hit'); setTimeout(() => { if (!E.on) { E.d.style.display = 'none'; E.d.classList.remove('hit'); } }, 700); }
+      else E.d.style.display = 'none';
+    }
+  });
+  if (hit) buzz(14);
+  // the minutes left, on as many dials as fit without touching, soonest first
+  act.sort((a, b) => a.left - b.left); const put = [];
+  for (const { E, left } of act) {
+    const bx = E.x + 12, by = E.y - 44, free = put.length < 12 && !put.some(q => Math.abs(q.x - bx) < 60 && Math.abs(q.y - by) < 22);
+    if (free) { put.push({ x: bx, y: by }); const txt = w('minN', { n: Math.max(1, Math.ceil(left)) }); if (txt !== E.txt) { E.txt = txt; E.n.textContent = txt; } E.n.style.display = ''; E.n.style.translate = `${E.x.toFixed(1)}px ${E.y.toFixed(1)}px`; }
+    else E.n.style.display = 'none';
+  }
 }
 let titleT = 0;
 function hideTitle() { clearTimeout(titleT); $('#title').classList.add('gone'); }
 function pulseTime() { const tb = $('#timebar'); tb.classList.remove('pulse'); void tb.offsetWidth; tb.classList.add('pulse'); }
 
 // ---------- menus, labels, language ----------
+let menuFor = null;
 function menu(anchor, items, multi) {
-  closeMenu();
+  if (menuFor === anchor) { closeMenu(); return; }          // a second press on the button closes it
+  closeMenu(); menuFor = anchor; anchor.setAttribute('aria-expanded', 'true');
   const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
-  for (const [label, on, fn] of items) {
-    const b = document.createElement('button'); b.textContent = label; b.setAttribute('role', multi ? 'menuitemcheckbox' : 'menuitemradio'); b.setAttribute('aria-checked', String(on));
+  for (const [label, on, fn, act] of items) {
+    const b = document.createElement('button'); b.textContent = label;
+    if (act) { b.className = 'act'; b.setAttribute('role', 'menuitem'); b.onclick = () => { closeMenu(); fn(); }; m.append(b); continue; }
+    b.setAttribute('role', multi ? 'menuitemcheckbox' : 'menuitemradio'); b.setAttribute('aria-checked', String(on));
     b.onclick = () => { fn(); if (multi) b.setAttribute('aria-checked', String(b.getAttribute('aria-checked') !== 'true')); else closeMenu(); };
     m.append(b);
   }
   document.body.append(m);
   const r = anchor.getBoundingClientRect();
   m.style.left = Math.max(8, Math.min(innerWidth - m.offsetWidth - 8, r.right - m.offsetWidth)) + 'px';
-  m.style.top = Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6) + 'px';
+  m.style.top = Math.max(8, Math.min(innerHeight - m.offsetHeight - 8, r.bottom + 6)) + 'px';
   setTimeout(() => addEventListener('pointerdown', outside, true), 0);
 }
-function outside(e) { if (!e.target.closest('.menu')) closeMenu(); }
-function closeMenu() { document.querySelectorAll('.menu').forEach(m => m.remove()); removeEventListener('pointerdown', outside, true); }
+function outside(e) {
+  if (e.target.closest('.menu')) return;
+  const onAnchor = !!(menuFor && menuFor.contains(e.target));
+  closeMenu(onAnchor);
+  if (!onAnchor && e.target.id === 'world') e.stopPropagation();   // closing a menu is not a touch on the map
+}
+function closeMenu(hold) {
+  document.querySelectorAll('.menu').forEach(m => m.remove()); removeEventListener('pointerdown', outside, true);
+  if (menuFor) menuFor.setAttribute('aria-expanded', 'false');
+  if (hold) { const a = menuFor; setTimeout(() => { if (menuFor === a) menuFor = null; }, 400); } else menuFor = null;
+}
 const labelEls = [];
 function makeLabels() {
   const d = document.createElement('div'); d.className = 'lbl dc'; $('#labels').append(d); labelEls.push({ el: d, p: DC, id: 'dc', h: DC.h, w: 0 });
@@ -620,11 +791,11 @@ function labelAt(cx, cy) {
 }
 function labelText() { for (const L of labelEls) { if (L.id === 'sensor') continue; if (L.id === 'dc') { L.el.textContent = w('dc4'); L.w = 0; continue; } const l = LMK[L.id]; L.el.textContent = (l[lang] || l.en).split(' · ')[0]; L.w = 0; } }
 function placeLabels() {
-  const taken = [], bottom = innerHeight - ($('#card').hidden ? 130 : $('#card').offsetHeight + 80);
+  const A = openArea(), taken = [], bottom = innerHeight - A.b - 6, top = MODE === 'tall' ? 130 : 58;
   for (const L of labelEls) {
     const q = world.project(L.p.x, L.p.y, L.h || 30), wd = L.w || (L.w = L.el.offsetWidth || 80);
     if (L.id === 'dc') q.y += 34;
-    let show = q.on && q.y > 130 && q.y < bottom && !(L.minor && world.ctrl.dist > 7000);
+    let show = q.on && q.y > top && q.y < bottom && q.x > A.l + wd / 2 && q.x < innerWidth - A.r - wd / 2 && !(L.minor && world.ctrl.dist > 7000);
     if (show) for (const t of taken) if (Math.abs(t.x - q.x) < (t.w + wd) / 2 + 4 && Math.abs(t.y - q.y) < 22) { show = false; break; }
     L.el.style.display = show ? '' : 'none';
     if (show) { L.el.style.transform = `translate(${(q.x - wd / 2).toFixed(0)}px, ${(q.y - 10).toFixed(0)}px)`; taken.push({ x: q.x, y: q.y, w: wd }); }
@@ -636,6 +807,8 @@ function applyLang(l) {
   document.querySelectorAll('[data-w]').forEach(el => { el.textContent = w(el.dataset.w); });
   $('#world').setAttribute('aria-label', w('simNote'));
   $('#layers').setAttribute('aria-label', w('layers')); $('#compass').setAttribute('aria-label', w('north')); $('#orbit').setAttribute('aria-label', w('orbit'));
+  $('#home').setAttribute('aria-label', w('home')); $('#coach-x').setAttribute('aria-label', w('skipTour')); $('#grip').setAttribute('aria-label', w('panelW')); $('#steps').setAttribute('aria-label', w('tour'));
+  for (const E of etaEls) E.txt = '';
   if (STORY.length) renderStory(); labelText(); lastAlertKey = '';
   if (S.ready) { tbar.redraw(); if (S.sel) { killViews(); buildCard(); } setTime(S.m); }
 }
@@ -647,7 +820,7 @@ async function gunzip(b64) {
 }
 const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 function onTap(cx, cy) {
-  if (!S.ready) return;
+  if (!S.ready || S.opening) return;
   const r = $('#world').getBoundingClientRect();
   const lb = labelAt(cx, cy); if (lb) return openLandmark(lb);
   const hit = junc.pick(world.project, cx - r.left, cy - r.top, 34);
@@ -669,14 +842,17 @@ async function boot() {
   FX = DATA.fixture;
   tbar = createTimebar($('#timebar'), { onTime: (m, u) => { tween = null; setPlaying(false); setTime(m, u); hideTitle(); }, alerts: () => ALERTS, dayNames: () => w('days') });
   applyLang(Q.get('lang') || (navigator.language || 'en').slice(0, 2).replace(/^(?!km|th).*/, 'en'));
-  if (Q.has('nocoach')) $('#coach').hidden = true;
+  S.tour = !(Q.has('nocoach') || store.get('arun.tour') === 'seen');
+  BOOT.set(0.6, 1); await frame();
   const buildings = await gunzip(DATA.buildings);
   const terrain = decodeTerrain(DATA.terrain);
   const tier = Q.get('tier') || ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ? 'low' : 'mid');
-  world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, reducedMotion: reduced, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true });
+  world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, reducedMotion: reduced, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
+    onHold: holdStart, onHoldEnd: holdEnd, onZoomLimit: zoomLimit });
   world.setStorm(SIM.storm); world.setRise(1); world.flyTo(POSE, 0);
   window.__world = world; window.__S = S;
   T.world = performance.now() - t0;
+  BOOT.set(0.8, 2); await frame();
   // simulate the 48 hours on the phone
   const t1 = performance.now();
   const tg = terrain.grid, o = DATA.geo.origin;
@@ -684,7 +860,9 @@ async function boot() {
   sim = SIM.simulate(DATA.geo, { junctions: FX.junctions }, grid);
   sim.J.forEach((j, i) => { const f = FX.junctions[i]; Object.assign(j, { tWarn: f.tWarn, tHeavy: f.tHeavy, tHeavyEnd: f.tHeavyEnd, tWater: f.tWater, tDry: f.tDry }); });
   ALERTS = SIM.alerts(sim);
+  EDGES = ALERTS.flatMap(a => [a.issue != null ? { m: a.issue, ev: false } : null, a.event != null ? { m: a.event, ev: true } : null]).filter(Boolean).sort((p, q) => p.m - q.m);
   simMs = performance.now() - t1; T.sim = simMs;
+  BOOT.set(0.9); await frame();
   airBuf = new Float32Array(grid.nx * grid.ny);
   airLayer = createAir(world, grid);
   traffic = createTraffic(world, DATA.geo, { count: tier === 'low' ? 2200 : 4200, extent: { x0: -12000, x1: 9000, y0: -9000, y1: 9000 } });
@@ -696,16 +874,26 @@ async function boot() {
     drive = createDrive(world, DATA.geo, DATA.mapbox.token);
     document.documentElement.style.setProperty('--mb-logo', `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(DATA.mapbox.logo)}")`);
   }
-  makeLabels(); tbar.resize();
+  // the river model and the street graph for "what if the river rises", "how far from here" and press-and-hold
+  prepR = prepare(terrain); mask = new Uint8Array(prepR.N);
+  if (DATA.pop) popArr = new Uint16Array(await gunzip(DATA.pop.pop));
+  if (DATA.places) placeCells = DATA.places.pts.map(p => cellAt(prepR, p[0], p[1]));
+  city = K.prepareCity(buildGraph(DATA.geo), prepR, K.buildingCentres(new Uint8Array(buildings)));
+  reachLayer = createStreets(world, city); reachLayer.visible(false);
+  T.city = performance.now() - t0;
+  BOOT.set(0.97); await frame();
+  makeLabels(); makeEtas(); tbar.resize();
   STORY = makeStory(); renderStory();
-  titleT = setTimeout(hideTitle, Q.has('shot') ? 1e9 : 6500);
-  setTimeout(() => $('#coach-next').classList.add('glow'), 2500);
+  $('#coach').hidden = !S.tour;
+  // day breaks over the city the first time; later in the same visit, and for tests and pictures, straight in
+  const cine = !(reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
   S.ready = true; $('#app').classList.add('ready');
-  setTime(S.m, 'force');
+  if (cine) startOpening(); else { setTime(S.m, 'force'); if (Q.has('shot')) $('#title').classList.remove('gone'); }
   let last = performance.now();
   const loop = now => {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
     if (tween) { const u = Math.min(1, (now - tween.t0) / tween.ms), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; setTime(tween.from + (tween.to - tween.from) * e); if (u >= 1) tween = null; }
+    if (rise) { const u = Math.max(0, Math.min(1, (now - rise.t0) / rise.ms)); world.setRise(0.02 + 0.98 * (1 - Math.pow(1 - u, 2.4))); if (u >= 1) rise = null; }
     if (sweep && scene && now > sweep.t0) { const u = Math.min(1, (now - sweep.t0) / 1800), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; S.divider = 0.92 - 0.6 * e; scene.set({ divider: S.divider }); if (u >= 1) sweep = null; }
     if (S.orbit && now > (S.orbit.wait || 0) && !world.ctrl.anim) { const da = Math.min(S.orbit.left, dt * (S.orbit.rate || 0.35)); world.ctrl.az += da; S.orbit.left -= da; if (S.orbit.left <= 1e-6) S.orbit = null; }
     $('#orbit').setAttribute('aria-pressed', String(!!(S.orbit && S.orbit.left === Infinity)));
@@ -720,42 +908,71 @@ async function boot() {
     traffic.frame(reduced ? 0 : dt, SIM.trafficProfile(S.m) * (1 - 0.35 * Math.min(1, rmax / 40)), nightOf(S.m), 1 - Math.min(0.75, qm / 300), S.layers.traffic);
     airLayer.frame(reduced ? 0 : dt, S.layers.air);
     junc.frame(reduced ? 0 : dt, { cams: S.layers.cams });
+    stepHold(dt);
     if (reachLayer && reachAnim) { const u = Math.min(1, (now - reachAnim.t0) / 1400); reachLayer.U.uFront.value = 600 * (1 - Math.pow(1 - u, 2.2)); if (u >= 1) reachAnim = null; }
     if (reachLayer) reachLayer.frame(world.ctrl.dist, dt);
-    const side = innerWidth > innerHeight && innerHeight <= 520;
-    world.setOcclusion(side && S.sel ? $('#card').offsetWidth : 0, side ? 74 : (S.sel ? $('#card').offsetHeight + 74 : 130));
-    $('#coach').style.bottom = S.sel && !side ? `calc(${$('#card').offsetHeight + 84}px + env(safe-area-inset-bottom))` : '';
-    world.frame(now); placeLabels();
+    const A = openArea(); world.setOcclusion(A.r, A.b, A.l, A.t);
+    $('#coach').style.bottom = MODE === 'tall' && cardOpen() ? `calc(${$('#card').offsetHeight + 84}px + env(safe-area-inset-bottom))` : '';
+    world.frame(now); placeLabels(); placeEtas();
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
   T.ready = performance.now() - t0;
-  window.__ready = { ms: Math.round(T.ready), steps: Object.fromEntries(Object.entries(T).map(([k, v]) => [k, Math.round(v)])), junctions: sim.J.length, alerts: ALERTS.map(a => ({ kind: a.kind, issue: a.issue, event: a.event, end: a.end, n: a.n, lead: a.lead })), tier };
-  // the river model and the street graph for "possible water level" and "how far from here", after first paint
-  await frame();
-  prepR = prepare(terrain); mask = new Uint8Array(prepR.N);
-  if (DATA.pop) popArr = new Uint16Array(await gunzip(DATA.pop.pop));
-  if (DATA.places) placeCells = DATA.places.pts.map(p => cellAt(prepR, p[0], p[1]));
-  city = K.prepareCity(buildGraph(DATA.geo), prepR, K.buildingCentres(new Uint8Array(buildings)));
-  reachLayer = createStreets(world, city); reachLayer.visible(false);
-  window.__ready.full = Math.round(performance.now() - t0);
+  window.__ready = { ms: Math.round(T.ready), full: Math.round(T.ready), steps: Object.fromEntries(Object.entries(T).map(([k, v]) => [k, Math.round(v)])), junctions: sim.J.length, alerts: ALERTS.map(a => ({ kind: a.kind, issue: a.issue, event: a.event, end: a.end, n: a.n, lead: a.lead })), tier, cine };
+  // two frames under the loader, so the first thing seen is a drawn city
+  await frame(); await frame();
+  BOOT.done();
+  if (cine) playOpening(); else if (S.tour) setTimeout(() => $('#coach-next').classList.add('glow'), 2500);
   if (Q.get('open')) openCard(Q.get('open') === 'j' ? { kind: 'j', i: +(Q.get('i') || 0) } : { kind: Q.get('open') });
 }
 
 $('#play').addEventListener('click', () => { tween = null; hideTitle(); if (S.m >= SIM.M1) setTime(SIM.M0); setPlaying(!S.playing); });
 $('#card-x').addEventListener('click', closeCard);
-$('#compass').addEventListener('click', () => { hideTitle(); S.orbit = null; const c = world.ctrl; let az = c.az % (2 * Math.PI); if (az > Math.PI) az -= 2 * Math.PI; if (az < -Math.PI) az += 2 * Math.PI; c.az = az; world.flyTo({ x: c.target.x, y: -c.target.z, dist: c.dist, az: 0, el: c.el }, 700); });
+$('#compass').addEventListener('click', () => { hideTitle(); S.orbit = null; const c = world.ctrl; world.flyTo({ x: c.target.x, y: -c.target.z, dist: c.dist, az: Math.round(c.az / (2 * Math.PI)) * 2 * Math.PI, el: c.el }, 700); });
+const goHome = () => { if (!world) return; hideTitle(); S.orbit = null; world.flyTo({ ...POSE, az: POSE.az + Math.round((world.ctrl.az - POSE.az) / (2 * Math.PI)) * 2 * Math.PI }, 900); };
+$('#home').addEventListener('click', goHome);
 $('#orbit').addEventListener('click', () => { hideTitle(); S.orbit = S.orbit && S.orbit.left === Infinity ? null : { left: Infinity, rate: 0.35 }; });
 $('#world').addEventListener('pointerdown', () => { if (S.orbit) S.orbit = null; });
 $('#coach-next').addEventListener('click', storyNext);
-addEventListener('pointerdown', e => { if (!e.target.closest('#coach')) hideTitle(); }, { capture: true, passive: true });
+$('#coach-x').addEventListener('click', () => tourOff(true));
+// the first touch of all skips the opening and does nothing else
+addEventListener('pointerdown', e => {
+  S.touched = true;
+  if (S.opening) { endOpening(true); e.stopPropagation(); return; }
+  if (!e.target.closest('#coach')) hideTitle();
+}, { capture: true });
 $('#lang').addEventListener('click', e => menu(e.currentTarget, [['English', 'en'], ['ខ្មែរ', 'km'], ['ไทย', 'th']].map(([n, l]) => [n, l === lang, () => applyLang(l)])));
-$('#layers').addEventListener('click', e => menu(e.currentTarget, [['lAir', 'air'], ['lTraffic', 'traffic'], ['lSignals', 'signals'], ['lBuses', 'buses'], ['lCams', 'cams']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; }]), true));
+$('#layers').addEventListener('click', e => menu(e.currentTarget, [...[['lAir', 'air'], ['lTraffic', 'traffic'], ['lSignals', 'signals'], ['lBuses', 'buses'], ['lCams', 'cams']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; }]), [w('tour'), false, tourOn, true]], true));
 document.querySelectorAll('.cchip').forEach(b => b.addEventListener('click', () => {
-  openCard({ kind: b.dataset.k });
+  if (S.sel && S.sel.kind === b.dataset.k) closeCard(); else openCard({ kind: b.dataset.k });
 }));
-addEventListener('resize', () => { if (world) { world.resize(); tbar.resize(); } });
-addEventListener('keydown', e => { if (e.key === 'Escape') { closeMenu(); if (S.sel) closeCard(); } });
+const relayout = () => { layout(); if (world) { world.resize(); tbar.resize(); lastAlertKey = ''; if (S.ready) renderAlerts(); } };
+addEventListener('resize', relayout);
+// the panel's edge on a wide screen: drag it between a quarter and half of the screen, or fold it away
+{
+  const grip = $('#grip'), root = document.documentElement; let drag = null;
+  const setShare = v => { if (v < 0.14) root.dataset.panel = 'off'; else { delete root.dataset.panel; store.set('arun.pw', String(Math.max(0.25, Math.min(0.5, v)))); } relayout(); };
+  grip.addEventListener('pointerdown', e => { e.preventDefault(); grip.setPointerCapture(e.pointerId); drag = { x: e.clientX, moved: false }; root.classList.add('gripping'); });
+  grip.addEventListener('pointermove', e => { if (!drag) return; if (Math.abs(e.clientX - drag.x) > 3) drag.moved = true; if (drag.moved) setShare(e.clientX / innerWidth); });
+  const up = () => { if (!drag) return; root.classList.remove('gripping'); if (!drag.moved && root.dataset.panel === 'off') setShare(+(store.get('arun.pw') || 1 / 3)); drag = null; };
+  grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
+  grip.addEventListener('dblclick', () => { const v = PW / innerWidth; setShare(v < 0.29 ? 1 / 3 : v < 0.42 ? 0.5 : 0.25); });
+  grip.addEventListener('keydown', e => { const v = PW / innerWidth; if (e.key === 'ArrowLeft') setShare(v <= 0.26 ? 0 : v - 0.04); else if (e.key === 'ArrowRight' || e.key === 'Enter') setShare(root.dataset.panel === 'off' ? +(store.get('arun.pw') || 1 / 3) : v + 0.04); });
+}
+// keys, for a laptop or a wall: space plays, arrows move time, + and − zoom, 0 shows the whole city, N is the tour's next step
+addEventListener('keydown', e => {
+  if (e.key === 'Escape') { closeMenu(); if (S.opening) endOpening(true); else if (S.sel) closeCard(); else clearHold(); return; }
+  if (!S.ready || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY)$/.test(e.target.tagName) || e.target.closest('#grip, .tn-h, #card')) return;
+  if (S.opening) { endOpening(true); return; }
+  const A = openArea(), cx = A.l + (innerWidth - A.l - A.r) / 2, cy = A.t + (innerHeight - A.t - A.b) / 2;
+  if (e.key === ' ') { e.preventDefault(); $('#play').click(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); tween = null; setPlaying(false); setTime(S.m + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 60 : 10), true); }
+  else if (e.key === '+' || e.key === '=') { world.ctrl.anim = null; world.zoomAbout(cx, cy, 0.8); }
+  else if (e.key === '-' || e.key === '_') { world.ctrl.anim = null; world.zoomAbout(cx, cy, 1.25); }
+  else if (e.key === '0' || e.key === 'Home') goHome();
+  else if (e.key === 'n' || e.key === 'N') { if (S.tour) storyNext(); }
+});
 
-window.__touch = { panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h) };
-boot().catch(e => { console.error(e); window.__error = String(e && e.stack || e); });
+window.__touch = { panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
+  mode: () => MODE, panel: () => PW, tourOn, tourOff, hold: (x, y, auto = 600) => holdAt(x, y, auto), holdEnd: () => holdEnd(false), eta: i => etaOf(i, S.m), endOpening: () => endOpening(true), pose: () => POSE };
+boot().catch(e => { console.error(e); window.__error = String(e && e.stack || e); BOOT.fail(w('bootFail')); });

@@ -32,7 +32,7 @@ const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle
 const page = await (await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })).newPage();
 await page.goto(`http://localhost:${srv.address().port}/?shot&nocoach&lang=en`);
 await page.waitForFunction(() => window.__ready && window.__ready.full, null, { timeout: 30000 });
-await page.addStyleTag({ content: '#chips,#timebar,#layers,#lang,#alerts{display:none!important} #title{top:40%!important} #title span{font-size:64px!important;max-width:900px!important}' });
+await page.addStyleTag({ content: '#chips,#timebar,#rail,#lang,#alerts,#panel,#steps{display:none!important} #title{top:40%!important} #title span{font-size:64px!important;max-width:900px!important}' });
 await page.waitForTimeout(1500);
 await page.screenshot({ path: `${docs}/${path}/card.jpg`, type: 'jpeg', quality: 86 });
 await browser.close(); srv.close();

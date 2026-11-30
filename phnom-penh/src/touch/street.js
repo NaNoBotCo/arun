@@ -717,9 +717,13 @@ function drawVeh(v, mode, cullX0, cullX1) {
   // wake in standing water
   if (mode === 0 || true) wake(v, x, z, hx, hz);
 }
+// ripples behind a vehicle in standing water: two thin lines opening from the back corners.
+// (A filled pale wedge here read as a headlight beam pointing backwards.)
 function wake(v, x, z, hx, hz) {
-  if (LK.cover < 0.15 || v.v < 1.5) return; const rx = hz, rz = -hx, a = -v.L / 2, w = v.W / 2 + 0.2, len = 2.5 + v.v * 0.5, spread = 0.7 + LK.cover;
-  worldPoly(C, [[x + hx * a + rx * w, 0, z + hz * a + rz * w], [x + hx * (a - len) + rx * (w + spread), 0, z + hz * (a - len) + rz * (w + spread)], [x + hx * (a - len) - rx * (w + spread), 0, z + hz * (a - len) - rz * (w + spread)], [x + hx * a - rx * w, 0, z + hz * a - rz * w]], `rgba(235,242,250,${0.10 + 0.16 * LK.cover})`);
+  if (LK.cover < 0.15 || v.v < 1.5) return; const rx = hz, rz = -hx, a = -v.L / 2, w = v.W / 2 + 0.1, len = 1.6 + v.v * 0.3, spread = 0.5 + LK.cover * 0.6, th = 0.08;
+  const col = `rgba(165,200,222,${(0.16 + 0.14 * LK.cover).toFixed(3)})`;
+  for (const s of [-1, 1]) worldPoly(C, [[x + hx * a + rx * s * w, 0, z + hz * a + rz * s * w], [x + hx * (a - len) + rx * s * (w + spread), 0, z + hz * (a - len) + rz * s * (w + spread)],
+    [x + hx * (a - len) + rx * s * (w + spread + th * 3), 0, z + hz * (a - len) + rz * s * (w + spread + th * 3)], [x + hx * a + rx * s * (w + th), 0, z + hz * a + rz * s * (w + th)]], col);
 }
 function motoLights(v, x, z, hx, hz, t, facing, night, wet, k) {
   if (!(night || LK.wet > 0.6) && !v.braking) return;
