@@ -18,3 +18,8 @@ phnom-penh/test/results/touch/today/
 phnom-penh/cities/*/raw/
 phnom-penh/cities/_cache/
 phnom-penh/cities/scratch-*/
+
+# industrial pass: frames stay local
+phnom-penh/test/results/touch/industrial/
+phnom-penh/test/results/touch/live-industrial-*.png
+phnom-penh/dist/

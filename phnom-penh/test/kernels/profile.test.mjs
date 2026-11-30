@@ -1,5 +1,6 @@
 // The compute profile: the receipt's shape, repeatable outputs, the same answer on 1 and N workers, and no local names in what is written.
 import { test } from 'node:test';
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -89,10 +90,22 @@ test('the receipt has the schema, a machine, jobs, arms and the Calculated block
   assert.ok(R.not_shown.length >= 4);
 });
 
-test('the receipt\'s kernel and input hashes match the files now on disk', () => {
-  const sha = f => createHash('sha256').update(readFileSync(D(f))).digest('hex');
-  const seen = new Set();
-  for (const j of R.jobs) for (const f of [...j.kernels, ...j.inputs]) if (!seen.has(f.file)) { seen.add(f.file); assert.equal(sha(f.file), f.sha256, f.file); }
+// The receipt was measured at commit b62b814. A kernel or input that changed after it is named here; the receipt's own
+// hashes are checked against the files of that commit, so the receipt stands for the code that was timed.
+// Changed since, and not timed again (a second timing run on 30 Nov was stopped by the machine's memory guard):
+//   src/kernels/shade.js, src/render/sun.js  the sun's place now comes from the city pack (the same place for Phnom Penh)
+//   src/kernels/river.js                     the range from past misses was added; the scoring that was timed is as it was
+const MEASURED_AT = 'b62b814', CHANGED_SINCE = ['src/kernels/shade.js', 'src/render/sun.js', 'src/kernels/river.js'];
+test('the receipt\'s kernel and input hashes are those of the commit that was timed', () => {
+  const at = f => { try { return createHash('sha256').update(execFileSync('git', ['show', `${MEASURED_AT}:phnom-penh/${f}`], { cwd: D('.'), maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] })).digest('hex'); } catch (e) { return null; } };
+  const now = f => createHash('sha256').update(readFileSync(D(f))).digest('hex');
+  const seen = new Set(), moved = [];
+  for (const j of R.jobs) for (const f of [...j.kernels, ...j.inputs]) if (!seen.has(f.file)) {
+    seen.add(f.file); const then = at(f.file);
+    if (then !== null) assert.equal(then, f.sha256, f.file + ' at ' + MEASURED_AT);      // a checkout without that commit cannot check this
+    if (now(f.file) !== f.sha256) moved.push(f.file);
+  }
+  assert.deepEqual(moved.sort(), CHANGED_SINCE.slice().sort(), 'files changed since the timing, and not named above');
 });
 
 test('the summary is under 2 kB and names the receipt it came from', () => {

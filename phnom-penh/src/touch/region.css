@@ -89,11 +89,16 @@ html[data-mode="wide"] #region .chart { height: 110px; }
 .share-rec pre { max-height: 180px; overflow: auto; font-size: 11px; white-space: pre-wrap; word-break: break-word; user-select: text; -webkit-user-select: text; }
 .ev-about { margin-left: 14px; }
 @media (prefers-reduced-motion: reduce) { .rg-q i { transition: none; } }
-/* a short phone: the two sides show the two numbers that matter most, so the map has room for the names */
+/* a short phone: the map gets half the screen and the numbers scroll under it, so the names have room */
 @media (max-height: 720px) {
+  html[data-mode="tall"] .rg-panel { max-height: 47dvh; }
   html[data-mode="tall"] .rg-arm dl div:nth-child(n+3) { display: none; }
   html[data-mode="tall"] #region .chart { height: 46px; margin: 6px 0 2px; }
   html[data-mode="tall"] .rg-info { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  html[data-mode="tall"] .rg-city { padding: 1px 9px; } html[data-mode="tall"] .rg-city b { font-size: 12px; }
+  html[data-mode="tall"] .rg-city { padding: 1px 8px; gap: 5px; } html[data-mode="tall"] .rg-city b { font-size: 12px; } html[data-mode="tall"] .rg-city small { font-size: 10.5px; }
+  html[data-mode="tall"] .rg-thumb { width: 30px; height: 24px; }
+  html[data-mode="tall"] .rg-pill { font-size: 12px; padding: 0 10px; }
+  html[data-mode="tall"] #rg-n { min-width: 54px; font-size: 14px; }
   html[data-mode="tall"] .rg-note { min-height: 0; }
+  html[data-mode="tall"] .rg-go { min-height: 40px; margin: -8px 0 0; }
 }
