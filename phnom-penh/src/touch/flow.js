@@ -1,4 +1,4 @@
-// Traffic as Mapbox measures it now, on the roads between the street corners: asked once when the page is first seen and again when a person taps, two requests each way
+// Traffic as Mapbox measures it now, on the roads between the street corners: asked when the page is first seen, every 15 minutes while it is open and seen, and when a person taps; two requests each way
 // (Mapbox Directions, driving-traffic, up to 25 points a request), each stretch with its speed and congestion level.
 // Drawn as a thin line coloured by congestion and as dots that travel at the measured speed, LAPSE times faster than life.
 // A dot is one slice of travel time, so dots sit close together where traffic is slow and far apart where it is fast.
@@ -102,7 +102,8 @@ export function createFlow(world, geo, token) {
   return {
     get on() { return !!token; }, get busy() { return busy; }, get shown() { return dots.visible; }, get at() { return at; }, get routes() { return R; },
     // corners: [{ x, y, name }]; resolves { at, sum, legs: [{ from, to, km, min, usualMin, kmh }] } or rejects with { why }
-    async ask(corners) {
+    // whole: put nothing on the map until every answer is in (a refresh, so the roads already drawn stay until then)
+    async ask(corners, { whole = false } = {}) {
       if (!token) throw { why: 'off' };
       if (busy) throw { why: 'busy' };
       if (!navigator.onLine) throw { why: 'offline' };
@@ -113,8 +114,9 @@ export function createFlow(world, geo, token) {
           const seq = dir > 0 ? run : run.slice().reverse(), rt = await one(seq.map(i => corners[i]));
           routes.push(rt);
           rt.legs.forEach((l, k) => legs.push({ from: seq[k], to: seq[k + 1], km: l.km, min: l.min, usualMin: l.usualMin, kmh: l.min > 0 ? l.km / (l.min / 60) : null }));
-          build(routes.slice());                                      // what has arrived is shown while the rest is asked for
+          if (!whole) build(routes.slice());                          // what has arrived is shown while the rest is asked for
         }
+        if (whole) build(routes);
         at = Date.now();
         return { at, sum: summary(routes), legs };
       } finally { clearTimeout(t); busy = false; ctl = null; }
