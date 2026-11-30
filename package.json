@@ -16,7 +16,8 @@
     "site:preview": "node tools/site.mjs --docs dist/site && node tools/serve-site.mjs dist/site 8790",
     "test:site": "node tools/site.mjs --docs dist/site && node test/site/run.mjs dist/site",
     "extract:city": "node tools/extract-city.mjs",
-    "capture:city": "node tools/capture-city.mjs"
+    "capture:city": "node tools/capture-city.mjs",
+    "dev:scale": "node tools/serve-dev-scale.mjs 8797"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

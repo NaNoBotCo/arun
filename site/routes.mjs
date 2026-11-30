@@ -35,6 +35,13 @@ export const ROUTES = [
     description: 'Phnom Penh as it is now, in 3D on the mapped city: the river at Chaktomuk as DHRW publishes it with a three-day forecast, air from sensors and a forecast, rain from a weather model, live traffic from Mapbox, building shadows from the sun, 360° street photos, and a card for each building, street, park or temple you tap. A simulated storm waits behind “What if”.',
   },
   {
+    id: 'kampong-cham', path: 'city/kampong-cham/', built: 'sibling', nav: false, category: 'city', updated: '2026-11-30', card: 'city/kampong-cham/card.jpg',
+    source: 'branch touch-draft · phnom-penh/tools/site-touch.mjs <docs> city/kampong-cham --city kampong-cham',
+    label: { en: 'Kampong Cham', km: 'កំពង់ចាម', th: 'กำปงจาม' },
+    title: 'ARUN · Kampong Cham, ready for tomorrow',
+    description: 'Kampong Cham on the Mekong, made by the engine behind the Phnom Penh page from Kampong Cham’s own data in a timed build of 22 minutes: buildings, streets, ground heights, the satellite water record and the river gauge as DHRW publishes it. No street photos, bus lines or traffic lights were found for it; the page’s build record lists what is missing.',
+  },
+  {
     id: 'observatory', path: 'observatory/', built: 'platform', nav: true, category: 'platform', updated: '2026-11-30', card: 'observatory/card.jpg',
     label: { en: 'Observatory', km: 'អង្កេតដ្ឋាន', th: 'หอสังเกตการณ์' },
     title: 'ARUN Observatory · Phnom Penh by the numbers that have a source',
@@ -90,7 +97,8 @@ export const STORIES = [
   { id: 'river', kind: 'measured', still: 'story-river.jpg', updated: '2026-11-30', view: { m: -440, cam: [709, 310, 5200, -0.3, 0.7], k: 'river', w: 'today' } },
   { id: 'air', kind: 'simulated', still: 'story-air.jpg', updated: '2026-11-30', view: { m: -460, cam: [-1700, 300, 11500, -0.3, 0.78], k: 'air' } },
   { id: 'movement', kind: 'simulated', still: 'story-movement.jpg', updated: '2026-11-30', view: { m: 130, cam: [-1700, 300, 9000, -0.3, 0.7], k: 'traffic' } },
-  { id: 'futures', kind: 'whatif', still: 'story-futures.jpg', updated: '2026-11-30', view: { m: -440, cam: [-600, 700, 15000, -0.3, 0.9], k: 'water' } },
+  { id: 'futures', kind: 'whatif', still: 'story-futures.jpg', updated: '2026-11-30', view: { m: -440, cam: [-600, 700, 15000, -0.3, 0.9], k: 'water', rise: 9 } },
 ];
 // w is the city page's world: 'today' is the real day; without it a link opens the simulated storm, as older links do
-export const cityHash = (v) => `#v=1&m=${v.m}&c=${v.cam.join(',')}${v.k ? '&k=' + v.k : ''}${v.w ? '&w=' + v.w : ''}`;
+// rise is the Water card's raised river in metres (0–14 in steps of 0.5); a city page from before 30 Nov 2026 ignores it
+export const cityHash = (v) => `#v=1&m=${v.m}&c=${v.cam.join(',')}${v.k ? '&k=' + v.k : ''}${v.rise ? '&rise=' + v.rise : ''}${v.w ? '&w=' + v.w : ''}`;

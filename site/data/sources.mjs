@@ -18,6 +18,7 @@ export const SOURCES = [
   { id: 'himawari', name: 'Himawari-9 infrared cloud pictures, through GIBS', by: 'Japan Meteorological Agency satellite; served by NASA Global Imagery Browse Services', url: 'https://nasa-gibs.github.io/gibs-api-docs/', kinds: ['satellite'], checked: '2026-11-30', licence: 'NASA asks for the credit shown under the picture; the service lists no fee or access limit', units: 'cloud-top temperature as a grey and colour scale', coverage: 'Cambodia and its neighbours, 7.5–15.5° N, 99.5–110.5° E' },
   { id: 'hrsl', name: 'High Resolution Population Density Maps, Cambodia 2020', by: 'Meta (Facebook Connectivity Lab) and CIESIN', url: 'https://dataforgood.facebook.com/dfg/docs/methodology-high-resolution-population-density-maps', kinds: ['calculated'], checked: '2026-11-28', licence: 'CC BY 4.0', units: 'people per grid cell', coverage: 'The mapped area' },
   { id: 'commons', name: 'Wikimedia Commons photos', by: 'Photographers named per photo', url: 'https://commons.wikimedia.org/', kinds: ['historical'], checked: '2026-11-27', licence: 'Per photo, shown with it', units: null, coverage: 'Named places on the city page' },
+  { id: 'naturalearth', name: 'Natural Earth rivers and lake centrelines', by: 'Natural Earth', url: 'https://www.naturalearthdata.com/', kinds: ['measured'], checked: '2026-11-30', licence: 'Public domain', units: null, coverage: 'The Mekong and the Tonle Sap as lines on the region view' },
 ];
 
 // looked at and not used; text under notused.<id> in the words files

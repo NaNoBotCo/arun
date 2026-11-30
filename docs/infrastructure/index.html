@@ -440,6 +440,35 @@ a.tile:hover { transform: translateY(-2px); }
 .rain-kind button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
 .rain[data-state='fail'] .rain-legend { display: none; }
 
+/* the same-requests figure on Infrastructure */
+.scale { border: 1px solid var(--line); border-radius: var(--r-l); padding: 14px 16px; margin: 16px 0; background: var(--panel); }
+.scale h3 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.scale p { max-width: 72ch; }
+.scale-pick { display: grid; gap: 4px; margin: 10px 0; }
+.scale-pick label { font-weight: 700; }
+.scale-pick input[type='range'] { width: 100%; max-width: 420px; min-height: 44px; accent-color: var(--c-fc); }
+.scale-t th[scope='row'] { font-family: var(--font-text); font-size: var(--step-0); letter-spacing: 0; color: var(--fg); background: transparent; font-weight: 400; }
+.scale-t th, .scale-t td { padding: 8px 7px; }
+.scale-t td { text-align: right; white-space: nowrap; }
+.scale-t tbody tr:last-child > * { border-bottom: 0; }
+.scale-t thead th:not(:first-child) { text-align: right; }
+.scale-plot { margin: 12px 0; }
+.scale-plot svg { display: block; width: 100%; height: 120px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--bg); }
+.scale-plot path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.scale-axis { stroke: var(--line); stroke-width: 1; }
+.scale-line0 { stroke: var(--c-fc); stroke-width: 2.5; stroke-dasharray: 7 4; }
+.scale-line1 { stroke: var(--c-meas); stroke-width: 2.5; }
+.scale-x { display: flex; justify-content: space-between; }
+.scale-key { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 6px 0; }
+.scale-key .k0, .scale-key .k1 { display: inline-block; width: 26px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: middle; }
+.scale-key .k0 { border-color: var(--c-fc); border-top-style: dashed; }
+.scale-key .k1 { border-color: var(--c-meas); }
+.scale-data summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.scale figcaption { margin-top: 10px; }
+.profile { margin: 24px 0; }
+.profile h3 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.profile h4 { margin: 14px 0 0; font-size: var(--step-0); }
+
 </style>
 </head>
 <body>
@@ -473,12 +502,715 @@ a.tile:hover { transform: translateY(-2px); }
 <article class="two"><header><h3><span class="l" data-l="en">Shared computing</span><span class="l" data-l="km" lang="km">ការ​គណនា​រួម</span><span class="l" data-l="th" lang="th">การประมวลผลร่วม</span></h3></header>
 <div class="now"><span class="tag"><span class="l" data-l="en">Runs in these pages today</span><span class="l" data-l="km" lang="km">ដំណើរការ​ក្នុង​ទំព័រ​ទាំង​នេះ​ថ្ងៃ​នេះ</span><span class="l" data-l="th" lang="th">ทำงานในหน้าเหล่านี้แล้ววันนี้</span></span><p><span class="l" data-l="en">Each page runs on the visitor’s own phone or laptop. An experiment queues jobs on machines you describe and shows waiting time, energy and cost.</span><span class="l" data-l="km" lang="km">ទំព័រ​នីមួយៗ​ដំណើរការ​លើ​ទូរស័ព្ទ ឬ​កុំព្យូទ័រ​យួរ​ដៃ​របស់​អ្នក​មើល។ ការ​សាកល្បង​មួយ​ដាក់​ការងារ​ជា​ជួរ​លើ​ម៉ាស៊ីន​ដែល​អ្នក​រៀប​រាប់ ហើយ​បង្ហាញ​ពេល​រង់ចាំ ថាមពល និង​តម្លៃ។</span><span class="l" data-l="th" lang="th">แต่ละหน้าทำงานบนโทรศัพท์หรือแล็ปท็อปของผู้เข้าชมเอง การทดลองหนึ่งจัดคิวงานบนเครื่องที่คุณกำหนด และแสดงเวลารอ พลังงาน และค่าใช้จ่าย</span></p><p class="links"><a href="../laboratory/#e19"><span class="l" data-l="en">Compute queue experiment</span><span class="l" data-l="km" lang="km">ការ​សាកល្បង​ជួរ​ការ​គណនា</span><span class="l" data-l="th" lang="th">การทดลองคิวการประมวลผล</span> →</a><a href="../city/#v=1&m=-440&k=dc" data-city="../city/#v=1&m=-440&k=dc"><span class="l" data-l="en">Open in the city</span><span class="l" data-l="km" lang="km">បើក​ក្នុង​ទីក្រុង</span><span class="l" data-l="th" lang="th">เปิดในเมือง</span> →</a></p></div>
 <div class="next"><span class="tag"><span class="l" data-l="en">Proposed · not built or not tested in the field</span><span class="l" data-l="km" lang="km">ដែល​ស្នើ · មិន​ទាន់​សាងសង់ ឬ​មិន​ទាន់​សាកល្បង​នៅ​ទី​កន្លែង​ពិត</span><span class="l" data-l="th" lang="th">ข้อเสนอ · ยังไม่ได้สร้างหรือยังไม่ได้ทดสอบในพื้นที่จริง</span></span><p><span class="l" data-l="en">City-scale runs on a data center’s machines, shared by several public uses. The arithmetic on the city page is from measured laptop speed, not from a deployment.</span><span class="l" data-l="km" lang="km">ការ​ដំណើរការ​ទំហំ​ទីក្រុង​លើ​ម៉ាស៊ីន​របស់​មជ្ឈមណ្ឌល​ទិន្នន័យ ចែក​រំលែក​ដោយ​ការ​ប្រើ​សាធារណៈ​ច្រើន។ ការ​គណនា​នៅ​ទំព័រ​ទីក្រុង​មក​ពី​ល្បឿន​កុំព្យូទ័រ​យួរ​ដៃ​ដែល​បាន​វាស់ មិនមែន​ពី​ការ​ដាក់​ឲ្យ​ប្រើ​ពិត​ទេ។</span><span class="l" data-l="th" lang="th">รันระดับเมืองบนเครื่องของศูนย์ข้อมูล แบ่งกันใช้ในงานสาธารณะหลายอย่าง การคำนวณในหน้าเมืองอิงความเร็วที่วัดจากแล็ปท็อป ไม่ได้มาจากการใช้งานจริง</span></p></div></article>
+<figure class="scale" id="scale" data-state="idle" aria-labelledby="scale-h">
+<h3 id="scale-h"><span class="l" data-l="en">Same requests, one node and eight</span><span class="l" data-l="km" lang="km">សំណើ​ដូច​គ្នា ថ្នាំង​មួយ​និង​ថ្នាំង​ប្រាំ​បី</span><span class="l" data-l="th" lang="th">คำขอชุดเดียวกัน หนึ่งโหนดกับแปดโหนด</span> <span class="ev ev-simulated"><span class="l" data-l="en">Simulated</span><span class="l" data-l="km" lang="km">ក្លែង​ធ្វើ</span><span class="l" data-l="th" lang="th">จำลอง</span></span></h3>
+<p><span class="l" data-l="en">The same assumed requests reach two assumed set-ups for 24 hours: one node, and eight nodes. A node has 4 slots. A slot works on one request at a time.</span><span class="l" data-l="km" lang="km">សំណើ​សន្មត់​ដូច​គ្នា​ទៅ​ដល់​ការ​រៀប​ចំ​សន្មត់​ពីរ​រយៈ​ពេល 24 ម៉ោង៖ ថ្នាំង​មួយ និង​ថ្នាំង​ប្រាំ​បី។ ថ្នាំង​មួយ​មាន 4 ប្រអប់។ ប្រអប់​មួយ​ដំណើរ​ការ​សំណើ​បាន​តែ​មួយ​ក្នុង​ពេល​តែ​មួយ។</span><span class="l" data-l="th" lang="th">คำขอสมมติชุดเดียวกันเข้าสู่การตั้งค่าสมมติสองแบบเป็นเวลา 24 ชั่วโมง คือหนึ่งโหนดและแปดโหนด หนึ่งโหนดมี 4 ช่อง หนึ่งช่องทำงานกับคำขอได้ครั้งละหนึ่งรายการ</span></p>
+<button class="btn gold" id="scale-go" type="button"><span class="l" data-l="en">Run the comparison</span><span class="l" data-l="km" lang="km">បង្ហាញ​ការ​ប្រៀប​ធៀប</span><span class="l" data-l="th" lang="th">ดูการเปรียบเทียบ</span></button>
+<div class="scale-body" hidden>
+<div class="scale-pick"><label for="scale-n"><span class="l" data-l="en">Cities</span><span class="l" data-l="km" lang="km">ចំនួន​ទីក្រុង</span><span class="l" data-l="th" lang="th">จำนวนเมือง</span>: <output id="scale-out" for="scale-n">1</output></label><input id="scale-n" type="range" min="1" max="6" step="1" value="1"><span class="small muted"><span class="l" data-l="en">Each city adds 6 assumed requests an hour.</span><span class="l" data-l="km" lang="km">ទីក្រុង​នីមួយៗ​បន្ថែម​សំណើ​សន្មត់ 6 ក្នុង​មួយ​ម៉ោង។</span><span class="l" data-l="th" lang="th">แต่ละเมืองเพิ่มคำขอสมมติ 6 รายการต่อชั่วโมง</span></span></div>
+<div class="tablewrap"><table class="scale-t"><thead><tr><th scope="col"><span class="l" data-l="en">Over 24 hours</span><span class="l" data-l="km" lang="km">ក្នុង 24 ម៉ោង</span><span class="l" data-l="th" lang="th">ตลอด 24 ชั่วโมง</span></th><th scope="col"><span class="l" data-l="en">One node (assumed)</span><span class="l" data-l="km" lang="km">ថ្នាំង​មួយ (សន្មត់)</span><span class="l" data-l="th" lang="th">หนึ่งโหนด (สมมติ)</span></th><th scope="col"><span class="l" data-l="en">Eight nodes (assumed)</span><span class="l" data-l="km" lang="km">ថ្នាំង​ប្រាំ​បី (សន្មត់)</span><span class="l" data-l="th" lang="th">แปดโหนด (สมมติ)</span></th></tr></thead><tbody>
+<tr><th scope="row"><span class="l" data-l="en">Requests arrived</span><span class="l" data-l="km" lang="km">សំណើ​ដែល​មក​ដល់</span><span class="l" data-l="th" lang="th">คำขอที่เข้ามา</span></th><td class="num" data-arm="0" data-k="arrived"></td><td class="num" data-arm="1" data-k="arrived"></td></tr><tr><th scope="row"><span class="l" data-l="en">Completed</span><span class="l" data-l="km" lang="km">បាន​បញ្ចប់</span><span class="l" data-l="th" lang="th">เสร็จแล้ว</span></th><td class="num" data-arm="0" data-k="completed"></td><td class="num" data-arm="1" data-k="completed"></td></tr><tr><th scope="row"><span class="l" data-l="en">Still waiting at hour 24</span><span class="l" data-l="km" lang="km">នៅ​រង់​ចាំ​ម៉ោង​ទី 24</span><span class="l" data-l="th" lang="th">ยังรออยู่ที่ชั่วโมงที่ 24</span></th><td class="num" data-arm="0" data-k="waiting"></td><td class="num" data-arm="1" data-k="waiting"></td></tr><tr><th scope="row"><span class="l" data-l="en">95th percentile wait, hours</span><span class="l" data-l="km" lang="km">ពេល​រង់​ចាំ​ភាគ​រយ​ទី 95 (ម៉ោង)</span><span class="l" data-l="th" lang="th">เวลารอที่เปอร์เซ็นไทล์ที่ 95 (ชั่วโมง)</span></th><td class="num" data-arm="0" data-k="p95"></td><td class="num" data-arm="1" data-k="p95"></td></tr><tr><th scope="row"><span class="l" data-l="en">Occupied slot-hours</span><span class="l" data-l="km" lang="km">ម៉ោង-ប្រអប់​ដែល​ប្រើ</span><span class="l" data-l="th" lang="th">ชั่วโมง-ช่องที่ถูกใช้</span></th><td class="num" data-arm="0" data-k="slot"></td><td class="num" data-arm="1" data-k="slot"></td></tr>
+</tbody></table></div>
+<div class="scale-plot"><p class="small muted" id="scale-cap"><span class="l" data-l="en">Requests waiting, hour by hour</span><span class="l" data-l="km" lang="km">សំណើ​ដែល​រង់​ចាំ ម៉ោង​ម្តង</span><span class="l" data-l="th" lang="th">คำขอที่รออยู่ ทีละชั่วโมง</span></p>
+<div class="scale-y small muted"><span class="l" data-l="en">Requests waiting, up to</span><span class="l" data-l="km" lang="km">សំណើ​រង់​ចាំ ច្រើន​បំផុត</span><span class="l" data-l="th" lang="th">คำขอที่รออยู่ สูงสุด</span> <span class="num scale-ymax"></span></div>
+<svg viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-labelledby="scale-cap" focusable="false"><path class="scale-axis" d="M0 116H600"/><path class="scale-line0" d=""/><path class="scale-line1" d=""/></svg>
+<div class="scale-x small muted"><span><span class="l" data-l="en">Hour 0</span><span class="l" data-l="km" lang="km">ម៉ោង​ទី 0</span><span class="l" data-l="th" lang="th">ชั่วโมงที่ 0</span></span><span><span class="l" data-l="en">Hour 24</span><span class="l" data-l="km" lang="km">ម៉ោង​ទី 24</span><span class="l" data-l="th" lang="th">ชั่วโมงที่ 24</span></span></div>
+<p class="scale-key small"><span class="k0" aria-hidden="true"></span><span class="l" data-l="en">One node</span><span class="l" data-l="km" lang="km">ថ្នាំង​មួយ</span><span class="l" data-l="th" lang="th">หนึ่งโหนด</span> <span class="k1" aria-hidden="true"></span><span class="l" data-l="en">Eight nodes</span><span class="l" data-l="km" lang="km">ថ្នាំង​ប្រាំ​បី</span><span class="l" data-l="th" lang="th">แปดโหนด</span></p></div>
+<details class="scale-data"><summary><span class="l" data-l="en">Numbers as text</span><span class="l" data-l="km" lang="km">លេខ​ជា​អក្សរ</span><span class="l" data-l="th" lang="th">ตัวเลขเป็นข้อความ</span></summary><div class="tablewrap"><table><thead><tr><th scope="col"><span class="l" data-l="en">Hour</span><span class="l" data-l="km" lang="km">ម៉ោង</span><span class="l" data-l="th" lang="th">ชั่วโมง</span></th><th scope="col"><span class="l" data-l="en">One node</span><span class="l" data-l="km" lang="km">ថ្នាំង​មួយ</span><span class="l" data-l="th" lang="th">หนึ่งโหนด</span></th><th scope="col"><span class="l" data-l="en">Eight nodes</span><span class="l" data-l="km" lang="km">ថ្នាំង​ប្រាំ​បី</span><span class="l" data-l="th" lang="th">แปดโหนด</span></th></tr></thead><tbody></tbody></table></div></details>
+<p class="live" id="scale-say" role="status" aria-live="polite"></p>
+</div>
+<figcaption><p class="small"><span class="l" data-l="en">Assumed: 6 requests an hour for each city, in three classes: forecast ensembles (0.5 hours of service), environmental analysis (1.5 hours) and geospatial processing (0.75 hours), in shares of 40, 30 and 30 percent. A node has 4 slots. A slot-hour is one slot busy for one hour. Both set-ups meet the same requests in the same order. They differ in the number of nodes only.</span><span class="l" data-l="km" lang="km">ការ​សន្មត់៖ 6 សំណើ​ក្នុង​មួយ​ម៉ោង​ក្នុង​ទីក្រុង​នីមួយៗ ជា​បី​ប្រភេទ គឺ ក្រុម​ព្យាករណ៍ (សេវា 0.5 ម៉ោង) ការ​វិភាគ​បរិស្ថាន (1.5 ម៉ោង) និង​ការ​ដំណើរ​ការ​ភូមិ​សាស្ត្រ (0.75 ម៉ោង) ក្នុង​សមាមាត្រ 40, 30 និង 30 ភាគ​រយ។ ថ្នាំង​មួយ​មាន 4 ប្រអប់។ មួយ ម៉ោង-ប្រអប់ គឺ​ប្រអប់​មួយ​ដែល​ធ្វើ​ការ​មួយ​ម៉ោង។ ការ​រៀប​ចំ​ទាំង​ពីរ​ជួប​សំណើ​ដូច​គ្នា តាម​លំដាប់​ដូច​គ្នា។ ខុស​គ្នា​តែ​ចំនួន​ថ្នាំង។</span><span class="l" data-l="th" lang="th">ค่าสมมติ: 6 คำขอต่อชั่วโมงต่อเมือง แบ่งเป็นสามประเภท คือ ชุดพยากรณ์ (บริการ 0.5 ชั่วโมง) การวิเคราะห์สิ่งแวดล้อม (1.5 ชั่วโมง) และการประมวลผลภูมิสารสนเทศ (0.75 ชั่วโมง) ในสัดส่วน 40, 30 และ 30 เปอร์เซ็นต์ หนึ่งโหนดมี 4 ช่อง หนึ่งชั่วโมง-ช่องคือหนึ่งช่องที่ทำงานหนึ่งชั่วโมง ทั้งสองแบบเจอคำขอชุดเดียวกันตามลำดับเดียวกัน ต่างกันที่จำนวนโหนดเท่านั้น</span></p><p class="small muted"><span class="l" data-l="en">Requests and nodes are invented for the example. A completed request is a simulated one, not a job that ran. The wait is counted for requests that started.</span><span class="l" data-l="km" lang="km">សំណើ​និង​ថ្នាំង​ត្រូវ​បាន​ប្រឌិត​សម្រាប់​ឧទាហរណ៍។ សំណើ​ដែល​បាន​បញ្ចប់​គឺ​ក្លែង​ធ្វើ មិន​មែន​ជា​ការ​ងារ​ដែល​បាន​ដំណើរ​ការ។ ពេល​រង់​ចាំ​រាប់​តែ​សំណើ​ដែល​បាន​ចាប់​ផ្តើម។</span><span class="l" data-l="th" lang="th">คำขอและโหนดถูกแต่งขึ้นเพื่อเป็นตัวอย่าง คำขอที่เสร็จคือคำขอจำลอง ไม่ใช่งานที่รันจริง เวลารอนับเฉพาะคำขอที่เริ่มทำแล้ว</span></p></figcaption>
+</figure>
+<section class="profile" id="profile"><h3><span class="l" data-l="en">Measured on one laptop</span><span class="l" data-l="km" lang="km">បាន​វាស់​លើ​កុំព្យូទ័រ​យួរ​ដៃ​មួយ</span><span class="l" data-l="th" lang="th">วัดบนแล็ปท็อปหนึ่งเครื่อง</span> <span class="ev ev-measured"><span class="l" data-l="en">Measured</span><span class="l" data-l="km" lang="km">វាស់​បាន</span><span class="l" data-l="th" lang="th">วัดได้</span></span></h3>
+<p><span class="l" data-l="en">City calculations timed on one machine. The same work is then timed on several workers at once.</span><span class="l" data-l="km" lang="km">ការ​គណនា​របស់​ទីក្រុង​ត្រូវ​បាន​កំណត់​ពេល​លើ​ម៉ាស៊ីន​មួយ។ បន្ទាប់​មក ការ​ងារ​ដដែល​ត្រូវ​បាន​កំណត់​ពេល​លើ​ខ្សែ​ដំណើរ​ការ​ច្រើន​ព្រម​គ្នា។</span><span class="l" data-l="th" lang="th">การคำนวณของเมืองที่จับเวลาบนเครื่องเดียว จากนั้นจับเวลางานเดียวกันบนตัวทำงานหลายตัวพร้อมกัน</span></p>
+<p class="small"><span class="l" data-l="en">Machine: Apple M2, 4 performance and 4 efficiency cores, 16 GB, Node v24.7.0</span><span class="l" data-l="km" lang="km">ម៉ាស៊ីន៖ Apple M2, 4 performance and 4 efficiency cores, 16 GB, Node v24.7.0</span><span class="l" data-l="th" lang="th">เครื่อง: Apple M2, 4 performance and 4 efficiency cores, 16 GB, Node v24.7.0</span> · <span class="l" data-l="en">Measured on 2026-11-30.</span><span class="l" data-l="km" lang="km">វាស់​នៅ 2026-11-30។</span><span class="l" data-l="th" lang="th">วัดเมื่อ 2026-11-30</span></p>
+<div class="tablewrap"><table><thead><tr><th scope="col"><span class="l" data-l="en">Calculation</span><span class="l" data-l="km" lang="km">ការ​គណនា</span><span class="l" data-l="th" lang="th">การคำนวณ</span></th><th scope="col"><span class="l" data-l="en">Class</span><span class="l" data-l="km" lang="km">ថ្នាក់</span><span class="l" data-l="th" lang="th">ประเภท</span></th><th scope="col"><span class="l" data-l="en">Median, ms</span><span class="l" data-l="km" lang="km">មធ្យម​កណ្ដាល ms</span><span class="l" data-l="th" lang="th">มัธยฐาน มิลลิวินาที</span></th><th scope="col"><span class="l" data-l="en">Trials</span><span class="l" data-l="km" lang="km">ចំនួន​ដង</span><span class="l" data-l="th" lang="th">จำนวนรอบ</span></th></tr></thead><tbody><tr><td>The 48 simulated hours</td><td>latency-critical</td><td class="num">27.3</td><td class="num">30</td></tr><tr><td>Rain warnings at 28 junctions</td><td>offline</td><td class="num">108.5</td><td class="num">30</td></tr><tr><td>Rain forecast at one spot</td><td>latency-critical</td><td class="num">25.8</td><td class="num">30</td></tr><tr><td>24 practice storms</td><td>embarrassingly parallel</td><td class="num">664.6</td><td class="num">19</td></tr><tr><td>48 unseen storms scored</td><td>embarrassingly parallel</td><td class="num">1964.0</td><td class="num">8</td></tr><tr><td>What if the river rises</td><td>latency-critical</td><td class="num">114.5</td><td class="num">30</td></tr><tr><td>A day of shade at a spot</td><td>latency-critical</td><td class="num">1.0</td><td class="num">30</td></tr><tr><td>A day of shade along a street</td><td>latency-critical</td><td class="num">49.8</td><td class="num">30</td></tr><tr><td>Ten minutes by tuk-tuk from a spot</td><td>latency-critical</td><td class="num">1.4</td><td class="num">30</td></tr><tr><td>Reach at every river rise from a spot</td><td>embarrassingly parallel</td><td class="num">46.6</td><td class="num">30</td></tr><tr><td>River forecasts scored</td><td>persistent data</td><td class="num">2.6</td><td class="num">30</td></tr></tbody></table></div>
+<h4><span class="l" data-l="en">The same work on several workers</span><span class="l" data-l="km" lang="km">ការ​ងារ​ដដែល​លើ​ខ្សែ​ច្រើន</span><span class="l" data-l="th" lang="th">งานเดียวกันบนตัวทำงานหลายตัว</span></h4><div class="tablewrap"><table><thead><tr><th scope="col"><span class="l" data-l="en">Workers</span><span class="l" data-l="km" lang="km">ខ្សែ</span><span class="l" data-l="th" lang="th">ตัวทำงาน</span></th><th scope="col"><span class="l" data-l="en">Elapsed, ms</span><span class="l" data-l="km" lang="km">ពេល​ចំណាយ ms</span><span class="l" data-l="th" lang="th">เวลาที่ใช้ มิลลิวินาที</span></th><th scope="col"><span class="l" data-l="en">Speed-up</span><span class="l" data-l="km" lang="km">ល្បឿន​កើន​ឡើង</span><span class="l" data-l="th" lang="th">เร็วขึ้น</span></th></tr></thead><tbody><tr><td class="num">1</td><td class="num">14041</td><td class="num">1.00×</td></tr><tr><td class="num">2</td><td class="num">7465</td><td class="num">1.88×</td></tr><tr><td class="num">4</td><td class="num">4727</td><td class="num">2.97×</td></tr><tr><td class="num">8</td><td class="num">4333</td><td class="num">3.24×</td></tr></tbody></table></div>
+<p class="small muted">48 unseen storms at 12 spots · <span class="l" data-l="en">The machine was in use by other work while it was timed.</span><span class="l" data-l="km" lang="km">ម៉ាស៊ីន​កំពុង​ធ្វើ​ការ​ផ្សេង​ទៀត​ពេល​វាស់​ពេល។</span><span class="l" data-l="th" lang="th">เครื่องกำลังทำงานอื่นอยู่ด้วยขณะจับเวลา</span></p>
+<h4><span class="l" data-l="en">One night of work for one city</span><span class="l" data-l="km" lang="km">ការងារ​មួយ​យប់​សម្រាប់​ទីក្រុង​មួយ</span><span class="l" data-l="th" lang="th">งานหนึ่งคืนสำหรับหนึ่งเมือง</span> <span class="ev ev-calculated"><span class="l" data-l="en">Calculated</span><span class="l" data-l="km" lang="km">គណនា</span><span class="l" data-l="th" lang="th">คำนวณ</span></span></h4><p><span class="l" data-l="en">The measured time for one run, times a stated number of runs. The numbers of runs are assumptions, not requests anyone has made.</span><span class="l" data-l="km" lang="km">ពេល​ដែល​វាស់​បាន​សម្រាប់​ការ​រត់​មួយ​ដង គុណ​នឹង​ចំនួន​ដង​ដែល​បាន​កំណត់។ ចំនួន​ដង​ជា​ការ​សន្មត មិន​មែន​ជា​សំណើ​ដែល​នរណា​បាន​ធ្វើ​ទេ។</span><span class="l" data-l="th" lang="th">เวลาที่วัดได้ต่อการรันหนึ่งครั้ง คูณกับจำนวนครั้งที่กำหนดไว้ จำนวนครั้งเป็นค่าสมมติ ไม่ใช่คำขอที่มีใครส่งมา</span></p>
+<div class="tablewrap"><table><thead><tr><th scope="col"><span class="l" data-l="en">Batch</span><span class="l" data-l="km" lang="km">ក្រុម​ការងារ</span><span class="l" data-l="th" lang="th">ชุดงาน</span></th><th scope="col"><span class="l" data-l="en">Runs</span><span class="l" data-l="km" lang="km">ចំនួន​ដង</span><span class="l" data-l="th" lang="th">จำนวนครั้ง</span></th><th scope="col"><span class="l" data-l="en">One run, ms</span><span class="l" data-l="km" lang="km">មួយ​ដង, ms</span><span class="l" data-l="th" lang="th">หนึ่งครั้ง, ms</span></th><th scope="col"><span class="l" data-l="en">One core, seconds</span><span class="l" data-l="km" lang="km">ស្នូល​មួយ, វិនាទី</span><span class="l" data-l="th" lang="th">หนึ่งคอร์, วินาที</span></th></tr></thead><tbody><tr><td>Every stored storm scored at every junction<br><span class="small muted">72 stored storms (24 practice + 48 held-out) x 28 junctions = 2,016 storm-and-spot runs</span></td><td class="num">2,016</td><td class="num">24.3</td><td class="num">49.0</td></tr><tr><td>River-rise reach ladder for every 100 m cell<br><span class="small muted">13,888 cells of 100 m in the 12.4 km by 11.2 km junction box, 29 rises each</span></td><td class="num">13,888</td><td class="num">35.8</td><td class="num">497.1</td></tr><tr><td>A day of shade for every 100 m cell<br><span class="small muted">13,888 cells of 100 m in the same box, one day (27 Nov 2026)</span></td><td class="num">13,888</td><td class="num">0.6</td><td class="num">8.3</td></tr><tr><td>River forecasts scored for all gauges, once a night<br><span class="small muted">1 run of 7 gauges over the 60 stored days</span></td><td class="num">1</td><td class="num">2.6</td><td class="num">0.0</td></tr><tr><td>The river-rise ladder for the whole city, once a night<br><span class="small muted">1 run of 29 steps</span></td><td class="num">1</td><td class="num">114.5</td><td class="num">0.1</td></tr></tbody></table></div>
+<p><strong><span class="l" data-l="en">Together: 9.2 minutes on one core of this laptop, 4.4 minutes on its four fast cores.</span><span class="l" data-l="km" lang="km">សរុប៖ 9.2 នាទី​លើ​ស្នូល​មួយ​នៃ​កុំព្យូទ័រ​យួរ​ដៃ​នេះ 4.4 នាទី​លើ​ស្នូល​លឿន​ទាំង​បួន។</span><span class="l" data-l="th" lang="th">รวม: 9.2 นาทีบนหนึ่งคอร์ของแล็ปท็อปเครื่องนี้ 4.4 นาทีบนคอร์เร็วทั้งสี่</span></strong></p>
+<p class="small muted"><span class="l" data-l="en">Receipt: sha256 a0873e4f135b5058</span><span class="l" data-l="km" lang="km">បង្កាន់​ដៃ៖ sha256 a0873e4f135b5058</span><span class="l" data-l="th" lang="th">บันทึกผล: sha256 a0873e4f135b5058</span> · <span class="l" data-l="en">One machine, one day. The numbers say nothing about any other machine.</span><span class="l" data-l="km" lang="km">ម៉ាស៊ីន​មួយ ថ្ងៃ​មួយ។ លេខ​ទាំង​នេះ​មិន​ប្រាប់​អ្វី​អំពី​ម៉ាស៊ីន​ផ្សេង​ទេ។</span><span class="l" data-l="th" lang="th">หนึ่งเครื่อง หนึ่งวัน ตัวเลขเหล่านี้ไม่บอกอะไรเกี่ยวกับเครื่องอื่น</span></p></section>
 </section>
 <section class="wrap" id="institutions"><h2><span class="l" data-l="en">For institutions</span><span class="l" data-l="km" lang="km">សម្រាប់​ស្ថាប័ន</span><span class="l" data-l="th" lang="th">สำหรับองค์กร</span></h2><p class="muted"><span class="l" data-l="en">This section is for organisations. It sits here, away from the visitor’s path through the city.</span><span class="l" data-l="km" lang="km">ផ្នែក​នេះ​សម្រាប់​អង្គការ។ វា​នៅ​ទី​នេះ ឆ្ងាយ​ពី​ផ្លូវ​ដែល​អ្នក​មក​លេង​ដើរ​ក្នុង​ទីក្រុង។</span><span class="l" data-l="th" lang="th">ส่วนนี้เขียนให้องค์กร จึงอยู่ตรงนี้ แยกจากเส้นทางที่ผู้เข้าชมใช้เดินในเมือง</span></p>
 <ul class="gaps"><li><span class="l" data-l="en">A river office, a utility or a city department can bring a feed it is allowed to share. Its readings would appear with its name, its dates and its limits, as DHRW’s do.</span><span class="l" data-l="km" lang="km">ការិយាល័យ​ទន្លេ ក្រុមហ៊ុន​សេវា​សាធារណៈ ឬ​នាយកដ្ឋាន​ក្រុង​អាច​នាំ​យក​ប្រភព​ទិន្នន័យ​ដែល​ខ្លួន​អនុញ្ញាត​ឲ្យ​ចែក​រំលែក។ ការ​វាស់​របស់​គេ​នឹង​បង្ហាញ​ជាមួយ​ឈ្មោះ ថ្ងៃ​ខែ និង​ដែនកំណត់​របស់​គេ ដូច​ការ​វាស់​របស់ DHRW។</span><span class="l" data-l="th" lang="th">หน่วยงานแม่น้ำ ผู้ให้บริการสาธารณูปโภค หรือหน่วยงานของเมืองนำฟีดที่ตนมีสิทธิ์แบ่งปันมาได้ ค่าที่อ่านจะแสดงพร้อมชื่อ วันที่ และข้อจำกัดของหน่วยงานนั้น เหมือนที่ทำกับ DHRW</span></li><li><span class="l" data-l="en">A data-center operator can bring machines. The shared-computing design is written up on the city page and in the repository.</span><span class="l" data-l="km" lang="km">អ្នក​ប្រតិបត្តិ​មជ្ឈមណ្ឌល​ទិន្នន័យ​អាច​នាំ​យក​ម៉ាស៊ីន។ ការ​រចនា​ការ​គណនា​រួម​ត្រូវ​បាន​សរសេរ​នៅ​ទំព័រ​ទីក្រុង និង​ក្នុង​ឃ្លាំង​កូដ។</span><span class="l" data-l="th" lang="th">ผู้ดูแลศูนย์ข้อมูลนำเครื่องมาได้ แบบการประมวลผลร่วมเขียนไว้ในหน้าเมืองและในที่เก็บโค้ด</span></li><li><span class="l" data-l="en">No partnership exists today.</span><span class="l" data-l="km" lang="km">ថ្ងៃ​នេះ​មិន​មាន​ភាព​ជា​ដៃគូ​ណា​មួយ​ទេ។</span><span class="l" data-l="th" lang="th">วันนี้ยังไม่มีความร่วมมือใดๆ</span></li></ul>
 <p><a href="https://github.com/NaNoBotCo/arun/issues"><span class="l" data-l="en">The repository’s issue page is the public way to reach the project.</span><span class="l" data-l="km" lang="km">ទំព័រ​បញ្ហា​របស់​ឃ្លាំង​កូដ​គឺ​ផ្លូវ​សាធារណៈ​ដើម្បី​ទាក់ទង​គម្រោង។</span><span class="l" data-l="th" lang="th">ช่องทางสาธารณะในการติดต่อโครงการคือหน้า issue ของที่เก็บโค้ด</span></a></p></section>
 </main>
 <div class="cardface" aria-hidden="true" style="--cardpic:url(../assets/story-futures.jpg)"><b><span class="sun"></span>ARUN</b><strong>Infrastructure</strong><em>What runs today · what is proposed</em></div>
+<script>window.ARUN_SCALE={"words":{"en":{"read":"Cities: {n}. Requests: {total}. One node completed {a} and has {qa} waiting. Eight nodes completed {b} and have {qb} waiting."},"km":{"read":"ចំនួន​ទីក្រុង {n} ចំនួន​សំណើ {total}។ ថ្នាំង​មួយ​បាន​បញ្ចប់ {a} ហើយ​នៅ​រង់​ចាំ {qa}។ ថ្នាំង​ប្រាំ​បី​បាន​បញ្ចប់ {b} ហើយ​នៅ​រង់​ចាំ {qb}។"},"th":{"read":"จำนวนเมือง {n} จำนวนคำขอ {total} หนึ่งโหนดทำเสร็จ {a} และรออยู่ {qa} แปดโหนดทำเสร็จ {b} และรออยู่ {qb}"}}};</script>
+<script>(() => {
+  // src/core/rng.js
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function() {
+      a = a + 1831565813 | 0;
+      let t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+  function hashString(str) {
+    let h = 2166136261;
+    for (let i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 16777619);
+    }
+    return h >>> 0;
+  }
+  function deriveSeed(seed, label) {
+    return hashString(String(seed >>> 0) + ":" + label);
+  }
+  function makeRng(seed) {
+    const u = mulberry32(seed);
+    let spare = null;
+    const open01 = () => {
+      let v = u();
+      while (v === 0) v = u();
+      return v;
+    };
+    const rng = {
+      seed: seed >>> 0,
+      uniform: u,
+      open01,
+      range: (a, b) => a + (b - a) * u(),
+      int: (n) => Math.floor(u() * n),
+      normal() {
+        if (spare !== null) {
+          const s = spare;
+          spare = null;
+          return s;
+        }
+        let x, y, r;
+        do {
+          x = 2 * u() - 1;
+          y = 2 * u() - 1;
+          r = x * x + y * y;
+        } while (r >= 1 || r === 0);
+        const f = Math.sqrt(-2 * Math.log(r) / r);
+        spare = y * f;
+        return x * f;
+      },
+      // Laplace(0, b) by inverse CDF.
+      laplace(b) {
+        const v = open01() - 0.5;
+        return -b * Math.sign(v) * Math.log(1 - 2 * Math.abs(v));
+      },
+      // Poisson by Knuth for small means, normal approximation above 60.
+      poisson(lambda) {
+        if (lambda <= 0) return 0;
+        if (lambda > 60) return Math.max(0, Math.round(lambda + Math.sqrt(lambda) * rng.normal()));
+        const L = Math.exp(-lambda);
+        let k = 0;
+        let p = 1;
+        do {
+          k++;
+          p *= u();
+        } while (p > L);
+        return k - 1;
+      },
+      lognormal(mu, sigma) {
+        return Math.exp(mu + sigma * rng.normal());
+      },
+      pick(arr) {
+        return arr[Math.floor(u() * arr.length)];
+      }
+    };
+    return rng;
+  }
+
+  // src/core/stats.js
+  function quantileSorted(sorted, p) {
+    const n = sorted.length;
+    if (n === 0) return NaN;
+    if (p <= 0) return sorted[0];
+    if (p >= 1) return sorted[n - 1];
+    const h = (n - 1) * p;
+    const lo = Math.floor(h);
+    const hi = Math.min(n - 1, lo + 1);
+    return sorted[lo] + (h - lo) * (sorted[hi] - sorted[lo]);
+  }
+
+  // src/core/hash.js
+  function hashText(str) {
+    let a = 2166136261;
+    let b = 16777619 ^ 2654435769;
+    for (let i = 0; i < str.length; i++) {
+      const c = str.charCodeAt(i);
+      a ^= c;
+      a = Math.imul(a, 16777619);
+      b ^= c + i;
+      b = Math.imul(b, 1540483477);
+      b ^= b >>> 13;
+    }
+    return (a >>> 0).toString(16).padStart(8, "0") + (b >>> 0).toString(16).padStart(8, "0");
+  }
+  function hashNumbers(arr, digits = 9) {
+    const parts = [];
+    for (let i = 0; i < arr.length; i++) parts.push(Number(arr[i]).toPrecision(digits));
+    return hashText(parts.join(","));
+  }
+
+  // src/kernels/e19.js
+  var TYPE_NAMES = ["Ensemble member", "Climate inference", "Geospatial batch"];
+  var MAX_JOBS = 2e4;
+  var DEFAULTS = Object.freeze({
+    horizon_h: 24,
+    arrivals_per_h: 18,
+    mix: [0.4, 0.3, 0.3],
+    service_h: [0.5, 1.5, 0.75],
+    memory_gb: [8, 32, 16],
+    priority: [1, 2, 0],
+    gpuCapable: [false, true, false],
+    cv: 0.6,
+    serviceDist: "lognormal",
+    cpuNodes: 8,
+    slotsPerNode: 4,
+    nodeMemory_gb: 128,
+    idle_w: 120,
+    busy_w: 380,
+    nodeCost_usd_h: 0.9,
+    gpuNodes: 0,
+    gpuSlots: 1,
+    gpuMemory_gb: 80,
+    gpu_speedup: 8,
+    gpu_idle_w: 60,
+    gpu_busy_w: 700,
+    gpuCost_usd_h: 2.5,
+    policy: "fifo",
+    aging_h: 6,
+    reserve_fraction: 0,
+    pue: 1.4,
+    electricity_usd_kwh: 0.12,
+    price_cpu_usd_slot_h: 0.4,
+    price_gpu_usd_slot_h: 2,
+    value_per_job_usd: 25,
+    drain: false
+  });
+  function num(cfg, key, lo, hi) {
+    const v = cfg[key];
+    if (typeof v !== "number" || !Number.isFinite(v)) throw new Error(`${key} must be a number`);
+    if (v < lo || v > hi) throw new Error(`${key} must be between ${lo} and ${hi}`);
+    return v;
+  }
+  function arr3(cfg, key, lo, hi) {
+    const a = cfg[key];
+    if (!Array.isArray(a) || a.length !== 3) throw new Error(`${key} needs three numbers`);
+    a.forEach((v, i) => {
+      if (typeof v !== "number" || !Number.isFinite(v) || v < lo || v > hi) throw new Error(`${key}[${i}] must be between ${lo} and ${hi}`);
+    });
+    return a;
+  }
+  function normalizeConfig(input = {}) {
+    const c = { ...DEFAULTS, ...input };
+    num(c, "horizon_h", 0.5, 1e5);
+    num(c, "arrivals_per_h", 0, 5e3);
+    arr3(c, "mix", 0, 1);
+    if (!(c.mix[0] + c.mix[1] + c.mix[2] > 0)) throw new Error("mix needs at least one share above 0");
+    arr3(c, "service_h", 1e-3, 1e3);
+    arr3(c, "memory_gb", 0.01, 4096);
+    arr3(c, "priority", 0, 2);
+    num(c, "cv", 0, 3);
+    if (!["lognormal", "exponential"].includes(c.serviceDist)) throw new Error("serviceDist must be lognormal or exponential");
+    num(c, "cpuNodes", 0, 64);
+    num(c, "slotsPerNode", 1, 64);
+    num(c, "nodeMemory_gb", 0.1, 8192);
+    num(c, "idle_w", 0, 2e4);
+    num(c, "busy_w", 0, 2e4);
+    if (c.busy_w < c.idle_w) throw new Error("busy_w must be at least idle_w");
+    num(c, "nodeCost_usd_h", 0, 1e4);
+    num(c, "gpuNodes", 0, 16);
+    num(c, "gpuSlots", 1, 16);
+    num(c, "gpuMemory_gb", 0.1, 8192);
+    num(c, "gpu_speedup", 1, 500);
+    num(c, "gpu_idle_w", 0, 2e4);
+    num(c, "gpu_busy_w", 0, 2e4);
+    if (c.gpu_busy_w < c.gpu_idle_w) throw new Error("gpu_busy_w must be at least gpu_idle_w");
+    num(c, "gpuCost_usd_h", 0, 1e4);
+    if (!["fifo", "priority", "fair"].includes(c.policy)) throw new Error("policy must be fifo, priority or fair");
+    num(c, "aging_h", 0.01, 1e4);
+    num(c, "reserve_fraction", 0, 0.9);
+    num(c, "pue", 1, 3);
+    num(c, "electricity_usd_kwh", 0, 5);
+    num(c, "price_cpu_usd_slot_h", 0, 1e4);
+    num(c, "price_gpu_usd_slot_h", 0, 1e4);
+    num(c, "value_per_job_usd", 0, 1e7);
+    if (Number.isInteger(c.cpuNodes) === false || Number.isInteger(c.gpuNodes) === false || Number.isInteger(c.slotsPerNode) === false || Number.isInteger(c.gpuSlots) === false)
+      throw new Error("node and slot counts must be whole numbers");
+    if (c.jobs !== void 0) {
+      if (!Array.isArray(c.jobs) || c.jobs.length > MAX_JOBS) throw new Error(`jobs must be a list of at most ${MAX_JOBS}`);
+      for (const j of c.jobs) {
+        if (!(Number.isFinite(j.t) && j.t >= 0)) throw new Error("each job needs t \u2265 0");
+        if (![0, 1, 2].includes(j.type)) throw new Error("each job needs type 0, 1 or 2");
+      }
+    }
+    return c;
+  }
+  function gpuStatus(cfg) {
+    const c = { ...DEFAULTS, ...cfg };
+    if (!c.gpuNodes) return { status: "unavailable", reason: "No GPU entered. GPU-capable jobs run on CPU slots." };
+    return { status: "assumed", reason: `${c.gpuNodes} GPU node(s) entered by the user as an assumption; not a claim about any real machine.` };
+  }
+  function makeHeap() {
+    const k = [];
+    const v = [];
+    return {
+      get size() {
+        return k.length;
+      },
+      peek: () => k[0],
+      push(key, id) {
+        let i = k.length;
+        k.push(key);
+        v.push(id);
+        while (i > 0) {
+          const p = i - 1 >> 1;
+          if (k[p] < k[i] || k[p] === k[i] && v[p] <= v[i]) break;
+          [k[p], k[i]] = [k[i], k[p]];
+          [v[p], v[i]] = [v[i], v[p]];
+          i = p;
+        }
+      },
+      pop() {
+        const id = v[0];
+        const lk = k.pop();
+        const lv = v.pop();
+        if (k.length) {
+          k[0] = lk;
+          v[0] = lv;
+          let i = 0;
+          for (; ; ) {
+            const l = 2 * i + 1;
+            const r = l + 1;
+            let m = i;
+            const less = (a, b) => k[a] < k[b] || k[a] === k[b] && v[a] < v[b];
+            if (l < k.length && less(l, m)) m = l;
+            if (r < k.length && less(r, m)) m = r;
+            if (m === i) break;
+            [k[m], k[i]] = [k[i], k[m]];
+            [v[m], v[i]] = [v[i], v[m]];
+            i = m;
+          }
+        }
+        return id;
+      }
+    };
+  }
+  function makeWorkload(cfg, seed) {
+    const c = cfg;
+    const rngA = makeRng(deriveSeed(seed, "arrivals"));
+    const rngT = makeRng(deriveSeed(seed, "types"));
+    const rngS = makeRng(deriveSeed(seed, "service"));
+    const t = [];
+    const type = [];
+    const svc = [];
+    const draw = (ty) => {
+      const m = c.service_h[ty];
+      if (c.cv === 0) return m;
+      if (c.serviceDist === "exponential") return -m * Math.log(rngS.open01());
+      const s2 = Math.log(1 + c.cv * c.cv);
+      return Math.exp(Math.log(m) - s2 / 2 + Math.sqrt(s2) * rngS.normal());
+    };
+    if (c.jobs) {
+      const list = c.jobs.filter((j) => j.t < c.horizon_h).sort((a, b) => a.t - b.t);
+      for (const j of list) {
+        t.push(j.t);
+        type.push(j.type);
+        svc.push(j.service_h !== void 0 ? j.service_h : draw(j.type));
+      }
+    } else if (c.arrivals_per_h > 0) {
+      const total = c.mix[0] + c.mix[1] + c.mix[2];
+      let now = 0;
+      for (; ; ) {
+        now += -Math.log(rngA.open01()) / c.arrivals_per_h;
+        if (now >= c.horizon_h) break;
+        if (t.length >= MAX_JOBS) throw new Error(`Demand \xD7 horizon makes more than ${MAX_JOBS} jobs. Shorten the horizon or lower the demand.`);
+        const u = rngT.uniform() * total;
+        const ty = u < c.mix[0] ? 0 : u < c.mix[0] + c.mix[1] ? 1 : 2;
+        t.push(now);
+        type.push(ty);
+        svc.push(draw(ty));
+      }
+    }
+    return { t, type, svc };
+  }
+  function simulate(input, seed = 1) {
+    const c = normalizeConfig(input);
+    if (!Number.isInteger(seed) || seed < 0 || seed > 4294967295) throw new Error("seed must be a whole number from 0 to 4294967295");
+    const wl = makeWorkload(c, seed);
+    const n = wl.t.length;
+    const nodes = [];
+    for (let i = 0; i < c.cpuNodes; i++)
+      nodes.push({ pool: 0, slots: c.slotsPerNode, mem: c.nodeMemory_gb, idle_w: c.idle_w, busy_w: c.busy_w, cost_h: c.nodeCost_usd_h });
+    for (let i = 0; i < c.gpuNodes; i++)
+      nodes.push({ pool: 1, slots: c.gpuSlots, mem: c.gpuMemory_gb, idle_w: c.gpu_idle_w, busy_w: c.gpu_busy_w, cost_h: c.gpuCost_usd_h });
+    const totalSlots = nodes.reduce((s, x) => s + x.slots, 0);
+    const cpuSlots = c.cpuNodes * c.slotsPerNode;
+    const gpuSlots = c.gpuNodes * c.gpuSlots;
+    const maxMemCpu = c.cpuNodes ? c.nodeMemory_gb : 0;
+    const maxMemGpu = c.gpuNodes ? c.gpuMemory_gb : 0;
+    const present = new Set(wl.type);
+    if (totalSlots === 0) return { ok: false, reason: "No capacity: enter at least one CPU node.", config: c, seed };
+    for (const ty of [0, 1, 2]) {
+      const wanted = c.jobs ? present.has(ty) : c.mix[ty] > 0 && c.arrivals_per_h > 0;
+      if (!wanted) continue;
+      const mem = c.memory_gb[ty];
+      const canGpu = c.gpuCapable[ty] && maxMemGpu >= mem;
+      if (!(maxMemCpu >= mem) && !canGpu)
+        return { ok: false, reason: `${TYPE_NAMES[ty]} needs ${mem} GB per job; the largest node it can use has ${Math.max(maxMemCpu, c.gpuCapable[ty] ? maxMemGpu : 0)} GB. The job can never start.`, config: c, seed };
+    }
+    const start = new Float64Array(n).fill(-1);
+    const end = new Float64Array(n).fill(-1);
+    const node = new Int16Array(n).fill(-1);
+    const slotIx = new Int16Array(n).fill(-1);
+    const svcUsed = new Float64Array(n);
+    const onGpu = new Uint8Array(n);
+    const free = nodes.map((x) => x.slots);
+    const freeMem = nodes.map((x) => x.mem);
+    const occupied = nodes.map((x) => new Int32Array(x.slots).fill(-1));
+    const busyHoursNode = new Float64Array(nodes.length);
+    const reserved = Math.floor(c.reserve_fraction * totalSlots + 1e-9);
+    const heap = makeHeap();
+    let busy = 0;
+    let maxQueue = 0;
+    let queued = 0;
+    const queues = [[], [], []];
+    const heads = [0, 0, 0];
+    const classOf = (j) => c.policy === "fifo" ? 0 : c.priority[wl.type[j]] | 0;
+    const agingH = c.policy === "fair" ? c.aging_h : Infinity;
+    const findNode = (j) => {
+      const ty = wl.type[j];
+      const mem = c.memory_gb[ty];
+      if (c.gpuNodes && c.gpuCapable[ty]) {
+        for (let i = c.cpuNodes; i < nodes.length; i++) if (free[i] > 0 && freeMem[i] >= mem) return i;
+      }
+      for (let i = 0; i < c.cpuNodes; i++) if (free[i] > 0 && freeMem[i] >= mem) return i;
+      return -1;
+    };
+    const startJob = (j, i, now) => {
+      const ty = wl.type[j];
+      const gpu = nodes[i].pool === 1;
+      const s = gpu ? wl.svc[j] / c.gpu_speedup : wl.svc[j];
+      start[j] = now;
+      end[j] = now + s;
+      node[j] = i;
+      svcUsed[j] = s;
+      onGpu[j] = gpu ? 1 : 0;
+      free[i]--;
+      freeMem[i] -= c.memory_gb[ty];
+      const oc = occupied[i];
+      for (let k = 0; k < oc.length; k++)
+        if (oc[k] < 0) {
+          oc[k] = j;
+          slotIx[j] = k;
+          break;
+        }
+      busy++;
+      queued--;
+      heap.push(end[j], j);
+    };
+    const dispatch = (now) => {
+      for (; ; ) {
+        const cands = [];
+        for (let q2 = 0; q2 < 3; q2++) {
+          if (heads[q2] < queues[q2].length) {
+            const j = queues[q2][heads[q2]];
+            const score = c.policy === "fifo" ? -wl.t[j] : q2 + (now - wl.t[j]) / agingH;
+            cands.push({ q: q2, j, score });
+          }
+        }
+        if (!cands.length) return;
+        cands.sort((a, b) => b.score - a.score || wl.t[a.j] - wl.t[b.j]);
+        let started = false;
+        for (const cd of cands) {
+          const ty = wl.type[cd.j];
+          const lowClass = c.policy === "fifo" ? c.priority[ty] < 2 : cd.q < 2;
+          if (reserved > 0 && lowClass && busy >= totalSlots - reserved) {
+            if (c.policy === "fifo") return;
+            continue;
+          }
+          const i = findNode(cd.j);
+          if (i < 0) {
+            if (c.policy === "fifo") return;
+            continue;
+          }
+          heads[cd.q]++;
+          startJob(cd.j, i, now);
+          started = true;
+          break;
+        }
+        if (!started) return;
+      }
+    };
+    const tStop = c.horizon_h;
+    let ai = 0;
+    const release = () => {
+      const j = heap.pop();
+      const i = node[j];
+      free[i]++;
+      freeMem[i] += c.memory_gb[wl.type[j]];
+      occupied[i][slotIx[j]] = -1;
+      busy--;
+    };
+    for (; ; ) {
+      const na = ai < n ? wl.t[ai] : Infinity;
+      const nc = heap.size ? heap.peek() : Infinity;
+      const now = Math.min(na, nc);
+      if (!Number.isFinite(now)) break;
+      if (!c.drain && now > tStop) break;
+      if (nc <= na) {
+        release();
+        dispatch(now);
+      } else {
+        queues[classOf(ai)].push(ai);
+        queued++;
+        if (queued > maxQueue) maxQueue = queued;
+        ai++;
+        dispatch(now);
+      }
+    }
+    let lastEnd = 0;
+    for (let j = 0; j < n; j++) if (end[j] > lastEnd) lastEnd = end[j];
+    const T = c.drain ? Math.max(c.horizon_h, lastEnd) : c.horizon_h;
+    let completed = 0;
+    let running = 0;
+    let queuedEnd = 0;
+    let busyCpuH = 0;
+    let busyGpuH = 0;
+    const lat = [];
+    const wait = [];
+    let svcSum = 0;
+    for (let j = 0; j < n; j++) {
+      if (start[j] >= 0 && start[j] < T) {
+        const e = Math.min(end[j], T);
+        const dur = e - start[j];
+        busyHoursNode[node[j]] += dur;
+        if (onGpu[j]) busyGpuH += dur;
+        else busyCpuH += dur;
+      }
+      if (start[j] >= 0 && start[j] <= T) wait.push(start[j] - wl.t[j]);
+      if (start[j] >= 0 && end[j] <= T) {
+        completed++;
+        lat.push(end[j] - wl.t[j]);
+        svcSum += end[j] - start[j];
+      } else if (start[j] >= 0 && start[j] <= T) running++;
+      else queuedEnd++;
+    }
+    lat.sort((a, b) => a - b);
+    wait.sort((a, b) => a - b);
+    const busySlotH = busyCpuH + busyGpuH;
+    const installedSlotH = totalSlots * T;
+    let energyIdleKwh = 0;
+    let energyVarKwh = 0;
+    let capacityCost = 0;
+    nodes.forEach((x, i) => {
+      energyIdleKwh += x.idle_w * T / 1e3;
+      energyVarKwh += (x.busy_w - x.idle_w) / x.slots * busyHoursNode[i] / 1e3;
+      capacityCost += x.cost_h * T;
+    });
+    const energyKwh = (energyIdleKwh + energyVarKwh) * c.pue;
+    const energyCost = energyKwh * c.electricity_usd_kwh;
+    const varEnergyCost = energyVarKwh * c.pue * c.electricity_usd_kwh;
+    const revenue = busyCpuH * c.price_cpu_usd_slot_h + busyGpuH * c.price_gpu_usd_slot_h;
+    const meanSvc = completed ? svcSum / completed : 0;
+    const marginalPerSlotH = busySlotH > 0 ? varEnergyCost / busySlotH : 0;
+    const q = (arr, p) => arr.length ? quantileSorted(arr, p) : NaN;
+    const metrics = {
+      arrivals: n,
+      completed,
+      running,
+      queued: queuedEnd,
+      window_h: T,
+      throughput_jobs_h: completed / T,
+      latency_p50_h: q(lat, 0.5),
+      latency_p95_h: q(lat, 0.95),
+      latency_p99_h: q(lat, 0.99),
+      wait_mean_h: wait.length ? wait.reduce((s, x) => s + x, 0) / wait.length : NaN,
+      wait_p95_h: q(wait, 0.95),
+      utilization: installedSlotH > 0 ? busySlotH / installedSlotH : 0,
+      utilization_cpu: cpuSlots > 0 ? busyCpuH / (cpuSlots * T) : 0,
+      utilization_gpu: gpuSlots > 0 ? busyGpuH / (gpuSlots * T) : NaN,
+      max_queue: maxQueue,
+      allocated_slot_h: busySlotH,
+      installed_slot_h: installedSlotH,
+      energy_kwh: energyKwh,
+      energy_cost_usd: energyCost,
+      capacity_cost_usd: capacityCost,
+      revenue_usd: revenue,
+      revenue_per_allocated_slot_h_usd: busySlotH > 0 ? revenue / busySlotH : NaN,
+      revenue_per_installed_slot_h_usd: installedSlotH > 0 ? revenue / installedSlotH : 0,
+      marginal_cost_per_slot_h_usd: marginalPerSlotH,
+      marginal_cost_per_job_usd: marginalPerSlotH * meanSvc,
+      break_even_price_usd_slot_h: busySlotH > 0 ? (capacityCost + energyCost) / busySlotH : NaN,
+      operating_result_usd: revenue - capacityCost - energyCost,
+      transaction_value_usd: completed * c.value_per_job_usd
+    };
+    return {
+      ok: true,
+      config: c,
+      seed,
+      n,
+      nodes,
+      totalSlots,
+      jobs: { type: Uint8Array.from(wl.type), arrival: Float64Array.from(wl.t), service: svcUsed, start, end, node, slot: slotIx, gpu: onGpu },
+      metrics,
+      gpu: gpuStatus(c),
+      digest: hashNumbers(Array.from(start).concat(Array.from(end))),
+      window_h: T
+    };
+  }
+  function timeSeries(res, points = 96) {
+    const T = res.window_h;
+    const out = [];
+    const { arrival, start, end } = res.jobs;
+    for (let k = 0; k <= points; k++) {
+      const t = T * k / points;
+      let q = 0;
+      let r = 0;
+      for (let j = 0; j < res.n; j++) {
+        if (arrival[j] > t) break;
+        if (start[j] >= 0 && start[j] <= t) {
+          if (end[j] > t) r++;
+        } else q++;
+      }
+      out.push({ t, queued: q, running: r, utilization: res.totalSlots ? r / res.totalSlots : 0 });
+    }
+    return out;
+  }
+  function byType(res) {
+    const { type, arrival, end, start } = res.jobs;
+    const T = res.window_h;
+    return [0, 1, 2].map((ty) => {
+      let n = 0;
+      let s = 0;
+      let w = 0;
+      let all = 0;
+      for (let j = 0; j < res.n; j++) {
+        if (type[j] !== ty) continue;
+        all++;
+        if (start[j] >= 0 && end[j] <= T) {
+          n++;
+          s += end[j] - arrival[j];
+          w += start[j] - arrival[j];
+        }
+      }
+      return { type: ty, name: TYPE_NAMES[ty], arrivals: all, completed: n, mean_latency_h: n ? s / n : NaN, mean_wait_h: n ? w / n : NaN };
+    });
+  }
+
+  // src/kernels/scale.js
+  var cities = ["Phnom Penh", "Siem Reap", "Battambang", "Chiang Mai", "Vientiane", "Pakse"];
+  var ASSUMED = Object.freeze({
+    requests_per_city_per_h: 6,
+    window_h: 24,
+    slots_per_node: 4,
+    service_h: Object.freeze([0.5, 1.5, 0.75]),
+    mix: Object.freeze([0.4, 0.3, 0.3]),
+    seed: 271828
+  });
+  function compare(cityCount = 1, nodes = 8) {
+    if (!Number.isInteger(cityCount) || cityCount < 1 || cityCount > cities.length) throw Error("cityCount");
+    if (!Number.isInteger(nodes) || nodes < 1 || nodes > 32) throw Error("nodes");
+    const config = { horizon_h: 24, arrivals_per_h: 6 * cityCount, slotsPerNode: 4, gpuNodes: 0, policy: "fifo", service_h: [0.5, 1.5, 0.75], mix: [0.4, 0.3, 0.3], memory_gb: [8, 32, 16], nodeMemory_gb: 128, drain: false };
+    const results = [1, nodes].map((cpuNodes) => simulate({ ...config, cpuNodes }, 271828));
+    return { cityCount, nodes, assumptions: config, seed: 271828, arms: results.map((r) => ({ digest: r.digest, metrics: r.metrics, series: timeSeries(r, 48), types: byType(r) })) };
+  }
+  function publicArm(arm) {
+    const m = arm.metrics;
+    return {
+      arrived: m.arrivals,
+      completed: m.completed,
+      running: m.running,
+      waiting: m.queued,
+      wait_p95_h: m.wait_p95_h,
+      max_queue: m.max_queue,
+      occupied_slot_h: m.allocated_slot_h,
+      queue: arm.series.map((s) => ({ t: s.t, queued: s.queued }))
+    };
+  }
+
+  // site/scale.client.js
+  (function() {
+    var D = document, box = D.getElementById("scale"), go = D.getElementById("scale-go");
+    if (!box || !go) return;
+    var CFG = window.ARUN_SCALE || {}, W = CFG.words || {};
+    var body = box.querySelector(".scale-body"), slider = D.getElementById("scale-n"), out = D.getElementById("scale-out");
+    var say = D.getElementById("scale-say"), tbody = box.querySelector(".scale-data tbody");
+    var line0 = box.querySelector(".scale-line0"), line1 = box.querySelector(".scale-line1"), ymax = box.querySelector(".scale-ymax");
+    var LOC = { en: "en-GB", km: "km", th: "th" };
+    var lang = function() {
+      return D.documentElement.getAttribute("data-lang") || "en";
+    };
+    var nf = function(v, d) {
+      return new Intl.NumberFormat(LOC[lang()] || "en-GB", { maximumFractionDigits: d === void 0 ? 0 : d, minimumFractionDigits: d === void 0 ? 0 : d }).format(v);
+    };
+    var state = { runs: 0, n: null, arms: null };
+    window.__scale = state;
+    var last = null, lastR = null;
+    function path(series, ymaxv) {
+      var d = "";
+      series.forEach(function(p, i) {
+        d += (i ? "L" : "M") + (p.t / 24 * 600).toFixed(1) + "," + (106 - p.queued / ymaxv * 96).toFixed(1);
+      });
+      return d;
+    }
+    function fill(r) {
+      var a = r.arms.map(publicArm);
+      lastR = r;
+      state.n = r.cityCount;
+      state.arms = a.map(function(x) {
+        return { arrived: x.arrived, completed: x.completed, running: x.running, waiting: x.waiting, wait_p95_h: x.wait_p95_h, occupied_slot_h: x.occupied_slot_h, max_queue: x.max_queue };
+      });
+      last = a;
+      a.forEach(function(x, i) {
+        var set = function(k, t) {
+          box.querySelector('[data-arm="' + i + '"][data-k="' + k + '"]').textContent = t;
+        };
+        set("arrived", nf(x.arrived));
+        set("completed", nf(x.completed));
+        set("waiting", nf(x.waiting));
+        set("p95", nf(x.wait_p95_h, 1));
+        set("slot", nf(x.occupied_slot_h, 1));
+      });
+      var top = Math.max(1, Math.max.apply(null, a[0].queue.concat(a[1].queue).map(function(p) {
+        return p.queued;
+      })));
+      line0.setAttribute("d", path(a[0].queue, top));
+      line1.setAttribute("d", path(a[1].queue, top));
+      ymax.textContent = nf(top);
+      var rows = "";
+      a[0].queue.forEach(function(p, i) {
+        if (i % 4 === 0 || i === a[0].queue.length - 1) rows += '<tr><td class="num">' + nf(p.t, 0) + '</td><td class="num">' + nf(p.queued) + '</td><td class="num">' + nf(a[1].queue[i].queued) + "</td></tr>";
+      });
+      tbody.innerHTML = rows;
+      sentence();
+    }
+    function sentence() {
+      if (!last) return;
+      var s = W[lang()] && W[lang()].read || W.en && W.en.read || "";
+      say.textContent = s.replace(/\{(\w+)\}/g, function(_, k) {
+        return { n: nf(state.n), total: nf(last[0].arrived), a: nf(last[0].completed), b: nf(last[1].completed), qa: nf(last[0].waiting), qb: nf(last[1].waiting) }[k];
+      });
+    }
+    function run() {
+      var n = parseInt(slider.value, 10);
+      out.textContent = n;
+      state.runs++;
+      fill(compare(n, 8));
+    }
+    go.addEventListener("click", function() {
+      box.setAttribute("data-state", "on");
+      body.hidden = false;
+      go.hidden = true;
+      run();
+      slider.focus();
+    });
+    slider.addEventListener("input", run);
+    new MutationObserver(function() {
+      if (lastR) fill(lastR);
+    }).observe(D.documentElement, { attributes: true, attributeFilter: ["data-lang"] });
+  })();
+})();
+</script>
 <footer class="foot"><div class="wrap">
 <div><p class="lines"><span><span class="l" data-l="en">A thousand tomorrows. One better today.</span><span class="l" data-l="km" lang="km">ថ្ងៃស្អែករាប់ពាន់។ ថ្ងៃនេះដែលល្អជាង។</span><span class="l" data-l="th" lang="th">พรุ่งนี้นับพัน วันนี้ที่ดีกว่า</span></span><span><span class="l" data-l="en">A laboratory for possible worlds.</span><span class="l" data-l="km" lang="km">មន្ទីរពិសោធន៍សម្រាប់ពិភពលោកដែលអាចកើតមាន។</span><span class="l" data-l="th" lang="th">ห้องทดลองของโลกที่เป็นไปได้</span></span></p><p class="small"><span class="l" data-l="en">ARUN is a working name. It means dawn.</span><span class="l" data-l="km" lang="km">ARUN ជា​ឈ្មោះ​ការងារ។ វា​មាន​ន័យ​ថា អរុណ។</span><span class="l" data-l="th" lang="th">ARUN เป็นชื่อที่ใช้ระหว่างทำงาน แปลว่ารุ่งอรุณ</span></p></div>
 <div><h2><span class="l" data-l="en">Pages</span><span class="l" data-l="km" lang="km">ទំព័រ</span><span class="l" data-l="th" lang="th">หน้าต่างๆ</span></h2><ul><li><a href="../city/" data-city="../city/"><span class="l" data-l="en">City</span><span class="l" data-l="km" lang="km">ទីក្រុង</span><span class="l" data-l="th" lang="th">เมือง</span></a></li><li><a href="../observatory/"><span class="l" data-l="en">Observatory</span><span class="l" data-l="km" lang="km">អង្កេតដ្ឋាន</span><span class="l" data-l="th" lang="th">หอสังเกตการณ์</span></a></li><li><a href="../laboratory/"><span class="l" data-l="en">Laboratory</span><span class="l" data-l="km" lang="km">មន្ទីរពិសោធន៍</span><span class="l" data-l="th" lang="th">ห้องทดลอง</span></a></li><li><a href="../infrastructure/"><span class="l" data-l="en">Infrastructure</span><span class="l" data-l="km" lang="km">ហេដ្ឋារចនាសម្ព័ន្ធ</span><span class="l" data-l="th" lang="th">โครงสร้างพื้นฐาน</span></a></li><li><a href="../evidence/"><span class="l" data-l="en">Evidence</span><span class="l" data-l="km" lang="km">ភស្តុតាង</span><span class="l" data-l="th" lang="th">หลักฐาน</span></a></li></ul></div>
@@ -618,6 +1350,8 @@ a.tile:hover { transform: translateY(-2px); }
     var back = get(sessionStorage, 'arun.return');
     if (back && /^#v=1&[\w=&.,%-]{1,300}$/.test(back)) { R.setAttribute('data-from-city', '1'); D.querySelectorAll('a[data-back]').forEach(function (a) { a.setAttribute('data-city', a.getAttribute('data-back') + back); }); }
     setLang(lang, q.has('lang') && LANGS.indexOf(q.get('lang')) >= 0);
+    // the words have now changed length: a link to a part of the page (evidence/#src-dhrw) is brought back into view
+    if (location.hash.length > 1) { try { var at = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (at) at.scrollIntoView(); } catch (e) { /* an address that is not an id */ } }
     askFeeds();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', ready); else ready();

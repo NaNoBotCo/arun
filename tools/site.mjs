@@ -14,6 +14,7 @@
 //   node tools/site.mjs --explicit-index   links end in index.html, for a preview opened without a web server
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, copyFileSync, statSync, cpSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
+import * as esbuild from 'esbuild';
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -86,6 +87,10 @@ execFileSync('node', [join(ROOT, 'tools/build.mjs'), '--platform', '../', ...(ex
 }
 
 // ----- platform pages
+// site/data/profile.summary.json, when it exists, becomes the "Measured on one laptop" table on Infrastructure.
+// ARUN_PROFILE names another file (the site tests use it with a small sample).
+const profileFile = process.env.ARUN_PROFILE || join(ROOT, 'site/data/profile.summary.json');
+const profile = existsSync(profileFile) ? JSON.parse(readFileSync(profileFile, 'utf8')) : null;
 const missing = new Set();
 const { files } = makePages({
   words, city, labTests, siteTests, missing, explicitIndex,
@@ -94,6 +99,8 @@ const { files } = makePages({
   client: readFileSync(join(ROOT, 'site/shell.client.js'), 'utf8').replace(/<\/script/gi, '<\\/script'),
   riverMathSrc: readFileSync(join(ROOT, 'site/river-math.mjs'), 'utf8').replace(/^export /m, ''),
   obsClient: readFileSync(join(ROOT, 'site/observatory.client.js'), 'utf8').replace(/<\/script/gi, '<\\/script'),
+  scaleClient: esbuild.buildSync({ entryPoints: [join(ROOT, 'site/scale.client.js')], bundle: true, format: 'iife', target: 'es2019', write: false, legalComments: 'none' }).outputFiles[0].text.replace(/<\/script/gi, '<\\/script'),
+  profile,
 });
 for (const [rel, html] of Object.entries(files)) write(rel, html);
 

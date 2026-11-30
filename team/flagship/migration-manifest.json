@@ -20,6 +20,15 @@
       "aliases": []
     },
     {
+      "id": "kampong-cham",
+      "path": "/arun/city/kampong-cham/",
+      "built": "sibling",
+      "source": "branch touch-draft · phnom-penh/tools/site-touch.mjs <docs> city/kampong-cham --city kampong-cham",
+      "updated": "2026-11-30",
+      "card": "/arun/city/kampong-cham/card.jpg",
+      "aliases": []
+    },
+    {
       "id": "observatory",
       "path": "/arun/observatory/",
       "built": "platform",
@@ -106,7 +115,7 @@
     {
       "id": "futures",
       "share_page": "/arun/s/futures/",
-      "opens": "/arun/city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water",
+      "opens": "/arun/city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water&rise=9",
       "label": "whatif"
     }
   ],

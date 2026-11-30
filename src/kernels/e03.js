@@ -110,9 +110,10 @@ export function summarize(nb, pvBase, pvAlt) {
   const sb = sortedCopy(pvBase), sa = sortedCopy(pvAlt);
   let pos = 0;
   for (const v of nb) if (v > 0) pos++;
+  const meanNB = mean(nb);
   return {
     paths: n,
-    mean: mean(nb),
+    mean: meanNB,
     median: quantileSorted(s, 0.5),
     q05: quantileSorted(s, 0.05),
     q95: quantileSorted(s, 0.95),
@@ -122,7 +123,7 @@ export function summarize(nb, pvBase, pvAlt) {
     meanLossAlt: mean(pvAlt),
     esLossBase5: mean(sb.subarray(n - k)),
     esLossAlt5: mean(sa.subarray(n - k)),
-    stdErrMean: Math.sqrt(s.reduce((a, v) => a + (v - mean(nb)) ** 2, 0) / Math.max(1, n - 1) / n),
+    stdErrMean: Math.sqrt(s.reduce((a, v) => a + (v - meanNB) ** 2, 0) / Math.max(1, n - 1) / n),
   };
 }
 

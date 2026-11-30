@@ -5,17 +5,17 @@
     {
       "name": "A. two builds in a row give the same files",
       "ok": true,
-      "detail": "177 files"
+      "detail": "202 files"
     },
     {
       "name": "A. sibling apps are byte-equal to docs/",
       "ok": true,
-      "detail": "139 files in city/ phnom-penh/ resilience/"
+      "detail": "188 files in city/ city/kampong-cham/ phnom-penh/ resilience/"
     },
     {
       "name": "A. sitemap lists every route with its own date",
       "ok": true,
-      "detail": "8 routes + 4 stories"
+      "detail": "9 routes + 4 stories"
     },
     {
       "name": "A. llms.txt names every route, the city page among them",
@@ -25,7 +25,7 @@
     {
       "name": "B. every link, picture and font in the platform pages answers under /arun/",
       "ok": true,
-      "detail": "20 addresses"
+      "detail": "21 addresses"
     },
     {
       "name": "B. no link leaves the base path",
@@ -35,7 +35,7 @@
     {
       "name": "C. fetched HTML of every route has its own title, description, canonical, og tags and card",
       "ok": true,
-      "detail": "12 pages"
+      "detail": "13 pages"
     },
     {
       "name": "C. sitemap.xml, robots.txt and llms.txt are served",
@@ -145,12 +145,12 @@
     {
       "name": "J. river toy: hidden until asked, the days ahead are covered, keys move the guess a centimetre at a time",
       "ok": true,
-      "detail": "{\"i\":29,\"guess\":4.73,\"level\":4.73,\"pool\":51,\"veil\":true,\"future\":1,\"vb\":\"0 0 328 270\"} 4.56"
+      "detail": "{\"i\":20,\"guess\":5.4,\"level\":5.4,\"pool\":51,\"veil\":true,\"future\":1,\"vb\":\"0 0 328 270\"} 5.23"
     },
     {
       "name": "J. river toy: the reveal draws what happened and lists four misses, closest first, with the person’s own",
       "ok": true,
-      "detail": "{\"rows\":[\"2.0 cm a straight line through the last three readings\",\"9.3 cm your forecast\",\"9.7 cm DHRW’s forecast\",\"20.7 cm no change\"],\"me\":\"9.3 cm\",\"you\":9.33333333333331,\"off\":9.666666666666668,\"shown\":2,\"showHidden\":true,\"tally\":\"Closer than DHRW on 1 of 1 days.\"}"
+      "detail": "{\"rows\":[\"6.0 cm a straight line through the last three readings\",\"7.3 cm DHRW’s forecast\",\"10.7 cm your forecast\",\"22.0 cm no change\"],\"me\":\"10.7 cm\",\"you\":10.666666666666707,\"off\":7.333333333333325,\"shown\":2,\"showHidden\":true,\"tally\":\"Closer than DHRW on 0 of 1 days.\"}"
     },
     {
       "name": "K. rain: six half-hour frames ending at the newest the service names, labelled Satellite, with the frame time on Phnom Penh’s clock",
@@ -168,7 +168,92 @@
       "detail": "{\"state\":\"fail\",\"frames\":[],\"note\":\"NASA’s image service did not answer.\",\"time\":\"\",\"ctl\":\"none\",\"chip\":true,\"labels\":[\"Rain\",\"Clouds\"]}"
     },
     {
-      "name": "L. contrast: 1088 pieces of text measured against the pixels behind them, dark and light, at phone width",
+      "name": "L. contrast: 1320 pieces of text measured against the pixels behind them, dark and light, at phone width",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M. figure (dark, calm motion): no run before the tap; Enter on the button opens it and the slider takes the keyboard",
+      "ok": true,
+      "detail": "{\"before\":{\"runs\":0,\"hidden\":true,\"go\":true},\"focused\":\"scale-n\",\"runs\":5}"
+    },
+    {
+      "name": "M. figure (dark): arrows and End give the kernel's numbers for 1, 3 and 6 cities, both arms",
+      "ok": true,
+      "detail": "3: 418/126/288/14.4/95.5 | 418/403/0/0.0/341.9 · say: Cities: 1. Requests: 143. One node completed 122 and has 17 waiting. Eight nodes completed 133 and have 0 waiting."
+    },
+    {
+      "name": "M. figure (dark): no request leaves the site and no script error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M. figure (light, calm motion): no run before the tap; Enter on the button opens it and the slider takes the keyboard",
+      "ok": true,
+      "detail": "{\"before\":{\"runs\":0,\"hidden\":true,\"go\":true},\"focused\":\"scale-n\",\"runs\":5}"
+    },
+    {
+      "name": "M. figure (light): arrows and End give the kernel's numbers for 1, 3 and 6 cities, both arms",
+      "ok": true,
+      "detail": "3: 418/126/288/14.4/95.5 | 418/403/0/0.0/341.9 · say: Cities: 1. Requests: 143. One node completed 122 and has 17 waiting. Eight nodes completed 133 and have 0 waiting."
+    },
+    {
+      "name": "M. figure (light): no request leaves the site and no script error",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M. figure at 360 px (dark): nothing scrolls sideways, the table fits, the key is inside the screen",
+      "ok": true,
+      "detail": "{\"sw\":360,\"iw\":360,\"left\":16,\"right\":344,\"tableScroll\":false,\"key\":true}"
+    },
+    {
+      "name": "M. figure at 360 px (light): nothing scrolls sideways, the table fits, the key is inside the screen",
+      "ok": true,
+      "detail": "{\"sw\":360,\"iw\":360,\"left\":16,\"right\":344,\"tableScroll\":false,\"key\":true}"
+    },
+    {
+      "name": "M. figure words: no price, money, revenue, ROI, customer, laptop or data center, in English, Khmer or Thai",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M. figure words: Simulated label, both set-ups called assumed, the assumptions named in plain words",
+      "ok": true,
+      "detail": "Same requests, one node and eight Simulated The same assumed requests reach two "
+    },
+    {
+      "name": "M. figure is real text: a table, a text sentence and a text table of the line, no canvas, no drawn words, no inline handlers",
+      "ok": true,
+      "detail": "{\"svgText\":0,\"canvas\":0,\"labelled\":\"scale-cap\",\"live\":\"polite\",\"handlers\":false,\"tables\":2}"
+    },
+    {
+      "name": "M. figure in Khmer and Thai: heading and the spoken line are in that language",
+      "ok": true,
+      "detail": "សំណើ​ដូច​គ្នា ថ្នាំង​មួយ​និង​ថ្នាំង​ប្រាំ​បី ក្លែង​ធ្វើ | จำนวนเมือง 1 จำนวนคำขอ 143 หนึ่งโหนดทำเสร็จ 122 และรออยู่ 17 แปดโหนดทำเสร็จ 133 และรออยู่ 0"
+    },
+    {
+      "name": "M. figure: a page left alone for a while has run nothing",
+      "ok": true,
+      "detail": "runs 0"
+    },
+    {
+      "name": "M. measured table: with a profile file it is drawn, labelled Measured, with the machine line, the jobs and the workers",
+      "ok": true,
+      "detail": "Measured on one laptop Measured  City calculations timed on one machine. The same work is "
+    },
+    {
+      "name": "M. measured table: with no profile file nothing is drawn, and the figure is still there",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M. site/data has no sample profile file written by the tests",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "M. the dev harness (dev/scale) is not in the published folder and no published page names it",
       "ok": true,
       "detail": ""
     },
@@ -184,6 +269,46 @@
     },
     {
       "name": "I. Back from the city returns to the story page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "N. the ARUN mark on the city opens a menu to Observatory, Laboratory, Infrastructure and Evidence",
+      "ok": true,
+      "detail": "../observatory/ ../laboratory/ ../infrastructure/ ../evidence/"
+    },
+    {
+      "name": "N. the Observatory then shows “Back to the city” carrying the view",
+      "ok": true,
+      "detail": "../city/?lang=en#v=1&m=35&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30&l=en"
+    },
+    {
+      "name": "N. “Back to the city” reopens the same card, minute and camera",
+      "ok": true,
+      "detail": "{\"sel\":\"river\",\"m\":35,\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8,\"lang\":\"en\"}"
+    },
+    {
+      "name": "N. the browser’s Back reopens the same card, minute and camera",
+      "ok": true,
+      "detail": "{\"sel\":\"river\",\"m\":35,\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8,\"lang\":\"en\"}"
+    },
+    {
+      "name": "N. Thai picked on the city is Thai on the Observatory; Khmer picked there is Khmer back on the city",
+      "ok": true,
+      "detail": "th → km"
+    },
+    {
+      "name": "N. a reading’s “About this source” lands on that source on the Evidence page, in view",
+      "ok": true,
+      "detail": "DHRW daily bulletin\nវាស់​បាន\nព្យាករណ៍\nពិ · 0 px from the top"
+    },
+    {
+      "name": "N. the front door’s “what if the river rose” opens the river raised, labelled What if",
+      "ok": true,
+      "detail": "{\"rise\":9,\"sel\":\"water\",\"whatif\":true,\"out\":\"+9 m\"}"
+    },
+    {
+      "name": "N. no page errors on the way",
       "ok": true,
       "detail": ""
     }

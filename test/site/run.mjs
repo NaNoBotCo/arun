@@ -13,20 +13,28 @@
 // H  the Laboratory at its new address: all 21 exhibits open from the catalogue's 21 cards, each under one topic
 // I  the city page still opens directly, and a story link opens the card it names
 // J  the river forecasting toy   K  rain frames from NASA, and the service silent   L  text contrast, measured
+// M  the same-requests figure and the measured table on Infrastructure; the dev harness is not published
+// N  the city's way out and back: its menu to the other pages, "Back to the city" and the browser's Back reopening the
+//    same card, minute and camera, the language carried both ways, a source's own page, the raised river from the
+//    front door. Needs a city page that has the menu: --city DIR puts one over DOCS/city for the run
+//    (cd phnom-penh && node tools/site-touch.mjs <dir> city, on the city branch). Without one, N says it did not run.
 import { serveSite, BASE } from '../../tools/serve-site.mjs';
 import { launchChromium } from '../../tools/chromium.mjs';
 import { ROUTES, STORIES, SITE, cityHash } from '../../site/routes.mjs';
 import { HASH_MOVES } from '../../site/legacy.mjs';
+import { compare, publicArm } from '../../src/kernels/scale.js';
 import { EXHIBIT_TOPICS, TOPICS } from '../../src/taxonomy.js';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync, cpSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DOCS = resolve(process.argv[2] || join(ROOT, 'dist/site'));
+const DOCS = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : join(ROOT, 'dist/site'));
 const skipCity = process.argv.includes('--no-city');
+const CITY = process.argv.includes('--city') ? resolve(process.argv[process.argv.indexOf('--city') + 1]) : null;
+const SHOTS = process.argv.includes('--shots') ? resolve(process.argv[process.argv.indexOf('--shots') + 1]) : null;
 const results = [];
 const record = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const sha = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
@@ -54,6 +62,7 @@ const pagePaths = [...platform.map((r) => r.path), ...STORIES.map((s) => `s/${s.
   rmSync(a, { recursive: true, force: true }); rmSync(b, { recursive: true, force: true });
 }
 
+if (CITY) { if (!existsSync(join(CITY, 'index.html'))) throw new Error('--city: no index.html in ' + CITY); cpSync(CITY, join(DOCS, 'city'), { recursive: true }); }
 const site = await serveSite(DOCS);
 const get = async (path) => { const r = await fetch(site.origin + path, { redirect: 'manual' }); return { status: r.status, text: r.status === 200 ? await r.text() : '', type: r.headers.get('content-type') || '' }; };
 
@@ -387,6 +396,120 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
   record(`L. contrast: ${checked} pieces of text measured against the pixels behind them, dark and light, at phone width`, worst.length === 0, worst.slice(0, 8).join(' | ') + (worst.length > 8 ? ` … ${worst.length} in all` : ''));
 }
 
+// ---------- M. the same-requests figure on Infrastructure, and the measured table
+{
+  const nfE = (v, d = 0) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
+  const expect = (n) => compare(n, 8).arms.map(publicArm).map((a) => [nfE(a.arrived), nfE(a.completed), nfE(a.waiting), nfE(a.wait_p95_h, 1), nfE(a.occupied_slot_h, 1)]);
+  const read = (page) => page.evaluate(() => [0, 1].map((i) => ['arrived', 'completed', 'waiting', 'p95', 'slot'].map((k) => document.querySelector(`#scale [data-arm="${i}"][data-k="${k}"]`).textContent)));
+  const seen = [];
+  const open = async (opts = {}) => {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, ...opts });
+    const page = await ctx.newPage();
+    const asked = [], errs = [];
+    page.on('request', (r) => { const u = r.url(); if (!u.startsWith(site.origin) && !u.startsWith('data:') && !u.startsWith('blob:')) asked.push(u); });
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.route('https://arun-live.nanobotco.workers.dev/**', (r) => r.abort());
+    await page.goto(site.origin + BASE + 'infrastructure/', { waitUntil: 'load' });
+    await page.waitForTimeout(400);
+    return { ctx, page, asked, errs };
+  };
+  // before a tap, the keyboard, the numbers, dark and light, reduced motion
+  for (const scheme of ['dark', 'light']) {
+    const { ctx, page, asked, errs } = await open({ colorScheme: scheme, reducedMotion: 'reduce' });
+    const before = await page.evaluate(() => ({ runs: window.__scale.runs, hidden: document.querySelector('#scale .scale-body').hidden, go: !!document.getElementById('scale-go') && !document.getElementById('scale-go').hidden }));
+    await page.focus('#scale-go');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#scale .scale-body:not([hidden])');
+    const focused = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    const one = await read(page);
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
+    const three = await read(page);
+    await page.keyboard.press('End');
+    const six = await read(page);
+    const n6 = await page.evaluate(() => window.__scale.n);
+    await page.keyboard.press('Home');
+    const one2 = await read(page);
+    const st = await page.evaluate(() => ({ runs: window.__scale.runs, say: document.getElementById('scale-say').textContent, out: document.getElementById('scale-out').textContent }));
+    record(`M. figure (${scheme}, calm motion): no run before the tap; Enter on the button opens it and the slider takes the keyboard`, before.runs === 0 && before.hidden && before.go && focused === 'scale-n' && st.runs === 5 && JSON.stringify(one) === JSON.stringify(expect(1)), JSON.stringify({ before, focused, runs: st.runs }));
+    record(`M. figure (${scheme}): arrows and End give the kernel's numbers for 1, 3 and 6 cities, both arms`, JSON.stringify(three) === JSON.stringify(expect(3)) && JSON.stringify(six) === JSON.stringify(expect(6)) && n6 === 6 && JSON.stringify(one2) === JSON.stringify(expect(1)) && /Cities: 1\. Requests: 143\. One node completed 122 and has 17 waiting\. Eight nodes completed 133 and have 0 waiting\./.test(st.say), `3: ${three.map((a) => a.join('/')).join(' | ')} · say: ${st.say}`);
+    record(`M. figure (${scheme}): no request leaves the site and no script error`, asked.length === 0 && errs.length === 0, asked.concat(errs).join(' | '));
+    await ctx.close();
+    seen.push(scheme);
+  }
+  // phone width, and the pictures for the report
+  for (const scheme of ['dark', 'light']) {
+    const { ctx, page } = await open({ viewport: { width: 360, height: 740 }, colorScheme: scheme, deviceScaleFactor: 1 });
+    await page.click('#scale-go');
+    await page.evaluate(() => { const s = document.getElementById('scale-n'); s.value = 3; s.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.waitForTimeout(150);
+    const m = await page.evaluate(() => { const r = document.getElementById('scale').getBoundingClientRect(), w = document.documentElement; const b = document.querySelector('#scale .scale-t').closest('.tablewrap'); return { sw: w.scrollWidth, iw: innerWidth, left: Math.round(r.left), right: Math.round(r.right), tableScroll: b.scrollWidth > b.clientWidth + 1, key: document.querySelector('#scale .scale-key').getBoundingClientRect().right <= innerWidth }; });
+    record(`M. figure at 360 px (${scheme}): nothing scrolls sideways, the table fits, the key is inside the screen`, m.sw <= m.iw && m.left >= 0 && m.right <= m.iw && !m.tableScroll && m.key, JSON.stringify(m));
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.locator('#scale').screenshot({ path: join(SHOTS, `infrastructure-figure-360-${scheme}.png`) }); }
+    await ctx.close();
+  }
+  for (const scheme of ['dark', 'light']) {
+    const { ctx, page } = await open({ viewport: { width: 1366, height: 768 }, colorScheme: scheme });
+    await page.click('#scale-go');
+    await page.evaluate(() => { const s = document.getElementById('scale-n'); s.value = 3; s.dispatchEvent(new Event('input', { bubbles: true })); });
+    if (SHOTS) { await page.locator('#scale').screenshot({ path: join(SHOTS, `infrastructure-figure-1366-${scheme}.png`) }); await page.screenshot({ path: join(SHOTS, `infrastructure-page-1366-${scheme}.png`), fullPage: true }); }
+    await ctx.close();
+  }
+  // words: what the figure says, in three languages, and what it does not say
+  {
+    const { ctx, page } = await open();
+    const html = await page.evaluate(() => document.getElementById('scale').outerHTML);
+    const txt = await page.evaluate(() => document.getElementById('scale').textContent);
+    const banned = [/\b(price|prices|pricing|money|revenue|income|ROI|profit|dollar|US\$|customer|customers|client|benchmark|laptop|MacBook|data[- ]?cent(er|re))\b/i, /\$/, /ราคา|รายได้|เงิน|กำไร|ลูกค้า|แล็ปท็อป|ศูนย์ข้อมูล|เกณฑ์วัด/, /តម្លៃ|ចំណូល|លុយ|ប្រាក់|អតិថិជន|កុំព្យូទ័រ~?យួរ|មជ្ឈមណ្ឌល/];
+    const hits = banned.map((re) => (txt.match(re) || [])[0]).filter(Boolean);
+    record('M. figure words: no price, money, revenue, ROI, customer, laptop or data center, in English, Khmer or Thai', hits.length === 0, hits.join(', '));
+    const assumed = await page.evaluate(() => ({ en: [...document.querySelectorAll('#scale .l[data-l="en"]')].map((e) => e.textContent).join(' ') }));
+    record('M. figure words: Simulated label, both set-ups called assumed, the assumptions named in plain words', /Simulated/.test(assumed.en) && /One node \(assumed\)/.test(assumed.en) && /Eight nodes \(assumed\)/.test(assumed.en) && /6 requests an hour for each city/.test(assumed.en) && /0\.5 hours/.test(assumed.en) && /1\.5 hours/.test(assumed.en) && /0\.75 hours/.test(assumed.en) && /4 slots/.test(assumed.en) && /invented/.test(assumed.en) && /not a job that ran/.test(assumed.en), assumed.en.slice(0, 80));
+    const real = await page.evaluate(() => ({ svgText: document.querySelectorAll('#scale svg text').length, canvas: document.querySelectorAll('#scale canvas').length, labelled: document.querySelector('#scale svg').getAttribute('aria-labelledby'), live: document.getElementById('scale-say').getAttribute('aria-live'), handlers: /\son[a-z]+=/i.test(document.getElementById('scale').outerHTML), tables: document.querySelectorAll('#scale table').length }));
+    record('M. figure is real text: a table, a text sentence and a text table of the line, no canvas, no drawn words, no inline handlers', real.svgText === 0 && real.canvas === 0 && real.labelled === 'scale-cap' && real.live === 'polite' && !real.handlers && real.tables === 2, JSON.stringify(real));
+    // translated
+    await page.click('#scale-go');
+    const lang = {};
+    for (const l of ['km', 'th']) {
+      await page.evaluate((x) => window.__arunShell.setLang(x, false), l);
+      await page.waitForTimeout(100);
+      lang[l] = await page.evaluate(() => ({ h: document.getElementById('scale-h').innerText, say: document.getElementById('scale-say').textContent, go: getComputedStyle(document.querySelector('#scale .scale-t th')).display }));
+    }
+    record('M. figure in Khmer and Thai: heading and the spoken line are in that language', /[ក-៿]/.test(lang.km.h) && /[ក-៿]/.test(lang.km.say) && /[฀-๿]/.test(lang.th.h) && /[฀-๿]/.test(lang.th.say), `${lang.km.h.replace(/\n/g, ' ')} | ${lang.th.say}`);
+    await ctx.close();
+  }
+  // the model has no worker and no timer: a page that is not tapped runs nothing, and the page makes no second script request
+  {
+    const { ctx, page } = await open();
+    await page.waitForTimeout(1200);
+    const runs = await page.evaluate(() => window.__scale.runs);
+    record('M. figure: a page left alone for a while has run nothing', runs === 0, `runs ${runs}`);
+    await ctx.close();
+  }
+  // the measured table: drawn only when the profile file exists; checked with a sample written here, never in site/data
+  {
+    const tmp = join(ROOT, 'dist/site-profile'), tmp0 = join(ROOT, 'dist/site-noprofile'), sample = join(ROOT, 'dist/profile.sample.json');
+    mkdirSync(join(ROOT, 'dist'), { recursive: true });
+    writeFileSync(sample, JSON.stringify({ machine: 'Test machine · 8 cores · 16 GB', date: '2026-11-30', receipt_sha256: 'abcdef0123456789abcdef0123456789', jobs: [{ id: 'river', name: 'River replay', median_ms: 12.34, trials: 5, class: 'latency' }, { id: 'tile', name: 'Tile batch', median_ms: 480, trials: 3, class: 'parallel' }], parallel: [{ workers: 1, elapsed_ms: 1000, speedup: 1 }, { workers: 4, elapsed_ms: 290, speedup: 3.45 }] }));
+    for (const [d, file] of [[tmp, sample], [tmp0, join(ROOT, 'dist/none.json')]]) { rmSync(d, { recursive: true, force: true }); execFileSync('node', [join(ROOT, 'tools/site.mjs'), '--docs', d], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, ARUN_PROFILE: file } }); }
+    const withP = await serveSite(tmp), without = await serveSite(tmp0);
+    const grab = async (s) => { const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const page = await ctx.newPage(); await page.route('https://arun-live.nanobotco.workers.dev/**', (r) => r.abort()); await page.goto(s.origin + BASE + 'infrastructure/', { waitUntil: 'load' }); const o = await page.evaluate(() => { const p = document.getElementById('profile'); return p ? { text: p.innerText, ev: !!p.querySelector('.ev-measured'), rows: p.querySelectorAll('tbody tr').length, scale: !!document.getElementById('scale') } : { none: true, scale: !!document.getElementById('scale') }; }); if (s === withP && SHOTS) await page.locator('#profile').screenshot({ path: join(SHOTS, 'infrastructure-profile-sample-1366.png') }); await ctx.close(); return o; };
+    const a = await grab(withP), b = await grab(without);
+    record('M. measured table: with a profile file it is drawn, labelled Measured, with the machine line, the jobs and the workers', !a.none && a.ev && a.rows === 4 && /Measured on one laptop/.test(a.text) && /Machine: Test machine · 8 cores · 16 GB/.test(a.text) && /River replay/.test(a.text) && /12\.3/.test(a.text) && /3\.45×/.test(a.text) && a.scale, (a.text || '').slice(0, 90).replace(/\n/g, ' '));
+    record('M. measured table: with no profile file nothing is drawn, and the figure is still there', b.none === true && b.scale === true);
+    await withP.close(); await without.close();
+    rmSync(tmp, { recursive: true, force: true }); rmSync(tmp0, { recursive: true, force: true }); rmSync(sample, { force: true });
+    record('M. site/data has no sample profile file written by the tests', !existsSync(join(ROOT, 'site/data/profile.sample.json')));
+  }
+  // the dev harness is not published and not linked
+  {
+    const files = walk(DOCS).map((f) => relative(DOCS, f));
+    const devFiles = files.filter((f) => /(^|\/)dev\//.test(f) || /scale\/(index|ui|worker)\./.test(f));
+    const linked = [];
+    for (const f of files.filter((x) => x.endsWith('.html') || x.endsWith('.xml') || x.endsWith('.txt'))) { const t = readFileSync(join(DOCS, f), 'utf8'); if (/dev\/scale|dev:scale/.test(t)) linked.push(f); }
+    record('M. the dev harness (dev/scale) is not in the published folder and no published page names it', devFiles.length === 0 && linked.length === 0, devFiles.concat(linked).slice(0, 5).join(', '));
+  }
+}
+
 // ---------- I. the city page, untouched, still opens; a story link opens what it names
 if (!skipCity) {
   const { browser: gb } = await launchChromium({ gpu: true });
@@ -411,6 +534,61 @@ if (!skipCity) {
   await page.waitForTimeout(500);
   record('I. Back from the city returns to the story page', (await page.evaluate(() => location.pathname)).endsWith('/s/river/'));
   await ctx.close();
+
+  // ---------- N. the city's way out and back
+  {
+    const ctx = await gb.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.route(/^https:\/\/(arun-live\.nanobotco\.workers\.dev|api\.mapbox\.com)\//, (r) => r.abort());
+    const up = async () => { await page.waitForFunction(() => window.__ready && window.__ready.full, null, { timeout: 60000 }); await page.waitForFunction(() => !window.__S.opening, null, { timeout: 20000 }); await page.waitForTimeout(400); };
+    const view = () => page.evaluate(() => { const c = window.__world.ctrl; return { sel: window.__S.sel && window.__S.sel.kind, m: Math.round(window.__S.m), x: Math.round(c.target.x), y: Math.round(-c.target.z), dist: Math.round(c.dist), az: +c.az.toFixed(2), el: +c.el.toFixed(2), lang: document.documentElement.lang }; });
+    const same = (a, b) => a.sel === b.sel && Math.abs(a.m - b.m) <= 1 && Math.abs(a.x - b.x) <= 3 && Math.abs(a.y - b.y) <= 3 && Math.abs(a.dist - b.dist) <= 5 && Math.abs(a.az - b.az) <= 0.01 && Math.abs(a.el - b.el) <= 0.01;
+    await page.goto(site.origin + BASE + 'city/?lang=en&nocoach&noflow', { waitUntil: 'load' }); await up();
+    if (!(await page.$('#brand'))) record('N. NOT RUN: the city page in this folder was published before it had a menu to the other pages (give --city DIR)', true, 'city → Observatory → Back, language both ways, source page, raised river');
+    else {
+      await page.evaluate(() => { window.__world.flyTo({ x: 900, y: -400, dist: 4300, az: 0.6, el: 0.8 }, 0); window.__touch.open({ kind: 'river' }); }); await page.waitForTimeout(400);
+      const left = await view();
+      await page.click('#brand'); await page.waitForTimeout(150);
+      const menu = await page.$$eval('.menu a', (as) => as.map((a) => a.getAttribute('href')));
+      record('N. the ARUN mark on the city opens a menu to Observatory, Laboratory, Infrastructure and Evidence', menu.join() === '../observatory/,../laboratory/,../infrastructure/,../evidence/', menu.join(' '));
+      await Promise.all([page.waitForURL(/\/arun\/observatory\/$/), page.click('.menu a[href="../observatory/"]')]);
+      await page.waitForTimeout(300);
+      const obs = await page.evaluate(() => { const a = document.querySelector('.page-head .back'); return { from: document.documentElement.getAttribute('data-from-city'), shown: a && getComputedStyle(a).display !== 'none', href: a && a.getAttribute('href'), h: a && a.getBoundingClientRect().height }; });
+      record('N. the Observatory then shows “Back to the city” carrying the view', obs.from === '1' && obs.shown && /city\/\?lang=en#v=1&.*k=river/.test(obs.href || ''), obs.href || '');
+      await Promise.all([page.waitForURL(/\/arun\/city\//), page.click('.page-head .back')]); await up();
+      const viaLink = await view();
+      record('N. “Back to the city” reopens the same card, minute and camera', same(left, viaLink), JSON.stringify(viaLink));
+      // the browser's own Back, from the city to the Observatory and back
+      await page.click('#brand'); await page.waitForTimeout(150);
+      await Promise.all([page.waitForURL(/\/arun\/evidence\/$/), page.click('.menu a[href="../evidence/"]')]);
+      await page.goBack(); await up();
+      record('N. the browser’s Back reopens the same card, minute and camera', same(left, await view()), JSON.stringify(await view()));
+      // language: picked on the city, it is the Observatory's; picked on the Observatory, it is the city's
+      await page.click('#lang'); await page.waitForTimeout(120); await page.click('.menu button:nth-child(3)'); await page.waitForTimeout(200);
+      await page.click('#brand'); await page.waitForTimeout(150);
+      await Promise.all([page.waitForURL(/\/arun\/observatory\/$/), page.click('.menu a[href="../observatory/"]')]); await page.waitForTimeout(300);
+      const obsLang = await page.evaluate(() => document.documentElement.lang);
+      await page.evaluate(() => window.__arunShell.setLang('km', true)); await page.waitForTimeout(150);
+      await Promise.all([page.waitForURL(/\/arun\/city\//), page.click('.page-head .back')]); await up();
+      const cityLang = (await view()).lang;
+      record('N. Thai picked on the city is Thai on the Observatory; Khmer picked there is Khmer back on the city', obsLang === 'th' && cityLang === 'km', `${obsLang} → ${cityLang}`);
+      // a reading's source on the Evidence page
+      await page.evaluate(() => window.__touch.open({ kind: 'river' })); await page.waitForTimeout(300);
+      await page.click('#card-body button.ev[data-ev="rv-now"]'); await page.waitForTimeout(150);
+      await Promise.all([page.waitForURL(/\/arun\/evidence\/#src-dhrw$/), page.click('#card-body .ev-box .ev-about')]); await page.waitForTimeout(1600);      // the page scrolls to it smoothly
+      const src = await page.evaluate(() => { const e = document.querySelector('#src-dhrw'); return e ? { top: Math.round(e.getBoundingClientRect().top), text: e.innerText.slice(0, 40) } : null; });
+      record('N. a reading’s “About this source” lands on that source on the Evidence page, in view', !!src && src.top >= -4 && src.top < 600 && /DHRW/.test(src.text), src ? `${src.text} · ${src.top} px from the top` : 'no #src-dhrw');
+      // the front door's what-if opens the river already raised
+      await page.goto(site.origin + BASE + '?lang=en', { waitUntil: 'load' });
+      const fut = await page.evaluate(() => document.querySelector('a[data-story="futures"]').getAttribute('href'));
+      await page.goto(new URL(fut, site.origin + BASE).href, { waitUntil: 'load' }); await up();
+      const risen = await page.evaluate(() => ({ rise: window.__S.rise, sel: window.__S.sel && window.__S.sel.kind, whatif: !!document.querySelector('#card-body button.ev-whatif'), out: document.querySelector('#rise-o') && document.querySelector('#rise-o').textContent }));
+      record('N. the front door’s “what if the river rose” opens the river raised, labelled What if', /rise=9/.test(fut) && risen.rise === 9 && risen.sel === 'water' && risen.whatif, JSON.stringify(risen));
+      record('N. no page errors on the way', errs.length === 0, errs[0] || '');
+    }
+    await ctx.close();
+  }
   await gb.close();
 }
 

@@ -1,0 +1,159 @@
+{
+ "schema": "arun.compute.profile.summary.v2",
+ "from": {
+  "commit": "846623b8fc172513800fe39ee31235d26ac41df5",
+  "file": "phnom-penh/data/profile.json"
+ },
+ "date": "2026-11-30",
+ "receipt_sha256": "a0873e4f135b5058858a37e319d424adeb35e379a1f627b2ca314d998c2ff2d0",
+ "machine": "Apple M2, 4 performance and 4 efficiency cores, 16 GB, Node v24.7.0",
+ "in_use": true,
+ "jobs": [
+  {
+   "id": "sim-48h",
+   "name": "The 48 simulated hours",
+   "class": "latency-critical",
+   "median_ms": 27.264,
+   "trials": 30
+  },
+  {
+   "id": "junction-warnings",
+   "name": "Rain warnings at 28 junctions",
+   "class": "offline",
+   "median_ms": 108.529,
+   "trials": 30
+  },
+  {
+   "id": "nowcast-one-spot",
+   "name": "Rain forecast at one spot",
+   "class": "latency-critical",
+   "median_ms": 25.839,
+   "trials": 30
+  },
+  {
+   "id": "storm-sweep-24",
+   "name": "24 practice storms",
+   "class": "embarrassingly parallel",
+   "median_ms": 664.646,
+   "trials": 19
+  },
+  {
+   "id": "unseen-storms-48",
+   "name": "48 unseen storms scored",
+   "class": "embarrassingly parallel",
+   "median_ms": 1963.993,
+   "trials": 8
+  },
+  {
+   "id": "river-rise-ladder",
+   "name": "What if the river rises",
+   "class": "latency-critical",
+   "median_ms": 114.546,
+   "trials": 30
+  },
+  {
+   "id": "shade-day-spot",
+   "name": "A day of shade at a spot",
+   "class": "latency-critical",
+   "median_ms": 0.99,
+   "trials": 30
+  },
+  {
+   "id": "shade-day-street",
+   "name": "A day of shade along a street",
+   "class": "latency-critical",
+   "median_ms": 49.791,
+   "trials": 30
+  },
+  {
+   "id": "street-reach-spot",
+   "name": "Ten minutes by tuk-tuk from a spot",
+   "class": "latency-critical",
+   "median_ms": 1.38,
+   "trials": 30
+  },
+  {
+   "id": "reach-ladder-spot",
+   "name": "Reach at every river rise from a spot",
+   "class": "embarrassingly parallel",
+   "median_ms": 46.558,
+   "trials": 30
+  },
+  {
+   "id": "river-forecast-scoring",
+   "name": "River forecasts scored",
+   "class": "persistent data",
+   "median_ms": 2.579,
+   "trials": 30
+  }
+ ],
+ "parallel_name": "48 unseen storms at 12 spots",
+ "parallel": [
+  {
+   "workers": 1,
+   "elapsed_ms": 14041.2,
+   "speedup": 1
+  },
+  {
+   "workers": 2,
+   "elapsed_ms": 7464.7,
+   "speedup": 1.88
+  },
+  {
+   "workers": 4,
+   "elapsed_ms": 4727.4,
+   "speedup": 2.97
+  },
+  {
+   "workers": 8,
+   "elapsed_ms": 4333.4,
+   "speedup": 3.24
+  }
+ ],
+ "calculated": {
+  "one_core_minutes": 9.2,
+  "four_workers_minutes": 4.4,
+  "rows": [
+   {
+    "id": "storms-at-junctions",
+    "what": "Every stored storm scored at every junction",
+    "count": 2016,
+    "count_basis": "72 stored storms (24 practice + 48 held-out) x 28 junctions = 2,016 storm-and-spot runs",
+    "unit_ms": 24.3,
+    "cpu_seconds": 49
+   },
+   {
+    "id": "ladder-every-cell",
+    "what": "River-rise reach ladder for every 100 m cell",
+    "count": 13888,
+    "count_basis": "13,888 cells of 100 m in the 12.4 km by 11.2 km junction box, 29 rises each",
+    "unit_ms": 35.8,
+    "cpu_seconds": 497.1
+   },
+   {
+    "id": "shade-every-cell",
+    "what": "A day of shade for every 100 m cell",
+    "count": 13888,
+    "count_basis": "13,888 cells of 100 m in the same box, one day (27 Nov 2026)",
+    "unit_ms": 0.6,
+    "cpu_seconds": 8.3
+   },
+   {
+    "id": "river-scoring",
+    "what": "River forecasts scored for all gauges, once a night",
+    "count": 1,
+    "count_basis": "1 run of 7 gauges over the 60 stored days",
+    "unit_ms": 2.6,
+    "cpu_seconds": 0
+   },
+   {
+    "id": "rise-ladder-global",
+    "what": "The river-rise ladder for the whole city, once a night",
+    "count": 1,
+    "count_basis": "1 run of 29 steps",
+    "unit_ms": 114.5,
+    "cpu_seconds": 0.1
+   }
+  ]
+ }
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { runLoom, analyticMeanNB, simulatePath, damageShare, hazardFromSweep } from '../../src/kernels/e03.js';
+import { runLoom, analyticMeanNB, simulatePath, damageShare, hazardFromSweep, summarize } from '../../src/kernels/e03.js';
 
 const C = () => ({
   paths: 1000, horizon_y: 20, freq_per_y: 0.35, severity: 0.85, variability: 0.35, correlation: 0.5, efficacy: 0.5,
@@ -75,4 +75,42 @@ test('hazard from a sweep where the wetland changes nothing gives a loss of exac
 test('invalid configuration is refused with a message', () => {
   assert.throws(() => runLoom({ ...C(), paths: 20000 }, 1), /paths/);
   assert.throws(() => runLoom({ ...C(), discount: -0.1 }, 1), /discount/);
+});
+
+// summarize: numbers pinned from the file before the mean was computed once instead of once per element.
+function fixedInputs(n, seed) {
+  let s = seed >>> 0;
+  const r = () => {
+    s = (s + 0x6d2b79f5) >>> 0;
+    let t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const nb = new Float64Array(n), a = new Float64Array(n), b = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    nb[i] = (r() - 0.4) * 1e6;
+    a[i] = r() * 5e5;
+    b[i] = r() * 8e5;
+  }
+  return [nb, a, b];
+}
+
+test('summarize returns the numbers it returned before the mean was moved out of the reduce (8 values)', () => {
+  const got = summarize(Float64Array.of(3, -1, 4, 1, -5, 9, 2, 6), Float64Array.of(1, 2, 3, 4, 5, 6, 7, 8), Float64Array.of(8, 7, 6, 5, 4, 3, 2, 1));
+  assert.deepEqual(JSON.parse(JSON.stringify(got)), { "paths": 8, "mean": 2.375, "median": 2.5, "q05": -3.5999999999999996, "q95": 7.949999999999998, "pPositive": 0.75, "esNB5": -5, "meanLossBase": 4.5, "meanLossAlt": 4.5, "esLossBase5": 8, "esLossAlt5": 8, "stdErrMean": 1.5111194998600022 });
+});
+
+test('summarize returns the numbers it returned before the change (1,000 fixed values)', () => {
+  const got = summarize(...fixedInputs(1000, 7));
+  assert.deepEqual(JSON.parse(JSON.stringify(got)), { "paths": 1000, "mean": 104498.44842613675, "median": 125293.99655759332, "q05": -349898.50209094584, "q95": 534168.6324682087, "pPositive": 0.625, "esNB5": -375770.03326267004, "meanLossBase": 243250.08123449536, "meanLossAlt": 400521.8646302819, "esLossBase5": 486483.62055420876, "esLossAlt5": 781004.3350160122, "stdErrMean": 8880.010752310374 });
+});
+
+test('summarize on 20,000 values gives the old numbers and finishes quickly (the old form took about 0.5 s)', () => {
+  const [nb, a, b] = fixedInputs(20000, 11);
+  const t0 = performance.now();
+  const got = summarize(nb, a, b);
+  const ms = performance.now() - t0;
+  assert.deepEqual(JSON.parse(JSON.stringify(got)), { "paths": 20000, "mean": 96955.79892445415, "median": 95351.75308119503, "q05": -349777.6410426013, "q95": 549674.4780102745, "pPositive": 0.59665, "esNB5": -374543.4503771829, "meanLossBase": 250977.90295722237, "meanLossAlt": 400782.66651721613, "esLossBase5": 486836.7866529143, "esLossAlt5": 780760.313562305, "stdErrMean": 2044.363795793481 });
+  assert.ok(ms < 150, `took ${ms.toFixed(1)} ms`);
 });

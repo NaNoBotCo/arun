@@ -67,6 +67,17 @@ check(await page.locator('[data-name="cpuNodes"] .ctl-err').isVisible(), 'out-of
 await page.getByRole('button', { name: 'Measure this device' }).click();
 await page.waitForFunction(() => /ms for/.test(document.querySelector('.bench').textContent), null, { timeout: 20000 });
 check(true, 'benchmark ran: ' + (await page.locator('.bench .small[aria-live]').innerText()).split('\n')[0]);
+// Same requests, one node and eight
+await page.getByRole('button', { name: 'Balanced day' }).click();
+await page.waitForTimeout(500);
+check(await page.locator('[data-ex="E19"] .same').isVisible(), 'same-requests panel is shown: ' + (await page.locator('[data-ex="E19"] .same h4').innerText()).replace(/\n/g, ' '));
+const inked = await page.locator('[data-ex="E19"] .same canvas').evaluate((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return { n, w: c.width, h: c.height }; });
+check(inked.n > 500, 'same-requests chart is drawn: ' + JSON.stringify(inked));
+if (shots) {
+  await page.locator('[data-ex="E19"] .same h4').evaluate((e) => e.scrollIntoView({ block: 'start' }));
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: join(shots, 'e19-same-requests.png') });
+}
 // Export
 await page.getByRole('tab', { name: 'Export' }).click();
 const txt = await page.locator('.export-text').inputValue();

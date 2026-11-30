@@ -23,7 +23,7 @@ const GIBS = 'https://gibs.earthdata.nasa.gov';
 const OBS_KEYS = ['rt.ask', 'rt.handle', 'rt.you', 'rt.dhrw', 'rt.line', 'rt.same', 'rt.tally', 'rain.note', 'rain.fail', 'rain.alt', 'rain.legend', 'clouds.alt', 'clouds.legend', 'obs.now.wait'];
 const RUNTIME_KEYS = ['home.river.snap', 'home.river.checked', 'home.river.failed', 'home.river.old', 'home.river.on', 'home.river.next', 'obs.river.live.wait', 'obs.river.live.same', 'obs.river.live.newer', 'obs.river.live.fail', 'obs.now.wait', 'obs.now.fail', 'obs.now.air.none', 'obs.now.air.n', 'obs.now.at', 'evi.feed.ok', 'evi.feed.old', 'evi.feed.fail', 'evi.feed.wait', 'ev.none'];
 
-export function makePages({ words, city, labTests, siteTests, css, tokens, client, riverMathSrc, obsClient, missing, explicitIndex = false }) {
+export function makePages({ words, city, labTests, siteTests, css, tokens, client, riverMathSrc, obsClient, scaleClient = '', profile = null, missing, explicitIndex = false }) {
   const idx = explicitIndex ? 'index.html' : '';
   const fill = (s, vars, l) => s.replace(/\{(\w+)\}/g, (_, k) => {
     const v = vars ? vars[k] : undefined;
@@ -343,15 +343,63 @@ ${cap('warn', [[href(1, 'phnom-penh'), 'inf.open.sandbox'], [cityLink(1), 'open.
 ${cap('privacy', [[labLink(1, '#e05'), 'inf.open.e05'], [cityLink(1, '#v=1&m=-440&k=j&i=0'), 'open.city', true]])}
 ${cap('resilience', [[href(1, 'resilience'), 'inf.open.sim'], [labLink(1, '#e17'), 'inf.open.e17']])}
 ${cap('compute', [[labLink(1, '#e19'), 'inf.open.e19'], [cityLink(1, '#v=1&m=-440&k=dc'), 'open.city', true]])}
+${scale()}
+${profile ? profileTable() : ''}
 </section>
 <section class="wrap" id="institutions"><h2>${T('inf.partners')}</h2><p class="muted">${T('inf.partners.lede')}</p>
 <ul class="gaps"><li>${T('inf.partners.1')}</li><li>${T('inf.partners.2')}</li><li>${T('inf.partners.3')}</li></ul>
 <p><a href="${SITE.repo}/issues">${T('inf.partners.contact')}</a></p></section>
 </main>
 ${cardFace('story-futures.jpg', 'Infrastructure', 'What runs today · what is proposed', 1)}
+<script>window.ARUN_SCALE=${JSON.stringify({ words: Object.fromEntries(LANGS.map((l) => [l, { read: text('inf.scale.read', l) }])) }).replace(/</g, '\\u003c')};</script>
+<script>${scaleClient}</script>
 ${footer(1, r)}
 </body></html>
 `;
+  }
+
+  // The same-requests figure. Nothing is computed until the button is tapped; scale.client.js fills the numbers.
+  function scale() {
+    const row = (k, cls = '') => `<tr><th scope="row">${T('inf.scale.' + k)}</th><td class="num" data-arm="0" data-k="${cls || k}"></td><td class="num" data-arm="1" data-k="${cls || k}"></td></tr>`;
+    return `<figure class="scale" id="scale" data-state="idle" aria-labelledby="scale-h">
+<h3 id="scale-h">${T('inf.scale.h')} ${ev('simulated')}</h3>
+<p>${T('inf.scale.lede')}</p>
+<button class="btn gold" id="scale-go" type="button">${T('inf.scale.start')}</button>
+<div class="scale-body" hidden>
+<div class="scale-pick"><label for="scale-n">${T('inf.scale.cities')}: <output id="scale-out" for="scale-n">1</output></label><input id="scale-n" type="range" min="1" max="6" step="1" value="1"><span class="small muted">${T('inf.scale.help')}</span></div>
+<div class="tablewrap"><table class="scale-t"><thead><tr><th scope="col">${T('inf.scale.th.measure')}</th><th scope="col">${T('inf.scale.th.one')}</th><th scope="col">${T('inf.scale.th.eight')}</th></tr></thead><tbody>
+${row('arrived')}${row('done', 'completed')}${row('waiting')}${row('p95')}${row('slot')}
+</tbody></table></div>
+<div class="scale-plot"><p class="small muted" id="scale-cap">${T('inf.scale.chart')}</p>
+<div class="scale-y small muted">${T('inf.scale.y')} <span class="num scale-ymax"></span></div>
+<svg viewBox="0 0 600 120" preserveAspectRatio="none" role="img" aria-labelledby="scale-cap" focusable="false"><path class="scale-axis" d="M0 116H600"/><path class="scale-line0" d=""/><path class="scale-line1" d=""/></svg>
+<div class="scale-x small muted"><span>${T('inf.scale.x0')}</span><span>${T('inf.scale.x24')}</span></div>
+<p class="scale-key small"><span class="k0" aria-hidden="true"></span>${T('inf.scale.legend.one')} <span class="k1" aria-hidden="true"></span>${T('inf.scale.legend.eight')}</p></div>
+<details class="scale-data"><summary>${T('inf.scale.table')}</summary><div class="tablewrap"><table><thead><tr><th scope="col">${T('inf.scale.th.hour')}</th><th scope="col">${T('inf.scale.legend.one')}</th><th scope="col">${T('inf.scale.legend.eight')}</th></tr></thead><tbody></tbody></table></div></details>
+<p class="live" id="scale-say" role="status" aria-live="polite"></p>
+</div>
+<figcaption><p class="small">${T('inf.scale.assume')}</p><p class="small muted">${T('inf.scale.note')}</p></figcaption>
+</figure>`;
+  }
+
+  // The measured table, drawn only when site/data/profile.summary.json exists.
+  function profileTable() {
+    const f = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : '·');
+    const jobs = (profile.jobs || []).map((j) => `<tr><td>${esc(j.name)}</td><td>${esc(j.class)}</td><td class="num">${f(j.median_ms, 1)}</td><td class="num">${esc(j.trials)}</td></tr>`).join('');
+    const par = (profile.parallel || []).map((p) => `<tr><td class="num">${esc(p.workers)}</td><td class="num">${f(p.elapsed_ms, 0)}</td><td class="num">${f(p.speedup, 2)}×</td></tr>`).join('');
+    // measured time for one run × a stated number of runs: arithmetic, labelled Calculated; the counts are assumptions
+    const C = profile.calculated, n0 = (v) => Number(v).toLocaleString('en-US');
+    const calc = C && C.rows && C.rows.length ? `<h4>${T('inf.scale.calc.h')} ${ev('calculated')}</h4><p>${T('inf.scale.calc.lede')}</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">${T('inf.scale.calc.th.what')}</th><th scope="col">${T('inf.scale.calc.th.count')}</th><th scope="col">${T('inf.scale.calc.th.unit')}</th><th scope="col">${T('inf.scale.calc.th.cpu')}</th></tr></thead><tbody>${C.rows.map((r) => `<tr><td>${esc(r.what)}<br><span class="small muted">${esc(r.count_basis || '')}</span></td><td class="num">${n0(r.count)}</td><td class="num">${f(r.unit_ms, 1)}</td><td class="num">${f(r.cpu_seconds, 1)}</td></tr>`).join('')}</tbody></table></div>
+<p><strong>${T('inf.scale.calc.total', { a: f(C.one_core_minutes, 1), b: f(C.four_workers_minutes, 1) })}</strong></p>` : '';
+    return `<section class="profile" id="profile"><h3>${T('inf.scale.prof.h')} ${ev('measured')}</h3>
+<p>${T('inf.scale.prof.lede')}</p>
+<p class="small">${T('inf.scale.prof.machine', { machine: profile.machine })} · ${T('inf.scale.prof.date', { date: profile.date })}</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">${T('inf.scale.prof.th.job')}</th><th scope="col">${T('inf.scale.prof.th.class')}</th><th scope="col">${T('inf.scale.prof.th.median')}</th><th scope="col">${T('inf.scale.prof.th.trials')}</th></tr></thead><tbody>${jobs}</tbody></table></div>
+${par ? `<h4>${T('inf.scale.prof.par')}</h4><div class="tablewrap"><table><thead><tr><th scope="col">${T('inf.scale.prof.th.workers')}</th><th scope="col">${T('inf.scale.prof.th.elapsed')}</th><th scope="col">${T('inf.scale.prof.th.speedup')}</th></tr></thead><tbody>${par}</tbody></table></div>` : ''}
+${par && profile.parallel_name ? `<p class="small muted">${esc(profile.parallel_name)}${profile.in_use ? ' · ' + T('inf.scale.prof.busy') : ''}</p>` : ''}
+${calc}
+<p class="small muted">${T('inf.scale.prof.receipt', { hash: String(profile.receipt_sha256 || '').slice(0, 16) })} · ${T('inf.scale.prof.note')}</p></section>`;
   }
 
   // ---------- evidence ----------

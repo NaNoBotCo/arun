@@ -3,6 +3,7 @@
 import { launch, openPage, ROOT } from './browser.mjs';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, relative } from 'node:path';
+import { compare, publicArm } from '../../src/kernels/scale.js';
 
 const ROUTES = ['home', 'tour', 'lab', 'desk', 'trust', 'sources', 'compare', 'ideas', 'status', ...Array.from({ length: 21 }, (_, i) => 'e' + String(i + 1).padStart(2, '0'))];
 const results = [];
@@ -205,6 +206,35 @@ for (const size of [{ width: 1366, height: 820, label: 'desktop 1366×820' }, { 
   await page.waitForTimeout(200);
   const repro = await page.$eval('.repro h4', (e) => e.textContent).catch(() => 'none');
   record('L. Replay from Compare reproduces every metric', /Reproduced/.test(repro), repro);
+  await context.close();
+}
+
+// N. E19 "Same requests, one node and eight": the kernel's numbers on screen, by keyboard, with calm motion, in words that name no price.
+{
+  const nf = (v, d = 0) => v.toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: 0 });
+  const want = (n) => compare(n, 8).arms.map(publicArm).map((a) => [nf(a.arrived), nf(a.completed), nf(a.waiting), nf(a.wait_p95_h, 1), nf(a.occupied_slot_h, 1)]);
+  const cells = (page) => page.$$eval('[data-ex="E19"] .same-table tbody tr', (rows) => [0, 1].map((i) => rows.map((r) => r.querySelectorAll('td')[i].textContent.trim())));
+  const { page, context, errors, requests } = await openPage(browser, 'e19', { reducedMotion: 'reduce' });
+  await page.waitForTimeout(600);
+  const panel = page.locator('[data-ex="E19"] .same');
+  const head = await panel.locator('h4').innerText();
+  const label = await panel.locator('.dstat').innerText();
+  const at3 = JSON.stringify(await cells(page)) === JSON.stringify(want(3));
+  await page.focus('[data-ex="E19"] .same [data-name="cities"] input[type=range]');
+  for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
+  await page.waitForTimeout(150);
+  const at6 = JSON.stringify(await cells(page)) === JSON.stringify(want(6));
+  const num = page.locator('[data-ex="E19"] .same [data-name="cities"] input[type=number]');
+  await num.fill('1');
+  await num.dispatchEvent('change');
+  await page.waitForTimeout(150);
+  const at1 = JSON.stringify(await cells(page)) === JSON.stringify(want(1));
+  const text = await panel.innerText();
+  const rows = await panel.locator('.chart-data tbody tr').count();
+  const canvas = await panel.locator('canvas').count();
+  const banned = /\b(price|prices|money|revenue|income|ROI|profit|customer|laptop|data[- ]?cent(er|re))\b|\$|US\$/i.test(text);
+  const said = /simulated/i.test(label) && /assumed node/.test(text) && /6 requests per city per hour/.test(text) && /0\.5, 1\.5, 0\.75 hours/.test(text) && /4 slots a node/.test(text) && /invented/.test(text);
+  record('N. E19 panel "Same requests, one node and eight": Simulated, the kernel\'s numbers for 1, 3 and 6 cities by keyboard and typing, a line over 24 hours with its text table, no price words', /Same requests, one node and eight/.test(head) && at3 && at6 && at1 && rows === 49 && canvas === 1 && !banned && said && errors.length === 0 && requests.length === 0, JSON.stringify({ at3, at6, at1, rows, canvas, banned, said, errors: errors.length, requests: requests.length }));
   await context.close();
 }
 
