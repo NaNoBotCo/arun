@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en" data-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://arun-live.nanobotco.workers.dev; base-uri 'none'; form-action 'none'">
+<title>ARUN · What if the river rose?</title>
+<meta name="description" content="What if. Raise the river by hand and count the streets, schools and people under it. A what-if, not a forecast. Phnom Penh.">
+<meta name="arun-title-en" content="ARUN · What if the river rose?"><meta name="arun-title-km" content="ARUN · What if the river rose?"><meta name="arun-title-th" content="ARUN · What if the river rose?">
+<link rel="canonical" href="https://nanobotco.github.io/arun/s/futures/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="NaNoBotCo">
+<meta property="og:title" content="ARUN · What if the river rose?">
+<meta property="og:description" content="What if. Raise the river by hand and count the streets, schools and people under it. A what-if, not a forecast. Phnom Penh.">
+<meta property="og:url" content="https://nanobotco.github.io/arun/s/futures/">
+<meta property="og:image" content="https://nanobotco.github.io/arun/s/futures/card.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="What if the river rose? A view of Phnom Penh on the ARUN city page, labelled What if.">
+<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="km_KH"><meta property="og:locale:alternate" content="th_TH">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="ARUN · What if the river rose?"><meta name="twitter:description" content="What if. Raise the river by hand and count the streets, schools and people under it. A what-if, not a forecast. Phnom Penh."><meta name="twitter:image" content="https://nanobotco.github.io/arun/s/futures/card.jpg">
+<meta name="theme-color" content="#0b0d26">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%230b0d26'/%3E%3Ccircle cx='16' cy='30' r='12' fill='%23ffb84d'/%3E%3C/svg%3E">
+<script>window.ARUN={"feed":"https://arun-live.nanobotco.workers.dev/","river":{"observed":"2026-11-30","level":3.6},"words":{"en":{"home.river.snap":"Stored reading. A newer one is checked when this page opens.","home.river.checked":"Checked {time}","home.river.failed":"The live check did not answer. This is the stored reading of {date}.","home.river.old":"DHRW’s newest reading is from {date}.","home.river.on":"on {date}","home.river.next":"Its forecast for {date}: {v} m","obs.river.live.wait":"Asking the feed…","obs.river.live.same":"The feed has the same reading. Checked {time}.","obs.river.live.newer":"The feed has a newer reading: {v} m on {date}. Checked {time}.","obs.river.live.fail":"The feed did not answer. The numbers on this page are the stored ones.","obs.now.wait":"Asking…","obs.now.fail":"The feed did not answer.","obs.now.air.none":"No sensor has reported in the last three hours.","obs.now.air.n":"median of {n} sensors","obs.now.at":"Observed {obs} · fetched {got}","evi.feed.ok":"Answered. Newest reading {obs}; the feed last checked its source {got}.","evi.feed.old":"Answered, and its newest reading is more than a day old: {obs}.","evi.feed.fail":"Did not answer.","evi.feed.wait":"Asking…","ev.none":"No recent data"},"km":{"home.river.snap":"ការ​វាស់​ដែល​រក្សា​ទុក។ ពេល​បើក​ទំព័រ​នេះ គេ​ពិនិត្យ​រក​ការ​វាស់​ថ្មី​ជាង។","home.river.checked":"ពិនិត្យ​នៅ {time}","home.river.failed":"ការ​ពិនិត្យ​ផ្ទាល់​មិន​បាន​ឆ្លើយ។ នេះ​ជា​ការ​វាស់​ដែល​រក្សា​ទុក​នៃ​ថ្ងៃ {date}។","home.river.old":"ការ​វាស់​ថ្មី​បំផុត​របស់ DHRW គឺ​ពី​ថ្ងៃ {date}។","home.river.on":"នៅ​ថ្ងៃ {date}","home.river.next":"ការ​ព្យាករណ៍​របស់​វា​សម្រាប់​ថ្ងៃ {date}៖ {v} m","obs.river.live.wait":"កំពុង​សួរ​ប្រភព​ទិន្នន័យ…","obs.river.live.same":"ប្រភព​ទិន្នន័យ​មាន​ការ​វាស់​ដូច​គ្នា។ ពិនិត្យ​នៅ {time}។","obs.river.live.newer":"ប្រភព​ទិន្នន័យ​មាន​ការ​វាស់​ថ្មី​ជាង៖ {v} m នៅ​ថ្ងៃ {date}។ ពិនិត្យ​នៅ {time}។","obs.river.live.fail":"ប្រភព​ទិន្នន័យ​មិន​បាន​ឆ្លើយ។ លេខ​នៅ​ទំព័រ​នេះ​គឺ​លេខ​ដែល​រក្សា​ទុក។","obs.now.wait":"កំពុង​សួរ…","obs.now.fail":"ប្រភព​ទិន្នន័យ​មិន​បាន​ឆ្លើយ។","obs.now.air.none":"គ្មាន​ឧបករណ៍​ចាប់​ណា​រាយការណ៍​ក្នុង​រយៈ​ពេល​បី​ម៉ោង​ចុង​ក្រោយ។","obs.now.air.n":"មធ្យម​នៃ​ឧបករណ៍​ចាប់ {n}","obs.now.at":"សង្កេត {obs} · ទាញ​យក {got}","evi.feed.ok":"បាន​ឆ្លើយ។ ការ​វាស់​ថ្មី​បំផុត {obs}។ ប្រភព​ទិន្នន័យ​បាន​ពិនិត្យ​ប្រភព​របស់​វា​ចុង​ក្រោយ {got}។","evi.feed.old":"បាន​ឆ្លើយ ប៉ុន្តែ​ការ​វាស់​ថ្មី​បំផុត​របស់​វា​ចាស់​ជាង​មួយ​ថ្ងៃ៖ {obs}។","evi.feed.fail":"មិន​បាន​ឆ្លើយ។","evi.feed.wait":"កំពុង​សួរ…","ev.none":"គ្មាន​ទិន្នន័យ​ថ្មី"},"th":{"home.river.snap":"ค่าที่บันทึกไว้ เมื่อเปิดหน้านี้จะตรวจหาค่าที่ใหม่กว่า","home.river.checked":"ตรวจเมื่อ {time}","home.river.failed":"การตรวจสดไม่มีคำตอบ นี่คือค่าที่บันทึกไว้ของ {date}","home.river.old":"ค่าล่าสุดของ DHRW เป็นของ {date}","home.river.on":"ณ วันที่ {date}","home.river.next":"พยากรณ์ของ DHRW สำหรับ {date}: {v} ม.","obs.river.live.wait":"กำลังถามฟีด…","obs.river.live.same":"ฟีดมีค่าเดียวกัน ตรวจเมื่อ {time}","obs.river.live.newer":"ฟีดมีค่าที่ใหม่กว่า: {v} ม. ของ {date} ตรวจเมื่อ {time}","obs.river.live.fail":"ฟีดไม่ตอบ ตัวเลขในหน้านี้เป็นค่าที่บันทึกไว้","obs.now.wait":"กำลังถาม…","obs.now.fail":"ฟีดไม่ตอบ","obs.now.air.none":"ไม่มีเซนเซอร์ใดรายงานในสามชั่วโมงที่ผ่านมา","obs.now.air.n":"ค่ากลางจาก {n} เซนเซอร์","obs.now.at":"สังเกตเมื่อ {obs} · ดึงมาเมื่อ {got}","evi.feed.ok":"ตอบแล้ว ค่าล่าสุด {obs} ฟีดตรวจแหล่งของมันล่าสุดเมื่อ {got}","evi.feed.old":"ตอบแล้ว แต่ค่าล่าสุดเก่ากว่าหนึ่งวัน: {obs}","evi.feed.fail":"ไม่ตอบ","evi.feed.wait":"กำลังถาม…","ev.none":"ไม่มีข้อมูลล่าสุด"}}};</script>
+<style>
+@font-face{font-family:'ARUN Display';src:url(../../assets/fonts/chakra-petch-700-latin.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'ARUN Display';src:url(../../assets/fonts/chakra-petch-700-thai.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'ARUN Display';src:url(../../assets/fonts/kantumruy-pro-khmer.woff2) format('woff2');font-weight:100 700;font-style:normal;font-display:swap;unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC}
+@font-face{font-family:'ARUN Text';src:url(../../assets/fonts/atkinson-hyperlegible-400-latin.woff2) format('woff2');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'ARUN Text';src:url(../../assets/fonts/atkinson-hyperlegible-700-latin.woff2) format('woff2');font-weight:700;font-style:normal;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215}
+@font-face{font-family:'ARUN Text';src:url(../../assets/fonts/noto-sans-thai-looped-thai.woff2) format('woff2');font-weight:100 900;font-style:normal;font-display:swap;unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+@font-face{font-family:'ARUN Text';src:url(../../assets/fonts/kantumruy-pro-khmer.woff2) format('woff2');font-weight:100 700;font-style:normal;font-display:swap;unicode-range:U+1780-17FF,U+19E0-19FF,U+200B-200D,U+25CC}
+/* Layout: an instrument deck at first light. A live globe stays fixed behind the opening pages;
+   exhibits are one-screen instruments with a stage and a side panel that scrolls on its own. */
+:root {
+  color-scheme: dark;
+  --bg: #0b0d26;
+  --bg-2: #121539;
+  --panel: rgba(21, 25, 68, 0.78);
+  --panel-solid: #161a46;
+  --line: rgba(166, 176, 255, 0.2);
+  --grid: rgba(166, 176, 255, 0.14);
+  --fg: #f1f2ff;
+  --muted: #b3b8e3;
+  --dawn: #ffb84d;
+  --dawn-text: #ffc670;
+  --rose: #ff6b8b;
+  --water: #4cc9f0;
+  --jade: #3ee09a;
+  --violet: #a796ff;
+  --danger: #ff6b6b;
+  --gold-fill: #ffb84d;
+  --on-gold: #111111;
+  --base-arm: #ff8f66;
+  --alt-arm: #3ee09a;
+  --shadow: 0 18px 50px rgba(3, 4, 20, 0.55);
+  --sky-top: #070920;
+  --sky-mid: #1b1650;
+  --sky-low: #5a2a6e;
+  --font-display: 'ARUN Display', 'Chakra Petch', 'Kantumruy Pro', ui-sans-serif, system-ui, sans-serif;
+  --font-text: 'ARUN Text', 'Atkinson Hyperlegible', 'Noto Sans Thai Looped', 'Kantumruy Pro', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-data: 'ARUN Data', 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  --r-s: 8px;
+  --r-m: 14px;
+  --r-l: 22px;
+  --step--1: clamp(0.84rem, 0.8rem + 0.15vw, 0.92rem);
+  --step-0: clamp(1.02rem, 0.98rem + 0.2vw, 1.12rem);
+  --step-1: clamp(1.2rem, 1.1rem + 0.45vw, 1.45rem);
+  --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2.1rem);
+  --step-3: clamp(2rem, 1.6rem + 1.9vw, 3.3rem);
+  --step-4: clamp(2.6rem, 1.9rem + 3.4vw, 5.2rem);
+  --topbar-h: 58px;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    color-scheme: light;
+    --bg: #f3f5ff;
+    --bg-2: #e6eaff;
+    --panel: rgba(255, 255, 255, 0.86);
+    --panel-solid: #ffffff;
+    --line: rgba(28, 34, 110, 0.18);
+    --grid: rgba(28, 34, 110, 0.12);
+    --fg: #14173d;
+    --muted: #474d82;
+    --dawn: #b86200;
+    --dawn-text: #9a5200;
+    --rose: #c0244f;
+    --water: #0369a1;
+    --jade: #0b7a50;
+    --violet: #5a45d4;
+    --danger: #c62828;
+    --gold-fill: #ffb84d;
+    --on-gold: #111111;
+    --base-arm: #d4501f;
+    --alt-arm: #0b8a5a;
+    --shadow: 0 18px 50px rgba(40, 48, 120, 0.16);
+    --sky-top: #cfd8ff;
+    --sky-mid: #f4dcef;
+    --sky-low: #ffe3c2;
+  }
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f3f5ff;
+  --bg-2: #e6eaff;
+  --panel: rgba(255, 255, 255, 0.86);
+  --panel-solid: #ffffff;
+  --line: rgba(28, 34, 110, 0.18);
+  --grid: rgba(28, 34, 110, 0.12);
+  --fg: #14173d;
+  --muted: #474d82;
+  --dawn: #b86200;
+  --dawn-text: #9a5200;
+  --rose: #c0244f;
+  --water: #0369a1;
+  --jade: #0b7a50;
+  --violet: #5a45d4;
+  --danger: #c62828;
+  --gold-fill: #ffb84d;
+  --on-gold: #111111;
+  --base-arm: #d4501f;
+  --alt-arm: #0b8a5a;
+  --shadow: 0 18px 50px rgba(40, 48, 120, 0.16);
+  --sky-top: #cfd8ff;
+  --sky-mid: #f4dcef;
+  --sky-low: #ffe3c2;
+}
+
+:root{--c-meas:#2496c0;--c-fc:#c98420}
+@media (prefers-color-scheme: light){:root:not([data-theme='dark']){--c-meas:#0369a1;--c-fc:#b86200}}
+/* Platform pages: front door, Observatory, Infrastructure, Evidence, story pages, not-found.
+   Colours and type sizes come from src/styles/00-tokens.css, the same file the Laboratory uses. */
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+:root[data-motion='reduced'] { scroll-behavior: auto; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-text); font-size: var(--step-0); line-height: 1.55; min-height: 100vh; min-height: 100svh; }
+:lang(km) { line-height: 1.75; }
+:lang(th) { line-height: 1.7; }
+img { max-width: 100%; display: block; }
+a { color: var(--dawn-text); text-underline-offset: 3px; }
+a:hover { color: var(--fg); }
+h1, h2, h3 { font-family: var(--font-display); line-height: 1.15; margin: 0; text-wrap: balance; }
+h2 { font-size: var(--step-2); margin-top: 1.6em; }
+h3 { font-size: var(--step-1); }
+p { margin: 0.6em 0; max-width: 68ch; }
+:focus-visible { outline: 3px solid var(--dawn); outline-offset: 3px; border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.muted { color: var(--muted); }
+.small { font-size: var(--step--1); }
+.num { font-family: var(--font-data); font-variant-numeric: tabular-nums; }
+
+/* one string, three languages: only the chosen one is laid out */
+.l { display: none; }
+html[data-lang='en'] .l[data-l='en'], html[data-lang='km'] .l[data-l='km'], html[data-lang='th'] .l[data-l='th'] { display: inline; }
+
+/* header: not sticky; it scrolls away with the page */
+.top { position: relative; z-index: 30; }
+.top-in { display: flex; align-items: center; gap: 10px; min-height: 56px; padding-top: max(6px, env(safe-area-inset-top, 0px)); }
+.brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--fg); font-family: var(--font-display); font-weight: 700; font-size: 1.2rem; letter-spacing: 0.2em; margin-right: auto; }
+.sun { width: 26px; height: 26px; border-radius: 50%; flex: none; background: radial-gradient(circle at 50% 120%, var(--gold-fill) 0 38%, var(--rose) 39% 46%, transparent 47%), radial-gradient(circle at 50% 50%, #2a2f7a, #0b0d26); box-shadow: 0 0 14px color-mix(in srgb, var(--dawn) 55%, transparent); transition: transform 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.brand:active .sun, .sun.pop { transform: translateY(-4px) scale(1.18); }
+.nav { display: flex; align-items: center; gap: 2px; list-style: none; margin: 0; padding: 0; }
+.nav a { display: block; padding: 8px 12px; border-radius: 999px; text-decoration: none; color: var(--fg); font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+.nav a:hover { background: color-mix(in srgb, var(--fg) 12%, transparent); }
+.nav a[aria-current='page'] { box-shadow: inset 0 0 0 2px var(--dawn); }
+.nav a.city { background: var(--gold-fill); color: var(--on-gold); margin-right: 6px; }
+.tools { display: flex; align-items: center; gap: 6px; }
+.langs { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--bg) 60%, transparent); }
+.langs button { border: 0; background: transparent; color: var(--fg); padding: 6px 10px; min-height: 36px; font: inherit; font-size: 0.9rem; font-weight: 700; cursor: pointer; }
+.langs button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
+.motion { border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--bg) 60%, transparent); color: var(--fg); min-height: 36px; padding: 6px 12px; font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.menu-btn { display: none; border: 1px solid var(--line); border-radius: 999px; background: color-mix(in srgb, var(--bg) 60%, transparent); color: var(--fg); min-height: 40px; min-width: 44px; padding: 6px 12px; font: inherit; font-weight: 700; cursor: pointer; }
+.city-pill { display: none; }
+@media (max-width: 900px) {
+  .menu-btn, .city-pill { display: inline-flex; align-items: center; justify-content: center; }
+  .city-pill { background: var(--gold-fill); color: var(--on-gold); text-decoration: none; font-weight: 700; border-radius: 999px; min-height: 40px; padding: 6px 14px; }
+  .city-pill:hover { color: var(--on-gold); }
+  .drawer { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--panel-solid); border-bottom: 1px solid var(--line); box-shadow: var(--shadow); padding: 10px max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px)); }
+  body.open .drawer { display: block; }
+  .nav { flex-direction: column; align-items: stretch; }
+  .nav a { padding: 12px 10px; font-size: 1.05rem; border-radius: 12px; }
+  .nav a.city { display: none; }
+  .tools { margin-top: 10px; flex-wrap: wrap; }
+}
+@media (min-width: 901px) { .drawer { display: flex; align-items: center; gap: 12px; } }
+
+/* buttons */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 24px; border-radius: 999px; border: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 55%, transparent); color: var(--fg); font-family: var(--font-display); font-weight: 700; font-size: 1.08rem; text-decoration: none; transition: transform 0.15s; }
+.btn:hover { color: var(--fg); border-color: var(--dawn); }
+.btn:active { transform: scale(0.97); }
+.btn.gold { background: var(--gold-fill); color: var(--on-gold); border-color: transparent; box-shadow: 0 8px 30px color-mix(in srgb, var(--dawn) 40%, transparent); }
+.btn.gold:hover { color: var(--on-gold); transform: scale(1.03); }
+.btn.quiet { min-height: 44px; padding: 8px 14px; border-color: transparent; background: transparent; font-family: var(--font-text); font-size: 1rem; text-decoration: underline; text-underline-offset: 4px; }
+
+/* evidence words */
+.ev { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; border: 1px solid currentColor; white-space: nowrap; vertical-align: middle; }
+.ev::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.ev-measured { color: var(--jade); }
+.ev-satellite { color: var(--water); }
+.ev-calculated { color: var(--violet); }
+.ev-forecast { color: var(--dawn-text); }
+.ev-whatif { color: var(--rose); }
+.ev-whatif::before, .ev-simulated::before { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
+.ev-simulated { color: var(--muted); border-style: dashed; }
+.ev-none { color: var(--muted); }
+.ev-none::before { background: transparent; box-shadow: inset 0 0 0 2px currentColor; border-radius: 2px; }
+.ev-historical { color: var(--fg); }
+
+/* front door: the picture stays still and the page scrolls over it */
+.hero-pic { position: fixed; inset: 0; z-index: 0; background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low)); }
+.hero-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 60%; }
+.hero-pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 9, 30, 0.82) 0, rgba(8, 9, 30, 0.38) 34%, rgba(8, 9, 30, 0.12) 58%, rgba(8, 9, 30, 0.7) 100%); }
+@media (min-width: 901px) and (orientation: landscape) {
+  .hero-pic::after { background: linear-gradient(90deg, rgba(8, 9, 30, 0.88) 0, rgba(8, 9, 30, 0.62) 36%, rgba(8, 9, 30, 0.08) 68%), linear-gradient(180deg, rgba(8, 9, 30, 0.5) 0, transparent 22%, transparent 78%, rgba(8, 9, 30, 0.6) 100%); }
+}
+.front { position: relative; z-index: 1; color: #f1f2ff; }
+.front .top { color-scheme: dark; --fg: #f1f2ff; --bg: #0b0d26; --line: rgba(166, 176, 255, 0.34); --panel-solid: #161a46; }
+.hero { min-height: calc(100vh - 56px); min-height: calc(100svh - 56px); display: flex; flex-direction: column; justify-content: flex-start; padding: clamp(10px, 4vh, 56px) 0 clamp(20px, 6vh, 64px); --fg: #f1f2ff; --muted: #c9cdf2; --line: rgba(166, 176, 255, 0.4); --bg: #0b0d26; --dawn-text: #ffc670; --jade: #5cf0b0; }
+.hero > .wrap { width: 100%; }
+.hero-in { display: flex; flex-direction: column; gap: clamp(10px, 2.2vh, 20px); max-width: 640px; }
+.place { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--font-display); letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.95rem; color: var(--dawn-text); margin: 0; }
+.place .alt { letter-spacing: 0.04em; color: var(--muted); }
+.hero h1 { font-size: clamp(1.9rem, 1.2rem + 3.6vw, 3.6rem); letter-spacing: -0.01em; text-shadow: 0 2px 22px rgba(4, 5, 24, 0.7); }
+.river-line { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--line); background: rgba(11, 13, 38, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: 30em; text-decoration: none; color: var(--fg); }
+.river-line:hover { color: var(--fg); border-color: var(--dawn); }
+.river-line .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.river-line .v { font-family: var(--font-data); font-size: 1.7rem; font-weight: 700; line-height: 1; }
+.river-line .lab { font-weight: 700; }
+.river-line .sub { color: var(--muted); font-size: var(--step--1); }
+.ctas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 2px; }
+.cap { position: relative; z-index: 1; margin: 0 auto; padding-bottom: 10px; color: #c9cdf2; font-size: 0.78rem; }
+@media (max-height: 480px) and (orientation: landscape) { .hero h1 { font-size: 1.45rem; } .river-line { padding: 8px 12px; max-width: none; } .river-line .v { font-size: 1.3rem; } .hero-in { max-width: none; gap: 8px; } .btn { min-height: 46px; padding: 8px 20px; } .place { font-size: 0.8rem; } }
+@media (max-height: 700px) and (max-width: 900px) { .river-line .sub.more { display: none; } .hero { padding-top: 6px; } .hero-in { gap: 10px; } }
+
+.unknown { display: none; margin: 10px 0 0; padding: 12px 14px; border-radius: var(--r-m); background: rgba(11, 13, 38, 0.86); border: 1px solid var(--dawn); max-width: 34em; }
+html[data-unknown] .unknown { display: block; }
+.unknown ul, .plain { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+
+/* sections that scroll over the picture */
+.sheet { position: relative; z-index: 1; background: var(--bg); }
+.sheet.dawn { background: linear-gradient(180deg, var(--bg) 0, var(--bg-2) 100%); }
+.sheet > .wrap { padding-top: clamp(28px, 6vh, 64px); padding-bottom: clamp(28px, 6vh, 64px); }
+.sheet h2:first-child { margin-top: 0; }
+.lede { font-size: var(--step-1); color: var(--muted); max-width: 46ch; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 18px; }
+.card { position: relative; display: flex; flex-direction: column; gap: 6px; border: 1px solid var(--line); border-radius: var(--r-l); background: var(--panel); overflow: hidden; text-decoration: none; color: var(--fg); transition: transform 0.18s, border-color 0.18s; }
+a.card:hover, a.card:focus-visible { transform: translateY(-3px); border-color: var(--dawn); color: var(--fg); }
+.card img { width: 100%; height: auto; aspect-ratio: 16 / 10; object-fit: cover; background: var(--bg-2); }
+.card .in { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 16px; flex: 1; }
+.card h3 { font-size: 1.2rem; }
+.card p { margin: 0; color: var(--muted); font-size: 0.98rem; }
+.card .go { margin-top: auto; padding-top: 6px; font-weight: 700; color: var(--dawn-text); }
+.steps { counter-reset: s; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); list-style: none; margin: 18px 0 0; padding: 0; }
+.steps li { counter-increment: s; border-top: 2px solid var(--line); padding-top: 10px; }
+.steps li::before { content: counter(s); font-family: var(--font-data); color: var(--dawn-text); font-weight: 700; }
+.steps h3 { margin: 2px 0 4px; }
+.steps p { margin: 4px 0; color: var(--muted); }
+.door .in { padding: 16px; }
+.door .mark { width: 44px; height: 44px; border-radius: 50%; margin-bottom: 4px; }
+.mark.obs { background: conic-gradient(from 210deg, var(--water), var(--jade), var(--water)); mask: radial-gradient(circle, transparent 38%, #000 40%); -webkit-mask: radial-gradient(circle, transparent 38%, #000 40%); }
+.mark.lab { background: radial-gradient(circle at 34% 30%, #7fb4ff 0, #2a3aa8 46%, #0b0d26 72%); box-shadow: inset -10px 0 14px rgba(255, 184, 77, 0.55); }
+.mark.inf { border-radius: 10px; background: repeating-linear-gradient(90deg, var(--violet) 0 6px, transparent 6px 12px), var(--bg-2); }
+.mark.evi { border-radius: 10px; background: repeating-linear-gradient(180deg, var(--jade) 0 4px, transparent 4px 11px); }
+@media (prefers-reduced-motion: no-preference) { :root:not([data-motion='reduced']) .mark.lab { animation: turn 18s linear infinite; } }
+@keyframes turn { to { box-shadow: inset 10px 0 14px rgba(255, 184, 77, 0.55); } }
+
+/* inner pages */
+.page-head { padding-top: clamp(18px, 5vh, 48px); padding-bottom: 8px; }
+.page-head h1 { font-size: var(--step-3); }
+.page-head .back { display: none; margin-bottom: 10px; }
+html[data-from-city] .page-head .back { display: inline-flex; }
+.tiles { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: 16px 0; }
+.tile { border: 1px solid var(--line); border-radius: var(--r-m); background: var(--panel); padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; text-decoration: none; color: var(--fg); }
+a.tile:hover { border-color: var(--dawn); color: var(--fg); }
+.tile .ev, .card .in > .ev, .words .ev { align-self: flex-start; }
+.tile .v { font-family: var(--font-data); font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
+.tile .k { font-weight: 700; }
+.tile .d { color: var(--muted); font-size: var(--step--1); }
+.tile .go { font-size: var(--step--1); color: var(--dawn-text); font-weight: 700; margin-top: auto; padding-top: 4px; }
+.tablewrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: var(--r-m); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.04em; color: var(--muted); background: var(--bg-2); }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: right; white-space: nowrap; }
+details { margin: 10px 0; }
+summary { cursor: pointer; font-weight: 700; padding: 8px 0; min-height: 40px; }
+figure { margin: 14px 0; }
+figcaption { color: var(--muted); font-size: var(--step--1); }
+.chart { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--panel); }
+.live { border-left: 3px solid var(--line); padding: 4px 0 4px 12px; margin: 10px 0; color: var(--muted); }
+.live[data-state='ok'] { border-color: var(--jade); color: var(--fg); }
+.live[data-state='old'], .live[data-state='fail'] { border-color: var(--dawn); color: var(--fg); }
+.gaps { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
+.gaps li { border-left: 3px solid var(--line); padding: 2px 0 2px 12px; max-width: 72ch; }
+.two { display: grid; gap: 0; border: 1px solid var(--line); border-radius: var(--r-l); overflow: hidden; margin: 16px 0; }
+.two > header, .two > div { padding: 14px 16px; }
+.two > header { background: var(--bg-2); grid-column: 1 / -1; }
+.two .now { border-top: 1px solid var(--line); }
+.two .next { border-top: 1px dashed var(--line); background: repeating-linear-gradient(135deg, transparent 0 10px, color-mix(in srgb, var(--fg) 4%, transparent) 10px 20px); }
+.two .tag { display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px; }
+.two .now .tag { color: var(--jade); }
+.two .next .tag { color: var(--dawn-text); }
+.two p { margin: 0; }
+.two .links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-weight: 700; }
+@media (min-width: 760px) { .two { grid-template-columns: 1fr 1fr; } .two .next { border-left: 1px dashed var(--line); } }
+.note { border: 1px solid var(--dawn); border-radius: var(--r-m); padding: 12px 14px; max-width: 68ch; margin: 14px 0; }
+dl.receipt { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; margin: 12px 0; }
+dl.receipt div { display: grid; gap: 2px 14px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
+dl.receipt div:last-child { border-bottom: 0; }
+dl.receipt dt { color: var(--muted); font-size: var(--step--1); }
+dl.receipt dd { margin: 0; font-family: var(--font-data); font-size: 0.92rem; overflow-wrap: anywhere; }
+@media (min-width: 700px) { dl.receipt div { grid-template-columns: 22em 1fr; } }
+.words { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); margin: 14px 0; padding: 0; list-style: none; }
+.words li { border: 1px solid var(--line); border-radius: var(--r-m); padding: 10px 12px; background: var(--panel); }
+.words p { margin: 6px 0 0; font-size: 0.95rem; color: var(--muted); }
+.src { display: grid; gap: 10px; margin: 14px 0; }
+.src article { border: 1px solid var(--line); border-radius: var(--r-m); padding: 12px 14px; background: var(--panel); display: grid; gap: 6px; }
+.src h3 { font-size: 1.1rem; }
+.src .meta { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; font-size: var(--step--1); color: var(--muted); }
+.src p { margin: 0; max-width: 76ch; }
+.src .k { font-weight: 700; color: var(--muted); font-size: var(--step--1); display: block; }
+
+/* footer */
+.foot { position: relative; z-index: 1; background: var(--sky-top); border-top: 1px solid var(--line); color: var(--muted); font-size: 0.95rem; }
+.foot .wrap { padding-top: 28px; padding-bottom: max(28px, env(safe-area-inset-bottom, 0px)); display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.foot h2 { font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 6px; color: var(--muted); }
+.foot ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.foot a { color: var(--fg); display: inline-block; padding: 5px 0; }
+.foot .lines { font-family: var(--font-display); color: var(--fg); }
+.foot .lines > span { display: block; }
+
+/* story page and share cards */
+.story { max-width: 760px; }
+.story img { border-radius: var(--r-l); border: 1px solid var(--line); width: 100%; height: auto; }
+html[data-card] .top, html[data-card] .foot, html[data-card] .cap, html[data-card] .ctas, html[data-card] .unknown { display: none !important; }
+html[data-card] .hero { min-height: 630px; padding-top: 70px; }
+html[data-card] .hero-in { max-width: 760px; }
+html[data-card] .hero h1 { font-size: 64px; }
+html[data-card] .cardface { display: flex; }
+.cardface { display: none; position: fixed; inset: 0; z-index: 50; flex-direction: column; justify-content: flex-end; padding: 56px; background: linear-gradient(180deg, rgba(8, 9, 30, 0) 0, rgba(8, 9, 30, 0.1) 38%, rgba(8, 9, 30, 0.94) 86%), var(--cardpic, linear-gradient(160deg, #5a2a6e, #1b1650 55%, #070920)) center / cover; color: #f1f2ff; }
+.cardface b { font-family: var(--font-display); letter-spacing: 0.3em; color: #ffc670; font-size: 22px; display: flex; align-items: center; gap: 12px; }
+.cardface strong { font-family: var(--font-display); font-size: 58px; line-height: 1.08; margin-top: 10px; max-width: 18em; }
+.cardface em { font-style: normal; font-size: 26px; color: #c9cdf2; margin-top: 12px; max-width: 34em; }
+
+.cardface .chips { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: auto; padding-top: 24px; max-width: 900px; }
+.cardface .chips .ev { font-size: 26px; padding: 8px 20px; background: rgba(8, 9, 30, 0.55); }
+.cardface .chips .ev::before { width: 14px; height: 14px; }
+.cardface .chips .l { display: none; }
+.cardface .chips .l[data-l='en'] { display: inline; }
+
+</style>
+</head>
+<body>
+<a class="sr" href="#main"><span class="l" data-l="en">Skip to content</span><span class="l" data-l="km" lang="km">រំលង​ទៅ​ខ្លឹមសារ</span><span class="l" data-l="th" lang="th">ข้ามไปยังเนื้อหา</span></a>
+<header class="top"><div class="top-in wrap">
+<a class="brand" href="../../" aria-label="ARUN"><span class="sun" aria-hidden="true"></span><span>ARUN</span></a>
+<a class="city-pill" href="../../city/" data-city="../../city/"><span class="l" data-l="en">City</span><span class="l" data-l="km" lang="km">ទីក្រុង</span><span class="l" data-l="th" lang="th">เมือง</span></a>
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="drawer"><span aria-hidden="true">☰</span><span class="sr"><span class="l" data-l="en">Menu</span><span class="l" data-l="km" lang="km">ម៉ឺនុយ</span><span class="l" data-l="th" lang="th">เมนู</span></span></button>
+<div class="drawer" id="drawer">
+<nav aria-label="ARUN"><ul class="nav"><li><a href="../../city/" class="city" data-city="../../city/"><span class="l" data-l="en">City</span><span class="l" data-l="km" lang="km">ទីក្រុង</span><span class="l" data-l="th" lang="th">เมือง</span></a></li><li><a href="../../observatory/"><span class="l" data-l="en">Observatory</span><span class="l" data-l="km" lang="km">អង្កេតដ្ឋាន</span><span class="l" data-l="th" lang="th">หอสังเกตการณ์</span></a></li><li><a href="../../laboratory/"><span class="l" data-l="en">Laboratory</span><span class="l" data-l="km" lang="km">មន្ទីរពិសោធន៍</span><span class="l" data-l="th" lang="th">ห้องทดลอง</span></a></li><li><a href="../../infrastructure/"><span class="l" data-l="en">Infrastructure</span><span class="l" data-l="km" lang="km">ហេដ្ឋារចនាសម្ព័ន្ធ</span><span class="l" data-l="th" lang="th">โครงสร้างพื้นฐาน</span></a></li><li><a href="../../evidence/"><span class="l" data-l="en">Evidence</span><span class="l" data-l="km" lang="km">ភស្តុតាង</span><span class="l" data-l="th" lang="th">หลักฐาน</span></a></li></ul></nav>
+<div class="tools"><div class="langs" role="group" aria-label="Language"><button type="button" data-code="en" aria-pressed="true">EN</button><button type="button" data-code="km" lang="km" aria-pressed="false">ខ្មែរ</button><button type="button" data-code="th" lang="th" aria-pressed="false">ไทย</button></div>
+<button class="motion" type="button" aria-pressed="false"><span data-m="on"><span class="l" data-l="en">Motion on</span><span class="l" data-l="km" lang="km">ចលនា​បើក</span><span class="l" data-l="th" lang="th">เปิดการเคลื่อนไหว</span></span><span data-m="off" hidden><span class="l" data-l="en">Motion calm</span><span class="l" data-l="km" lang="km">ចលនា​ស្ងប់</span><span class="l" data-l="th" lang="th">ลดการเคลื่อนไหว</span></span></button></div>
+</div>
+</div></header>
+<main id="main"><div class="wrap story">
+<div class="page-head"><p><span class="ev ev-whatif"><span class="l" data-l="en">What if</span><span class="l" data-l="km" lang="km">ចុះ​បើ</span><span class="l" data-l="th" lang="th">ถ้าสมมติ</span></span></p><h1><span class="l" data-l="en">What if the river rose?</span><span class="l" data-l="km" lang="km">ចុះ​បើ​ទន្លេ​ឡើង?</span><span class="l" data-l="th" lang="th">ถ้าแม่น้ำสูงขึ้นล่ะ</span></h1><p class="lede"><span class="l" data-l="en">Raise the river by hand and count the streets, schools and people under it. A what-if, not a forecast.</span><span class="l" data-l="km" lang="km">លើក​ទឹក​ទន្លេ​ដោយ​ដៃ ហើយ​រាប់​ផ្លូវ សាលា និង​មនុស្ស​ដែល​នៅ​ក្រោម​ទឹក។ នេះ​ជា «ចុះ​បើ» មិនមែន​ជា​ការ​ព្យាករណ៍​ទេ។</span><span class="l" data-l="th" lang="th">ยกระดับแม่น้ำด้วยมือ แล้วนับถนน โรงเรียน และผู้คนที่อยู่ใต้น้ำ เป็นการสมมติ ไม่ใช่การพยากรณ์</span></p></div>
+<p><a class="btn gold" href="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water" data-city="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water"><span class="l" data-l="en">Open this view of the city</span><span class="l" data-l="km" lang="km">បើក​ទិដ្ឋភាព​នេះ​នៃ​ទីក្រុង</span><span class="l" data-l="th" lang="th">เปิดมุมมองนี้ของเมือง</span></a></p>
+<a href="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water" data-city="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water"><img src="../../assets/story-futures.jpg" width="960" height="600" alt=""></a>
+<p class="small muted"><span class="l" data-l="en">The main number in this view is labelled</span><span class="l" data-l="km" lang="km">លេខ​សំខាន់​ក្នុង​ទិដ្ឋភាព​នេះ​មាន​ស្លាក</span><span class="l" data-l="th" lang="th">ตัวเลขหลักในมุมมองนี้ติดป้ายว่า</span> <span class="ev ev-whatif"><span class="l" data-l="en">What if</span><span class="l" data-l="km" lang="km">ចុះ​បើ</span><span class="l" data-l="th" lang="th">ถ้าสมมติ</span></span> · <span class="l" data-l="en">A scenario a person chose. It is not a forecast and nobody expects it.</span><span class="l" data-l="km" lang="km">ស្ថានភាព​ដែល​មនុស្ស​ម្នាក់​បាន​ជ្រើស។ វា​មិនមែន​ជា​ការ​ព្យាករណ៍​ទេ ហើយ​គ្មាន​អ្នក​ណា​រំពឹង​ថា​វា​កើត​ឡើង។</span><span class="l" data-l="th" lang="th">สถานการณ์ที่คนเลือกขึ้นมา ไม่ใช่การพยากรณ์ และไม่มีใครคาดว่าจะเกิดขึ้น</span></p>
+</div></main>
+<div class="cardface" aria-hidden="true" style="--cardpic:url(../../assets/story-futures.jpg)"><b><span class="sun"></span>ARUN</b><strong>What if the river rose?</strong><em>What if · Phnom Penh</em></div>
+<footer class="foot"><div class="wrap">
+<div><p class="lines"><span><span class="l" data-l="en">A thousand tomorrows. One better today.</span><span class="l" data-l="km" lang="km">ថ្ងៃស្អែករាប់ពាន់។ ថ្ងៃនេះដែលល្អជាង។</span><span class="l" data-l="th" lang="th">พรุ่งนี้นับพัน วันนี้ที่ดีกว่า</span></span><span><span class="l" data-l="en">A laboratory for possible worlds.</span><span class="l" data-l="km" lang="km">មន្ទីរពិសោធន៍សម្រាប់ពិភពលោកដែលអាចកើតមាន។</span><span class="l" data-l="th" lang="th">ห้องทดลองของโลกที่เป็นไปได้</span></span></p><p class="small"><span class="l" data-l="en">ARUN is a working name. It means dawn.</span><span class="l" data-l="km" lang="km">ARUN ជា​ឈ្មោះ​ការងារ។ វា​មាន​ន័យ​ថា អរុណ។</span><span class="l" data-l="th" lang="th">ARUN เป็นชื่อที่ใช้ระหว่างทำงาน แปลว่ารุ่งอรุณ</span></p></div>
+<div><h2><span class="l" data-l="en">Pages</span><span class="l" data-l="km" lang="km">ទំព័រ</span><span class="l" data-l="th" lang="th">หน้าต่างๆ</span></h2><ul><li><a href="../../city/" data-city="../../city/"><span class="l" data-l="en">City</span><span class="l" data-l="km" lang="km">ទីក្រុង</span><span class="l" data-l="th" lang="th">เมือง</span></a></li><li><a href="../../observatory/"><span class="l" data-l="en">Observatory</span><span class="l" data-l="km" lang="km">អង្កេតដ្ឋាន</span><span class="l" data-l="th" lang="th">หอสังเกตการณ์</span></a></li><li><a href="../../laboratory/"><span class="l" data-l="en">Laboratory</span><span class="l" data-l="km" lang="km">មន្ទីរពិសោធន៍</span><span class="l" data-l="th" lang="th">ห้องทดลอง</span></a></li><li><a href="../../infrastructure/"><span class="l" data-l="en">Infrastructure</span><span class="l" data-l="km" lang="km">ហេដ្ឋារចនាសម្ព័ន្ធ</span><span class="l" data-l="th" lang="th">โครงสร้างพื้นฐาน</span></a></li><li><a href="../../evidence/"><span class="l" data-l="en">Evidence</span><span class="l" data-l="km" lang="km">ភស្តុតាង</span><span class="l" data-l="th" lang="th">หลักฐาน</span></a></li></ul></div>
+<div><h2><span class="l" data-l="en">Also here</span><span class="l" data-l="km" lang="km">ក៏​មាន​នៅ​ទីនេះ</span><span class="l" data-l="th" lang="th">ยังมีอีก</span></h2><ul><li><a href="../../phnom-penh/"><span class="l" data-l="en">Storm forecasting sandbox</span><span class="l" data-l="km" lang="km">កន្លែង​សាកល្បង​ព្យាករ​ព្យុះ</span><span class="l" data-l="th" lang="th">สนามทดลองพยากรณ์พายุ</span></a></li><li><a href="../../resilience/"><span class="l" data-l="en">Infrastructure resilience simulator</span><span class="l" data-l="km" lang="km">កម្មវិធី​ក្លែង​ធ្វើ​ភាព​ធន់​នៃ​ហេដ្ឋារចនាសម្ព័ន្ធ</span><span class="l" data-l="th" lang="th">ตัวจำลองความทนทานของโครงสร้างพื้นฐาน</span></a></li><li><a href="https://github.com/NaNoBotCo/arun"><span class="l" data-l="en">Source code</span><span class="l" data-l="km" lang="km">កូដ​ប្រភព</span><span class="l" data-l="th" lang="th">ซอร์สโค้ด</span></a></li></ul></div>
+<div><p class="small"><span class="l" data-l="en">Text CC BY 4.0 · code MIT · map data and photos under their own licences, listed on the Evidence page.</span><span class="l" data-l="km" lang="km">អត្ថបទ CC BY 4.0 · កូដ MIT · ទិន្នន័យ​ផែនទី និង​រូបថត​ស្ថិត​ក្រោម​អាជ្ញាបណ្ណ​ផ្ទាល់​ខ្លួន ដែល​មាន​ក្នុង​ទំព័រ​ភស្តុតាង។</span><span class="l" data-l="th" lang="th">ข้อความ CC BY 4.0 · โค้ด MIT · ข้อมูลแผนที่และภาพถ่ายใช้สัญญาอนุญาตของแต่ละแหล่ง ดูรายการในหน้าหลักฐาน</span></p><p class="small"><span class="l" data-l="en">Page content of 30 Nov 2026</span><span class="l" data-l="km" lang="km">ខ្លឹមសារ​ទំព័រ​ថ្ងៃ 30 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">เนื้อหาหน้านี้ ณ วันที่ 30 พ.ย. 2569</span></p></div>
+</div></footer>
+<script>// Runs on the platform pages. Plain script, no build step: tools/site.mjs inlines it.
+// Storage contract shared with the Laboratory (and read by the city page once it adopts it):
+//   localStorage 'arun.lang'    'en' | 'km' | 'th'       set when a person picks a language
+//   localStorage 'arun.motion'  'full' | 'reduced'       set when a person presses the motion button
+//   sessionStorage 'arun.return' a city link (#v=1&…)     set by the city page when a person leaves it for one of
+//                                                        these pages; read here to offer the way back
+// Order for language: ?lang= in the address, then the stored choice, then the browser's languages, then English.
+(function () {
+  var D = document, R = D.documentElement, LANGS = ['en', 'km', 'th'], CFG = window.ARUN || {};
+  var get = function (s, k) { try { return s.getItem(k); } catch (e) { return null; } };
+  var put = function (s, k, v) { try { s.setItem(k, v); } catch (e) { /* private mode */ } };
+  var q = new URLSearchParams(location.search);
+
+  function pickLang() {
+    var a = q.get('lang');
+    if (LANGS.indexOf(a) >= 0) return a;
+    a = get(localStorage, 'arun.lang');
+    if (LANGS.indexOf(a) >= 0) return a;
+    var n = navigator.languages || [navigator.language || 'en'];
+    for (var i = 0; i < n.length; i++) { var c = String(n[i]).slice(0, 2).toLowerCase(); if (LANGS.indexOf(c) >= 0) return c; }
+    return 'en';
+  }
+  var lang = pickLang();
+  var listeners = [];
+  function setLang(l, store) {
+    lang = l; R.lang = l; R.setAttribute('data-lang', l);
+    if (store) put(localStorage, 'arun.lang', l);
+    D.querySelectorAll('.langs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.code === l)); });
+    // links into the city carry the language, because the published city page reads it from the address
+    D.querySelectorAll('a[data-city]').forEach(function (a) { var p = a.getAttribute('data-city').split('#'); a.href = p[0] + '?lang=' + l + (p[1] ? '#' + p[1] + '&l=' + l : ''); });
+    D.querySelectorAll('a[data-lab]').forEach(function (a) { a.href = a.getAttribute('data-lab'); });
+    var t = D.querySelector('meta[name="arun-title-' + l + '"]'); if (t) D.title = t.content;
+    listeners.forEach(function (f) { f(l); });
+  }
+  function motion() {
+    var m = get(localStorage, 'arun.motion') || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches ? 'reduced' : 'full');
+    R.setAttribute('data-motion', m); return m;
+  }
+  if (q.has('card')) R.setAttribute('data-card', '1');
+  R.setAttribute('data-lang', lang); R.lang = lang; motion();
+
+  // words for values that arrive after the page is built
+  var W = CFG.words || {};
+  var w = function (k, v) { var s = (W[lang] && W[lang][k]) || (W.en && W.en[k]) || k; return s.replace(/\{(\w+)\}/g, function (_, n) { return v && v[n] !== undefined ? v[n] : ''; }); };
+  var LOC = { en: 'en-GB', km: 'km', th: 'th' };
+  var day = function (iso) { return new Date(iso + 'T00:00:00Z').toLocaleDateString(LOC[lang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
+  // an instant, shown on Phnom Penh's clock whatever the device's own clock or zone
+  var when = function (iso) { var d = new Date(iso); return isNaN(d) ? '' : d.toLocaleString(LOC[lang], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Phnom_Penh' }) + ' ICT'; };
+  var dayDiff = function (a, b) { return Math.round((Date.parse(a + 'T00:00:00Z') - Date.parse(b + 'T00:00:00Z')) / 864e5); };
+  var ppDay = function (iso) { return new Date(Date.parse(iso) + 7 * 3600e3).toISOString().slice(0, 10); };
+
+  function live(url) {
+    var c = new AbortController(), t = setTimeout(function () { c.abort(); }, 9000);
+    return fetch(url, { signal: c.signal, cache: 'no-store' }).then(function (r) { clearTimeout(t); if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+  var river = null, now = null;
+  function paintRiver() {
+    D.querySelectorAll('[data-live="river"]').forEach(function (el) {
+      var snap = CFG.river, mode = el.dataset.mode || 'line';
+      if (!river) { el.dataset.state = 'wait'; el.textContent = w(mode === 'line' ? 'home.river.snap' : 'obs.river.live.wait'); return; }
+      if (river.fail) { el.dataset.state = 'fail'; el.textContent = mode === 'feed' ? w('evi.feed.fail') : mode === 'line' ? w('home.river.failed', { date: day(snap.observed) }) : w('obs.river.live.fail'); return; }
+      // the feed's own clock says how old its newest reading is; the device's clock is not trusted for this
+      var age = dayDiff(ppDay(river.checked_at), river.observed), old = age > 1;
+      el.dataset.state = old ? 'old' : 'ok';
+      if (mode === 'feed') { el.textContent = old ? w('evi.feed.old', { obs: day(river.observed) }) : w('evi.feed.ok', { obs: day(river.observed), got: when(river.checked_at) }); return; }
+      if (old) { el.textContent = w('home.river.old', { date: day(river.observed) }) + ' ' + w('home.river.checked', { time: when(river.checked_at) }); return; }
+      if (mode === 'line') { el.textContent = w('home.river.checked', { time: when(river.checked_at) }); return; }
+      el.textContent = river.observed > snap.observed ? w('obs.river.live.newer', { v: river.level.toFixed(2), date: day(river.observed), time: when(river.checked_at) }) : w('obs.river.live.same', { time: when(river.checked_at) });
+    });
+    if (river && !river.fail && CFG.river && river.observed > CFG.river.observed) {
+      D.querySelectorAll('[data-river="level"]').forEach(function (el) { el.textContent = river.level.toFixed(2); });
+      D.querySelectorAll('[data-river="date"]').forEach(function (el) { el.textContent = w('home.river.on', { date: day(river.observed) }); });
+      D.querySelectorAll('[data-river="next"]').forEach(function (el) { var f = river.forecast && river.forecast[0]; el.textContent = f ? w('home.river.next', { date: day(f.valid), v: f.level.toFixed(2) }) : ''; });
+      D.querySelectorAll('[data-river="tag"]').forEach(function (el) { el.hidden = false; });
+    }
+    if (river && !river.fail && dayDiff(ppDay(river.checked_at), river.observed) > 1) D.querySelectorAll('[data-river="ev"]').forEach(function (el) { el.className = 'ev ev-none'; el.textContent = w('ev.none'); });
+  }
+  function paintNow() {
+    D.querySelectorAll('[data-live="now"]').forEach(function (el) {
+      var part = el.dataset.part;
+      if (!now) { el.dataset.state = 'wait'; el.textContent = w(part === 'feed' ? 'evi.feed.wait' : 'obs.now.wait'); return; }
+      if (now.fail) { el.dataset.state = 'fail'; el.textContent = w(part === 'feed' ? 'evi.feed.fail' : 'obs.now.fail'); return; }
+      // air: a list of sensors, each { pm25, at }; weather: { t, rain, wind, at } with `at` on Phnom Penh's clock
+      var air = (now.air || []).filter(function (s) { return s && typeof s.pm25 === 'number' && s.pm25 >= 0 && !isNaN(Date.parse(s.at)); });
+      var x = now.weather || {}, xAt = x.at ? (/[zZ]|[+-]\d\d:?\d\d$/.test(x.at) ? x.at : x.at + ':00+07:00') : null;
+      var newest = air.map(function (s) { return s.at; }).sort().pop() || null;
+      if (part === 'air') {
+        if (!air.length) { el.dataset.state = 'old'; el.textContent = w('obs.now.air.none'); return; }
+        var v = air.map(function (s) { return s.pm25; }).sort(function (p, r) { return p - r; }), med = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+        el.dataset.state = 'ok'; el.textContent = (Math.round(med * 10) / 10) + ' µg/m³ · ' + w('obs.now.air.n', { n: air.length }) + ' · ' + w('obs.now.at', { obs: when(newest), got: when(now.at) });
+      } else if (part === 'wx') {
+        if (typeof x.t !== 'number') { el.dataset.state = 'old'; el.textContent = w('obs.now.fail'); return; }
+        el.dataset.state = 'ok'; el.textContent = Math.round(x.t) + ' °C · ' + (x.rain || 0) + ' mm · ' + Math.round(x.wind || 0) + ' km/h · ' + w('obs.now.at', { obs: when(xAt), got: when(now.at) });
+      } else { el.dataset.state = 'ok'; el.textContent = w('evi.feed.ok', { obs: when(newest || xAt || now.at), got: when(now.at) }); }
+    });
+  }
+  function askFeeds() {
+    if (!CFG.feed || q.has('card')) return;
+    if (D.querySelector('[data-live="river"]')) {
+      paintRiver();
+      live(CFG.feed + 'river').then(function (j) {
+        var b = j && j.bulletins && j.bulletins[j.latest], s = b && b.stations && b.stations.filter(function (x) { return x.code === '033401'; })[0];
+        if (!s || typeof s.level !== 'number' || !/^\d{4}-\d{2}-\d{2}$/.test(j.latest) || isNaN(Date.parse(j.checked_at))) throw new Error('shape');
+        river = { observed: b.observedDate || j.latest, level: s.level, forecast: (s.forecast || []).filter(function (f) { return typeof f.level === 'number'; }), checked_at: j.checked_at };
+      }).catch(function () { river = { fail: true }; }).then(paintRiver);
+    }
+    if (D.querySelector('[data-live="now"]')) {
+      paintNow();
+      live(CFG.feed + 'now').then(function (j) { if (!j || typeof j !== 'object') throw new Error('shape'); now = j; }).catch(function () { now = { fail: true }; }).then(paintNow);
+    }
+  }
+  listeners.push(function () { paintRiver(); paintNow(); });
+
+  function ready() {
+    D.querySelectorAll('.langs button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.code, true); }); });
+    var mb = D.querySelector('.motion');
+    var paintMotion = function () { if (!mb) return; var red = R.getAttribute('data-motion') === 'reduced'; mb.setAttribute('aria-pressed', String(red)); mb.querySelectorAll('[data-m]').forEach(function (s) { s.hidden = (s.dataset.m === 'on') === red; }); };
+    if (mb) mb.addEventListener('click', function () { put(localStorage, 'arun.motion', R.getAttribute('data-motion') === 'reduced' ? 'full' : 'reduced'); motion(); paintMotion(); });
+    paintMotion();
+    var menu = D.querySelector('.menu-btn');
+    if (menu) {
+      menu.addEventListener('click', function () { var o = !D.body.classList.contains('open'); D.body.classList.toggle('open', o); menu.setAttribute('aria-expanded', String(o)); });
+      D.addEventListener('keydown', function (e) { if (e.key === 'Escape' && D.body.classList.contains('open')) { D.body.classList.remove('open'); menu.setAttribute('aria-expanded', 'false'); menu.focus(); } });
+    }
+    var sun = D.querySelector('.brand .sun');
+    if (sun) sun.parentNode.addEventListener('pointerdown', function () { sun.classList.add('pop'); setTimeout(function () { sun.classList.remove('pop'); }, 500); });
+    var un = R.getAttribute('data-unknown');
+    if (un) D.querySelectorAll('[data-unknown-name]').forEach(function (el) { el.textContent = un; });
+    // the way back to the city, with the view the person left
+    var back = get(sessionStorage, 'arun.return');
+    if (back && /^#v=1&[\w=&.,%-]{1,300}$/.test(back)) { R.setAttribute('data-from-city', '1'); D.querySelectorAll('a[data-back]').forEach(function (a) { a.setAttribute('data-city', a.getAttribute('data-back') + back); }); }
+    setLang(lang, q.has('lang') && LANGS.indexOf(q.get('lang')) >= 0);
+    askFeeds();
+  }
+  if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', ready); else ready();
+  window.__arunShell = { lang: function () { return lang; }, setLang: setLang, river: function () { return river; }, now: function () { return now; } };
+})();
+</script>
+</body></html>

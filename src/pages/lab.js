@@ -1,30 +1,32 @@
-// The catalogue: every exhibit, core first, with status and a one-line description.
+// The catalogue: every exhibit, grouped by what it shows (src/taxonomy.js), each card led by the question
+// a visitor brings. The exhibit's id, technical name and data status sit in a smaller line under it.
 import { h, statusTag } from '../core/ui.js';
-import { EXHIBITS } from '../exhibits/index.js';
-import { t } from '../core/i18n.js';
+import { BY_ID } from '../exhibits/index.js';
+import { t, lang } from '../core/i18n.js';
 import { exTitle, exBlurb } from '../i18n/exhibits.js';
 import { glyph } from '../viz/glyphs.js';
+import { exhibitsByTopic, EXHIBIT_TOPICS, LEVELS } from '../taxonomy.js';
+
+const tl = (o) => (o ? o[lang()] || o.en : '');
 
 export function exhibitCard(m) {
-  const meta = m.meta;
-  const card = h('a', { href: '#' + meta.id.toLowerCase(), class: 'ex-card' + (meta.placeholder ? ' placeholder' : ''), dataset: { kind: meta.kind, pri: meta.priority } },
+  const meta = m.meta, x = EXHIBIT_TOPICS[meta.id] || {};
+  return h('a', { href: '#' + meta.id.toLowerCase(), class: 'ex-card' + (meta.placeholder ? ' placeholder' : ''), dataset: { kind: meta.kind, topic: x.topic || '' } },
     h('span', { class: 'ex-card-glyph', 'aria-hidden': 'true' }, glyph(meta.id)),
-    h('span', { class: 'ex-card-top' }, h('span', { class: 'ex-id' }, meta.id), statusTag(meta.dataStatus)),
+    x.q ? h('span', { class: 'ex-card-q' }, tl(x.q)) : null,
     h('span', { class: 'ex-card-title' }, exTitle(meta.id, meta.title)),
-    meta.subtitle ? h('span', { class: 'ex-card-sub' }, meta.subtitle) : null,
     h('span', { class: 'ex-card-blurb' }, exBlurb(meta.id, meta.blurb)),
-    meta.whoPays ? h('span', { class: 'ex-card-buyer' }, meta.whoPays.buyer) : h('span', { class: 'ex-card-buyer research' }, 'Research'));
-  return card;
+    x.city ? h('span', { class: 'ex-card-city' }, h('b', {}, t('lab.inCity')), ' ', tl(x.city.note)) : null,
+    x.research ? h('span', { class: 'ex-card-buyer research' }, t('lab.researchOnly')) : null,
+    h('span', { class: 'ex-card-top' }, h('span', { class: 'ex-id' }, meta.id), meta.subtitle ? h('span', { class: 'ex-card-sub' }, meta.subtitle) : null, statusTag(meta.dataStatus), x.level ? h('span', { class: 'ex-level' }, tl(LEVELS[x.level])) : null));
 }
 
 export function labGrid() {
-  const core = EXHIBITS.filter((m) => m.meta.priority === 'P0');
-  const rest = EXHIBITS.filter((m) => m.meta.priority !== 'P0');
-  return h('div', { class: 'lab-grid-wrap' },
-    h('h2', { class: 'lab-h' }, t('lab.core'), h('span', { class: 'count' }, ` ${core.length}`)),
-    h('div', { class: 'lab-grid core' }, core.map(exhibitCard)),
-    h('h2', { class: 'lab-h' }, t('lab.research'), h('span', { class: 'count' }, ` ${rest.length}`)),
-    h('div', { class: 'lab-grid' }, rest.map(exhibitCard)));
+  return h('div', { class: 'lab-grid-wrap' }, exhibitsByTopic().map((tp) => [
+    h('h2', { class: 'lab-h', id: 'topic-' + tp.id }, tl(tp.label), h('span', { class: 'count' }, ` ${tp.ids.length}`)),
+    h('p', { class: 'topic-lede' }, tl(tp.lede)),
+    h('div', { class: 'lab-grid' }, tp.ids.filter((id) => BY_ID[id]).map((id) => exhibitCard(BY_ID[id]))),
+  ]));
 }
 
 export function lab(main) {

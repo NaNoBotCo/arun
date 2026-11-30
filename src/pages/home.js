@@ -1,4 +1,5 @@
-// Home: the pitch over a live globe at dawn, five steps, then the lab.
+// The Laboratory's landing page: the live globe at dawn, the tour, then every exhibit by topic.
+// ARUN's front door is a different page (site/pages.mjs); the brand mark in the top bar goes there.
 import { h, fmt } from '../core/ui.js';
 import { t } from '../core/i18n.js';
 import { CONFIG } from '../config.js';
@@ -29,13 +30,12 @@ export function home(main) {
     globeLayer,
     h('section', { class: 'hero' },
       h('div', { class: 'hero-in wrap' },
-        h('p', { class: 'eyebrow' }, h('span', {}, CONFIG.name), h('span', { class: 'dot' }, '·'), h('span', { lang: 'th' }, 'อรุณ'), h('span', { class: 'dot' }, '·'), h('span', { lang: 'km' }, 'អរុណ'), h('span', { class: 'dot' }, '·'), h('span', {}, 'dawn')),
-        h('h1', { class: 'strap1' }, t('strap1')),
-        h('p', { class: 'strap2' }, t('strap2')),
-        h('p', { class: 'pitch' }, t('pitch')),
+        h('p', { class: 'eyebrow' }, h('span', {}, CONFIG.name), h('span', { class: 'dot' }, '·'), h('span', {}, t('lab.name'))),
+        h('h1', { class: 'lab-strap' }, t('strap2')),
+        h('p', { class: 'strap1 lab-line' }, t('strap1')),
         h('div', { class: 'ctas' },
           h('a', { class: 'btn primary big glow', href: '#tour' }, t('home.ctaTour')),
-          h('a', { class: 'btn big', href: '#lab' }, t('home.ctaLab'))),
+          h('a', { class: 'btn big', href: '#topic-earth' , onclick: (e) => { e.preventDefault(); const el = document.getElementById('topic-earth'); if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' }); } }, t('home.ctaTopics'))),
         h('p', { class: 'globe-hint' }, `Dawn is crossing ${Math.abs(Math.round(dawnLonOpen))}°${dawnLonOpen >= 0 ? 'E' : 'W'} as this page opens. `, t('home.globeHint')),
         chip)),
     h('section', { class: 'acts-band' },
@@ -45,6 +45,7 @@ export function home(main) {
         h('h2', {}, t('home.labTitle')),
         h('p', { class: 'lede' }, t('home.labLede')),
         labGrid(),
+        h('p', { class: 'pitch' }, t('pitch')),
         h('p', { class: 'muted small fiction' }, t('home.statusNote'), ' ', t('footer.fiction')))));
   main.replaceChildren(page);
 

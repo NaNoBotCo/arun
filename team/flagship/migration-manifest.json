@@ -1,0 +1,512 @@
+{
+  "base": "/arun/",
+  "routes": [
+    {
+      "id": "home",
+      "path": "/arun/",
+      "built": "platform",
+      "source": "tools/site.mjs",
+      "updated": "2026-11-30",
+      "card": "/arun/card.jpg",
+      "aliases": []
+    },
+    {
+      "id": "city",
+      "path": "/arun/city/",
+      "built": "sibling",
+      "source": "branch touch-draft · phnom-penh/tools/site-touch.mjs",
+      "updated": "2026-11-30",
+      "card": "/arun/city/card.jpg",
+      "aliases": []
+    },
+    {
+      "id": "observatory",
+      "path": "/arun/observatory/",
+      "built": "platform",
+      "source": "tools/site.mjs",
+      "updated": "2026-11-30",
+      "card": "/arun/observatory/card.jpg",
+      "aliases": []
+    },
+    {
+      "id": "laboratory",
+      "path": "/arun/laboratory/",
+      "built": "platform",
+      "source": "tools/site.mjs",
+      "updated": "2026-11-30",
+      "card": "/arun/laboratory/card.jpg",
+      "aliases": [
+        "#lab",
+        "#tour",
+        "#desk",
+        "#trust",
+        "#sources",
+        "#compare",
+        "#ideas",
+        "#status",
+        "#e01 … #e21"
+      ]
+    },
+    {
+      "id": "infrastructure",
+      "path": "/arun/infrastructure/",
+      "built": "platform",
+      "source": "tools/site.mjs",
+      "updated": "2026-11-30",
+      "card": "/arun/infrastructure/card.jpg",
+      "aliases": []
+    },
+    {
+      "id": "evidence",
+      "path": "/arun/evidence/",
+      "built": "platform",
+      "source": "tools/site.mjs",
+      "updated": "2026-11-30",
+      "card": "/arun/evidence/card.jpg",
+      "aliases": []
+    },
+    {
+      "id": "phnom-penh",
+      "path": "/arun/phnom-penh/",
+      "built": "sibling",
+      "source": "main · phnom-penh/tools/site.mjs",
+      "updated": "2026-11-30",
+      "card": "/arun/phnom-penh/card.jpg",
+      "aliases": []
+    },
+    {
+      "id": "resilience",
+      "path": "/arun/resilience/",
+      "built": "sibling",
+      "source": "main · phnom-penh/tools/site-resilience.mjs",
+      "updated": "2026-11-30",
+      "card": "/arun/resilience/card.jpg",
+      "aliases": []
+    }
+  ],
+  "stories": [
+    {
+      "id": "river",
+      "share_page": "/arun/s/river/",
+      "opens": "/arun/city/#v=1&m=-440&c=709,310,5200,-0.3,0.7&k=river",
+      "label": "measured"
+    },
+    {
+      "id": "air",
+      "share_page": "/arun/s/air/",
+      "opens": "/arun/city/#v=1&m=-460&c=-1700,300,11500,-0.3,0.78&k=air",
+      "label": "simulated"
+    },
+    {
+      "id": "movement",
+      "share_page": "/arun/s/movement/",
+      "opens": "/arun/city/#v=1&m=130&c=-1700,300,9000,-0.3,0.7&k=traffic",
+      "label": "simulated"
+    },
+    {
+      "id": "futures",
+      "share_page": "/arun/s/futures/",
+      "opens": "/arun/city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water",
+      "label": "whatif"
+    }
+  ],
+  "hash_moves": {
+    "/arun/#e01": "/arun/laboratory/#e01",
+    "/arun/#e02": "/arun/laboratory/#e02",
+    "/arun/#e03": "/arun/laboratory/#e03",
+    "/arun/#e04": "/arun/laboratory/#e04",
+    "/arun/#e05": "/arun/laboratory/#e05",
+    "/arun/#e06": "/arun/laboratory/#e06",
+    "/arun/#e07": "/arun/laboratory/#e07",
+    "/arun/#e08": "/arun/laboratory/#e08",
+    "/arun/#e09": "/arun/laboratory/#e09",
+    "/arun/#e10": "/arun/laboratory/#e10",
+    "/arun/#e11": "/arun/laboratory/#e11",
+    "/arun/#e12": "/arun/laboratory/#e12",
+    "/arun/#e13": "/arun/laboratory/#e13",
+    "/arun/#e14": "/arun/laboratory/#e14",
+    "/arun/#e15": "/arun/laboratory/#e15",
+    "/arun/#e16": "/arun/laboratory/#e16",
+    "/arun/#e17": "/arun/laboratory/#e17",
+    "/arun/#e18": "/arun/laboratory/#e18",
+    "/arun/#e19": "/arun/laboratory/#e19",
+    "/arun/#e20": "/arun/laboratory/#e20",
+    "/arun/#e21": "/arun/laboratory/#e21",
+    "/arun/#lab": "/arun/laboratory/#lab",
+    "/arun/#tour": "/arun/laboratory/#tour",
+    "/arun/#desk": "/arun/laboratory/#desk",
+    "/arun/#trust": "/arun/laboratory/#trust",
+    "/arun/#sources": "/arun/laboratory/#sources",
+    "/arun/#compare": "/arun/laboratory/#compare",
+    "/arun/#ideas": "/arun/laboratory/#ideas",
+    "/arun/#status": "/arun/laboratory/#status"
+  },
+  "query_parameters_carried": [
+    "lang"
+  ],
+  "unknown_hash": "the front door names it and lists the pages; the Laboratory shows its own not-found page",
+  "unknown_path": "/arun/404.html",
+  "storage": {
+    "localStorage arun.lang": "en | km | th",
+    "localStorage arun.motion": "full | reduced",
+    "localStorage arun.runs": "saved Laboratory runs; same origin, so they follow the move to /laboratory/",
+    "sessionStorage arun.return": "a city view link, set by the city page when it adopts the contract"
+  },
+  "exhibits": {
+    "E01": {
+      "title": "Planetary clock",
+      "technical_name": "Dawn Globe",
+      "old": "/arun/#e01",
+      "now": "/arun/laboratory/#e01",
+      "topic": "earth",
+      "tags": [],
+      "question": "Where is it morning right now?",
+      "level": 1,
+      "city_subject": "sun",
+      "runs_city_model": false,
+      "research_only": true,
+      "data_status": "MATHEMATICAL",
+      "method_version": "e01-solar-geometry-1.0.0"
+    },
+    "E02": {
+      "title": "The Map of Tomorrow",
+      "technical_name": "watershed time machine",
+      "old": "/arun/#e02",
+      "now": "/arun/laboratory/#e02",
+      "topic": "earth",
+      "tags": [
+        "futures"
+      ],
+      "question": "Where does the water go when it rains hard?",
+      "level": 2,
+      "city_subject": "flood",
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e02-fv-diffusive-1.0.0"
+    },
+    "E03": {
+      "title": "Probability Loom",
+      "technical_name": "Buy a Thousand Futures",
+      "old": "/arun/#e03",
+      "now": "/arun/laboratory/#e03",
+      "topic": "futures",
+      "tags": [],
+      "question": "Is this worth building, across a thousand futures?",
+      "level": 2,
+      "city_subject": "scenario",
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e03-paired-mc-1.0.0"
+    },
+    "E04": {
+      "title": "The Map That Learns",
+      "technical_name": "observation assimilation",
+      "old": "/arun/#e04",
+      "now": "/arun/laboratory/#e04",
+      "topic": "signals",
+      "tags": [
+        "earth"
+      ],
+      "question": "Can a few rain gauges fix a wrong forecast?",
+      "level": 2,
+      "city_subject": "station",
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e04-oi-kernel-1.0.0"
+    },
+    "E05": {
+      "title": "Minimum Knowledge",
+      "technical_name": "privacy-budget experiment",
+      "old": "/arun/#e05",
+      "now": "/arun/laboratory/#e05",
+      "topic": "trust",
+      "tags": [
+        "signals"
+      ],
+      "question": "How much can you learn without seeing anyone’s record?",
+      "level": 2,
+      "city_subject": "privacy",
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e05-laplace-ledger-1.0.0"
+    },
+    "E06": {
+      "title": "Opportunity Engine",
+      "technical_name": "multi-objective discovery",
+      "old": "/arun/#e06",
+      "now": "/arun/laboratory/#e06",
+      "topic": "futures",
+      "tags": [],
+      "question": "Which options does nothing else beat?",
+      "level": 3,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e06-pareto-1.0.0"
+    },
+    "E07": {
+      "title": "The buyer’s desk",
+      "technical_name": "commercial product sandbox",
+      "old": "/arun/#e07",
+      "now": "/arun/laboratory/#e07",
+      "topic": "trust",
+      "tags": [],
+      "question": "What does a report built from these runs look like?",
+      "level": 3,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e07-desk-1.0.0"
+    },
+    "E08": {
+      "title": "Pattern Garden",
+      "technical_name": "reaction–diffusion",
+      "old": "/arun/#e08",
+      "now": "/arun/laboratory/#e08",
+      "topic": "curiosities",
+      "tags": [],
+      "question": "How do spots and stripes make themselves?",
+      "level": 1,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": true,
+      "data_status": "MATHEMATICAL",
+      "method_version": "e08-gray-scott-1.0.0"
+    },
+    "E09": {
+      "title": "Butterfly Chamber",
+      "technical_name": "chaos",
+      "old": "/arun/#e09",
+      "now": "/arun/laboratory/#e09",
+      "topic": "curiosities",
+      "tags": [],
+      "question": "Why do two near-identical starts drift apart?",
+      "level": 1,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": true,
+      "data_status": "MATHEMATICAL",
+      "method_version": "e09-lorenz-1.0.0"
+    },
+    "E10": {
+      "title": "Synchronization Garden",
+      "technical_name": "Kuramoto",
+      "old": "/arun/#e10",
+      "now": "/arun/laboratory/#e10",
+      "topic": "curiosities",
+      "tags": [],
+      "question": "How do many rhythms fall into step?",
+      "level": 1,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": true,
+      "data_status": "MATHEMATICAL",
+      "method_version": "e10-kuramoto-1.0.0"
+    },
+    "E11": {
+      "title": "Temporal Symmetry Lab",
+      "technical_name": "time crystal context",
+      "old": "/arun/#e11",
+      "now": "/arun/laboratory/#e11",
+      "topic": "curiosities",
+      "tags": [],
+      "question": "Can something answer a steady beat at half its rate?",
+      "level": 3,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": true,
+      "data_status": "MATHEMATICAL",
+      "method_version": "e11-subharmonic-duffing-1.0.0"
+    },
+    "E12": {
+      "title": "Mathematical Blossoms",
+      "technical_name": "phyllotaxis",
+      "old": "/arun/#e12",
+      "now": "/arun/laboratory/#e12",
+      "topic": "curiosities",
+      "tags": [],
+      "question": "Why do sunflower seeds pack so evenly?",
+      "level": 1,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": true,
+      "data_status": "MATHEMATICAL",
+      "method_version": "e12-phyllotaxis-1.0.0"
+    },
+    "E13": {
+      "title": "The Invisible Landscape",
+      "technical_name": "inverse problems",
+      "old": "/arun/#e13",
+      "now": "/arun/laboratory/#e13",
+      "topic": "earth",
+      "tags": [
+        "signals"
+      ],
+      "question": "How do you map ground you cannot see?",
+      "level": 2,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e13-inverse-gp-1.0.0"
+    },
+    "E14": {
+      "title": "The River of Air",
+      "technical_name": "flow and transport",
+      "old": "/arun/#e14",
+      "now": "/arun/laboratory/#e14",
+      "topic": "earth",
+      "tags": [],
+      "question": "Where does the wind carry smoke?",
+      "level": 1,
+      "city_subject": "air",
+      "runs_city_model": false,
+      "research_only": true,
+      "data_status": "MATHEMATICAL",
+      "method_version": "e14-streamfunction-muscl-1.0.0"
+    },
+    "E15": {
+      "title": "Earth Change Lens",
+      "technical_name": "embedding explorer",
+      "old": "/arun/#e15",
+      "now": "/arun/laboratory/#e15",
+      "topic": "earth",
+      "tags": [
+        "signals"
+      ],
+      "question": "What changed on the ground since last year?",
+      "level": 3,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": true,
+      "data_status": "SYNTHETIC",
+      "method_version": "e15-embedding-lens-1.0.0"
+    },
+    "E16": {
+      "title": "The Signal Loom",
+      "technical_name": "private economic signals",
+      "old": "/arun/#e16",
+      "now": "/arun/laboratory/#e16",
+      "topic": "signals",
+      "tags": [
+        "trust"
+      ],
+      "question": "Can totals alone show a region slowing down?",
+      "level": 3,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e16-loom-1.0.0"
+    },
+    "E17": {
+      "title": "The Resilience Network",
+      "technical_name": "infrastructure graph",
+      "old": "/arun/#e17",
+      "now": "/arun/laboratory/#e17",
+      "topic": "trust",
+      "tags": [],
+      "question": "What still works when one facility fails?",
+      "level": 2,
+      "city_subject": "reliability",
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e17-maxflow-1.0.0"
+    },
+    "E18": {
+      "title": "The Scientific Instrument",
+      "technical_name": "IoT digital laboratory",
+      "old": "/arun/#e18",
+      "now": "/arun/laboratory/#e18",
+      "topic": "signals",
+      "tags": [
+        "trust"
+      ],
+      "question": "What happens when sensors drift and go quiet?",
+      "level": 2,
+      "city_subject": "sensor failure",
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e18-iot-lab-1.0.0"
+    },
+    "E19": {
+      "title": "The Infinite Laboratory",
+      "technical_name": "compute economics",
+      "old": "/arun/#e19",
+      "now": "/arun/laboratory/#e19",
+      "topic": "trust",
+      "tags": [
+        "futures"
+      ],
+      "question": "How long do jobs wait for a machine?",
+      "level": 2,
+      "city_subject": "capacity",
+      "runs_city_model": false,
+      "research_only": false,
+      "data_status": "SYNTHETIC",
+      "method_version": "e19-des-1.0.0"
+    },
+    "E20": {
+      "title": "The Pareto Parliament",
+      "technical_name": "tradeoff explorer",
+      "old": "/arun/#e20",
+      "now": "/arun/laboratory/#e20",
+      "topic": "trust",
+      "tags": [
+        "futures"
+      ],
+      "question": "Who gets the water, the power and the money?",
+      "level": 2,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": true,
+      "data_status": "SYNTHETIC",
+      "method_version": "e20-lp-vertex-1.0.0"
+    },
+    "E21": {
+      "title": "The Laboratory of Alternatives",
+      "technical_name": "idea comparison",
+      "old": "/arun/#e21",
+      "now": "/arun/laboratory/#e21",
+      "topic": "futures",
+      "tags": [],
+      "question": "Which idea comes first when your priorities change?",
+      "level": 2,
+      "city_subject": null,
+      "runs_city_model": false,
+      "research_only": true,
+      "data_status": "SYNTHETIC",
+      "method_version": "e21-weighted-ratings-1.0.0"
+    }
+  },
+  "topics": [
+    {
+      "id": "earth",
+      "label": "Earth, water and sky"
+    },
+    {
+      "id": "signals",
+      "label": "Signals and sensing"
+    },
+    {
+      "id": "futures",
+      "label": "Possible futures"
+    },
+    {
+      "id": "trust",
+      "label": "Trust and resilience"
+    },
+    {
+      "id": "curiosities",
+      "label": "Mathematical curiosities"
+    }
+  ]
+}

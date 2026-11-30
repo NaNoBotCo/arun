@@ -15,3 +15,20 @@
 .ex-card-buyer.research { color: var(--violet); }
 .lab-grid.core .ex-card { border-color: color-mix(in srgb, var(--dawn) 45%, var(--line)); }
 @media (max-width: 420px) { .ex-card { padding-left: 76px; } .ex-card-glyph { width: 54px; height: 54px; } }
+
+/* Catalogue by topic: the question leads; id, technical name and data status sit in the small line. */
+.topic-lede { color: var(--muted); margin: 0 0 10px; max-width: 60ch; }
+.ex-card-q { font-family: var(--font-display); font-weight: 700; font-size: 1.14rem; line-height: 1.25; }
+.ex-card-q + .ex-card-title { font-size: 0.95rem; color: var(--dawn-text); }
+.ex-card-city { font-size: 0.82rem; color: var(--muted); border-left: 2px solid var(--water); padding-left: 8px; }
+.ex-card-city b { color: var(--fg); }
+.ex-card .ex-card-top { margin-top: 4px; font-size: 0.78rem; }
+.ex-level { color: var(--muted); }
+.globe-chip[hidden] { display: none; }
+.lab-strap { font-family: var(--font-display); font-size: var(--step-4); line-height: 1.04; color: var(--fg); margin: 0 0 12px; text-shadow: 0 2px 30px color-mix(in srgb, var(--bg) 70%, transparent); }
+.strap1.lab-line { font-family: var(--font-display); font-size: var(--step-2); line-height: 1.2; color: var(--dawn-text); margin: 0 0 20px; text-shadow: none; }
+:lang(th) .lab-strap, :lang(km) .lab-strap { line-height: 1.3; font-size: var(--step-3); }
+.home-lab .pitch { margin-top: 28px; max-width: 70ch; }
+.nf-list { list-style: none; padding: 0; margin: 10px 0 24px; display: flex; flex-wrap: wrap; gap: 6px 10px; }
+.nf-list a { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-weight: 700; }
+@media (max-width: 899px) { .lab-strap { font-size: var(--step-3); } }

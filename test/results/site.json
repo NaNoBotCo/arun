@@ -1,0 +1,161 @@
+{
+  "browser": "149.0.7827.55",
+  "docs": "docs",
+  "results": [
+    {
+      "name": "A. two builds in a row give the same files",
+      "ok": true,
+      "detail": "118 files"
+    },
+    {
+      "name": "A. sibling apps are byte-equal to docs/",
+      "ok": true,
+      "detail": "80 files in city/ phnom-penh/ resilience/"
+    },
+    {
+      "name": "A. sitemap lists every route with its own date",
+      "ok": true,
+      "detail": "8 routes + 4 stories"
+    },
+    {
+      "name": "A. llms.txt names every route, the city page among them",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "B. every link, picture and font in the platform pages answers under /arun/",
+      "ok": true,
+      "detail": "20 addresses"
+    },
+    {
+      "name": "B. no link leaves the base path",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "C. fetched HTML of every route has its own title, description, canonical, og tags and card",
+      "ok": true,
+      "detail": "12 pages"
+    },
+    {
+      "name": "C. sitemap.xml, robots.txt and llms.txt are served",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D. 29 older addresses (/arun/#e01 … #status) open the same page in the Laboratory",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D. Back from a moved address returns to the page before it",
+      "ok": true,
+      "detail": "/arun/evidence/"
+    },
+    {
+      "name": "D. the move carries ?lang and drops other parameters",
+      "ok": true,
+      "detail": "?lang=km"
+    },
+    {
+      "name": "D. an unknown name on the front door is named on screen with the pages listed",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D. an unknown name in the Laboratory gets its not-found page with the catalogue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "D. an unknown path gets the not-found page with links under /arun/",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E. phone 360×640: city name, headline and the button into the city are on the first screen in English, Khmer and Thai",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E. desktop 1366×768: city name, headline and the button into the city are on the first screen in English, Khmer and Thai",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E. phone on its side 640×360: city name, headline and the button into the city are on the first screen in English, Khmer and Thai",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "E. section and story pages: no sideways scroll, one language at a time, no errors, at phone and desktop sizes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "F. Khmer chosen on the front door is Khmer on the Observatory and in the Laboratory, and rides the link into the city",
+      "ok": true,
+      "detail": "km km km ../city/?lang=km"
+    },
+    {
+      "name": "F. calm motion set in the Laboratory is calm motion on the platform pages",
+      "ok": true,
+      "detail": "reduced,reduced reduced"
+    },
+    {
+      "name": "F. keyboard: Tab reaches the City link, the menu and the button into the city",
+      "ok": true,
+      "detail": "brand → city-pill → menu-btn → river-line → cta → btn"
+    },
+    {
+      "name": "G. river line: newer, same, three days old, silent, error page, malformed — each shows a dated reading and says which it is",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G. a device clock a year wrong does not turn a current reading stale",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "G. Observatory: air is the median of the sensors that sent a number, with observed and fetched times",
+      "ok": true,
+      "detail": "4.4 µg/m³ · median of 3 sensors · Observed 30 Nov, 10:00 ICT · fetched 30 Nov, 11:04 ICT | 32 °C · 0 mm · 10 km/h · Observed 30 Nov, 11:00 ICT · fetched 30 Nov, 11:04 ICT"
+    },
+    {
+      "name": "G. Observatory: no sensor reporting reads as no report, not as zero",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "H. catalogue: 21 cards under five topics, each led by its question, none sorted by priority",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "H. every card opens its exhibit and Back returns to the catalogue",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "H. the Laboratory page asks no other host for anything and links to the platform with relative addresses",
+      "ok": true,
+      "detail": "../city/?lang=en ../observatory/ #home ../infrastructure/ ../evidence/"
+    },
+    {
+      "name": "I. /arun/city/ opens directly, in the language the link carries",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "I. the river story link opens the city at its minute with the river card",
+      "ok": true,
+      "detail": "{\"sel\":\"river\",\"m\":-440,\"card\":true}"
+    },
+    {
+      "name": "I. Back from the city returns to the story page",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

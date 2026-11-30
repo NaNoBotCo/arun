@@ -40,10 +40,23 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--fg); font-family: var(--font-display); font-weight: 700; font-size: 1.25rem; letter-spacing: 0.22em; }
 .brand-sun { width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 50% 120%, var(--gold-fill) 0 38%, var(--rose) 39% 46%, transparent 47%), radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--violet) 40%, transparent), transparent 70%); box-shadow: 0 0 18px color-mix(in srgb, var(--dawn) 55%, transparent); }
 nav { flex: 1; min-width: 0; }
+.nav-panel { display: flex; flex: 1; min-width: 0; align-items: center; gap: 14px; }
 .nav-list { list-style: none; display: flex; gap: 2px; margin: 0; padding: 0; flex-wrap: wrap; }
 .nav-list a { display: block; padding: 7px 11px; border-radius: 999px; text-decoration: none; color: var(--muted); font-weight: 700; font-size: 0.95rem; }
 .nav-list a:hover { color: var(--fg); background: var(--bg-2); }
-.nav-list a[aria-current='page'] { color: var(--on-gold); background: var(--gold-fill); }
+.nav-list a[aria-current='page'] { color: var(--fg); box-shadow: inset 0 0 0 2px var(--dawn); }
+.nav-list a.city { color: var(--on-gold); background: var(--gold-fill); margin-right: 4px; }
+.nav-list a.city:hover { color: var(--on-gold); background: var(--gold-fill); }
+.city-pill { display: none; align-items: center; min-height: 38px; padding: 6px 14px; border-radius: 999px; background: var(--gold-fill); color: var(--on-gold); font-weight: 700; text-decoration: none; white-space: nowrap; }
+.city-pill:hover { color: var(--on-gold); }
+/* The Laboratory's own pages: a second row that scrolls sideways on a phone and is hidden inside an exhibit. */
+.subnav { position: relative; z-index: 2; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 72%, transparent); }
+.subnav-list { list-style: none; display: flex; gap: 2px; margin: 0; padding: 4px max(10px, env(safe-area-inset-right, 0px)) 4px max(10px, env(safe-area-inset-left, 0px)); overflow-x: auto; scrollbar-width: none; }
+.subnav-list::-webkit-scrollbar { display: none; }
+.subnav-list a { display: block; padding: 8px 12px; min-height: 36px; text-decoration: none; color: var(--muted); font-weight: 700; font-size: 0.92rem; white-space: nowrap; border-radius: 999px; }
+.subnav-list a:hover { color: var(--fg); background: var(--bg-2); }
+.subnav-list a[aria-current='page'] { color: var(--fg); box-shadow: inset 0 -2px 0 var(--dawn); border-radius: 0; }
+:root[data-route='exhibit'] .subnav, :root[data-route='tour'] .subnav { display: none; }
 .menu-btn { display: none; }
 .top-tools { display: flex; gap: 8px; align-items: center; }
 .lang { display: flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; }
@@ -52,18 +65,23 @@ nav { flex: 1; min-width: 0; }
 .motion-btn { border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: 5px 12px; cursor: pointer; color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
 .motion-btn[aria-pressed='true'] { color: var(--fg); border-color: var(--dawn); }
 @media (max-width: 1080px) {
-  .menu-btn { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: transparent; cursor: pointer; font-weight: 700; }
-  .nav-list { display: none; position: absolute; left: 0; right: 0; top: 100%; background: var(--panel-solid); border-bottom: 1px solid var(--line); padding: 10px max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); box-shadow: var(--shadow); }
-  body.nav-open .nav-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .menu-btn { display: inline-flex; align-items: center; gap: 4px; min-height: 38px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; background: transparent; cursor: pointer; font-weight: 700; }
+  .brand { margin-right: auto; }
+  .city-pill { display: inline-flex; }
+  .nav-panel { display: none; position: absolute; left: 0; right: 0; top: 100%; flex-direction: column; align-items: stretch; gap: 10px; background: var(--panel-solid); border-bottom: 1px solid var(--line); padding: 10px max(16px, env(safe-area-inset-right, 0px)) 14px max(16px, env(safe-area-inset-left, 0px)); box-shadow: var(--shadow); }
+  body.nav-open .nav-panel { display: flex; }
+  .nav-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
   .nav-list a { font-size: 1.05rem; padding: 10px 14px; }
+  .nav-list a.city { display: none; }
+  .top-tools { flex-wrap: wrap; }
+  .lang-btn { min-height: 38px; padding: 6px 12px; }
+  .motion-btn { min-height: 38px; }
 }
 @media (max-width: 560px) {
   .menu-label { display: none; }
-  .lang-btn { padding: 5px 8px; }
-  .motion-btn { font-size: 0; padding: 6px 10px; }
-  .motion-btn::before { content: '◐'; font-size: 1rem; }
   .brand-word { letter-spacing: 0.14em; }
   .topbar-in { gap: 8px; }
+}
 }
 
 /* Buttons and controls */

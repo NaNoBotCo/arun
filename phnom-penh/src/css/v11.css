@@ -47,3 +47,7 @@ table.cmpT td:last-child{text-align:left}
 }
 #app.tooling .lbl{pointer-events:none}
 #app.tooling #world{cursor:crosshair}
+
+/* the brand mark links to the city page, the flagship; it looks as it did */
+.brand a{color:inherit;text-decoration:none}
+#scenario{white-space:normal;max-width:calc(100vw - 24px);text-wrap:balance}

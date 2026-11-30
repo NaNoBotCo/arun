@@ -8,7 +8,7 @@ src/exhibits/eXX.js       meta + mount(): the stage, controls and metrics
 test/kernels/eXX.test.mjs node:test reference tests for the kernel
 ```
 
-Do not edit shared files (`src/core/*`, `src/styles/*`, `src/pages/*`, `src/main.js`, registries, i18n). If you need a helper, write it inside your own files. Exhibit-specific CSS goes in `export const css` inside your exhibit module, every selector scoped under `[data-ex="EXX"]`.
+Do not edit shared files (`src/core/*`, `src/styles/*`, `src/pages/*`, `src/main.js`, registries, i18n). Which topic an exhibit sits under, its question and its level are in `src/taxonomy.js`, also a shared file; ask for a change there. If you need a helper, write it inside your own files. Exhibit-specific CSS goes in `export const css` inside your exhibit module, every selector scoped under `[data-ex="EXX"]`.
 
 ## Kernel (`src/kernels/eXX.js`)
 

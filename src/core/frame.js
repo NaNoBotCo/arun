@@ -244,7 +244,7 @@ export function renderExhibit(root, mod, { compact = false } = {}) {
   const head = h('header', { class: 'ex-head' },
     h('a', { href: '#lab', class: 'back' }, '← ', t('frame.back')),
     h('div', { class: 'ex-titles' },
-      h('span', { class: 'ex-id' }, meta.id, ' · ', meta.priority),
+      h('span', { class: 'ex-id' }, meta.id),
       h('h1', {}, exTitle(meta.id, meta.title)),
       meta.subtitle ? h('span', { class: 'ex-sub' }, meta.subtitle) : null),
     h('div', { class: 'ex-tags' }, statusTag(meta.dataStatus), share));

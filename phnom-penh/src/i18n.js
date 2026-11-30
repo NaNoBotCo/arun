@@ -2,7 +2,7 @@
 const S = {
   place: { en: 'Phnom Penh', km: 'ភ្នំពេញ', th: 'พนมเปญ' },
   tagline: { en: 'Information outruns water.', km: 'ព័ត៌មានរត់លឿនជាងទឹក។', th: 'ข้อมูลไปถึงก่อนน้ำ' },
-  scenarioTag: { en: 'Illustrative storm · proposed sensors', km: 'ព្យុះសាកល្បង · ឧបករណ៍ចាប់ដែលបានស្នើ', th: 'พายุจำลอง · เซนเซอร์ที่เสนอ' },
+  scenarioTag: { en: 'Storm forecasting sandbox · illustrative storm, proposed sensors', km: 'កន្លែង​សាកល្បង​ព្យាករ​ព្យុះ · ព្យុះសាកល្បង ឧបករណ៍ចាប់ដែលបានស្នើ', th: 'สนามทดลองพยากรณ์พายุ · พายุจำลอง เซนเซอร์ที่เสนอ' },
   network: { en: 'Network', km: 'បណ្ដាញ', th: 'เครือข่าย' },
   play: { en: 'Play', km: 'ចាក់', th: 'เล่น' }, pause: { en: 'Pause', km: 'ផ្អាក', th: 'หยุด' },
   back: { en: 'Back', km: 'ថយក្រោយ', th: 'กลับ' }, close: { en: 'Close', km: 'បិទ', th: 'ปิด' },

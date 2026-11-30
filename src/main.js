@@ -7,8 +7,11 @@ import { renderExhibit } from './core/frame.js';
 import { restoreRuns } from './core/tray.js';
 import { CONFIG } from './config.js';
 import { PAGES } from './pages/index.js';
+import { PLATFORM_NAV, LAB_ID, routeLabel, platformHref } from './platform.js';
 
-const NAV = ['tour', 'lab', 'desk', 'trust', 'sources', 'compare', 'ideas', 'status'];
+// The top bar is ARUN's: City · Observatory · Laboratory · Infrastructure · Evidence, from site/routes.mjs.
+// The Laboratory's own pages sit in a second row under it. Every older #route still answers.
+const SUBNAV = [['lab', 'nav.topics'], ['tour', 'nav.tour'], ['compare', 'nav.compare'], ['ideas', 'nav.ideas'], ['sources', 'nav.sources'], ['trust', 'nav.trust'], ['status', 'nav.status'], ['desk', 'nav.desk']];
 let current = null;
 
 function setMotion(mode) {
@@ -30,12 +33,13 @@ function initMotion() {
 function buildChrome() {
   const app = document.getElementById('app');
   const navList = h('ul', { class: 'nav-list', id: 'nav-list' });
-  const menuBtn = h('button', { type: 'button', class: 'menu-btn', 'aria-expanded': 'false', 'aria-controls': 'nav-list' }, h('span', { 'aria-hidden': 'true' }, '☰ '), h('span', { class: 'menu-label' }, t('nav.menu')));
+  const menuBtn = h('button', { type: 'button', class: 'menu-btn', 'aria-expanded': 'false', 'aria-controls': 'nav-panel' }, h('span', { 'aria-hidden': 'true' }, '☰ '), h('span', { class: 'menu-label' }, t('nav.menu')));
   menuBtn.addEventListener('click', () => {
     const open = menuBtn.getAttribute('aria-expanded') !== 'true';
     menuBtn.setAttribute('aria-expanded', String(open));
     document.body.classList.toggle('nav-open', open);
   });
+  const cityPill = h('a', { class: 'city-pill', href: platformHref('city') });
   const langSel = h('div', { class: 'lang', role: 'group', 'aria-label': 'Language' },
     SWITCHABLE.map((c) => {
       const b = h('button', { type: 'button', class: 'lang-btn', lang: c, 'aria-pressed': String(c === lang()), dataset: { code: c } }, LOCALES[c].meta.native);
@@ -55,17 +59,28 @@ function buildChrome() {
   });
   const bar = h('header', { class: 'topbar' },
     h('div', { class: 'topbar-in' },
-      h('a', { href: '#home', class: 'brand', 'aria-label': CONFIG.name + ' home' },
+      h('a', { href: platformHref('home'), class: 'brand', 'aria-label': CONFIG.name },
         h('span', { class: 'brand-sun', 'aria-hidden': 'true' }), h('span', { class: 'brand-word' }, CONFIG.name)),
-      h('nav', { 'aria-label': 'Main' }, menuBtn, navList),
-      h('div', { class: 'top-tools' }, langSel, motionBtn)));
+      cityPill,
+      menuBtn,
+      // one panel: on a wide screen it is the bar itself; on a narrow one it opens under the bar from the menu button
+      h('div', { class: 'nav-panel', id: 'nav-panel' },
+        h('nav', { 'aria-label': CONFIG.name }, navList),
+        h('div', { class: 'top-tools' }, langSel, motionBtn))));
+  const subList = h('ul', { class: 'subnav-list' });
+  const sub = h('nav', { class: 'subnav', 'aria-label': 'Laboratory' }, subList);
   const main = h('main', { id: 'main', tabindex: '-1' });
   const announcer = h('div', { id: 'announcer', class: 'sr-only', 'aria-live': 'polite', role: 'status' });
   const toast = h('div', { id: 'toast', class: 'toast', hidden: true, 'aria-hidden': 'true' });
   const skip = h('a', { href: '#main', class: 'skip', onclick: (e) => { e.preventDefault(); main.focus(); } }, 'Skip to content');
-  app.replaceChildren(skip, bar, main, announcer, toast);
+  app.replaceChildren(skip, bar, sub, main, announcer, toast);
   const paintNav = () => {
-    navList.replaceChildren(...NAV.map((k) => h('li', {}, h('a', { href: '#' + k, dataset: { route: k } }, t('nav.' + k)))));
+    navList.replaceChildren(...PLATFORM_NAV.map((r) => h('li', {}, r.id === LAB_ID
+      ? h('a', { href: '#home', dataset: { platform: r.id }, 'aria-current': 'page' }, routeLabel(r))
+      : h('a', { href: platformHref(r.id), class: r.primary ? 'city' : null, dataset: { platform: r.id } }, routeLabel(r)))));
+    cityPill.textContent = routeLabel(PLATFORM_NAV.find((r) => r.primary));
+    cityPill.href = platformHref('city');
+    subList.replaceChildren(...SUBNAV.map(([k, key]) => h('li', {}, h('a', { href: '#' + k, dataset: { route: k } }, t(key)))));
     menuBtn.querySelector('.menu-label').textContent = t('nav.menu');
     langSel.querySelectorAll('.lang-btn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.code === lang())));
     paintMotion();
@@ -81,7 +96,7 @@ function buildChrome() {
 
 function markNav() {
   const r = (location.hash || '#home').slice(1).toLowerCase();
-  document.querySelectorAll('.nav-list a').forEach((a) => {
+  document.querySelectorAll('.subnav-list a').forEach((a) => {
     const on = a.dataset.route === r || (a.dataset.route === 'lab' && /^e\d\d$/.test(r));
     if (on) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
@@ -108,11 +123,15 @@ function route() {
   if (exId && BY_ID[exId]) {
     current = renderExhibit(mainEl, BY_ID[exId]);
     document.title = `${BY_ID[exId].meta.id} ${BY_ID[exId].meta.title} · ${CONFIG.name}`;
+  } else if (PAGES[name] && name !== 'notfound') {
+    current = PAGES[name](mainEl) || { destroy() {} };
+    document.title = name === 'home' ? `${CONFIG.name} · ${t('strap2')}` : `${t('nav.' + name)} · ${CONFIG.name}`;
   } else {
-    const page = PAGES[name] || PAGES.home;
-    if (!PAGES[name] && name !== 'home') announce(`No page called “${name}”. Showing home.`);
-    current = page(mainEl) || { destroy() {} };
-    document.title = name === 'home' || !PAGES[name] ? `${CONFIG.name} · ${t('strap2')}` : `${t('nav.' + name)} · ${CONFIG.name}`;
+    // an address this page does not know: say so on the page and list where to go
+    document.documentElement.dataset.route = 'notfound';
+    current = PAGES.notfound(mainEl, name) || { destroy() {} };
+    announce(`${t('nf.title')}: ${name}`);
+    document.title = `${t('nf.title')} · ${CONFIG.name}`;
   }
   markNav();
   if (!exId) window.scrollTo(0, 0);
