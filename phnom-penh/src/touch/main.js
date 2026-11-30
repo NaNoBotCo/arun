@@ -645,14 +645,16 @@ function tourOff(remember) { S.tour = false; clearTimeout(tourT); clearTimeout(d
 function tourOn() { S.tour = true; $('#coach').hidden = false; storyGo(0); }
 
 // ---------- the opening: day breaks over the city, and the buildings come up with the sun ----------
-const DAWN = -570, HIGH = { x: POSE.x + 1800, y: POSE.y - 2600, dist: 30000, az: POSE.az - 0.85, el: 1.12 };
+// it starts low over the rooftops before first light, looking east-north-east into the sunrise across the river,
+// and rises and turns to the whole city as the sun comes up
+const DAWN = -575, HIGH = { x: -900, y: 400, dist: 4200, az: -1.92, el: 0.2 };
 let openT = 0, rise = null;
 function startOpening() { S.opening = true; document.documentElement.classList.add('opening'); world.flyTo(HIGH, 0); world.setRise(0.02); setTime(DAWN, 'force'); }
 function playOpening() {
   const now = performance.now();
-  world.flyTo(POSE, 6400); tween = { from: DAWN, to: START, t0: now, ms: 6000 }; rise = { t0: now + 300, ms: 4200 };
-  setTimeout(() => { if (S.opening) $('#title').classList.remove('gone'); }, 1100);
-  openT = setTimeout(endOpening, 6600);
+  world.flyTo(POSE, 7600); tween = { from: DAWN, to: START, t0: now, ms: 7200 }; rise = { t0: now + 200, ms: 4200 };
+  setTimeout(() => { if (S.opening) $('#title').classList.remove('gone'); }, 2600);
+  openT = setTimeout(endOpening, 7800);
 }
 function endOpening(hurry) {
   if (!S.opening) return;
@@ -859,6 +861,9 @@ async function boot() {
   tbar = createTimebar($('#timebar'), { onTime: (m, u) => { tween = null; setPlaying(false); setTime(m, u); hideTitle(); }, alerts: () => ALERTS, dayNames: () => w('days') });
   applyLang(Q.get('lang') || (navigator.language || 'en').slice(0, 2).replace(/^(?!km|th).*/, 'en'));
   S.tour = !(Q.has('nocoach') || store.get('arun.tour') === 'seen');
+  // day breaks over the city the first time; later in the same visit, and for tests and pictures, straight in
+  const cine = !(reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
+  if (cine) document.documentElement.classList.add('opening');   // under the loader, so nothing is seen to leave
   BOOT.set(0.6, 1); await frame();
   const buildings = await gunzip(DATA.buildings);
   const terrain = decodeTerrain(DATA.terrain);
@@ -866,6 +871,7 @@ async function boot() {
   world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, reducedMotion: reduced, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
     onHold: holdStart, onHoldEnd: holdEnd, onZoomLimit: zoomLimit });
   world.setStorm(SIM.storm); world.setRise(1); world.flyTo(POSE, 0);
+  world.onFlash = k => buzz(k > 0.75 ? [24, 40, 70] : [18, 30, 40]);   // lightning, felt in the hand
   window.__world = world; window.__S = S;
   T.world = performance.now() - t0;
   BOOT.set(0.8, 2); await frame();
@@ -906,8 +912,6 @@ async function boot() {
   makeLabels(); makeEtas(); tbar.resize();
   STORY = makeStory(); renderStory();
   $('#coach').hidden = !S.tour;
-  // day breaks over the city the first time; later in the same visit, and for tests and pictures, straight in
-  const cine = !(reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
   S.ready = true; $('#app').classList.add('ready');
   if (cine) startOpening(); else { setTime(S.m, 'force'); if (Q.has('shot')) $('#title').classList.remove('gone'); }
   let last = performance.now();
