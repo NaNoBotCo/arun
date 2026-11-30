@@ -1,0 +1,105 @@
+{
+  "city_sha256": "6eb6fb4510f07d092c60cbadd99459c0f86ade41f69be732b0e1cc3417bc806b",
+  "city_page": "docs/city/index.html",
+  "stills": {
+    "hero-wide": {
+      "w": 1600,
+      "h": 900,
+      "minute": -505,
+      "camera": [
+        300,
+        0,
+        6500,
+        0.9,
+        0.5
+      ],
+      "layers": [
+        "shade"
+      ],
+      "bytes": 296381
+    },
+    "hero-tall": {
+      "w": 900,
+      "h": 1300,
+      "minute": -505,
+      "camera": [
+        500,
+        100,
+        7000,
+        0.9,
+        0.62
+      ],
+      "layers": [
+        "shade"
+      ],
+      "bytes": 210360
+    },
+    "story-river": {
+      "w": 960,
+      "h": 600,
+      "minute": -440,
+      "camera": [
+        709,
+        310,
+        3400,
+        0.9,
+        0.55
+      ],
+      "layers": [
+        "shade"
+      ],
+      "bytes": 124367
+    },
+    "story-air": {
+      "w": 960,
+      "h": 600,
+      "minute": -460,
+      "camera": [
+        -1700,
+        300,
+        11500,
+        -0.3,
+        0.78
+      ],
+      "layers": [
+        "air",
+        "shade"
+      ],
+      "bytes": 126729
+    },
+    "story-movement": {
+      "w": 960,
+      "h": 600,
+      "minute": 130,
+      "camera": [
+        -1700,
+        300,
+        5200,
+        -0.3,
+        0.62
+      ],
+      "layers": [
+        "traffic",
+        "signals"
+      ],
+      "bytes": 156345
+    },
+    "story-futures": {
+      "w": 960,
+      "h": 600,
+      "minute": -440,
+      "camera": [
+        -600,
+        700,
+        15000,
+        -0.3,
+        0.9
+      ],
+      "layers": [
+        "shade"
+      ],
+      "river_raised_m": 9,
+      "bytes": 114853
+    }
+  }
+}

@@ -2,7 +2,7 @@
 export const W = {};
 const a = (k, en, km, th) => { W[k] = { en, km, th }; };
 
-a('title', 'ARUN Resilience Lab', 'មន្ទីរពិសោធន៍ភាពធន់ ARUN', 'ห้องทดลองความยืดหยุ่น ARUN');
+a('title', 'ARUN Infrastructure resilience simulator', 'កម្មវិធី​ក្លែង​ធ្វើ​ភាព​ធន់​នៃ​ហេដ្ឋារចនាសម្ព័ន្ធ ARUN', 'ตัวจำลองความทนทานของโครงสร้างพื้นฐาน ARUN');
 a('tagline', 'Synthetic telemetry experiments', 'ការពិសោធន៍ទូរមាត្រសំយោគ', 'การทดลองโทรมาตรสังเคราะห์');
 a('scope_h', 'About this lab', 'អំពីមន្ទីរពិសោធន៍នេះ', 'เกี่ยวกับห้องทดลองนี้');
 a('scope_1',

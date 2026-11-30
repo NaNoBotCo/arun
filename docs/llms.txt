@@ -1,22 +1,51 @@
-# ARUN · อรุณ
+# ARUN · អរុណ · อรุณ
 
-A thousand tomorrows. One better today. A laboratory for possible worlds.
+A thousand tomorrows. One better today.
 
-One page, 21 exhibits of computational foresight. Every number is computed in the browser, seeded and reproducible, on a fictional Mekong-style valley; no real region, buyer or person is described. The page makes no network requests and opens offline. English, Thai and Khmer for the pitch, tour, menus and exhibit names.
+ARUN is a set of pages about one city, Phnom Penh, and the tools behind them. The city page is the way in. English, Khmer and Thai. ARUN is a working name; it means dawn.
 
-Connected flagship (E01–E07): Planetary clock (sun and dawn line) · The Map of Tomorrow (a storm on the valley, today beside the same storm with a wetland; finite-volume water model) · Probability Loom (a thousand 20-year futures, paired Monte Carlo) · The Map That Learns (sensors correct the rain field; optimal interpolation) · Minimum Knowledge (noisy totals under a privacy budget; Laplace mechanism) · Opportunity Engine (solar, drip water and wetland options on a Pareto frontier) · The buyer's desk (a report and sample quote; each result marked current or out of date).
+## Pages
 
-Research toys (E08–E21): Pattern Garden · Butterfly Chamber · Synchronization Garden · Temporal Symmetry Lab · Mathematical Blossoms · The Invisible Landscape · The River of Air · Earth Change Lens · The Signal Loom · The Resilience Network · The Scientific Instrument · Workload · Resource caps · The Laboratory of Alternatives.
+- Front door: https://nanobotco.github.io/arun/ — Phnom Penh on its mapped streets and rivers, with the river level Cambodia’s river office publishes each day, and tools for asking what could happen next. English, Khmer, Thai. (content of 2026-11-30)
+- City: https://nanobotco.github.io/arun/city/ — Phnom Penh in 3D on the mapped city: the river at Chaktomuk as DHRW publishes it with a three-day forecast, building shadows from the sun, 360° street photos, drive times, air sensors and weather now, and a simulated 48 hours of air, rain, water and traffic. (content of 2026-11-30)
+- Observatory: https://nanobotco.github.io/arun/observatory/ — The river at Chaktomuk day by day since 1 October 2026, forecasts scored against the readings that followed, counts from the mapped city, the gaps in the data, and corrections. Each number names its source and date. (content of 2026-11-30)
+- Laboratory: https://nanobotco.github.io/arun/laboratory/ — Twenty-one experiments you can run in the browser, grouped by what they show: earth, water and sky; signals and sensing; possible futures; trust and resilience; mathematical curiosities. Fictional places, seeded and repeatable. Opens offline. (content of 2026-11-30)
+- Infrastructure: https://nanobotco.github.io/arun/infrastructure/ — For city services, utilities and data-center operators: what these pages compute today, and the sensing, warning and shared-computing design that is proposed and not yet built or tested in the field. (content of 2026-11-30)
+- Evidence: https://nanobotco.github.io/arun/evidence/ — Each source these pages read, with its date, licence and limits; how a number is labelled measured, satellite, calculated, forecast, what-if, simulated or unavailable; test results; feed status; corrections. (content of 2026-11-30)
+- Storm forecasting sandbox: https://nanobotco.github.io/arun/phnom-penh/ — An illustrative storm over the mapped city. Place proposed gauges and cameras, watch a 48-member forecast form, compare networks on storms set aside for testing, inspect the evidence behind a notice. One offline page. (content of 2026-11-30)
+- Infrastructure resilience simulator: https://nanobotco.github.io/arun/resilience/ — Fictional facilities and synthetic data: how soon an alert arrives, what a data gap hides, and what a battery and a message cost when water, cold rooms, power, air sensors or links are disrupted. (content of 2026-11-30)
 
-Every exhibit exports a JSON run record checked against schemas/run-record.schema.json in the repo.
+## What is measured, and what is not
 
-Phnom Penh (ARUN 11): one offline page for a phone. The mapped city under an illustrative storm; proposed gauges and cameras; a 48-member forecast; build a sensor network, compare it on 48 storms shown nowhere else, inspect the evidence behind a notice, save and replay experiments. English, Khmer, Thai. https://nanobotco.github.io/arun/phnom-penh/
+- Measured: the river level at Chaktomuk, published each day by Cambodia's Department of Hydrology and River Works (DHRW). Stored reading: 3.60 m on 2026-11-30. 60 of 61 days from 2026-10-01 to 2026-11-30 are stored. DHRW states no licence on the pages read.
+- Measured, from open data: 189258 building outlines (Overture Maps 2026-11-18.0), 394 traffic lights, 35 bus lines and 202 stops (OpenStreetMap), 28 corners with a 360° street photo (Mapillary, CC BY-SA 4.0).
+- Calculated: building shadows; forecast scores (DHRW's average miss one, two and three days ahead: 4.0, 6.7, 10.5 cm over 57 forecasts).
+- Simulated: the 48 hours of air, rain, street water and traffic on the city page; the storm in the storm forecasting sandbox; every facility in the resilience simulator; every place in the Laboratory.
+- What if: the higher river on the city page. It is a scenario a person sets, not a forecast.
+- Not connected: no rain gauge, street-water gauge, camera feed or city system. Nothing here has been tested in the field.
 
-Phnom Penh, ready for tomorrow: a page for a phone on the real map. A real 360° street photo at every junction camera (Mapillary, CC BY-SA 4.0), the city's 394 traffic lights (OpenStreetMap), real drive times right now from Mapbox when you tap a camera, the same corners in 2023, landmarks, bus lines, air sensors and weather right now, and how many people live under a higher river, with a simulated 48 hours of air, rain, water and traffic; twist to turn the city, tilt, drag time, try a higher river. Zoom all the way in on a camera to stand in its street photo with the simulated hour's rain over it; long-press a street to light how far a tuk-tuk gets; dials on warned corners count down to the rain; phone, sideways-phone and wide-screen layouts. English, Khmer, Thai. The river at Chaktomuk as Cambodia's Department of Hydrology and River Works publishes it each day, with its three-day forecast set beside two plain baselines and scored against later readings (60 days from 1 Oct 2026); building shadows from the sun's position; 189,258 building outlines across the whole mapped ground (Overture Maps 2026-11-18.0); each number tagged Measured, Satellite, Calculated, Forecast, What if, No recent data or Simulated, with its source one tap away; a share button that links to one view. The page opens on the real day: air from PM2.5 sensors (OpenAQ) and the CAMS forecast, rain and temperature from a weather model (Open-Meteo), traffic speeds from Mapbox when a person taps, each tagged Measured, Calculated or Forecast; the simulated storm with its cameras and warnings is behind a What if button. https://nanobotco.github.io/arun/city/
+## Stories
 
-Resilience lab: fictional facilities and synthetic data; how soon an alert arrives, what a data gap hides, and what a battery and a message cost when water, cold rooms, power, air sensors or links are disrupted. Seeded, replayable, the truth hidden until revealed. English, Khmer, Thai. https://nanobotco.github.io/arun/resilience/
+- How high is the river today? (Measured) https://nanobotco.github.io/arun/s/river/ — The level at Chaktomuk as published each morning, the three-day forecast beside it, and how past forecasts did.
+- When does the air turn bad? (Simulated) https://nanobotco.github.io/arun/s/air/ — Forty-eight simulated hours of PM2.5 over the mapped streets, with an alert hours before the worst of it.
+- Where does the evening traffic queue? (Simulated) https://nanobotco.github.io/arun/s/movement/ — A modelled rush hour at 394 mapped traffic lights. Tap a corner for a drive time from Mapbox now.
+- What if the river rose? (What if) https://nanobotco.github.io/arun/s/futures/ — Raise the river by hand and count the streets, schools and people under it. A what-if, not a forecast.
 
-Page: https://nanobotco.github.io/arun/
-Repo: https://github.com/NaNoBotCo/arun
+## Laboratory
 
-Text CC BY 4.0, code MIT, fonts SIL OFL 1.1.
+A laboratory for possible worlds. Twenty-one experiments that run in the browser on fictional places, seeded and repeatable. The Laboratory page is one file whose own page settings block network requests; it opens offline. Each experiment exports a JSON run record checked against schemas/run-record.schema.json in the repository.
+
+Earth, water and sky: Planetary clock (E01) · The Map of Tomorrow (E02) · The Invisible Landscape (E13) · The River of Air (E14) · Earth Change Lens (E15).
+Signals and sensing: The Map That Learns (E04) · The Signal Loom (E16) · The Scientific Instrument (E18).
+Possible futures: Probability Loom (E03) · Opportunity Engine (E06) · The Laboratory of Alternatives (E21).
+Trust and resilience: Minimum Knowledge (E05) · The Resilience Network (E17) · The Infinite Laboratory (E19) · The Pareto Parliament (E20) · The buyer’s desk (E07).
+Mathematical curiosities: Pattern Garden (E08) · Butterfly Chamber (E09) · Synchronization Garden (E10) · Temporal Symmetry Lab (E11) · Mathematical Blossoms (E12).
+
+Mathematical curiosities are research only: no city use is shown for them.
+
+Older addresses such as https://nanobotco.github.io/arun/#e02 open https://nanobotco.github.io/arun/laboratory/#e02.
+
+## Source and licences
+
+Repository: https://github.com/NaNoBotCo/arun
+Text CC BY 4.0, code MIT, fonts SIL OFL 1.1. Map data and photos carry their own licences, listed at https://nanobotco.github.io/arun/evidence/#sources.

@@ -1,16 +1,16 @@
 {
- "ranAt": "2026-11-27T15:04:39.297Z",
+ "ranAt": "2026-11-30T04:41:02.189Z",
  "browser": "Chrome for Testing (playwright chromium-1228), Apple M2, Metal. Not an Android phone.",
  "results": [
   {
    "name": "first action: skip the opening, tap a sensor, its sheet opens (machine time)",
    "ok": true,
-   "info": "skip at 1616 ms, sheet at 3086 ms, lens camera c1 "
+   "info": "skip at 1607 ms, sheet at 3195 ms, lens camera c1 "
   },
   {
    "name": "timing.firstAction",
    "ok": true,
-   "info": "{\"skipMs\":1616,\"firstActionMs\":3086}"
+   "info": "{\"skipMs\":1607,\"firstActionMs\":3195}"
   },
   {
    "name": "360x800 views and challenge sheets: content, no sideways scroll, taps ≥ 44 px, no NaN or raw keys",
@@ -75,7 +75,7 @@
   {
    "name": "build: drag moves an added sensor (one move action)",
    "ok": true,
-   "info": "-1452,-798 → -1129,-504"
+   "info": "-1457,-797 → -1133,-503"
   },
   {
    "name": "build: remove shows a preview, then switches the camera off",
@@ -95,12 +95,12 @@
   {
    "name": "compare: forecast only until revealed, then 48 unseen storms scored for both",
    "ok": true,
-   "info": "2722 ms"
+   "info": "4356 ms"
   },
   {
    "name": "timing.compare96storms",
    "ok": true,
-   "info": "2722 ms for 2 × 48 storms"
+   "info": "4356 ms for 2 × 48 storms"
   },
   {
    "name": "language switch: the experiment and the view stay",
@@ -174,16 +174,6 @@
   },
   {
    "name": "external file: no team names, preliminary results, private links or local paths",
-   "ok": true,
-   "info": ""
-  },
-  {
-   "name": "private file: team results present and labelled preliminary",
-   "ok": true,
-   "info": ""
-  },
-  {
-   "name": "private build: camera sheet shows the team test, labelled",
    "ok": true,
    "info": ""
   }

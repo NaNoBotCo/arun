@@ -20,6 +20,11 @@ const argVal = (k) => {
 // half-finished file elsewhere does not break this build. --out DIR writes there instead of dist/.
 const only = argVal('--only') ? argVal('--only').toUpperCase().split(',').map((s) => s.trim()) : null;
 const OUT = argVal('--out') || join(ROOT, 'dist');
+// --platform ../ makes the links to the rest of ARUN relative (the published page at <site>/laboratory/).
+// Without it they point at the published site, which is what an offline file opened from disk needs.
+const PLATFORM = argVal('--platform');
+// SOURCE_DATE_EPOCH (seconds) fixes the build time, so two builds of one commit are the same bytes.
+const BUILT = process.env.SOURCE_DATE_EPOCH ? new Date(Number(process.env.SOURCE_DATE_EPOCH) * 1000) : new Date();
 const t0 = Date.now();
 
 const onlyPlugin = {
@@ -68,7 +73,9 @@ const appBuild = await esbuild.build({
   target: ['es2020'],
   define: {
     __WORKER_SRC__: JSON.stringify(workerSrc),
-    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+    __BUILD_TIME__: JSON.stringify(BUILT.toISOString()),
+    ...(PLATFORM ? { __PLATFORM__: JSON.stringify(PLATFORM) } : {}),
+    ...(process.argv.includes('--platform-index') ? { __PLATFORM_INDEX__: 'true' } : {}),
     __TEST_RESULTS__: existsSync(join(ROOT, 'test/results/kernels.json')) ? readFileSync(join(ROOT, 'test/results/kernels.json'), 'utf8') : 'null',
   },
   legalComments: 'none',
@@ -104,9 +111,9 @@ const fontCss = FONTS.map(([fam, file, weight, range]) => {
 }).join('\n');
 
 const safeScript = (s) => s.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--');
-const head = `<title>ARUN Lab</title>
+const head = `<title>ARUN Laboratory</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="ARUN: a laboratory for possible worlds. Interactive, offline exhibits of computational foresight on a fictional Mekong watershed.">
+<meta name="description" content="ARUN Laboratory: a laboratory for possible worlds. Twenty-one experiments to run in the browser, grouped by what they show, on fictional places. Opens offline.">
 <style>${fontCss}\n${css}</style>`;
 const body = `<div id="app"><noscript>ARUN needs JavaScript: every exhibit is computed in the browser.</noscript></div>
 <script>${safeScript(appSrc)}</script>`;
@@ -131,7 +138,8 @@ writeFileSync(join(OUT, 'index.html'), full);
 writeFileSync(join(OUT, 'artifact.html'), fragment);
 const sha = createHash('sha256').update(full).digest('hex');
 const meta = {
-  builtAt: new Date().toISOString(),
+  builtAt: BUILT.toISOString(),
+  platform: PLATFORM || 'published site',
   bytes: { full: full.length, js: appSrc.length, worker: workerSrc.length, css: css.length, fonts: fontCss.length },
   sha256: sha,
   inputs: Object.keys(appBuild.metafile.inputs).length,

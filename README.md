@@ -3,21 +3,22 @@
 **A thousand tomorrows. One better today.**
 **A laboratory for possible worlds.**
 
-ARUN (working name; อรุณ and អរុណ both mean dawn) is a static, offline website of 21 computed exhibits about computational foresight: running many possible futures before spending money in the present. Seven connected exhibits tell one story on a fictional Mekong-style watershed; fourteen more are mathematics and research to play with. Every number on screen comes from code running in the visitor's browser. The region, buyers and money are fictional.
+ARUN (working name; อรุณ and អរុណ both mean dawn) is a set of static pages about one city, Phnom Penh, and the tools behind them. The city page is the way in. Behind it are an Observatory (source-backed numbers), a Laboratory (21 computed experiments on fictional places, in one offline file), an Infrastructure page (what runs today beside what is proposed) and an Evidence page (sources, methods, limits, tests, corrections). English, Khmer and Thai.
 
 ## Open it
 
-- On the web: https://nanobotco.github.io/arun/ (the same single file, from `docs/index.html`).
-- Double-click `ARUN.command`, or open `dist/index.html` in any modern browser. It needs no server, account or internet connection once the file is on the machine.
-- Single file: `dist/index.html` (about 1.1 MB, fonts and map outlines inside).
+- Front door: https://nanobotco.github.io/arun/ · city page: https://nanobotco.github.io/arun/city/
+- Laboratory: https://nanobotco.github.io/arun/laboratory/. Older links such as `/arun/#e02` and `/arun/#tour` open the same page there.
+- Offline Laboratory: double-click `ARUN.command`, or open `dist/index.html` in any modern browser. One file of about 1.2 MB, fonts and map outlines inside.
+- How the pages are put together, how to publish and how to roll back: `site/README.md`. What the city page needs to do to link back: `site/CITY-CONTRACT.md`.
 
-## Phnom Penh (ARUN 11)
+## Storm forecasting sandbox (ARUN 11)
 
 `phnom-penh/` is a separate single-file demo for an Android phone: the mapped city of Phnom Penh under an illustrative storm, with proposed rain sensors, a forecast, and a sandbox to build, compare on unseen storms, inspect the evidence and save experiments. Live copy: https://nanobotco.github.io/arun/phnom-penh/ (from `docs/phnom-penh/index.html`). Build, tests and what is synthetic: `phnom-penh/README.md`; changes from v10: `phnom-penh/CHANGELOG.md`.
 
-## Resilience lab
+## Infrastructure resilience simulator
 
-`phnom-penh/src/resilience/` builds a separate single-file lab: fictional facilities and synthetic data for measuring how low-cost telemetry and local computation behave when civilian services (water, cold rooms, power, air, links) are disrupted. Live copy: https://nanobotco.github.io/arun/resilience/ (from `docs/resilience/index.html`). Build: `node tools/build-resilience.mjs`, then `node tools/site-resilience.mjs` in `phnom-penh/`.
+`phnom-penh/src/resilience/` builds a separate single-file simulator: fictional facilities and synthetic data for measuring how low-cost telemetry and local computation behave when civilian services (water, cold rooms, power, air, links) are disrupted. Live copy: https://nanobotco.github.io/arun/resilience/ (from `docs/resilience/index.html`). Build: `node tools/build-resilience.mjs`, then `node tools/site-resilience.mjs` in `phnom-penh/`.
 
 ## Build and test
 
@@ -25,7 +26,8 @@ ARUN (working name; อรุณ and អរុណ both mean dawn) is a static, o
 npm install                  # esbuild 0.25.12 and playwright-core 1.63.0, pinned in package-lock.json
 npm test                     # 293 kernel tests in 21 files (node:test); writes test/results/kernels.json
 npm run build                # dist/index.html and dist/artifact.html (same page without its own <html> wrapper)
-npm run site                 # build, then docs/: the published copy with share-card tags, card.jpg, sitemap, robots, llms.txt
+npm run site                 # build, then docs/: front door, section pages, laboratory/, story pages, sitemap, robots, llms.txt (site/README.md)
+npm run test:site            # builds into dist/site and checks links, older addresses, metadata, first screens, feeds; writes test/results/site.json
 node test/browser/run.mjs    # 14 acceptance checks in Chromium; writes test/results/browser.json
 node test/browser/smoke.mjs e02 e03 --mobile   # quick look at any routes, with screenshots
 npm run serve                # optional: http://127.0.0.1:8788/

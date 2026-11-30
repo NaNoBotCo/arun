@@ -1,19 +1,20 @@
 // Public copy for GitHub Pages: dist/arun-resilience-lab.html plus share-card tags → ../docs/resilience/index.html,
 // with card.jpg (the lab at 1200×630). Run after `node tools/build-resilience.mjs`.
 // node tools/site-resilience.mjs [--docs ../docs/resilience]
-import { chromium } from 'playwright-core';
+import { launchChromium } from '../../tools/chromium.mjs';
+import { BY_ID, SITE, url } from '../../site/routes.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const DOCS = resolve(arg('--docs', '../docs/resilience'));
-const URL_ = 'https://nanobotco.github.io/arun/resilience/';
+const ROUTE = BY_ID['resilience'], URL_ = url(ROUTE);   // address, title and description come from the route registry
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const page = readFileSync('dist/arun-resilience-lab.html', 'utf8');
-const desc = 'A synthetic lab for measuring telemetry and alert behaviour when civilian services are disrupted: water, cold rooms, power, air and missing links. Fictional facilities, synthetic data, seeded and replayable. English, Khmer, Thai.';
+const desc = ROUTE.description;
 const tags = `<link rel="canonical" href="${URL_}">
-<meta property="og:type" content="website"><meta property="og:site_name" content="NaNoBotCo">
-<meta property="og:title" content="ARUN · Resilience lab">
+<meta property="og:type" content="website"><meta property="og:site_name" content="${SITE.siteName}">
+<meta property="og:title" content="${esc(ROUTE.title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${URL_}">
 <meta property="og:image" content="${URL_}card.jpg">
@@ -27,9 +28,9 @@ const end = page.indexOf('>', anchor) + 1;
 const out = page.slice(0, end) + '\n' + tags + page.slice(end);
 mkdirSync(DOCS, { recursive: true });
 writeFileSync(join(DOCS, 'index.html'), out);
+if (process.argv.includes('--no-card')) { console.log(`site: ${join(DOCS, 'index.html')} (card.jpg left as it is)`); process.exit(0); }
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(out); }).listen(0);
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe });
+const { browser } = await launchChromium();
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 const p = await ctx.newPage();
 await p.goto(`http://localhost:${srv.address().port}/`);

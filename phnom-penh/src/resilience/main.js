@@ -55,7 +55,7 @@ const metricKey = k => k.includes('.') && !k.startsWith('tests.') ? k.split('.')
 function buildChrome() {
   const app = $('#app'); app.textContent = '';
   const head = el('header', { class: 'top' },
-    el('div', { class: 'brand' }, el('b', { text: 'ARUN' }), el('span', { text: t('title').replace(/^ARUN\s*/, '') })),
+    el('div', { class: 'brand' }, el('a', { href: 'https://nanobotco.github.io/arun/infrastructure/', 'aria-label': 'ARUN: Infrastructure' }, el('b', { text: 'ARUN' })), el('span', { text: t('title').replace(/^ARUN\s*/, '') })),
     el('button', { id: 'lang', class: 'chip', 'aria-label': t('lang'), text: LANG_LABEL[S.lang] }));
   const scope = el('section', { class: 'card scope' }, el('h2', { text: t('scope_h') }), el('p', { text: t('scope_1') }), el('p', { text: t('scope_2') }), el('p', { text: t('scope_3') }));
   const tabs = el('nav', { class: 'tabs', role: 'tablist' }, ORDER.map(id => el('button', { role: 'tab', class: 'tab', 'data-exp': id, 'aria-selected': String(id === S.exp), text: t('tab_' + id) })));

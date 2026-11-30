@@ -1,0 +1,1479 @@
+{
+ "from": {
+  "ref": "origin/touch-draft",
+  "commit": "851001904b4321aaf09b328a21c27488599503a8",
+  "committed": "2026-11-30",
+  "repo_path": "phnom-penh/"
+ },
+ "river": {
+  "provider": "Ministry of Water Resources and Meteorology of Cambodia · Department of Hydrology and River Works (DHRW)",
+  "source_url": "https://www.dhrw-cam.org/bulletintbl.php",
+  "licence": null,
+  "licence_note": "dhrw-cam.org states no licence or terms of reuse (read 30 Nov 2026).",
+  "station": {
+   "code": "033401",
+   "name": "Chaktomuk",
+   "river": "Bassac",
+   "alarm_m": 10.5,
+   "gauge_zero_m_msl": -1.02
+  },
+  "file_sha256": "98dc96e00458102cda0c0e0a11946bb66a954c4daf0e1870346da5186dce3f34",
+  "record_hash": "b4024e5a2dbdaf38991ed6476f6d3d10a4b3d60f32f71b71526209a05df8c639",
+  "fetched_at": "2026-11-30T02:53:43.646Z",
+  "parser": "dhrw-parser 1",
+  "first_day": "2026-10-01",
+  "latest_day": "2026-11-30",
+  "bulletins": 60,
+  "days_expected": 61,
+  "latest": {
+   "observed": "2026-11-30",
+   "level_m": 3.6,
+   "change_m": 0,
+   "vs_mean_m": -1.93,
+   "vs_last_year_m": -2.11,
+   "forecast": [
+    {
+     "valid": "2026-12-01",
+     "lead": 1,
+     "level": 3.56
+    },
+    {
+     "valid": "2026-12-02",
+     "lead": 2,
+     "level": 3.49
+    },
+    {
+     "valid": "2026-12-03",
+     "lead": 3,
+     "level": 3.41
+    }
+   ],
+   "fetched_at": "2026-11-30T02:53:43.646Z"
+  },
+  "gauges": [
+   {
+    "code": "014501",
+    "name": "Stung Treng",
+    "river": "Mekong",
+    "level_m": 3.22,
+    "change_m": -0.11,
+    "alarm_m": 10.7
+   },
+   {
+    "code": "014901",
+    "name": "Kratie",
+    "river": "Mekong",
+    "level_m": 8.7,
+    "change_m": -0.09,
+    "alarm_m": 22
+   },
+   {
+    "code": "019802",
+    "name": "Kampong Cham",
+    "river": "Mekong",
+    "level_m": 4.28,
+    "change_m": -0.02,
+    "alarm_m": 15.2
+   },
+   {
+    "code": "020102",
+    "name": "Prek Kdam",
+    "river": "Tonle Sap",
+    "level_m": 3.69,
+    "change_m": -0.05,
+    "alarm_m": 9.5
+   },
+   {
+    "code": "033401",
+    "name": "Chaktomuk",
+    "river": "Bassac",
+    "level_m": 3.6,
+    "change_m": 0,
+    "alarm_m": 10.5
+   },
+   {
+    "code": "019806",
+    "name": "Neak Loeung",
+    "river": "Mekong",
+    "level_m": 2.73,
+    "change_m": -0.01,
+    "alarm_m": 7.5
+   },
+   {
+    "code": "033402",
+    "name": "Koh Khel",
+    "river": "Bassac",
+    "level_m": 3.06,
+    "change_m": 0.24,
+    "alarm_m": 7.9
+   }
+  ],
+  "series": [
+   {
+    "date": "2026-10-01",
+    "level": 7.99,
+    "forecast": [
+     {
+      "valid": "2026-10-02",
+      "lead": 1,
+      "level": 7.9
+     },
+     {
+      "valid": "2026-10-03",
+      "lead": 2,
+      "level": 7.78
+     },
+     {
+      "valid": "2026-10-04",
+      "lead": 3,
+      "level": 7.7
+     }
+    ]
+   },
+   {
+    "date": "2026-10-02",
+    "level": 7.79,
+    "forecast": [
+     {
+      "valid": "2026-10-03",
+      "lead": 1,
+      "level": 7.6
+     },
+     {
+      "valid": "2026-10-04",
+      "lead": 2,
+      "level": 7.48
+     },
+     {
+      "valid": "2026-10-05",
+      "lead": 3,
+      "level": 7.4
+     }
+    ]
+   },
+   {
+    "date": "2026-10-03",
+    "level": 7.59,
+    "forecast": [
+     {
+      "valid": "2026-10-04",
+      "lead": 1,
+      "level": 7.48
+     },
+     {
+      "valid": "2026-10-05",
+      "lead": 2,
+      "level": 7.39
+     },
+     {
+      "valid": "2026-10-06",
+      "lead": 3,
+      "level": 7.3
+     }
+    ]
+   },
+   {
+    "date": "2026-10-04",
+    "level": 7.41,
+    "forecast": [
+     {
+      "valid": "2026-10-05",
+      "lead": 1,
+      "level": 7.3
+     },
+     {
+      "valid": "2026-10-06",
+      "lead": 2,
+      "level": 7.21
+     },
+     {
+      "valid": "2026-10-07",
+      "lead": 3,
+      "level": 7.13
+     }
+    ]
+   },
+   {
+    "date": "2026-10-05",
+    "level": 7.21,
+    "forecast": [
+     {
+      "valid": "2026-10-06",
+      "lead": 1,
+      "level": 7.03
+     },
+     {
+      "valid": "2026-10-07",
+      "lead": 2,
+      "level": 6.92
+     },
+     {
+      "valid": "2026-10-08",
+      "lead": 3,
+      "level": 6.8
+     }
+    ]
+   },
+   {
+    "date": "2026-10-06",
+    "level": 7.1,
+    "forecast": [
+     {
+      "valid": "2026-10-07",
+      "lead": 1,
+      "level": 7
+     },
+     {
+      "valid": "2026-10-08",
+      "lead": 2,
+      "level": 6.91
+     },
+     {
+      "valid": "2026-10-09",
+      "lead": 3,
+      "level": 6.84
+     }
+    ]
+   },
+   {
+    "date": "2026-10-07",
+    "level": 7,
+    "forecast": [
+     {
+      "valid": "2026-10-08",
+      "lead": 1,
+      "level": 6.93
+     },
+     {
+      "valid": "2026-10-09",
+      "lead": 2,
+      "level": 6.86
+     },
+     {
+      "valid": "2026-10-10",
+      "lead": 3,
+      "level": 6.81
+     }
+    ]
+   },
+   {
+    "date": "2026-10-08",
+    "level": 6.88,
+    "forecast": [
+     {
+      "valid": "2026-10-09",
+      "lead": 1,
+      "level": 6.78
+     },
+     {
+      "valid": "2026-10-10",
+      "lead": 2,
+      "level": 6.7
+     },
+     {
+      "valid": "2026-10-11",
+      "lead": 3,
+      "level": 6.64
+     }
+    ]
+   },
+   {
+    "date": "2026-10-09",
+    "level": 6.8,
+    "forecast": [
+     {
+      "valid": "2026-10-10",
+      "lead": 1,
+      "level": 6.75
+     },
+     {
+      "valid": "2026-10-11",
+      "lead": 2,
+      "level": 6.71
+     },
+     {
+      "valid": "2026-10-12",
+      "lead": 3,
+      "level": 6.66
+     }
+    ]
+   },
+   {
+    "date": "2026-10-10",
+    "level": 6.71,
+    "forecast": [
+     {
+      "valid": "2026-10-11",
+      "lead": 1,
+      "level": 6.63
+     },
+     {
+      "valid": "2026-10-12",
+      "lead": 2,
+      "level": 6.55
+     },
+     {
+      "valid": "2026-10-13",
+      "lead": 3,
+      "level": 6.49
+     }
+    ]
+   },
+   {
+    "date": "2026-10-11",
+    "level": 6.6,
+    "forecast": [
+     {
+      "valid": "2026-10-12",
+      "lead": 1,
+      "level": 6.5
+     },
+     {
+      "valid": "2026-10-13",
+      "lead": 2,
+      "level": 6.41
+     },
+     {
+      "valid": "2026-10-14",
+      "lead": 3,
+      "level": 6.34
+     }
+    ]
+   },
+   {
+    "date": "2026-10-12",
+    "level": 6.5,
+    "forecast": [
+     {
+      "valid": "2026-10-13",
+      "lead": 1,
+      "level": 6.43
+     },
+     {
+      "valid": "2026-10-14",
+      "lead": 2,
+      "level": 6.37
+     },
+     {
+      "valid": "2026-10-15",
+      "lead": 3,
+      "level": 6.32
+     }
+    ]
+   },
+   {
+    "date": "2026-10-13",
+    "level": 6.39,
+    "forecast": [
+     {
+      "valid": "2026-10-14",
+      "lead": 1,
+      "level": 6.34
+     },
+     {
+      "valid": "2026-10-15",
+      "lead": 2,
+      "level": 6.29
+     },
+     {
+      "valid": "2026-10-16",
+      "lead": 3,
+      "level": 6.25
+     }
+    ]
+   },
+   {
+    "date": "2026-10-14",
+    "level": 6.26,
+    "forecast": [
+     {
+      "valid": "2026-10-15",
+      "lead": 1,
+      "level": 6.17
+     },
+     {
+      "valid": "2026-10-16",
+      "lead": 2,
+      "level": 6.08
+     },
+     {
+      "valid": "2026-10-17",
+      "lead": 3,
+      "level": 6.02
+     }
+    ]
+   },
+   {
+    "date": "2026-10-15",
+    "level": 6.2,
+    "forecast": [
+     {
+      "valid": "2026-10-16",
+      "lead": 1,
+      "level": 6.18
+     },
+     {
+      "valid": "2026-10-17",
+      "lead": 2,
+      "level": 6.16
+     },
+     {
+      "valid": "2026-10-18",
+      "lead": 3,
+      "level": 6.13
+     }
+    ]
+   },
+   {
+    "date": "2026-10-16",
+    "level": 6.08,
+    "forecast": [
+     {
+      "valid": "2026-10-17",
+      "lead": 1,
+      "level": 5.97
+     },
+     {
+      "valid": "2026-10-18",
+      "lead": 2,
+      "level": 5.87
+     },
+     {
+      "valid": "2026-10-19",
+      "lead": 3,
+      "level": 5.8
+     }
+    ]
+   },
+   {
+    "date": "2026-10-17",
+    "level": 5.95,
+    "forecast": [
+     {
+      "valid": "2026-10-18",
+      "lead": 1,
+      "level": 5.89
+     },
+     {
+      "valid": "2026-10-19",
+      "lead": 2,
+      "level": 5.84
+     },
+     {
+      "valid": "2026-10-20",
+      "lead": 3,
+      "level": 5.8
+     }
+    ]
+   },
+   {
+    "date": "2026-10-18",
+    "level": 5.81,
+    "forecast": [
+     {
+      "valid": "2026-10-19",
+      "lead": 1,
+      "level": 5.73
+     },
+     {
+      "valid": "2026-10-20",
+      "lead": 2,
+      "level": 5.67
+     },
+     {
+      "valid": "2026-10-21",
+      "lead": 3,
+      "level": 5.62
+     }
+    ]
+   },
+   {
+    "date": "2026-10-19",
+    "level": 5.68,
+    "forecast": [
+     {
+      "valid": "2026-10-20",
+      "lead": 1,
+      "level": 5.56
+     },
+     {
+      "valid": "2026-10-21",
+      "lead": 2,
+      "level": 5.45
+     },
+     {
+      "valid": "2026-10-22",
+      "lead": 3,
+      "level": 5.38
+     }
+    ]
+   },
+   {
+    "date": "2026-10-20",
+    "level": 5.51,
+    "forecast": [
+     {
+      "valid": "2026-10-21",
+      "lead": 1,
+      "level": 5.4
+     },
+     {
+      "valid": "2026-10-22",
+      "lead": 2,
+      "level": 5.31
+     },
+     {
+      "valid": "2026-10-23",
+      "lead": 3,
+      "level": 5.25
+     }
+    ]
+   },
+   {
+    "date": "2026-10-21",
+    "level": 5.4,
+    "forecast": [
+     {
+      "valid": "2026-10-22",
+      "lead": 1,
+      "level": 5.31
+     },
+     {
+      "valid": "2026-10-23",
+      "lead": 2,
+      "level": 5.25
+     },
+     {
+      "valid": "2026-10-24",
+      "lead": 3,
+      "level": 5.2
+     }
+    ]
+   },
+   {
+    "date": "2026-10-22",
+    "level": 5.29,
+    "forecast": [
+     {
+      "valid": "2026-10-23",
+      "lead": 1,
+      "level": 5.26
+     },
+     {
+      "valid": "2026-10-24",
+      "lead": 2,
+      "level": 5.24
+     },
+     {
+      "valid": "2026-10-25",
+      "lead": 3,
+      "level": 5.19
+     }
+    ]
+   },
+   {
+    "date": "2026-10-23",
+    "level": 5.15,
+    "forecast": [
+     {
+      "valid": "2026-10-24",
+      "lead": 1,
+      "level": 5.1
+     },
+     {
+      "valid": "2026-10-25",
+      "lead": 2,
+      "level": 5.08
+     },
+     {
+      "valid": "2026-10-26",
+      "lead": 3,
+      "level": 5.07
+     }
+    ]
+   },
+   {
+    "date": "2026-10-24",
+    "level": 5.1,
+    "forecast": [
+     {
+      "valid": "2026-10-25",
+      "lead": 1,
+      "level": 5.05
+     },
+     {
+      "valid": "2026-10-26",
+      "lead": 2,
+      "level": 5.02
+     },
+     {
+      "valid": "2026-10-27",
+      "lead": 3,
+      "level": 4.96
+     }
+    ]
+   },
+   {
+    "date": "2026-10-25",
+    "level": 5.1,
+    "forecast": [
+     {
+      "valid": "2026-10-26",
+      "lead": 1,
+      "level": 5.07
+     },
+     {
+      "valid": "2026-10-27",
+      "lead": 2,
+      "level": 5.02
+     },
+     {
+      "valid": "2026-10-28",
+      "lead": 3,
+      "level": 4.98
+     }
+    ]
+   },
+   {
+    "date": "2026-10-26",
+    "level": 5.02,
+    "forecast": [
+     {
+      "valid": "2026-10-27",
+      "lead": 1,
+      "level": 4.98
+     },
+     {
+      "valid": "2026-10-28",
+      "lead": 2,
+      "level": 4.96
+     },
+     {
+      "valid": "2026-10-29",
+      "lead": 3,
+      "level": 4.93
+     }
+    ]
+   },
+   {
+    "date": "2026-10-27",
+    "level": 4.99,
+    "forecast": [
+     {
+      "valid": "2026-10-28",
+      "lead": 1,
+      "level": 4.95
+     },
+     {
+      "valid": "2026-10-29",
+      "lead": 2,
+      "level": 4.92
+     },
+     {
+      "valid": "2026-10-30",
+      "lead": 3,
+      "level": 4.89
+     }
+    ]
+   },
+   {
+    "date": "2026-10-28",
+    "level": 4.92,
+    "forecast": [
+     {
+      "valid": "2026-10-29",
+      "lead": 1,
+      "level": 4.86
+     },
+     {
+      "valid": "2026-10-30",
+      "lead": 2,
+      "level": 4.8
+     },
+     {
+      "valid": "2026-10-31",
+      "lead": 3,
+      "level": 4.75
+     }
+    ]
+   },
+   {
+    "date": "2026-10-29",
+    "level": 4.82,
+    "forecast": [
+     {
+      "valid": "2026-10-30",
+      "lead": 1,
+      "level": 4.78
+     },
+     {
+      "valid": "2026-10-31",
+      "lead": 2,
+      "level": 4.74
+     },
+     {
+      "valid": "2026-11-01",
+      "lead": 3,
+      "level": 4.7
+     }
+    ]
+   },
+   {
+    "date": "2026-10-30",
+    "level": 4.73,
+    "forecast": [
+     {
+      "valid": "2026-10-31",
+      "lead": 1,
+      "level": 4.67
+     },
+     {
+      "valid": "2026-11-01",
+      "lead": 2,
+      "level": 4.62
+     },
+     {
+      "valid": "2026-11-02",
+      "lead": 3,
+      "level": 4.57
+     }
+    ]
+   },
+   {
+    "date": "2026-10-31",
+    "level": 4.61,
+    "forecast": [
+     {
+      "valid": "2026-11-01",
+      "lead": 1,
+      "level": 4.56
+     },
+     {
+      "valid": "2026-11-02",
+      "lead": 2,
+      "level": 4.52
+     },
+     {
+      "valid": "2026-11-03",
+      "lead": 3,
+      "level": 4.49
+     }
+    ]
+   },
+   {
+    "date": "2026-11-01",
+    "level": 4.51,
+    "forecast": [
+     {
+      "valid": "2026-11-02",
+      "lead": 1,
+      "level": 4.45
+     },
+     {
+      "valid": "2026-11-03",
+      "lead": 2,
+      "level": 4.4
+     },
+     {
+      "valid": "2026-11-04",
+      "lead": 3,
+      "level": 4.34
+     }
+    ]
+   },
+   {
+    "date": "2026-11-02",
+    "level": 4.45,
+    "forecast": [
+     {
+      "valid": "2026-11-03",
+      "lead": 1,
+      "level": 4.41
+     },
+     {
+      "valid": "2026-11-04",
+      "lead": 2,
+      "level": 4.37
+     },
+     {
+      "valid": "2026-11-05",
+      "lead": 3,
+      "level": 4.33
+     }
+    ]
+   },
+   {
+    "date": "2026-11-03",
+    "level": 4.38,
+    "forecast": [
+     {
+      "valid": "2026-11-04",
+      "lead": 1,
+      "level": 4.33
+     },
+     {
+      "valid": "2026-11-05",
+      "lead": 2,
+      "level": 4.3
+     },
+     {
+      "valid": "2026-11-06",
+      "lead": 3,
+      "level": 4.25
+     }
+    ]
+   },
+   {
+    "date": "2026-11-04",
+    "level": 4.3,
+    "forecast": [
+     {
+      "valid": "2026-11-05",
+      "lead": 1,
+      "level": 4.28
+     },
+     {
+      "valid": "2026-11-06",
+      "lead": 2,
+      "level": 4.26
+     },
+     {
+      "valid": "2026-11-07",
+      "lead": 3,
+      "level": 4.22
+     }
+    ]
+   },
+   {
+    "date": "2026-11-06",
+    "level": 4.24,
+    "forecast": [
+     {
+      "valid": "2026-11-07",
+      "lead": 1,
+      "level": 4.22
+     },
+     {
+      "valid": "2026-11-08",
+      "lead": 2,
+      "level": 4.17
+     },
+     {
+      "valid": "2026-11-09",
+      "lead": 3,
+      "level": 4.1
+     }
+    ]
+   },
+   {
+    "date": "2026-11-07",
+    "level": 4.21,
+    "forecast": [
+     {
+      "valid": "2026-11-08",
+      "lead": 1,
+      "level": 4.17
+     },
+     {
+      "valid": "2026-11-09",
+      "lead": 2,
+      "level": 4.13
+     },
+     {
+      "valid": "2026-11-10",
+      "lead": 3,
+      "level": 4.07
+     }
+    ]
+   },
+   {
+    "date": "2026-11-08",
+    "level": 4.18,
+    "forecast": [
+     {
+      "valid": "2026-11-09",
+      "lead": 1,
+      "level": 4.1
+     },
+     {
+      "valid": "2026-11-10",
+      "lead": 2,
+      "level": 4.06
+     },
+     {
+      "valid": "2026-11-11",
+      "lead": 3,
+      "level": 3.98
+     }
+    ]
+   },
+   {
+    "date": "2026-11-09",
+    "level": 4.13,
+    "forecast": [
+     {
+      "valid": "2026-11-10",
+      "lead": 1,
+      "level": 4.07
+     },
+     {
+      "valid": "2026-11-11",
+      "lead": 2,
+      "level": 4.03
+     },
+     {
+      "valid": "2026-11-12",
+      "lead": 3,
+      "level": 3.98
+     }
+    ]
+   },
+   {
+    "date": "2026-11-10",
+    "level": 4.06,
+    "forecast": [
+     {
+      "valid": "2026-11-11",
+      "lead": 1,
+      "level": 4
+     },
+     {
+      "valid": "2026-11-12",
+      "lead": 2,
+      "level": 3.95
+     },
+     {
+      "valid": "2026-11-13",
+      "lead": 3,
+      "level": 3.91
+     }
+    ]
+   },
+   {
+    "date": "2026-11-11",
+    "level": 4.02,
+    "forecast": [
+     {
+      "valid": "2026-11-12",
+      "lead": 1,
+      "level": 3.97
+     },
+     {
+      "valid": "2026-11-13",
+      "lead": 2,
+      "level": 3.91
+     },
+     {
+      "valid": "2026-11-14",
+      "lead": 3,
+      "level": 3.84
+     }
+    ]
+   },
+   {
+    "date": "2026-11-12",
+    "level": 4.01,
+    "forecast": [
+     {
+      "valid": "2026-11-13",
+      "lead": 1,
+      "level": 3.99
+     },
+     {
+      "valid": "2026-11-14",
+      "lead": 2,
+      "level": 3.97
+     },
+     {
+      "valid": "2026-11-15",
+      "lead": 3,
+      "level": 3.91
+     }
+    ]
+   },
+   {
+    "date": "2026-11-13",
+    "level": 3.93,
+    "forecast": [
+     {
+      "valid": "2026-11-14",
+      "lead": 1,
+      "level": 3.9
+     },
+     {
+      "valid": "2026-11-15",
+      "lead": 2,
+      "level": 3.93
+     },
+     {
+      "valid": "2026-11-16",
+      "lead": 3,
+      "level": 3.92
+     }
+    ]
+   },
+   {
+    "date": "2026-11-14",
+    "level": 3.98,
+    "forecast": [
+     {
+      "valid": "2026-11-15",
+      "lead": 1,
+      "level": 4.07
+     },
+     {
+      "valid": "2026-11-16",
+      "lead": 2,
+      "level": 4.12
+     },
+     {
+      "valid": "2026-11-17",
+      "lead": 3,
+      "level": 4.11
+     }
+    ]
+   },
+   {
+    "date": "2026-11-15",
+    "level": 4,
+    "forecast": [
+     {
+      "valid": "2026-11-16",
+      "lead": 1,
+      "level": 4.02
+     },
+     {
+      "valid": "2026-11-17",
+      "lead": 2,
+      "level": 4.01
+     },
+     {
+      "valid": "2026-11-18",
+      "lead": 3,
+      "level": 3.97
+     }
+    ]
+   },
+   {
+    "date": "2026-11-16",
+    "level": 4,
+    "forecast": [
+     {
+      "valid": "2026-11-17",
+      "lead": 1,
+      "level": 4.07
+     },
+     {
+      "valid": "2026-11-18",
+      "lead": 2,
+      "level": 4.05
+     },
+     {
+      "valid": "2026-11-19",
+      "lead": 3,
+      "level": 4
+     }
+    ]
+   },
+   {
+    "date": "2026-11-17",
+    "level": 4,
+    "forecast": [
+     {
+      "valid": "2026-11-18",
+      "lead": 1,
+      "level": 3.97
+     },
+     {
+      "valid": "2026-11-19",
+      "lead": 2,
+      "level": 3.94
+     },
+     {
+      "valid": "2026-11-20",
+      "lead": 3,
+      "level": 3.91
+     }
+    ]
+   },
+   {
+    "date": "2026-11-18",
+    "level": 3.98,
+    "forecast": [
+     {
+      "valid": "2026-11-19",
+      "lead": 1,
+      "level": 3.94
+     },
+     {
+      "valid": "2026-11-20",
+      "lead": 2,
+      "level": 3.88
+     },
+     {
+      "valid": "2026-11-21",
+      "lead": 3,
+      "level": 3.8
+     }
+    ]
+   },
+   {
+    "date": "2026-11-19",
+    "level": 3.88,
+    "forecast": [
+     {
+      "valid": "2026-11-20",
+      "lead": 1,
+      "level": 3.82
+     },
+     {
+      "valid": "2026-11-21",
+      "lead": 2,
+      "level": 3.78
+     },
+     {
+      "valid": "2026-11-22",
+      "lead": 3,
+      "level": 3.75
+     }
+    ]
+   },
+   {
+    "date": "2026-11-20",
+    "level": 3.75,
+    "forecast": [
+     {
+      "valid": "2026-11-21",
+      "lead": 1,
+      "level": 3.67
+     },
+     {
+      "valid": "2026-11-22",
+      "lead": 2,
+      "level": 3.62
+     },
+     {
+      "valid": "2026-11-23",
+      "lead": 3,
+      "level": 3.56
+     }
+    ]
+   },
+   {
+    "date": "2026-11-21",
+    "level": 3.61,
+    "forecast": [
+     {
+      "valid": "2026-11-22",
+      "lead": 1,
+      "level": 3.54
+     },
+     {
+      "valid": "2026-11-23",
+      "lead": 2,
+      "level": 3.46
+     },
+     {
+      "valid": "2026-11-24",
+      "lead": 3,
+      "level": 3.4
+     }
+    ]
+   },
+   {
+    "date": "2026-11-22",
+    "level": 3.63,
+    "forecast": [
+     {
+      "valid": "2026-11-23",
+      "lead": 1,
+      "level": 3.61
+     },
+     {
+      "valid": "2026-11-24",
+      "lead": 2,
+      "level": 3.56
+     },
+     {
+      "valid": "2026-11-25",
+      "lead": 3,
+      "level": 3.49
+     }
+    ]
+   },
+   {
+    "date": "2026-11-23",
+    "level": 3.62,
+    "forecast": [
+     {
+      "valid": "2026-11-24",
+      "lead": 1,
+      "level": 3.56
+     },
+     {
+      "valid": "2026-11-25",
+      "lead": 2,
+      "level": 3.53
+     },
+     {
+      "valid": "2026-11-26",
+      "lead": 3,
+      "level": 3.49
+     }
+    ]
+   },
+   {
+    "date": "2026-11-24",
+    "level": 3.58,
+    "forecast": [
+     {
+      "valid": "2026-11-25",
+      "lead": 1,
+      "level": 3.56
+     },
+     {
+      "valid": "2026-11-26",
+      "lead": 2,
+      "level": 3.52
+     },
+     {
+      "valid": "2026-11-27",
+      "lead": 3,
+      "level": 3.47
+     }
+    ]
+   },
+   {
+    "date": "2026-11-25",
+    "level": 3.53,
+    "forecast": [
+     {
+      "valid": "2026-11-26",
+      "lead": 1,
+      "level": 3.5
+     },
+     {
+      "valid": "2026-11-27",
+      "lead": 2,
+      "level": 3.47
+     },
+     {
+      "valid": "2026-11-28",
+      "lead": 3,
+      "level": 3.44
+     }
+    ]
+   },
+   {
+    "date": "2026-11-26",
+    "level": 3.56,
+    "forecast": [
+     {
+      "valid": "2026-11-27",
+      "lead": 1,
+      "level": 3.57
+     },
+     {
+      "valid": "2026-11-28",
+      "lead": 2,
+      "level": 3.53
+     },
+     {
+      "valid": "2026-11-29",
+      "lead": 3,
+      "level": 3.49
+     }
+    ]
+   },
+   {
+    "date": "2026-11-27",
+    "level": 3.57,
+    "forecast": [
+     {
+      "valid": "2026-11-28",
+      "lead": 1,
+      "level": 3.56
+     },
+     {
+      "valid": "2026-11-29",
+      "lead": 2,
+      "level": 3.52
+     },
+     {
+      "valid": "2026-11-30",
+      "lead": 3,
+      "level": 3.48
+     }
+    ]
+   },
+   {
+    "date": "2026-11-28",
+    "level": 3.56,
+    "forecast": [
+     {
+      "valid": "2026-11-29",
+      "lead": 1,
+      "level": 3.54
+     },
+     {
+      "valid": "2026-11-30",
+      "lead": 2,
+      "level": 3.52
+     },
+     {
+      "valid": "2026-12-01",
+      "lead": 3,
+      "level": 3.49
+     }
+    ]
+   },
+   {
+    "date": "2026-11-29",
+    "level": 3.6,
+    "forecast": [
+     {
+      "valid": "2026-11-30",
+      "lead": 1,
+      "level": 3.58
+     },
+     {
+      "valid": "2026-12-01",
+      "lead": 2,
+      "level": 3.55
+     },
+     {
+      "valid": "2026-12-02",
+      "lead": 3,
+      "level": 3.52
+     }
+    ]
+   },
+   {
+    "date": "2026-11-30",
+    "level": 3.6,
+    "forecast": [
+     {
+      "valid": "2026-12-01",
+      "lead": 1,
+      "level": 3.56
+     },
+     {
+      "valid": "2026-12-02",
+      "lead": 2,
+      "level": 3.49
+     },
+     {
+      "valid": "2026-12-03",
+      "lead": 3,
+      "level": 3.41
+     }
+    ]
+   }
+  ],
+  "scores": [
+   {
+    "lead": 1,
+    "n": 57,
+    "official_cm": 4,
+    "trend_cm": 3.6,
+    "persistence_cm": 7.8
+   },
+   {
+    "lead": 2,
+    "n": 56,
+    "official_cm": 6.7,
+    "trend_cm": 6.5,
+    "persistence_cm": 15.1
+   },
+   {
+    "lead": 3,
+    "n": 55,
+    "official_cm": 10.5,
+    "trend_cm": 10.2,
+    "persistence_cm": 22.1
+   }
+  ],
+  "forecasts_waiting": 9,
+  "gaps": [
+   {
+    "date": "2026-11-05",
+    "station": null,
+    "what": "no station rows"
+   }
+  ]
+ },
+ "counts": {
+  "buildings": {
+   "n": 189258,
+   "release": "Overture 2026-11-18.0 buildings",
+   "licence": "ODbL 1.0 (Overture buildings theme); sources Google Open Buildings, OpenStreetMap, Microsoft ML Buildings",
+   "heights": {
+    "measured": 52,
+    "floors": 975,
+    "surface": 175,
+    "estimated": 188056,
+    "dropped_small": 26931
+   }
+  },
+  "traffic_lights": {
+   "n": 394,
+   "fetched": "2026-11-28",
+   "source": "OpenStreetMap contributors",
+   "licence": "ODbL 1.0"
+  },
+  "bus_lines": {
+   "n": 35,
+   "stops": 202,
+   "fetched": "2026-11-28",
+   "source": "OpenStreetMap contributors",
+   "licence": "ODbL 1.0"
+  },
+  "street_photos": {
+   "corners": 28,
+   "by_year": {
+    "2023": 3,
+    "2026": 25
+   },
+   "max_dist_m": 140,
+   "older_set": 25,
+   "fetched": "2026-11-28",
+   "source": "Mapillary",
+   "licence": "CC BY-SA 4.0"
+  },
+  "landmarks": {
+   "n": 20
+  },
+  "places": {
+   "school": 526,
+   "hospital": 91,
+   "market": 120,
+   "fetched": "2026-11-28",
+   "source": "OpenStreetMap contributors",
+   "licence": "ODbL 1.0"
+  },
+  "people": {
+   "n": 1576374,
+   "source": "Meta (Facebook Connectivity Lab) and CIESIN, High Resolution Population Density Maps, Cambodia 2020",
+   "licence": "CC BY 4.0"
+  }
+ },
+ "tests": {
+  "check": {
+   "at": null,
+   "pass": 28,
+   "total": 28
+  },
+  "dive": {
+   "pass": 0,
+   "total": 0
+  },
+  "gestures": {
+   "pass": 0,
+   "total": 0
+  },
+  "light": {
+   "pass": 0,
+   "total": 0
+  }
+ }
+}
