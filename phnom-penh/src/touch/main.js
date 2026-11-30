@@ -811,7 +811,7 @@ function placeLabels() {
   for (const L of labelEls) {
     const q = world.project(L.p.x, L.p.y, L.h || 30), wd = L.w || (L.w = L.el.offsetWidth || 80);
     if (L.id === 'dc') q.y += 34;
-    let show = q.on && q.y > top && q.y < bottom && q.x > A.l + wd / 2 && q.x < innerWidth - A.r - wd / 2 && !(L.minor && world.ctrl.dist > 7000);
+    let show = q.on && q.y > top && q.y < bottom && q.x > A.l + 12 && q.x < innerWidth - A.r - 12 && !(L.minor && world.ctrl.dist > 7000);
     if (show) for (const t of taken) if (Math.abs(t.x - q.x) < (t.w + wd) / 2 + 4 && Math.abs(t.y - q.y) < 22) { show = false; break; }
     L.el.style.display = show ? '' : 'none';
     if (show) { L.el.style.transform = `translate(${(q.x - wd / 2).toFixed(0)}px, ${(q.y - 10).toFixed(0)}px)`; taken.push({ x: q.x, y: q.y, w: wd }); }

@@ -45,7 +45,7 @@ await page.evaluate(() => __touch.close()); await page.waitForTimeout(300);
 // buses
 ok('bus lines hidden when far out', !(await page.evaluate(() => { __world.flyTo({ x: 0, y: 0, dist: 15000, az: 0, el: 0.8 }, 0); return new Promise(r => setTimeout(() => r(__touch.busesNear()), 300)); })));
 const stop = await page.evaluate(async () => {
-  const B = JSON.parse(document.getElementById('arun-data').textContent).buses, s = B.stops.find(s => s.r.length >= 2) || B.stops[0];
+  const B = JSON.parse([...document.querySelectorAll('script.arun-data')].map(e => e.textContent).join('')).buses, s = B.stops.find(s => s.r.length >= 2) || B.stops[0];
   __world.flyTo({ x: s.x, y: s.y, dist: 2500, az: 0, el: 1.1 }, 0); await new Promise(r => setTimeout(r, 500));
   const p = __touch.project(s.x, s.y, 13), rc = document.querySelector('#world').getBoundingClientRect(); return { x: p.x + rc.left, y: p.y + rc.top, n: s.n, lines: s.r.length };
 });
