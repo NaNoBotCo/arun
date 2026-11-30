@@ -2,6 +2,7 @@
 import { simulate, stateAt, timeSeries, byType, TYPE_NAMES, DEFAULTS, gpuStatus } from '../kernels/e19.js';
 import { jobLog, deviceLabel } from '../core/jobs.js';
 import { histogram } from '../core/stats.js';
+import { compare, publicArm, ASSUMED } from '../kernels/scale.js';
 
 const R = (name, label, min, max, step, def, unit, help) => ({ name, label, type: 'range', min, max, step, default: def, unit, help });
 const GROUPS = [
@@ -140,6 +141,9 @@ export const css = `
 [data-ex="E19"] .gpu-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; border: 1px solid currentColor; font-size: 0.8rem; font-weight: 700; }
 [data-ex="E19"] .gpu-chip.off { color: var(--muted); }
 [data-ex="E19"] .gpu-chip.on { color: var(--violet); }
+[data-ex="E19"] .same { border: 1px solid var(--line); border-radius: var(--r-m); padding: 10px 12px; margin: 12px 0; }
+[data-ex="E19"] .same h4 { margin: 0 0 4px; display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+[data-ex="E19"] .same .dtable td.num { text-align: right; }
 `;
 
 export function mount(slots, ctx) {
@@ -162,6 +166,7 @@ export function mount(slots, ctx) {
   let t0 = performance.now();
   let benchResult = null;
   let elapsedMs = 0;
+  let sameDestroy = null;
 
   /* ----------------------------------------------------------------- stage */
   const canvas = h('canvas', { class: 'stage-canvas', role: 'img', 'aria-label': 'A queue of jobs flowing into machine slots' });
@@ -432,6 +437,51 @@ export function mount(slots, ctx) {
   slots.metrics.append(cmpBox);
   const c1 = chart.chartBox(slots.metrics, { title: 'Jobs waiting and slots busy over the run', height: 170 });
   const c2 = chart.chartBox(slots.metrics, { title: 'Latency of completed jobs (hours)', height: 150 });
+
+  /* ---------------------------------------- same requests, one node and eight */
+  // The comparison from src/kernels/scale.js: the same assumed requests, one assumed node against eight.
+  // It has its own cities control and does not read the inputs above.
+  const sameVals = { cities: 3 };
+  const sameBody = h('div', {});
+  const sameTable = h('div', { class: 'scrollx' });
+  const sameLine = h('p', { class: 'small', 'aria-live': 'polite' });
+  let sameRes = null;
+  if (!ctx.compact) {
+    const c3 = chart.chartBox(h('div', {}), { title: 'Requests waiting over 24 hours: one node and eight', height: 150 });
+    const box = h('section', { class: 'same', 'aria-labelledby': 'e19-same-h' },
+      h('h4', { id: 'e19-same-h' }, 'Same requests, one node and eight', h('span', { class: 'dstat', dataset: { s: 'SYNTHETIC' }, title: 'Evidence word: Simulated' }, 'Simulated')),
+      h('p', { class: 'small' }, `The same assumed requests reach one assumed node and eight assumed nodes for ${ASSUMED.window_h} hours.`),
+      sameBody, sameTable, c3.el, sameLine,
+      h('p', { class: 'small muted' }, `Assumed: ${ASSUMED.requests_per_city_per_h} requests per city per hour, in three classes with service times of ${ASSUMED.service_h.join(', ')} hours (shares ${ASSUMED.mix.map((x) => Math.round(x * 100)).join(', ')} percent), and ${ASSUMED.slots_per_node} slots a node. Both set-ups meet the same requests in the same order; only the number of nodes differs. The requests and the nodes are invented for the example. A completed request is a simulated one. The wait is counted for requests that started.`));
+    slots.footer.append(box);
+    ui.controlPanel(sameBody, [R('cities', 'Cities', 1, 6, 1, 3, '', `Each city adds ${ASSUMED.requests_per_city_per_h} assumed requests an hour.`)], sameVals, () => renderSame());
+    const renderSame = () => {
+      sameRes = compare(sameVals.cities, 8);
+      const [a, b] = sameRes.arms.map(publicArm);
+      const f1 = (x) => ui.fmt(x, 1);
+      const rows = [
+        ['Requests arrived', ui.fmt(a.arrived), ui.fmt(b.arrived)],
+        ['Completed', ui.fmt(a.completed), ui.fmt(b.completed)],
+        ['Still waiting at hour 24', ui.fmt(a.waiting), ui.fmt(b.waiting)],
+        ['95th percentile wait, hours', f1(a.wait_p95_h), f1(b.wait_p95_h)],
+        ['Occupied slot-hours', f1(a.occupied_slot_h), f1(b.occupied_slot_h)],
+      ];
+      sameTable.replaceChildren(h('table', { class: 'dtable same-table' },
+        h('thead', {}, h('tr', {}, ['Over 24 hours', 'One node (assumed)', 'Eight nodes (assumed)'].map((c) => h('th', { scope: 'col' }, c)))),
+        h('tbody', {}, rows.map((r) => h('tr', {}, h('th', { scope: 'row' }, r[0]), h('td', { class: 'num' }, r[1]), h('td', { class: 'num' }, r[2]))))));
+      sameLine.textContent = `${sameVals.cities} ${sameVals.cities === 1 ? 'city' : 'cities'}, ${ui.fmt(a.arrived)} requests. One node completed ${ui.fmt(a.completed)} and has ${ui.fmt(a.waiting)} waiting. Eight nodes completed ${ui.fmt(b.completed)} and have ${ui.fmt(b.waiting)} waiting.`;
+      c3.draw(() => chart.drawLines(c3.canvas, {
+        series: [
+          { name: 'one node', points: a.queue.map((p) => [p.t, p.queued]), color: ui.token('--rose'), width: 2 },
+          { name: 'eight nodes', points: b.queue.map((p) => [p.t, p.queued]), color: ui.token('--water'), width: 2 },
+        ],
+        xRange: [0, ASSUMED.window_h], yZero: true, xLabel: 'hours', yLabel: 'requests waiting',
+      }));
+      chart.dataTable(c3.text, ['hour', 'one node', 'eight nodes'], a.queue.map((p, i) => [p.t, p.queued, b.queue[i].queued]));
+    };
+    renderSame();
+    sameDestroy = () => c3.destroy();
+  }
 
   /* -------------------------------------------------- measured benchmark */
   const benchOut = h('div', { class: 'small', 'aria-live': 'polite' }, 'Not measured yet.');
@@ -705,6 +755,7 @@ export function mount(slots, ctx) {
       stopFit();
       c1.destroy();
       c2.destroy();
+      if (sameDestroy) sameDestroy();
       if (benchHandle) benchHandle.cancel();
     },
   };

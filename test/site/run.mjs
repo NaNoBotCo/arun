@@ -13,10 +13,12 @@
 // H  the Laboratory at its new address: all 21 exhibits open from the catalogue's 21 cards, each under one topic
 // I  the city page still opens directly, and a story link opens the card it names
 // J  the river forecasting toy   K  rain frames from NASA, and the service silent   L  text contrast, measured
+// M  the same-requests figure and the measured table on Infrastructure; the dev harness is not published
 import { serveSite, BASE } from '../../tools/serve-site.mjs';
 import { launchChromium } from '../../tools/chromium.mjs';
 import { ROUTES, STORIES, SITE, cityHash } from '../../site/routes.mjs';
 import { HASH_MOVES } from '../../site/legacy.mjs';
+import { compare, publicArm } from '../../src/kernels/scale.js';
 import { EXHIBIT_TOPICS, TOPICS } from '../../src/taxonomy.js';
 import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -25,8 +27,9 @@ import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const DOCS = resolve(process.argv[2] || join(ROOT, 'dist/site'));
+const DOCS = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : join(ROOT, 'dist/site'));
 const skipCity = process.argv.includes('--no-city');
+const SHOTS = process.argv.includes('--shots') ? resolve(process.argv[process.argv.indexOf('--shots') + 1]) : null;
 const results = [];
 const record = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
 const sha = (f) => createHash('sha256').update(readFileSync(f)).digest('hex');
@@ -385,6 +388,120 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     await ctx.close();
   }
   record(`L. contrast: ${checked} pieces of text measured against the pixels behind them, dark and light, at phone width`, worst.length === 0, worst.slice(0, 8).join(' | ') + (worst.length > 8 ? ` … ${worst.length} in all` : ''));
+}
+
+// ---------- M. the same-requests figure on Infrastructure, and the measured table
+{
+  const nfE = (v, d = 0) => new Intl.NumberFormat('en-GB', { maximumFractionDigits: d, minimumFractionDigits: d }).format(v);
+  const expect = (n) => compare(n, 8).arms.map(publicArm).map((a) => [nfE(a.arrived), nfE(a.completed), nfE(a.waiting), nfE(a.wait_p95_h, 1), nfE(a.occupied_slot_h, 1)]);
+  const read = (page) => page.evaluate(() => [0, 1].map((i) => ['arrived', 'completed', 'waiting', 'p95', 'slot'].map((k) => document.querySelector(`#scale [data-arm="${i}"][data-k="${k}"]`).textContent)));
+  const seen = [];
+  const open = async (opts = {}) => {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 }, ...opts });
+    const page = await ctx.newPage();
+    const asked = [], errs = [];
+    page.on('request', (r) => { const u = r.url(); if (!u.startsWith(site.origin) && !u.startsWith('data:') && !u.startsWith('blob:')) asked.push(u); });
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.route('https://arun-live.nanobotco.workers.dev/**', (r) => r.abort());
+    await page.goto(site.origin + BASE + 'infrastructure/', { waitUntil: 'load' });
+    await page.waitForTimeout(400);
+    return { ctx, page, asked, errs };
+  };
+  // before a tap, the keyboard, the numbers, dark and light, reduced motion
+  for (const scheme of ['dark', 'light']) {
+    const { ctx, page, asked, errs } = await open({ colorScheme: scheme, reducedMotion: 'reduce' });
+    const before = await page.evaluate(() => ({ runs: window.__scale.runs, hidden: document.querySelector('#scale .scale-body').hidden, go: !!document.getElementById('scale-go') && !document.getElementById('scale-go').hidden }));
+    await page.focus('#scale-go');
+    await page.keyboard.press('Enter');
+    await page.waitForSelector('#scale .scale-body:not([hidden])');
+    const focused = await page.evaluate(() => document.activeElement && document.activeElement.id);
+    const one = await read(page);
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
+    const three = await read(page);
+    await page.keyboard.press('End');
+    const six = await read(page);
+    const n6 = await page.evaluate(() => window.__scale.n);
+    await page.keyboard.press('Home');
+    const one2 = await read(page);
+    const st = await page.evaluate(() => ({ runs: window.__scale.runs, say: document.getElementById('scale-say').textContent, out: document.getElementById('scale-out').textContent }));
+    record(`M. figure (${scheme}, calm motion): no run before the tap; Enter on the button opens it and the slider takes the keyboard`, before.runs === 0 && before.hidden && before.go && focused === 'scale-n' && st.runs === 5 && JSON.stringify(one) === JSON.stringify(expect(1)), JSON.stringify({ before, focused, runs: st.runs }));
+    record(`M. figure (${scheme}): arrows and End give the kernel's numbers for 1, 3 and 6 cities, both arms`, JSON.stringify(three) === JSON.stringify(expect(3)) && JSON.stringify(six) === JSON.stringify(expect(6)) && n6 === 6 && JSON.stringify(one2) === JSON.stringify(expect(1)) && /Cities: 1\. Requests: 143\. One node completed 122 and has 17 waiting\. Eight nodes completed 133 and have 0 waiting\./.test(st.say), `3: ${three.map((a) => a.join('/')).join(' | ')} · say: ${st.say}`);
+    record(`M. figure (${scheme}): no request leaves the site and no script error`, asked.length === 0 && errs.length === 0, asked.concat(errs).join(' | '));
+    await ctx.close();
+    seen.push(scheme);
+  }
+  // phone width, and the pictures for the report
+  for (const scheme of ['dark', 'light']) {
+    const { ctx, page } = await open({ viewport: { width: 360, height: 740 }, colorScheme: scheme, deviceScaleFactor: 1 });
+    await page.click('#scale-go');
+    await page.evaluate(() => { const s = document.getElementById('scale-n'); s.value = 3; s.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.waitForTimeout(150);
+    const m = await page.evaluate(() => { const r = document.getElementById('scale').getBoundingClientRect(), w = document.documentElement; const b = document.querySelector('#scale .scale-t').closest('.tablewrap'); return { sw: w.scrollWidth, iw: innerWidth, left: Math.round(r.left), right: Math.round(r.right), tableScroll: b.scrollWidth > b.clientWidth + 1, key: document.querySelector('#scale .scale-key').getBoundingClientRect().right <= innerWidth }; });
+    record(`M. figure at 360 px (${scheme}): nothing scrolls sideways, the table fits, the key is inside the screen`, m.sw <= m.iw && m.left >= 0 && m.right <= m.iw && !m.tableScroll && m.key, JSON.stringify(m));
+    if (SHOTS) { mkdirSync(SHOTS, { recursive: true }); await page.locator('#scale').screenshot({ path: join(SHOTS, `infrastructure-figure-360-${scheme}.png`) }); }
+    await ctx.close();
+  }
+  for (const scheme of ['dark', 'light']) {
+    const { ctx, page } = await open({ viewport: { width: 1366, height: 768 }, colorScheme: scheme });
+    await page.click('#scale-go');
+    await page.evaluate(() => { const s = document.getElementById('scale-n'); s.value = 3; s.dispatchEvent(new Event('input', { bubbles: true })); });
+    if (SHOTS) { await page.locator('#scale').screenshot({ path: join(SHOTS, `infrastructure-figure-1366-${scheme}.png`) }); await page.screenshot({ path: join(SHOTS, `infrastructure-page-1366-${scheme}.png`), fullPage: true }); }
+    await ctx.close();
+  }
+  // words: what the figure says, in three languages, and what it does not say
+  {
+    const { ctx, page } = await open();
+    const html = await page.evaluate(() => document.getElementById('scale').outerHTML);
+    const txt = await page.evaluate(() => document.getElementById('scale').textContent);
+    const banned = [/\b(price|prices|pricing|money|revenue|income|ROI|profit|dollar|US\$|customer|customers|client|benchmark|laptop|MacBook|data[- ]?cent(er|re))\b/i, /\$/, /ราคา|รายได้|เงิน|กำไร|ลูกค้า|แล็ปท็อป|ศูนย์ข้อมูล|เกณฑ์วัด/, /តម្លៃ|ចំណូល|លុយ|ប្រាក់|អតិថិជន|កុំព្យូទ័រ~?យួរ|មជ្ឈមណ្ឌល/];
+    const hits = banned.map((re) => (txt.match(re) || [])[0]).filter(Boolean);
+    record('M. figure words: no price, money, revenue, ROI, customer, laptop or data center, in English, Khmer or Thai', hits.length === 0, hits.join(', '));
+    const assumed = await page.evaluate(() => ({ en: [...document.querySelectorAll('#scale .l[data-l="en"]')].map((e) => e.textContent).join(' ') }));
+    record('M. figure words: Simulated label, both set-ups called assumed, the assumptions named in plain words', /Simulated/.test(assumed.en) && /One node \(assumed\)/.test(assumed.en) && /Eight nodes \(assumed\)/.test(assumed.en) && /6 requests an hour for each city/.test(assumed.en) && /0\.5 hours/.test(assumed.en) && /1\.5 hours/.test(assumed.en) && /0\.75 hours/.test(assumed.en) && /4 slots/.test(assumed.en) && /invented/.test(assumed.en) && /not a job that ran/.test(assumed.en), assumed.en.slice(0, 80));
+    const real = await page.evaluate(() => ({ svgText: document.querySelectorAll('#scale svg text').length, canvas: document.querySelectorAll('#scale canvas').length, labelled: document.querySelector('#scale svg').getAttribute('aria-labelledby'), live: document.getElementById('scale-say').getAttribute('aria-live'), handlers: /\son[a-z]+=/i.test(document.getElementById('scale').outerHTML), tables: document.querySelectorAll('#scale table').length }));
+    record('M. figure is real text: a table, a text sentence and a text table of the line, no canvas, no drawn words, no inline handlers', real.svgText === 0 && real.canvas === 0 && real.labelled === 'scale-cap' && real.live === 'polite' && !real.handlers && real.tables === 2, JSON.stringify(real));
+    // translated
+    await page.click('#scale-go');
+    const lang = {};
+    for (const l of ['km', 'th']) {
+      await page.evaluate((x) => window.__arunShell.setLang(x, false), l);
+      await page.waitForTimeout(100);
+      lang[l] = await page.evaluate(() => ({ h: document.getElementById('scale-h').innerText, say: document.getElementById('scale-say').textContent, go: getComputedStyle(document.querySelector('#scale .scale-t th')).display }));
+    }
+    record('M. figure in Khmer and Thai: heading and the spoken line are in that language', /[ក-៿]/.test(lang.km.h) && /[ក-៿]/.test(lang.km.say) && /[฀-๿]/.test(lang.th.h) && /[฀-๿]/.test(lang.th.say), `${lang.km.h.replace(/\n/g, ' ')} | ${lang.th.say}`);
+    await ctx.close();
+  }
+  // the model has no worker and no timer: a page that is not tapped runs nothing, and the page makes no second script request
+  {
+    const { ctx, page } = await open();
+    await page.waitForTimeout(1200);
+    const runs = await page.evaluate(() => window.__scale.runs);
+    record('M. figure: a page left alone for a while has run nothing', runs === 0, `runs ${runs}`);
+    await ctx.close();
+  }
+  // the measured table: drawn only when the profile file exists; checked with a sample written here, never in site/data
+  {
+    const tmp = join(ROOT, 'dist/site-profile'), tmp0 = join(ROOT, 'dist/site-noprofile'), sample = join(ROOT, 'dist/profile.sample.json');
+    mkdirSync(join(ROOT, 'dist'), { recursive: true });
+    writeFileSync(sample, JSON.stringify({ machine: 'Test machine · 8 cores · 16 GB', date: '2026-11-30', receipt_sha256: 'abcdef0123456789abcdef0123456789', jobs: [{ id: 'river', name: 'River replay', median_ms: 12.34, trials: 5, class: 'latency' }, { id: 'tile', name: 'Tile batch', median_ms: 480, trials: 3, class: 'parallel' }], parallel: [{ workers: 1, elapsed_ms: 1000, speedup: 1 }, { workers: 4, elapsed_ms: 290, speedup: 3.45 }] }));
+    for (const [d, file] of [[tmp, sample], [tmp0, join(ROOT, 'dist/none.json')]]) { rmSync(d, { recursive: true, force: true }); execFileSync('node', [join(ROOT, 'tools/site.mjs'), '--docs', d], { cwd: ROOT, stdio: 'ignore', env: { ...process.env, ARUN_PROFILE: file } }); }
+    const withP = await serveSite(tmp), without = await serveSite(tmp0);
+    const grab = async (s) => { const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } }); const page = await ctx.newPage(); await page.route('https://arun-live.nanobotco.workers.dev/**', (r) => r.abort()); await page.goto(s.origin + BASE + 'infrastructure/', { waitUntil: 'load' }); const o = await page.evaluate(() => { const p = document.getElementById('profile'); return p ? { text: p.innerText, ev: !!p.querySelector('.ev-measured'), rows: p.querySelectorAll('tbody tr').length, scale: !!document.getElementById('scale') } : { none: true, scale: !!document.getElementById('scale') }; }); if (s === withP && SHOTS) await page.locator('#profile').screenshot({ path: join(SHOTS, 'infrastructure-profile-sample-1366.png') }); await ctx.close(); return o; };
+    const a = await grab(withP), b = await grab(without);
+    record('M. measured table: with a profile file it is drawn, labelled Measured, with the machine line, the jobs and the workers', !a.none && a.ev && a.rows === 4 && /Measured on one laptop/.test(a.text) && /Machine: Test machine · 8 cores · 16 GB/.test(a.text) && /River replay/.test(a.text) && /12\.3/.test(a.text) && /3\.45×/.test(a.text) && a.scale, (a.text || '').slice(0, 90).replace(/\n/g, ' '));
+    record('M. measured table: with no profile file nothing is drawn, and the figure is still there', b.none === true && b.scale === true);
+    await withP.close(); await without.close();
+    rmSync(tmp, { recursive: true, force: true }); rmSync(tmp0, { recursive: true, force: true }); rmSync(sample, { force: true });
+    record('M. site/data has no sample profile file written by the tests', !existsSync(join(ROOT, 'site/data/profile.sample.json')));
+  }
+  // the dev harness is not published and not linked
+  {
+    const files = walk(DOCS).map((f) => relative(DOCS, f));
+    const devFiles = files.filter((f) => /(^|\/)dev\//.test(f) || /scale\/(index|ui|worker)\./.test(f));
+    const linked = [];
+    for (const f of files.filter((x) => x.endsWith('.html') || x.endsWith('.xml') || x.endsWith('.txt'))) { const t = readFileSync(join(DOCS, f), 'utf8'); if (/dev\/scale|dev:scale/.test(t)) linked.push(f); }
+    record('M. the dev harness (dev/scale) is not in the published folder and no published page names it', devFiles.length === 0 && linked.length === 0, devFiles.concat(linked).slice(0, 5).join(', '));
+  }
 }
 
 // ---------- I. the city page, untouched, still opens; a story link opens what it names
