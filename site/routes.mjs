@@ -32,7 +32,7 @@ export const ROUTES = [
     source: 'branch touch-draft · phnom-penh/tools/site-touch.mjs',
     label: { en: 'City', km: 'ទីក្រុង', th: 'เมือง' },
     title: 'ARUN · Phnom Penh, ready for tomorrow',
-    description: 'Phnom Penh in 3D on the mapped city: the river at Chaktomuk as DHRW publishes it with a three-day forecast, building shadows from the sun, 360° street photos, drive times, air sensors and weather now, and a simulated 48 hours of air, rain, water and traffic.',
+    description: 'Phnom Penh as it is now, in 3D on the mapped city: the river at Chaktomuk as DHRW publishes it with a three-day forecast, air from sensors and a forecast, rain from a weather model, live traffic from Mapbox, building shadows from the sun, 360° street photos, and a card for each building, street, park or temple you tap. A simulated storm waits behind “What if”.',
   },
   {
     id: 'observatory', path: 'observatory/', built: 'platform', nav: true, category: 'platform', updated: '2026-11-30', card: 'observatory/card.jpg',
