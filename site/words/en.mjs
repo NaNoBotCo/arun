@@ -226,7 +226,7 @@ export default {
   'evi.method.reach': 'Drive area: asked of Mapbox when a person taps, or a simple tuk-tuk model when that does not answer.',
   'evi.privacy': 'Privacy',
   'evi.privacy.lede': 'What each page asks of the network, as built today.',
-  'evi.privacy.platform': 'This page, the front door, the Observatory and the Infrastructure page ask one address for readings: the project’s own feed for the river, air and weather. Two settings are stored in your browser: language and motion. The Observatory also loads rain pictures from NASA’s map service, which then sees that request.',
+  'evi.privacy.platform': 'This page, the front door, the Observatory and the Infrastructure page ask one address for readings: the project’s own feed for the river, air and weather. Two settings are stored in your browser: language and motion. The Observatory also loads rain and cloud pictures from NASA’s map service, which then sees that request.',
   'evi.privacy.lab': 'The Laboratory page is one file. Its own page settings block network requests, so it opens offline. Saved runs are stored in your browser.',
   'evi.privacy.city': 'The city page loads street photos from this site, asks the project’s feed for river, air and weather, and asks Mapbox for a drive time or drive area when a person taps for one. Mapbox then sees that request.',
   'evi.privacy.cameras': 'The cameras on the city page are drawn, and what they “send” is simulated. No camera feed is connected.',
@@ -266,8 +266,10 @@ export default {
   'rt.tally': 'Closer than DHRW on {beat} of {n} days.',
 
   // rain seen from orbit (Observatory)
-  'rain.h': 'Rain seen from orbit',
-  'rain.lede': 'NASA’s satellite estimate of rain over the region, a frame each half hour. It is not ground radar: no public feed of Cambodia’s weather radar was found. The newest frame is usually five to six hours old.',
+  'rain.h': 'Rain and clouds seen from orbit',
+  'rain.lede': 'NASA’s satellite estimate of rain over the region, a frame each half hour. It is not ground radar: no public feed of Cambodia’s weather radar was found. The newest rain frame is usually five to six hours old. Clouds come from the Himawari-9 satellite every ten minutes and are usually under an hour old.',
+  'rain.kind.rain': 'Rain',
+  'rain.kind.clouds': 'Clouds',
   'rain.note': 'Newest frame: {time}.',
   'rain.fail': 'NASA’s image service did not answer.',
   'rain.play': 'Play or pause the frames',
@@ -275,7 +277,9 @@ export default {
   'rain.pp': 'Phnom Penh',
   'rain.alt': 'A map of Cambodia and its neighbours with the satellite rain estimate drawn over it.',
   'rain.legend': 'Green is light rain, yellow heavier, red heaviest.',
-  'rain.credit': 'Imagery from NASA’s Global Imagery Browse Services (GIBS); rain estimate GPM IMERG.',
+  'clouds.alt': 'A satellite picture of the clouds over Cambodia and its neighbours.',
+  'clouds.legend': 'Grey is cloud. Colours mark the coldest, tallest cloud tops.',
+  'rain.credit': 'Imagery from NASA’s Global Imagery Browse Services (GIBS): rain estimate GPM IMERG, clouds Himawari-9.',
 
   // story share pages
   'story.go': 'Open this view of the city',

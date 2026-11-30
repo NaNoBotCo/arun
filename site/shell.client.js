@@ -23,9 +23,10 @@
   var lang = pickLang();
   var listeners = [];
   function setLang(l, store) {
+    if (LANGS.indexOf(l) < 0) return;
     lang = l; R.lang = l; R.setAttribute('data-lang', l);
     if (store) put(localStorage, 'arun.lang', l);
-    D.querySelectorAll('.langs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.code === l)); });
+    D.querySelectorAll('.langs button[data-code]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.code === l)); });
     // links into the city carry the language, because the published city page reads it from the address
     D.querySelectorAll('a[data-city]').forEach(function (a) { var p = a.getAttribute('data-city').split('#'); a.href = p[0] + '?lang=' + l + (p[1] ? '#' + p[1] + '&l=' + l : ''); });
     D.querySelectorAll('a[data-lab]').forEach(function (a) { a.href = a.getAttribute('data-lab'); });
@@ -112,7 +113,7 @@
   listeners.push(function () { paintRiver(); paintNow(); });
 
   function ready() {
-    D.querySelectorAll('.langs button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.code, true); }); });
+    D.querySelectorAll('.langs button[data-code]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.code, true); }); });
     var mb = D.querySelector('.motion');
     var paintMotion = function () { if (!mb) return; var red = R.getAttribute('data-motion') === 'reduced'; mb.setAttribute('aria-pressed', String(red)); mb.querySelectorAll('[data-m]').forEach(function (s) { s.hidden = (s.dataset.m === 'on') === red; }); };
     if (mb) mb.addEventListener('click', function () { put(localStorage, 'arun.motion', R.getAttribute('data-motion') === 'reduced' ? 'full' : 'reduced'); motion(); paintMotion(); });

@@ -303,24 +303,34 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
   await ctx.close();
 }
 
-// ---------- K. rain seen from orbit
+// ---------- K. rain and clouds seen from orbit
 {
-  const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
+  const GREY = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwC9RRRQB//Z', 'base64'), BLACK = Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAA0JCgsKCA0LCgsODg0PEyAVExISEyccHhcgLikxMC4pLSwzOko+MzZGNywtQFdBRkxOUlNSMj5aYVpQYEpRUk//2wBDAQ4ODhMREyYVFSZPNS01T09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT09PT0//wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwDzCiiigD//2Q==', 'base64');
   const run = async (mode) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
     const page = await ctx.newPage(); const asked = [];
     await page.route('https://arun-live.nanobotco.workers.dev/**', (r) => r.abort());
-    await page.route('https://gibs.earthdata.nasa.gov/**', (r) => { const u = r.request().url(); asked.push(u); if (mode === 'down') return r.abort(); if (u.includes('/wmts/')) return r.fulfill({ status: 200, contentType: 'text/xml', headers: { 'access-control-allow-origin': '*' }, body: '<Domains><DimensionDomain><Domain>2026-11-29/2026-11-29T23:30:00Z/PT30M</Domain></DimensionDomain></Domains>' }); return r.fulfill({ status: 200, contentType: 'image/jpeg', body: JPG }); });
+    await page.route('https://gibs.earthdata.nasa.gov/**', (r) => {
+      const u = r.request().url(); asked.push(u);
+      if (mode === 'down') return r.abort();
+      const cors = { 'access-control-allow-origin': '*' };
+      if (u.includes('/wmts/')) return r.fulfill({ status: 200, contentType: 'text/xml', headers: cors, body: u.includes('IMERG') ? '<Domain>2026-11-29/2026-11-29T23:30:00Z/PT30M</Domain>' : '<Domain>2026-11-30T01:50:00Z/2026-11-30T03:20:00Z/PT10M,2026-11-30T03:40:00Z/2026-11-30T05:00:00Z/PT10M</Domain>' });
+      // the newest cloud frame is named by the service and has nothing in it yet
+      return r.fulfill({ status: 200, contentType: 'image/jpeg', headers: cors, body: u.includes('Himawari') && decodeURIComponent(u).includes('TIME=2026-11-30T05:00:00Z') ? BLACK : GREY });
+    });
     await page.goto(site.origin + BASE + 'observatory/', { waitUntil: 'load' });
-    await page.waitForFunction(() => document.querySelector('#rain').dataset.state !== 'wait', null, { timeout: 15000 }).catch(() => {});
-    const got = await page.evaluate(() => ({ state: document.querySelector('#rain').dataset.state, frames: window.__rain.frames(), note: document.querySelector('.rain-note').innerText, time: document.querySelector('.rain-time').innerText, ctl: getComputedStyle(document.querySelector('.rain-ctl')).display, chip: !!document.querySelector('#rain-h .ev-satellite') }));
+    await page.waitForFunction(() => window.__rain.state('rain') !== 'wait', null, { timeout: 15000 }).catch(() => {});
+    const rain = await page.evaluate(() => ({ state: window.__rain.state('rain'), frames: window.__rain.frames('rain'), note: document.querySelector('.rain-note').innerText, time: document.querySelector('.rain-time').innerText, ctl: getComputedStyle(document.querySelector('.rain-ctl')).display, chip: !!document.querySelector('#rain-h .ev-satellite'), labels: [...document.querySelectorAll('.rain-kind button')].map((b) => b.innerText.trim()) }));
+    await page.click('.rain-kind button[data-kind="clouds"]');
+    await page.waitForFunction(() => window.__rain.state('clouds') !== 'wait', null, { timeout: 15000 }).catch(() => {});
+    const clouds = await page.evaluate(() => ({ state: window.__rain.state('clouds'), frames: window.__rain.frames('clouds'), note: document.querySelector('.rain-note').innerText, legend: document.querySelector('.rain-legend').innerText, lang: document.documentElement.getAttribute('data-lang'), stored: localStorage.getItem('arun.lang'), pressed: document.querySelector('.rain-kind button[data-kind="clouds"]').getAttribute('aria-pressed'), shown: [...document.querySelectorAll('.rain-stage img')].filter((i) => i.style.opacity === '1').length }));
     await ctx.close();
-    return { got, asked };
+    return { rain, clouds, asked };
   };
   const ok = await run('up'), down = await run('down');
-  const times = ok.asked.filter((u) => u.includes('/wms/')).map((u) => decodeURIComponent(u.split('TIME=')[1]));
-  record('K. rain: six half-hour frames ending at the newest the service names, labelled Satellite, with the frame time on Phnom Penh’s clock', ok.got.state === 'ok' && ok.got.frames.length === 6 && ok.got.frames[5] === '2026-11-29T23:30:00Z' && ok.got.frames[0] === '2026-11-29T21:00:00Z' && times.length === 6 && /06:30 ICT/.test(ok.got.note) && /06:30 ICT/.test(ok.got.time) && ok.got.chip, JSON.stringify(ok.got));
-  record('K. rain: when the image service is silent the page says so and shows no controls', down.got.state === 'fail' && down.got.frames.length === 0 && /did not answer/.test(down.got.note) && down.got.ctl === 'none', JSON.stringify(down.got));
+  record('K. rain: six half-hour frames ending at the newest the service names, labelled Satellite, with the frame time on Phnom Penh’s clock', ok.rain.state === 'ok' && ok.rain.frames.length === 6 && ok.rain.frames[5] === '2026-11-29T23:30:00Z' && ok.rain.frames[0] === '2026-11-29T21:00:00Z' && /30 Nov, 06:30 ICT/.test(ok.rain.note) && /06:30 ICT/.test(ok.rain.time) && ok.rain.chip && ok.rain.labels.join() === 'Rain,Clouds', JSON.stringify(ok.rain));
+  record('K. clouds: one tap; only times the service names (03:30 is not one); the empty newest frame is dropped; the page’s language is untouched', ok.clouds.state === 'ok' && ok.clouds.frames.join() === ['02:30', '03:00', '03:20', '04:00', '04:30'].map((t) => `2026-11-30T${t}:00Z`).join() && /30 Nov, 11:30 ICT/.test(ok.clouds.note) && /Grey is cloud/.test(ok.clouds.legend) && ok.clouds.lang === 'en' && ok.clouds.stored === null && ok.clouds.pressed === 'true' && ok.clouds.shown === 1, JSON.stringify(ok.clouds));
+  record('K. rain and clouds: when the image service is silent the page says so and shows no controls', down.rain.state === 'fail' && down.rain.frames.length === 0 && /did not answer/.test(down.rain.note) && down.rain.ctl === 'none' && down.clouds.state === 'fail', JSON.stringify(down.rain));
 }
 
 // ---------- L. contrast, measured from the pixels behind each piece of text, in dark and in light
@@ -342,12 +352,12 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
       for (const el of document.querySelectorAll('main *, header.top *, .front *, footer *')) {
         if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1)) continue;
         const cs = getComputedStyle(el), r = el.getBoundingClientRect();
-        if (cs.visibility === 'hidden' || cs.display === 'none' || r.width < 4 || r.height < 4 || el.closest('.cardface, .sr, [hidden], svg')) continue;
+        if (cs.visibility === 'hidden' || cs.display === 'none' || r.width < 4 || r.height < 4 || el.closest('.cardface, .sr, [hidden], svg') || (el.closest('details:not([open])') && !el.closest('summary'))) continue;   // a closed fold's contents are not drawn
         const top = r.top + scrollY;
         if (top < 0 || top + r.height > H || r.left < 0 || r.right > innerWidth + 1) continue;
         const clip = cs.webkitBackgroundClip === 'text' || cs.backgroundClip === 'text' || /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\)/.test(cs.color);   // gradient text: judged by its dimmer end
         const m = (clip ? getComputedStyle(document.documentElement).getPropertyValue('--dawn-text') : cs.color).trim();
-        out.push({ x: Math.round(r.left), y: Math.round(top), w: Math.round(r.width), h: Math.round(r.height), color: clip ? m : cs.color, px: parseFloat(cs.fontSize), bold: parseInt(cs.fontWeight, 10) >= 700, text: el.innerText.trim().slice(0, 28), clip });
+        out.push({ x: Math.round(r.left), y: Math.round(top), w: Math.round(r.width), h: Math.round(r.height), color: clip ? m : cs.color, px: parseFloat(cs.fontSize), bold: parseInt(cs.fontWeight, 10) >= 700, text: (el.innerText.trim() || `<${el.tagName.toLowerCase()} class=${el.className}> ${el.textContent.trim()}`).slice(0, 60), clip });
       }
       return out;
     }, full);

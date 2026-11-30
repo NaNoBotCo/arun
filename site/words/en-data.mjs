@@ -27,6 +27,9 @@ export default {
   'src.imerg.use': 'A picture of estimated rain over the region on the Observatory, a frame each half hour.',
   'src.imerg.limit': 'An estimate from satellites in squares about 10 km across, hours behind. It is not ground radar.',
 
+  'src.himawari.use': 'A picture of the clouds over the region on the Observatory, from the newest frames.',
+  'src.himawari.limit': 'Infrared: it shows how cold the cloud tops are, not rain on the ground. Some ten-minute frames are missing.',
+
   'notused.mrc': 'A web application whose data call answered 401 Unauthorized without credentials. Not used.',
   'notused.riverwatch': 'Not fetched. On 30 Nov 2026 it was reported showing a different level for Chaktomuk from DHRW’s. The two are not merged; only DHRW is shown.',
   'notused.iqair': 'Not fetched, not shown.',

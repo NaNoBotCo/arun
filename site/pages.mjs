@@ -20,7 +20,7 @@ const D = (iso) => ({ __f: (l) => day(iso, l) });
 const N = (n) => ({ __f: (l) => num(n, l) });
 const FEED = 'https://arun-live.nanobotco.workers.dev/';
 const GIBS = 'https://gibs.earthdata.nasa.gov';
-const OBS_KEYS = ['rt.ask', 'rt.handle', 'rt.you', 'rt.dhrw', 'rt.line', 'rt.same', 'rt.tally', 'rain.note', 'rain.fail'];
+const OBS_KEYS = ['rt.ask', 'rt.handle', 'rt.you', 'rt.dhrw', 'rt.line', 'rt.same', 'rt.tally', 'rain.note', 'rain.fail', 'rain.alt', 'rain.legend', 'clouds.alt', 'clouds.legend', 'obs.now.wait'];
 const RUNTIME_KEYS = ['home.river.snap', 'home.river.checked', 'home.river.failed', 'home.river.old', 'home.river.on', 'home.river.next', 'obs.river.live.wait', 'obs.river.live.same', 'obs.river.live.newer', 'obs.river.live.fail', 'obs.now.wait', 'obs.now.fail', 'obs.now.air.none', 'obs.now.air.n', 'obs.now.at', 'evi.feed.ok', 'evi.feed.old', 'evi.feed.fail', 'evi.feed.wait', 'ev.none'];
 
 export function makePages({ words, city, labTests, siteTests, css, tokens, client, riverMathSrc, obsClient, missing, explicitIndex = false }) {
@@ -250,7 +250,11 @@ s.addEventListener('pointermove',at);s.addEventListener('pointerdown',at);s.addE
     const mine = riverMath(cal).scores();
     for (const k of R.scores) { const m = mine.find((x) => x.lead === k.lead); for (const f of ['official_cm', 'trend_cm', 'persistence_cm']) if (!m || m.n !== k.n || Math.abs(m[f] - k[f]) > 0.06) throw new Error(`pages: the toy's arithmetic gives ${m && m[f]} for ${f} at ${k.lead} days, the city's kernel gives ${k[f]}`); }
     const obsWords = Object.fromEntries(LANGS.map((l) => [l, Object.fromEntries(OBS_KEYS.map((k) => [k, text(k, l)]))]));
-    const obsCfg = { days: cal, words: obsWords, rain: { frames: 6, times: `${GIBS}/wmts/epsg4326/best/1.0.0/IMERG_Precipitation_Rate_30min/default/2km/all/{a}--{b}.xml`, image: `${GIBS}/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&STYLES=&CRS=EPSG:4326&BBOX=7.5,99.5,15.5,110.5&WIDTH=660&HEIGHT=480&FORMAT=image/jpeg&LAYERS=BlueMarble_ShadedRelief_Bathymetry,IMERG_Precipitation_Rate_30min,Reference_Features_15m&TIME={t}` } };
+    const WMS = `${GIBS}/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&STYLES=&CRS=EPSG:4326&BBOX=7.5,99.5,15.5,110.5&WIDTH=660&HEIGHT=480&FORMAT=image/jpeg`;
+    const obsCfg = { days: cal, words: obsWords, rain: { frames: 6, spacing: 30, products: {
+      rain: { times: `${GIBS}/wmts/epsg4326/best/1.0.0/IMERG_Precipitation_Rate_30min/default/2km/all/{a}--{b}.xml`, image: `${WMS}&LAYERS=BlueMarble_ShadedRelief_Bathymetry,IMERG_Precipitation_Rate_30min,Reference_Features_15m&TIME={t}` },
+      clouds: { times: `${GIBS}/wmts/epsg4326/best/1.0.0/Himawari_AHI_Band13_Clean_Infrared/default/2km/all/{a}--{b}.xml`, image: `${WMS}&LAYERS=Himawari_AHI_Band13_Clean_Infrared,Coastlines_15m&TIME={t}` },
+    } } };
     const stationGaps = R.gaps.filter((g) => g.station);
     return head({ route: r, depth: 1, title: r.title, desc: r.description, card: r.card, cardAlt: r.cardAlt, hosts: ' ' + GIBS }) + `
 <body>
@@ -300,9 +304,10 @@ ${tile(num(c.landmarks.n, 'en'), 'obs.fact.landmarks', 'obs.fact.landmarks.d', {
 <p><b>${T('obs.now.air')}</b> ${ev('measured')}</p><p class="live" data-live="now" data-part="air" role="status">${T('obs.now.wait')}</p>
 <p><b>${T('obs.now.wx')}</b> ${ev('calculated')} <span class="small muted">${T('obs.now.wx.note')}</span></p><p class="live" data-live="now" data-part="wx" role="status">${T('obs.now.wait')}</p>
 <h3 id="rain-h">${T('rain.h')} ${ev('satellite')}</h3><p>${T('rain.lede')}</p>
-<figure class="rain" id="rain" data-state="wait"><div class="rain-stage" role="img" aria-label="${esc(plain('rain.alt'))}"><span class="rain-pp" aria-hidden="true"><span>${T('rain.pp')}</span></span><span class="rain-time" aria-hidden="true"></span></div>
+<figure class="rain" id="rain" data-state="wait"><div class="rain-kind" role="group" aria-label="${esc(plain('rain.h'))}"><button type="button" data-kind="rain" aria-pressed="true">${T('rain.kind.rain')}</button><button type="button" data-kind="clouds" aria-pressed="false">${T('rain.kind.clouds')}</button></div>
+<div class="rain-stage" role="img" aria-label="${esc(plain('rain.alt'))}"><span class="rain-pp" aria-hidden="true"><span>${T('rain.pp')}</span></span><span class="rain-time" aria-hidden="true"></span></div>
 <div class="rain-ctl"><button class="rain-play" type="button" aria-pressed="false" disabled aria-label="${esc(plain('rain.play'))}"><span class="p1" aria-hidden="true">▶</span><span class="p2" aria-hidden="true">❚❚</span></button><input type="range" min="0" max="5" step="1" value="5" disabled aria-label="${esc(plain('rain.scrub'))}"></div>
-<figcaption><span class="rain-note" role="status">${T('obs.now.wait')}</span> ${T('rain.legend')} <a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener">${T('rain.credit')}</a></figcaption></figure></section>
+<figcaption><span class="rain-note" role="status">${T('obs.now.wait')}</span> <span class="rain-legend">${T('rain.legend')}</span> <a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener">${T('rain.credit')}</a></figcaption></figure></section>
 <section class="wrap" id="gaps"><h2>${T('obs.gaps')}</h2><p>${T('obs.gaps.lede')}</p><ul class="gaps">
 ${firstMissing.map((g) => `<li>${ev('none')} ${T('obs.gap.day', { date: D(g.date) })}</li>`).join('')}
 ${stationGaps.map((g) => `<li>${ev('none')} ${TD(g.date)} · ${esc(g.station)}</li>`).join('')}

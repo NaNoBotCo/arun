@@ -414,6 +414,11 @@ a.tile:hover { transform: translateY(-2px); }
 .rain-play:disabled, .rain-ctl input:disabled { opacity: 0.4; }
 .rain[data-state='fail'] .rain-ctl, .rain[data-state='fail'] .rain-pp, .rain[data-state='fail'] .rain-time { display: none; }
 .rain[data-state='fail'] .rain-stage { aspect-ratio: auto; min-height: 0; border-style: dashed; background: none; box-shadow: none; }
+/* rain or clouds: one small switch above the picture */
+.rain-kind { display: inline-flex; margin-bottom: 8px; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; background: var(--panel-solid); }
+.rain-kind button { border: 0; background: transparent; color: var(--fg); min-height: 42px; padding: 6px 18px; font: inherit; font-weight: 700; cursor: pointer; }
+.rain-kind button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
+.rain[data-state='fail'] .rain-legend { display: none; }
 
 </style></head>
 <body>
@@ -448,9 +453,10 @@ a.tile:hover { transform: translateY(-2px); }
   var lang = pickLang();
   var listeners = [];
   function setLang(l, store) {
+    if (LANGS.indexOf(l) < 0) return;
     lang = l; R.lang = l; R.setAttribute('data-lang', l);
     if (store) put(localStorage, 'arun.lang', l);
-    D.querySelectorAll('.langs button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.code === l)); });
+    D.querySelectorAll('.langs button[data-code]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.code === l)); });
     // links into the city carry the language, because the published city page reads it from the address
     D.querySelectorAll('a[data-city]').forEach(function (a) { var p = a.getAttribute('data-city').split('#'); a.href = p[0] + '?lang=' + l + (p[1] ? '#' + p[1] + '&l=' + l : ''); });
     D.querySelectorAll('a[data-lab]').forEach(function (a) { a.href = a.getAttribute('data-lab'); });
@@ -537,7 +543,7 @@ a.tile:hover { transform: translateY(-2px); }
   listeners.push(function () { paintRiver(); paintNow(); });
 
   function ready() {
-    D.querySelectorAll('.langs button').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.code, true); }); });
+    D.querySelectorAll('.langs button[data-code]').forEach(function (b) { b.addEventListener('click', function () { setLang(b.dataset.code, true); }); });
     var mb = D.querySelector('.motion');
     var paintMotion = function () { if (!mb) return; var red = R.getAttribute('data-motion') === 'reduced'; mb.setAttribute('aria-pressed', String(red)); mb.querySelectorAll('[data-m]').forEach(function (s) { s.hidden = (s.dataset.m === 'on') === red; }); };
     if (mb) mb.addEventListener('click', function () { put(localStorage, 'arun.motion', R.getAttribute('data-motion') === 'reduced' ? 'full' : 'reduced'); motion(); paintMotion(); });
