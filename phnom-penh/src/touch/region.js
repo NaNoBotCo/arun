@@ -12,7 +12,7 @@ const NODES = 8, STOP = { from: 9, to: 12 }, DAY = ASSUMED.horizon_h, PLAY_S = 2
 const KIND_COL = ['#f5c451', '#5fd4e6', '#b99cff'];
 const hh = t => { const m = Math.round(t * 60); return String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 
-export function createRegion({ root, data, here = 'phnom-penh', w, esc, dur, num, lang, reduced, head, onEnter, onLeave }) {
+export function createRegion({ root, data, here = 'phnom-penh', cityHref = () => null, w, esc, dur, num, lang, reduced, head, onEnter, onLeave }) {
   // 'active' is the city this page is; on another city's page the file's own active city is one more built city
   const cities = (data && data.cities ? data.cities : []).slice(0, MAX_CITIES).map(c => ({ ...c, status: c.id === here ? 'active' : c.status === 'active' ? 'built' : c.status }));
   if (!cities.length) return null;
@@ -22,7 +22,7 @@ export function createRegion({ root, data, here = 'phnom-penh', w, esc, dur, num
       <button id="rg-back" class="round" type="button"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
     <div class="rg-panel" id="rg-panel">
       <div class="rg-head"><h2 id="rg-title"></h2><p class="rg-tagrow" id="rg-tag"></p></div>
-      <p class="rg-info" id="rg-info" aria-live="polite"></p>
+      <p class="rg-info" id="rg-info" aria-live="polite"></p><a class="rg-go" id="rg-go" hidden></a>
       <div class="rg-ctl"><button id="rg-less" class="round sm" type="button">−</button><output id="rg-n"></output><button id="rg-more" class="round sm" type="button">+</button>
         <button id="rg-stop" class="rg-pill" type="button" aria-pressed="false"></button></div>
       <div class="rg-arms">${[0, 1].map(i => `<div class="rg-arm" data-arm="${i}"><h3><b></b> <small></small></h3><div class="rg-slots" aria-hidden="true"></div>
@@ -173,7 +173,7 @@ export function createRegion({ root, data, here = 'phnom-penh', w, esc, dur, num
 
   // ---------- words ----------
   function info(i) {
-    const c = cities[i], n = name(c), f = c.features || [], ok = f.filter(x => x.status === 'verified').length, gaps = f.filter(x => x.status === 'unavailable' || x.status === 'failed').map(x => x.id);
+    const c = cities[i], n = name(c), f = c.features || [], ok = f.filter(x => x.status === 'verified').length, gaps = f.filter(x => x.status === 'unavailable' || x.status === 'failed').map(x => String(x.id).replace(/-/g, ' '));
     if (c.status === 'active') { const h = head ? head() : null; return w('rgInfoActive', { c: n }) + (h ? ' ' + h : ''); }
     if (c.status === 'built') return w('rgInfoBuilt', { c: n, t: dur(c.elapsed_min || 0), a: ok, b: f.length, g: gaps.length ? gaps.join(', ') : '·' });
     return w('rgInfoTemplate', { c: n });
@@ -187,7 +187,10 @@ export function createRegion({ root, data, here = 'phnom-penh', w, esc, dur, num
     cities.forEach((c, i) => { const b = labels[i], on = S.on.has(i); b.querySelector('b').textContent = name(c); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on);
       b.querySelector('small').textContent = c.status === 'active' ? (head ? head(true) || '' : '') : c.status === 'built' ? w('rgBuilt', { t: dur(c.elapsed_min || 0) }) : on ? w('evWhatIf') : w('rgTemplate'); });
     $('#rg-n').textContent = S.on.size === 1 ? w('rgCity1') : w('rgCities', { n: S.on.size }); $('#rg-less').disabled = S.on.size <= 1; $('#rg-more').disabled = S.on.size >= cities.length;
-    $('#rg-info').textContent = info(S.sel); $('#rg-play').setAttribute('aria-label', w(S.playing ? 'pause' : 'play'));
+    $('#rg-info').textContent = info(S.sel);
+    // a built city has a page of its own
+    { const c = cities[S.sel], go = $('#rg-go'), h = c.status !== 'active' && c.status !== 'template' ? cityHref(c) : null; go.hidden = !h; if (h) { go.href = h; go.textContent = w('rgOpenCity', { c: name(c) }) + ' ›'; } }
+    $('#rg-play').setAttribute('aria-label', w(S.playing ? 'pause' : 'play'));
     placeLabels();
   }
   function say() { if (!S.c) return; const e = S.c.arms.map(a => at(a, DAY, S.stopped ? STOP : null)); $('#rg-live').textContent = `${$('#rg-n').textContent}. ${w('rgNode1')}: ${w('rgWaiting')} ${e[0].waiting}. ${w('rgNodeN', { n: NODES })}: ${w('rgWaiting')} ${e[1].waiting}.`; }

@@ -29,6 +29,8 @@
 .rg-head h2 { margin: 0; font-size: 17px; font-weight: 600; }
 .rg-tagrow { margin: 0; }
 .rg-info { margin: 0 0 6px; font-size: 13px; line-height: 1.4; color: var(--muted); min-height: 18px; }
+.rg-go { display: inline-flex; align-items: center; min-height: 40px; margin: -4px 0 4px; color: var(--cyan); font-size: 14px; font-weight: 600; text-decoration: none; }
+.rg-go[hidden] { display: none; }
 .rg-ctl { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
 #region .round.sm { width: 44px; height: 44px; border-radius: 22px; font-size: 22px; line-height: 1; flex: none; }
 #region .round.sm:disabled { opacity: .4; }

@@ -60,7 +60,8 @@ const coarse = matchMedia('(pointer: coarse)').matches;
 const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
 // the other ARUN pages. Under /city/ on the published site they are one folder up; a copy of this page anywhere else
 // (one offline file, a preview) opens the published pages in a new tab.
-const SITE_HERE = /\/city\/(index\.html)?$/.test(location.pathname), SITE = SITE_HERE ? '../' : 'https://nanobotco.github.io/arun/';
+// another city's page sits one folder further in: /city/<id>/
+const AT = location.pathname.match(/\/city\/(?:([a-z][a-z-]*)\/)?(index\.html)?$/), SITE_HERE = !!AT, SITE = AT ? (AT[1] ? '../../' : '../') : 'https://nanobotco.github.io/arun/';
 // a copy opened as /city/index.html (a preview with no web server behind it) names index.html in its links too
 const INDEX = SITE_HERE && /index\.html$/.test(location.pathname) ? 'index.html' : '';
 const WAYS = [['observatory', 'navObs'], ['laboratory', 'navLab'], ['infrastructure', 'navInfra'], ['evidence', 'navEv']];
@@ -1043,7 +1044,9 @@ const viewLink = o => location.href.split('#')[0].split('?')[0] + encodeView(vie
 function leaveFor() {
   const v = viewState();
   try { history.replaceState(history.state, '', encodeView(v)); } catch (e) { /* a sandboxed frame */ }
-  store.set('arun.return', encodeView({ ...v, at: null, lang: null }));      // the other page adds the language it is in
+  // the other pages' "Back to the city" leads to Phnom Penh, so only Phnom Penh's page leaves a view for it
+  if (CITY.id === 'phnom-penh') store.set('arun.return', encodeView({ ...v, at: null, lang: null }));      // the other page adds the language it is in
+  else { try { sessionStorage.removeItem('arun.return'); } catch (e) { /* private mode */ } }
 }
 // what the page showed when the link was made: each value with its label, the river record's hash, the page's build
 function viewRecord(url) {
@@ -1232,7 +1235,9 @@ async function boot() {
     orbit: wait => { if (!reduced) S.orbit = { left: 2 * Math.PI, wait: performance.now() + wait, rate: 0.3 }; } });
   if (DATA.region) {
     const head = short => { if (!river) return ''; const h = river.head(); return h.s.level === null ? '' : `${short || !CITY.gauge ? '' : (CITY.gauge.name[lang] || CITY.gauge.name.en) + ' '}${h.s.level.toFixed(2)} m · ${w(EV[h.kind] || 'evMeasured')}`; };
-    region = createRegion({ root: $('#app'), data: DATA.region, here: CITY.id, w, esc, dur, num, lang: () => lang, reduced, head,
+    // where another city's own page is, from this one: Phnom Penh's is /city/, the others /city/<id>/
+    const cityHref = c => (c.path === undefined || c.path === null ? null : (SITE_HERE ? (AT[1] ? '../' : './') : 'https://nanobotco.github.io/arun/city/') + c.path + INDEX + '?lang=' + lang);
+    region = createRegion({ root: $('#app'), data: DATA.region, here: CITY.id, cityHref, w, esc, dur, num, lang: () => lang, reduced, head,
       onLeave: silent => { if (!silent && history.state && history.state.region) { skipPop = true; history.back(); } world.resetLimit(); world.resize(); setTime(S.m, 'force'); } });
     if (region) bindEvidence(region.el, { w, esc, lookup: evidenceFor });
   }
