@@ -1,0 +1,393 @@
+{
+ "schema": "arun.city.provision.v1",
+ "city": "Chiang Mai",
+ "city_id": "chiang-mai",
+ "status": "not_started",
+ "engine_commit": null,
+ "started_at": null,
+ "finished_at": null,
+ "manual_minutes": null,
+ "engine_changes": null,
+ "pack_sha256": "0b2b768c0a38904da275cf5ab43290e42d78a985c0d0f543ca3422534dfea382",
+ "features": [
+  {
+   "id": "buildings",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "roads",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "small-streets",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "water-outlines",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "parks-worship",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "terrain",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "satellite-water",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "people",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "traffic-lights",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "places",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "bus-lines",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "street-photos",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "landmark-names",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "landmark-photos",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "landmark-texts",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "street-names",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "place-cards",
+   "group": "geometry",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "river-readings",
+   "group": "observations",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "river-section",
+   "group": "observations",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "weather-model",
+   "group": "observations",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "air-model",
+   "group": "observations",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "air-sensors",
+   "group": "observations",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "live-route",
+   "group": "observations",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "live-traffic",
+   "group": "observations",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "river-forecast",
+   "group": "forecast",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "storm-world",
+   "group": "scenarios",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "rise-scenario",
+   "group": "scenarios",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "shadows",
+   "group": "scenarios",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "reach",
+   "group": "scenarios",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "three-languages",
+   "group": "localization",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "share-link",
+   "group": "sharing",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "evidence-trail",
+   "group": "sharing",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "expected": "unavailable",
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "geometry",
+   "group": "rollup",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "observations",
+   "group": "rollup",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "forecast",
+   "group": "rollup",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "scenarios",
+   "group": "rollup",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "localization",
+   "group": "rollup",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "note": "Template only: nothing built."
+  },
+  {
+   "id": "sharing",
+   "group": "rollup",
+   "status": "unavailable",
+   "source": null,
+   "license": null,
+   "artifact_sha256": null,
+   "note": "Template only: nothing built."
+  }
+ ],
+ "tests": [],
+ "artifact_sha256": null,
+ "limitations": [
+  "Template pack only: no source selected, nothing fetched, no build, no validation."
+ ]
+}

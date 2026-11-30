@@ -1,0 +1,376 @@
+{
+ "schema": "arun.city.manifest.v1",
+ "city": "battambang",
+ "names": {
+  "en": "Battambang",
+  "km": "បាត់ដំបង",
+  "th": "พระตะบอง"
+ },
+ "pack_sha256": "7205e6b36a801bf0219752e17028719bb9456f1170bb03e3a71958f88b76a764",
+ "status": "template",
+ "extent": {
+  "west": 103.1272,
+  "south": 13.0357,
+  "east": 103.2772,
+  "north": 13.1557
+ },
+ "origin": {
+  "lon": 103.2022,
+  "lat": 13.0957
+ },
+ "artifacts": [],
+ "capabilities": [
+  {
+   "id": "buildings",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "roads",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "small-streets",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "water-outlines",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "parks-worship",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "terrain",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "satellite-water",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "people",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "traffic-lights",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "places",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "bus-lines",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "street-photos",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "landmark-names",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "landmark-photos",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "landmark-texts",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "street-names",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "place-cards",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "river-readings",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "river-section",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "weather-model",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "air-model",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "air-sensors",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "live-route",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "live-traffic",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "river-forecast",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "storm-world",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "rise-scenario",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "shadows",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "reach",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "three-languages",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "share-link",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  },
+  {
+   "id": "evidence-trail",
+   "expected": {
+    "status": "unavailable",
+    "note": "Template only; nothing built or expected yet."
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "Template only: nothing built."
+   }
+  }
+ ]
+}
