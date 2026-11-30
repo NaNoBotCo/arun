@@ -1,5 +1,5 @@
 {
-  "city_sha256": "cb191ddb3a5f379447efeffab68876bddaf26a527e907e5dd923c7ff49be66f3",
+  "city_sha256": "6eb6fb4510f07d092c60cbadd99459c0f86ade41f69be732b0e1cc3417bc806b",
   "city_page": "docs/city/index.html",
   "stills": {
     "hero-wide": {
@@ -16,7 +16,7 @@
       "layers": [
         "shade"
       ],
-      "bytes": 289422
+      "bytes": 296381
     },
     "hero-tall": {
       "w": 900,
@@ -32,7 +32,7 @@
       "layers": [
         "shade"
       ],
-      "bytes": 203332
+      "bytes": 210360
     },
     "story-river": {
       "w": 960,
@@ -48,7 +48,7 @@
       "layers": [
         "shade"
       ],
-      "bytes": 121955
+      "bytes": 124367
     },
     "story-air": {
       "w": 960,
@@ -65,7 +65,7 @@
         "air",
         "shade"
       ],
-      "bytes": 121500
+      "bytes": 126729
     },
     "story-movement": {
       "w": 960,
@@ -82,7 +82,7 @@
         "traffic",
         "signals"
       ],
-      "bytes": 154612
+      "bytes": 156345
     },
     "story-futures": {
       "w": 960,
@@ -99,7 +99,7 @@
         "shade"
       ],
       "river_raised_m": 9,
-      "bytes": 109938
+      "bytes": 114853
     }
   }
 }
