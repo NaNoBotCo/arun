@@ -23,6 +23,8 @@ export default {
   'src.hrsl.limit': 'An estimate for 2020 spread over buildings seen from orbit. Not a census.',
   'src.commons.use': 'A photo for each of {n} named places.',
   'src.commons.limit': 'Photos of different years.',
+  'src.naturalearth.use': 'The Mekong and the Tonle Sap as lines on the region view of the city page.',
+  'src.naturalearth.limit': 'Lines simplified for a small map. Not for measuring.',
 
   'src.imerg.use': 'A picture of estimated rain over the region on the Observatory, a frame each half hour.',
   'src.imerg.limit': 'An estimate from satellites in squares about 10 km across, hours behind. It is not ground radar.',
