@@ -6,7 +6,7 @@ import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 const EXE = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
 const file = process.env.ARUN_FILE || 'dist/arun-touch.html';
-const srv = createServer((q, r) => { if (/^\/(pano|photo)/.test(q.url)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': 'text/html' }); r.end(readFileSync(file)); }).listen(0);
+const srv = createServer((q, r) => { if (/^\/(pano|photo)/.test(q.url)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': 'text/html' }); r.end('<script>window.__ARUN_MODE = "storm"</script>' + readFileSync(file, 'utf8')); }).listen(0);
 const base = `http://localhost:${srv.address().port}/`;
 const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const T = (d, h, mi = 0) => d * 1440 + h * 60 + mi - 900;

@@ -313,3 +313,8 @@ h3.sec .ev, h2 .ev { margin-left: 4px; }
 .sh-now { font-size: 17px; font-weight: 600; margin: 4px 0 2px; } .sh-now[data-state="sun"] { color: var(--gold); } .sh-now[data-state="shade"], .sh-now[data-state="roof"] { color: #9fd0ff; } .sh-now[data-state="night"] { color: var(--muted); }
 .chart.sh-strip { height: 30px; border-radius: 6px; margin: 6px 0 0; }
 .sh-ends { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* the door between the real day and the simulated storm */
+button.simtag#mode { min-height: 40px; padding: 0 11px; border-radius: 20px; border: 1px solid rgba(245,196,81,.65); background: rgba(245,196,81,.12); color: var(--paper); font-size: 12px !important; font-weight: 600; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; }
+html[data-mode="side"] button.simtag#mode { min-height: 32px; }
+@media (max-width: 374px) { button.simtag#mode { display: inline-flex; } .brand [data-w="place"] { display: none; } }

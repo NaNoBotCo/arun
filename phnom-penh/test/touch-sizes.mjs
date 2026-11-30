@@ -13,7 +13,8 @@ export function serve(file = process.env.ARUN_FILE || 'dist/arun-touch.html') {
   return createServer((q, r) => {
     const m = q.url.split('?')[0].match(/^\/(pano|pano-then|photo)\/([\w.-]+)$/);
     if (m) { const p = `${DIRS[m[1]]}/${m[2]}`; if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': p.endsWith('.webp') ? 'image/webp' : 'image/jpeg' }); return r.end(readFileSync(p)); }
-    r.writeHead(200, { 'content-type': 'text/html' }); r.end(readFileSync(file));
+    // the suites written for the simulated storm open that world unless the URL names the other (?what=today)
+    r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<script>window.__ARUN_MODE = ${JSON.stringify(process.env.ARUN_MODE || 'storm')}</script>` + readFileSync(file, 'utf8'));
   }).listen(0);
 }
 export const EXE = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;

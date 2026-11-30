@@ -24,7 +24,7 @@ for (const s of [{ id: 'phone', w: 390, h: 844, touch: true }, { id: 'laptop', w
   const ok = await page.evaluate(() => __touch.dive(0)); const landed = await page.waitForFunction(() => { const d = __dive.state(); return d.phase === 'open' && d.loaded; }, null, { timeout: 20000 }).then(() => true, () => false);
   check(`${s.id}: the street photo loads from the site`, ok && landed);
   await page.screenshot({ path: `test/results/touch/live-${s.id}.png` });
-  check(`${s.id}: no errors, no outside requests at start`, errs.length === 0 && outside.length === 0, JSON.stringify({ errs: errs.slice(0, 3), outside: [...new Set(outside)] }));
+  check(`${s.id}: no errors; at start the page asks its own live route and nothing else outside`, errs.length === 0 && outside.every(h => h === 'arun-live.nanobotco.workers.dev'), JSON.stringify({ errs: errs.slice(0, 3), outside: [...new Set(outside)] }));
   await ctx.close();
 }
 await browser.close();

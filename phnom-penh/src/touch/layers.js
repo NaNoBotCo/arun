@@ -62,7 +62,7 @@ export function createTraffic(world, geo, { count = 4200, extent } = {}) {
         const a = P[i], q = polys[a.j];
         const show = a.rank < density;
         let s = (a.u0 + a.dir * a.v * clock * 12) % q.L; if (s < 0) s += q.L;
-        tmp.side = a.dir * (q.cls === 0 ? 7 : 4) + a.lane * 3;
+        tmp.side = -a.dir * (q.cls === 0 ? 7 : 4) + a.lane * 3;      // the right of the direction of travel
         at(q, s, tmp);
         pos[i * 3] = tmp.x; pos[i * 3 + 1] = 3; pos[i * 3 + 2] = -tmp.y;
         // headlights coming toward the camera side are white, tail lights red; by day, soft warm dots

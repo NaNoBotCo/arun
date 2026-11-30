@@ -1,5 +1,7 @@
 // ARUN live: real readings for the Phnom Penh page (nanobotco.github.io/arun/city/).
 // GET /now   → { at, air: [{ name, lat, lon, pm25, at, by, licence }], weather: { t, rain, rh, wind, at }, sources }, cached 10 minutes
+// GET /today → { at, weather: { current, hourly, units }, air: { current, hourly, units }, sensors, ok }: the weather model's and the air model's
+//              hours from yesterday to two days ahead (Open-Meteo; CAMS for air) and the PM2.5 sensors reporting now (OpenAQ), cached 10 minutes
 // GET /river → { latest, checked_at, ok, bulletins: { 'YYYY-MM-DD': bulletin }, source_url }: DHRW's river bulletins as parsed by src/live/dhrw.js
 // The OpenAQ key stays here as a secret (OPENAQ_KEY); OpenAQ's terms say not to share it.
 // With a KV namespace bound as RIVER, each day's bulletin is stored once under its date and a later, different
@@ -20,6 +22,18 @@ export default {
     if (url.pathname === '/river') {
       const body = await river(env, ctx);
       return new Response(JSON.stringify(body), { status: body.bulletins && Object.keys(body.bulletins).length ? 200 : 503, headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'public, max-age=600' } });
+    }
+    if (url.pathname === '/today') {
+      const cache = caches.default, key = new Request('https://arun-live.cache/today');
+      let res = await cache.match(key);
+      if (!res) {
+        const body = await today(env);
+        res = new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=600' } });
+        if (body.ok.weather || body.ok.air) ctx.waitUntil(cache.put(key, res.clone()));      // the edge cache takes a reply only when a model answered
+      }
+      const out = new Response(res.body, res);
+      for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
+      return out;
     }
     if (url.pathname !== '/now') return new Response('not found', { status: 404, headers: cors });
     const cache = caches.default, key = new Request('https://arun-live.cache/now');
@@ -83,6 +97,27 @@ async function river(env, ctx) {
     if (b) out.bulletins[d] = b;
   }
   return out;
+}
+
+// The two models' hours for the city centre, and the sensors. A source that fails is null with ok false; nothing is made up for it.
+const WX = `https://api.open-meteo.com/v1/forecast?latitude=${PP.lat}&longitude=${PP.lon}&current=temperature_2m,relative_humidity_2m,precipitation,rain,wind_speed_10m,wind_direction_10m,cloud_cover,weather_code&hourly=temperature_2m,precipitation,precipitation_probability,wind_speed_10m,wind_direction_10m,cloud_cover&past_days=1&forecast_days=3&timezone=Asia%2FPhnom_Penh`;
+const AQ = `https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${PP.lat}&longitude=${PP.lon}&current=pm2_5,us_aqi&hourly=pm2_5,pm10,us_aqi&past_days=1&forecast_days=3&timezone=Asia%2FPhnom_Penh`;
+async function model(url, source) {
+  try {
+    const r = await fetch(url, { headers: { 'user-agent': 'arun-live/1.0' }, signal: AbortSignal.timeout(12000) });
+    if (!r.ok) return null;
+    const d = await r.json();
+    if (!d || !d.hourly || !Array.isArray(d.hourly.time) || !d.hourly.time.length) return null;
+    return { source, cell: { lat: d.latitude, lon: d.longitude }, utc_offset_seconds: d.utc_offset_seconds, current: d.current || null, hourly: d.hourly, units: d.hourly_units || {}, fetched_at: new Date().toISOString() };
+  } catch { return null; }
+}
+export async function today(env) {
+  const [weather, air, now] = await Promise.all([
+    model(WX, 'Open-Meteo forecast API (weather model, not a station)'),
+    model(AQ, 'CAMS global air model through the Open-Meteo air-quality API (one cell of about 45 km for the whole city)'),
+    build(env).catch(() => ({ air: [] })),
+  ]);
+  return { at: new Date().toISOString(), place: PP, tz: 'Asia/Phnom_Penh', weather, air, sensors: now.air || [], ok: { weather: !!weather, air: !!air, sensors: (now.air || []).length > 0 } };
 }
 
 async function build(env) {

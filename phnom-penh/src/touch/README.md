@@ -184,3 +184,18 @@ The shade kernel's walk over its grid sampled the ray every half cell and could 
 ## Small streets on the whole drawn ground, 30 Nov
 
 `tools/fetch-streets.mjs` fetches residential, pedestrian, living-street and unclassified ways, parks and places of worship for the terrain grid through Overpass; `tools/make-geo.mjs` joins what lies outside the centre's box to the centre's layer, cut at the box edge on the same grid. Small streets go from 759 km to 1,568 km; the street graph from 19,650 to 31,868 nodes. Royal Palace to Central Market is 1,831 m as before. Buildings within ten minutes by tuk-tuk: from a spot on the east bank, 7,081 where there was no street to start from; from the south-west, 43,436 (34,651 before); from the centre, 41,780, unchanged. `streetsUnder` now counts every class everywhere (main roads inside the centre's box were left out before).
+
+## The real day in front, the simulated storm behind What if, 30 Nov
+
+Her words: "Nothing simulated should be featured if something real (or at least forecasting) is available", and of the traffic dots: "we have that actual data and should use it."
+
+The page has two worlds on one map (`WHAT` in `main.js`):
+
+- **today** (the default): the time bar is today and tomorrow in Phnom Penh (`sun.js` `setEpoch`), opening at now. Air: the median of the PM2.5 sensors that reported in the last three hours (OpenAQ, Measured), else the CAMS air model's hour (Calculated for hours gone, Forecast for hours to come). Rain, temperature, wind, cloud: a weather model's hours (Open-Meteo). River: DHRW's reading or forecast for the day under the bar. Traffic: Mapbox, asked by a tap. Alerts come from these alone: sensors at AQI 101 or more now, the air forecast reaching 101 in the next 24 hours, or 2 mm of rain at 50% or more. On a quiet day there is no alert. `src/touch/today.js`, worker route `/today`, saved copy `data/today.json` (`tools/fetch-today.mjs`).
+- **storm**: the simulated Friday and Saturday as before, with its cameras, Face Shield, warnings and tour. Reached by the "What if ›" button in the header, the data-center card, a corner card, or the tour's last step; the header then reads "Simulated storm" with "‹ Today". Switching reopens the page (`?what=storm`). A link made before today's change opens the storm it was made in.
+
+Traffic (`src/touch/flow.js`): one tap asks Mapbox four times (two runs of corners each way; a request takes up to 25 points) with `annotations=congestion,speed,distance,duration`. Each stretch has its measured speed; dots are slices of travel time, so they bunch where it is slow, and move 12 times faster than life on the right-hand side. The card gives mean speed, against usual, share by congestion and the slowest stretches. Part of an answer is not shown. After 15 minutes the reading comes off the map. The storm's modelled cars now keep right too.
+
+Checks: `test/touch-today.mjs` (44) sets the page's clock to 12:00 on 30 Nov 2026 and answers the live route from the Open-Meteo replies saved that day and a stand-in for Mapbox. The older suites open the storm world (their page servers set `window.__ARUN_MODE`).
+
+First real readings, 30 Nov 12:25: sensors 3.6, 5.9 and 22.2 µg/m³ (median AQI 33, Good), air model AQI 30; 32 °C, no rain; traffic 19 km/h on 127 km of main roads, 12% slower than usual. The simulated Friday shows unhealthy air at the same hour of its own day.

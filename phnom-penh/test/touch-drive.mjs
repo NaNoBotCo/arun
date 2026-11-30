@@ -7,7 +7,7 @@ mkdirSync(out, { recursive: true });
 const srv = createServer((q, r) => {
   const m = q.url.match(/^\/pano\/(J-\d+\.jpg)/);
   if (m) { try { r.writeHead(200, { 'content-type': 'image/jpeg' }); r.end(readFileSync(new URL('../data/panos/' + m[1], import.meta.url))); } catch { r.writeHead(404); r.end(); } return; }
-  r.writeHead(200, { 'content-type': 'text/html' }); r.end(readFileSync(file));
+  r.writeHead(200, { 'content-type': 'text/html' }); r.end('<script>window.__ARUN_MODE = "storm"</script>' + readFileSync(file, 'utf8'));
 }).listen(0);
 const base = `http://localhost:${srv.address().port}/`;
 const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;

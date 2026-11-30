@@ -13,6 +13,8 @@ export function encodeView(v) {
     if (v.sel.kind === 'place') p.push(`p=${f(v.sel.x, 0)},${f(v.sel.y, 0)}`);
     if (v.sel.kind === 'lmk') p.push(`id=${encodeURIComponent(v.sel.id)}`);
   }
+  if (v.what === 'today' || v.what === 'storm') p.push(`w=${v.what}`);
+  if (v.at) p.push(`at=${v.at}`);
   if (v.day) p.push(`d=${v.day}`);
   if (v.lang) p.push(`l=${v.lang}`);
   if (v.hash) p.push(`s=${v.hash}`);
@@ -36,6 +38,9 @@ export function decodeView(hash, { m0 = -Infinity, m1 = Infinity } = {}) {
     else if (k === 'lmk') { if (id && /^[a-z0-9-]{1,60}$/.test(id)) out.sel = { kind: k, id }; }
     else out.sel = { kind: k };
   }
+  // a link without w was made before the page had two worlds: it shows the simulated storm it was made in
+  out.what = q.get('w') === 'today' ? 'today' : 'storm';
+  if (/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(q.get('at') || '') && !Number.isNaN(Date.parse(q.get('at') + ':00Z'))) out.at = q.get('at');
   if (DATE.test(q.get('d') || '') && !Number.isNaN(Date.parse(q.get('d')))) out.day = q.get('d');
   if (/^(en|km|th)$/.test(q.get('l') || '')) out.lang = q.get('l');
   if (/^[0-9a-f]{6,64}$/.test(q.get('s') || '')) out.hash = q.get('s');

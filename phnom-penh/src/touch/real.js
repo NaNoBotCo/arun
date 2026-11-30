@@ -135,6 +135,8 @@ export function inRing(r, x, y) {
 // ---------- live readings through the worker ----------
 export const RIVER_URL = LIVE_URL.replace(/\/now$/, '/river');
 export const fetchLive = (ms = 8000) => getJson(LIVE_URL, ms);
+// the weather model's and the air model's hours, and the sensors reporting now
+export const fetchToday = (ms = 9000) => getJson(LIVE_URL.replace(/\/now$/, '/today'), ms);
 // the worker's copy of DHRW's latest bulletins; until that route is deployed this fails and the page stays on its saved copy
 export const fetchRiver = (ms = 8000) => getJson(RIVER_URL, ms);
 async function getJson(url, ms) {

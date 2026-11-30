@@ -35,11 +35,14 @@ check('live route: answers with a dated bulletin and no failure flag', feed.ok =
   await page.locator('#card-body .sub .ev').tap(); await page.waitForTimeout(200);
   check('live page: the evidence box links to DHRW', await page.evaluate(() => { const a = document.querySelector('.ev-box a.ev-src'); return a && a.href; }) === 'https://www.dhrw-cam.org/bulletintbl.php');
   await page.screenshot({ path: `${out}/live-river.png` });
-  const link = await page.evaluate(() => { __touch.river().day = __touch.river().latest; return __touch.link(); });
+  const link = await page.evaluate(() => { __touch.river().day = __touch.river().latest; return __touch.link(); }), m1 = await page.evaluate(() => Math.round(__S.m));
+  check('live page: it opens on the real day', await page.evaluate(() => __touch.what) === 'today');
+  const td = await page.evaluate(() => { const t = __touch.today(); return { live: t.live, air: t.air(t.mNow()), rain: t.rain(t.mNow()), n: t.sensors().n }; });
+  check('live page: air and rain come from the live route', td.live && td.rain.mm !== null && td.air.aqi !== null, JSON.stringify(td));
   await ctx.close();
   const b = await open('?' + link.split('?').slice(1).join('?') + '#' + link.split('#')[1]);
   const s2 = await b.page.evaluate(() => ({ k: __S.sel && __S.sel.kind, m: __S.m, toast: !document.getElementById('toast').hidden }));
-  check('live page: a shared link opens the same card and minute, with no notice about another record', s2.k === 'river' && s2.m === -440 && !s2.toast, link.split('#')[1]);
+  check('live page: a shared link opens the same card and minute, with no notice about another record', s2.k === 'river' && Math.abs(s2.m - m1) <= 5 && !s2.toast, link.split('#')[1]);
   await b.ctx.close();
 }
 {

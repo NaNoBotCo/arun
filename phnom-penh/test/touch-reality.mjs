@@ -147,7 +147,7 @@ const m2 = v => v.toFixed(2);
   await page.evaluate(() => { __touch.setTime(300); __world.flyTo({ x: 900, y: -400, dist: 4200, az: 0.6, el: 0.9 }, 0); __touch.open({ kind: 'river' }); }); await page.waitForTimeout(400);
   await setDay(page, '2026-12-02'); await page.waitForTimeout(200);
   const link = await page.evaluate(() => __touch.link());
-  check('link: carries time, camera, card, river day, language, record hash and date', /#v=1&m=300&c=900,-400,4200,0\.6,0\.9&k=river&d=2026-12-02&l=en&s=[0-9a-f]{12}&r=2026-11-30$/.test(link), link.split('#')[1]);
+  check('link: carries time, camera, card, river day, language, record hash and date', /#v=1&m=300&c=900,-400,4200,0\.6,0\.9&k=river&w=storm&d=2026-12-02&l=en&s=[0-9a-f]{12}&r=2026-11-30$/.test(link), link.split('#')[1]);
   await page.locator('#card-share').tap(); await page.waitForTimeout(400);
   const sh = await page.evaluate(() => { const e = document.querySelector('.share-o'); return e ? { v: e.querySelector('input').value, t: e.textContent } : null; });
   check('share: the link is shown on the card with the date of the record', sh && sh.v === link && /river record of 30 Nov 2026/.test(sh.t), sh && sh.t);

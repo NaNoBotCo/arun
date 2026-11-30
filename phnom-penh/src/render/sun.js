@@ -15,5 +15,7 @@ export function sunPosition(date, lat = 11.5627, lon = 104.9349) {
   const az = Math.atan2(-Math.sin(ha), Math.tan(dec) * Math.cos(la) - Math.sin(la) * Math.cos(ha));
   return { elevation: el / rad, azimuth: ((az / rad) + 360) % 360 };
 }
-// Scenario minute 0 = 15:00 ICT (UTC+7) on 27 Nov 2026.
-export const scenarioDate = (tMin) => new Date(Date.UTC(2026, 10, 27, 8, 0, 0) + tMin * 60000);
+// Scenario minute 0 = 15:00 ICT (UTC+7) on 27 Nov 2026, unless a page moves it to another day (setEpoch).
+let EPOCH = Date.UTC(2026, 10, 27, 8, 0, 0);
+export const setEpoch = ms => { EPOCH = +ms; };
+export const scenarioDate = (tMin) => new Date(EPOCH + tMin * 60000);

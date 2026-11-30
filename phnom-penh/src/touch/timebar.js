@@ -5,7 +5,7 @@ import { sunPosition, scenarioDate } from '../render/sun.js';
 
 export const HAZ_COL = { air: '#c77dff', rain: '#7aa7ff', water: '#3aa0ff', traffic: '#ff5a4d' };
 
-export function createTimebar(wrap, { onTime, alerts, dayNames }) {
+export function createTimebar(wrap, { onTime, alerts, dayNames, marks }) {
   const cv = wrap.querySelector('canvas'), input = wrap.querySelector('input');
   input.min = M0; input.max = M1; input.step = 5;
   const ctx = cv.getContext('2d');
@@ -29,6 +29,8 @@ export function createTimebar(wrap, { onTime, alerts, dayNames }) {
       if (Math.round(h) === 0 && t < M1 - 120) { b.fillStyle = 'rgba(244,241,234,.85)'; b.fillText((dayNames()[day] ?? '').split(' ')[0], x + 3, 6); }
       else if (Math.round(h) === 12) { b.fillStyle = 'rgba(244,241,234,.45)'; b.fillText('12', x + 2, 6); }
     }
+    // on the real day: hours with rain in the forecast, and a tick at now
+    if (marks) { const k = marks(); for (const [t, mm] of k.rain || []) { b.fillStyle = HAZ_COL.rain; b.fillRect(X(t), 30, Math.max(2, X(t + 60) - X(t) - 1), Math.min(9, 2 + mm * 1.5)); } if (k.now >= M0 && k.now <= M1) { b.fillStyle = 'rgba(244,241,234,.9)'; b.fillRect(Math.round(X(k.now)), 2, 1, 22); } }
     // alert bands: thin from warning to event, thick from event to end
     const lanes = { air: 0, rain: 1, water: 2, traffic: 3 };
     for (const a of alerts()) {
