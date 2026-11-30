@@ -55,6 +55,7 @@ function layout() {
   if (MODE === 'wide' && root.dataset.panel !== 'off') { const share = Math.max(0.25, Math.min(0.5, +(store.get('arun.pw') || 1 / 3))); PW = Math.round(Math.max(Math.min(300, W * 0.5), W * share)); }
   else PW = 0;
   root.style.setProperty('--pw', PW + 'px'); areaV = null;
+  if (MODE === 'wide' && PW && PW < 430) root.dataset.narrow = '1'; else delete root.dataset.narrow;
 }
 const cardOpen = () => !!S.sel && !$('#card').hidden;
 // the part of the screen the map can be seen in, in pixels from each edge
