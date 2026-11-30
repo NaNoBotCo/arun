@@ -16,6 +16,7 @@ import { createDrive, CONG } from './drive.js';
 import { createBuses, createSpots, createArea, inRing, fetchLive, fetchIsochrone, PLACE_COL } from './real.js';
 import { createTimebar, HAZ_COL } from './timebar.js';
 import { createStreetView } from './street.js';
+import { createDive } from './dive.js'; let dive = null;   // dive:
 import { WORDS } from './words.js';
 
 const $ = s => document.querySelector(s);
@@ -637,6 +638,7 @@ function applyLang(l) {
   $('#world').setAttribute('aria-label', w('simNote'));
   $('#layers').setAttribute('aria-label', w('layers')); $('#compass').setAttribute('aria-label', w('north')); $('#orbit').setAttribute('aria-label', w('orbit'));
   if (STORY.length) renderStory(); labelText(); lastAlertKey = '';
+  if (dive) dive.setLang();   // dive:
   if (S.ready) { tbar.redraw(); if (S.sel) { killViews(); buildCard(); } setTime(S.m); }
 }
 
@@ -689,6 +691,9 @@ async function boot() {
   airLayer = createAir(world, grid);
   traffic = createTraffic(world, DATA.geo, { count: tier === 'low' ? 2200 : 4200, extent: { x0: -12000, x1: 9000, y0: -9000, y1: 9000 } });
   junc = createJunctions(world, FX.junctions, DC);
+  // dive: fall into the real street photo at a camera corner (src/touch/dive.js)
+  dive = createDive({ root: $('#app'), world, getSim: () => sim, panos: DATA.panos, panosOld: DATA.panosOld, getLang: () => lang, getTime: () => S.m, reduced, nameOf: i => nearName(sim.J[i].x, sim.J[i].y), nightOf });
+  window.__dive = dive; window.__touch.dive = (i, o) => dive.enter(i, o); window.__touch.diveOut = () => dive.exit();
   if (DATA.signals) signals = createSignals(world, DATA.signals.pts);
   if (DATA.buses) buses = createBuses(world, DATA.buses);
   spots = createSpots(world); area = createArea(world);
@@ -726,6 +731,7 @@ async function boot() {
     world.setOcclusion(side && S.sel ? $('#card').offsetWidth : 0, side ? 74 : (S.sel ? $('#card').offsetHeight + 74 : 130));
     $('#coach').style.bottom = S.sel && !side ? `calc(${$('#card').offsetHeight + 84}px + env(safe-area-inset-bottom))` : '';
     world.frame(now); placeLabels();
+    if (dive) dive.frame(now);   // dive:
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

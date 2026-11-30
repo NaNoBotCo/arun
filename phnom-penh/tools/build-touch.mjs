@@ -14,7 +14,7 @@ const t0 = Date.now();
 const stub = arg('--stub-street', null);
 const streetPlugin = { name: 'street', setup(b) { b.onResolve({ filter: /^\.\/street\.js$/ }, a => (!existsSync(fileURLToPath(R('src/touch/street.js'))) && stub ? { path: stub } : undefined)); } };
 const js = (await build({ entryPoints: [fileURLToPath(R('src/touch/main.js'))], bundle: true, minify: true, format: 'iife', target: 'es2020', write: false, legalComments: 'none', plugins: [streetPlugin] })).outputFiles[0].text;
-const css = readFileSync(R('src/touch/touch.css'), 'utf8');
+const css = readFileSync(R('src/touch/touch.css'), 'utf8') + readFileSync(R('src/touch/dive.css'), 'utf8');
 const font = f => readFileSync(R(`data/fonts/${f}.woff2`)).toString('base64');
 const KM = 'U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC', TH = 'U+0E01-0E5B, U+200C-200D, U+25CC';
 const fonts = `
