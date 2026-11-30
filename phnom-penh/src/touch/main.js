@@ -1236,7 +1236,7 @@ async function boot() {
   if (DATA.region) {
     const head = short => { if (!river) return ''; const h = river.head(); return h.s.level === null ? '' : `${short || !CITY.gauge ? '' : (CITY.gauge.name[lang] || CITY.gauge.name.en) + ' '}${h.s.level.toFixed(2)} m · ${w(EV[h.kind] || 'evMeasured')}`; };
     // where another city's own page is, from this one: Phnom Penh's is /city/, the others /city/<id>/
-    const cityHref = c => (c.path === undefined || c.path === null ? null : (SITE_HERE ? (AT[1] ? '../' : './') : 'https://nanobotco.github.io/arun/city/') + c.path + INDEX + '?lang=' + lang);
+    const cityHref = c => (SITE_HERE ? (AT[1] ? '../' : './') : 'https://nanobotco.github.io/arun/city/') + (c.id === 'phnom-penh' ? '' : c.id + '/') + INDEX + '?lang=' + lang;
     region = createRegion({ root: $('#app'), data: DATA.region, here: CITY.id, cityHref, w, esc, dur, num, lang: () => lang, reduced, head,
       onLeave: silent => { if (!silent && history.state && history.state.region) { skipPop = true; history.back(); } world.resetLimit(); world.resize(); setTime(S.m, 'force'); } });
     if (region) bindEvidence(region.el, { w, esc, lookup: evidenceFor });

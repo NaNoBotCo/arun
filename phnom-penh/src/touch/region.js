@@ -14,7 +14,7 @@ const hh = t => { const m = Math.round(t * 60); return String(Math.floor(m / 60)
 
 export function createRegion({ root, data, here = 'phnom-penh', cityHref = () => null, w, esc, dur, num, lang, reduced, head, onEnter, onLeave }) {
   // 'active' is the city this page is; on another city's page the file's own active city is one more built city
-  const cities = (data && data.cities ? data.cities : []).slice(0, MAX_CITIES).map(c => ({ ...c, status: c.id === here ? 'active' : c.status === 'active' ? 'built' : c.status }));
+  const cities = (data && data.cities ? data.cities : []).slice(0, MAX_CITIES).map(c => ({ ...c, status: c.id === here ? 'active' : c.status === 'active' ? 'built' : c.status, first: c.status === 'active' && c.id !== here }));
   if (!cities.length) return null;
   const el = document.createElement('section'); el.id = 'region'; el.hidden = true;
   el.innerHTML = `<div class="rg-map"><canvas id="rg-cv" aria-hidden="true"></canvas><div id="rg-labels"></div>
@@ -38,7 +38,8 @@ export function createRegion({ root, data, here = 'phnom-penh', cityHref = () =>
   // the city on this page is first; then built cities, then templates, in the file's order
   const order = cities.map((c, i) => i).sort((a, b) => rank(cities[a]) - rank(cities[b]) || a - b);
   function rank(c) { return c.status === 'active' ? 0 : c.status === 'built' ? 1 : 2; }
-  const name = c => (c.name && (c.name[lang()] || c.name.en)) || c.id;
+  S.on = new Set([order[0]]); S.sel = order[0];      // the city this page is
+  const name = c => { const n = c.names || c.name; return (n && (n[lang()] || n.en)) || c.id; }, mins = c => c.elapsed_minutes ?? c.elapsed_min ?? 0;
 
   // ---------- the arithmetic for the cities now switched on ----------
   function model() {
@@ -66,7 +67,7 @@ export function createRegion({ root, data, here = 'phnom-penh', cityHref = () =>
     const box = $('#rg-labels'); box.innerHTML = ''; labels = [];
     cities.forEach((c, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'rg-city ' + c.status; b.dataset.i = i; b.setAttribute('aria-pressed', 'false');
-      b.innerHTML = '<span><b></b><small></small></span>'; b.addEventListener('click', () => toggle(i)); box.append(b); labels.push(b);
+      b.innerHTML = (c.outline && c.outline.grid && c.status !== 'template' ? '<canvas class="rg-thumb" width="80" height="64" aria-hidden="true"></canvas>' : '') + '<span><b></b><small></small></span>'; b.addEventListener('click', () => toggle(i)); box.append(b); labels.push(b);
     });
   }
   // A name sits as near its city's dot as there is room: clear of the other names, the other dots, the back button
@@ -104,17 +105,14 @@ export function createRegion({ root, data, here = 'phnom-penh', cityHref = () =>
     if (!P) return; const c = cv.getContext('2d'), dpr = cv.width / Math.max(1, W); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
     // rivers
     c.lineCap = 'round'; c.lineJoin = 'round';
-    for (const r of (data.rivers || [])) { c.strokeStyle = 'rgba(58,160,255,.5)'; c.lineWidth = r.width || 2; c.beginPath(); r.pts.forEach(([lo, la], k) => { const p = P(lo, la); k ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); }); c.stroke(); }
+    { const R = data.rivers || {}, WIDE = { mekong: 2.4, tonle_sap: 1.7, bassac: 1.3 };
+      for (const k of Object.keys(R)) { c.strokeStyle = 'rgba(58,160,255,.55)'; c.lineWidth = WIDE[k] || 1.5; for (const ln of R[k]) { c.beginPath(); ln.forEach(([lo, la], n) => { const p = P(lo, la); n ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y); }); c.stroke(); } } }
+    thumbs(now);
     const grow = reduced ? 1 : Math.min(1, (now - S.born) / 1600), stopNow = S.stopped && S.t >= STOP.from && S.t < STOP.to;
     // lines to the service, and each city's own ground where there is a build to draw it from
     cities.forEach((ct, i) => {
       const p = P(ct.lon, ct.lat), on = S.on.has(i);
       if (on) { c.strokeStyle = stopNow ? 'rgba(255,90,77,.35)' : 'rgba(244,241,234,.2)'; c.lineWidth = 1.2; c.setLineDash(ct.status === 'template' ? [3, 5] : []); const m = bow(p); c.beginPath(); c.moveTo(p.x, p.y); c.quadraticCurveTo(m.x, m.y, P.dock.x, P.dock.y); c.stroke(); c.setLineDash([]); }
-      const g = ct.outline; if (g && g.cells && ct.status !== 'template') {
-        // the built-up ground as a small grid of building counts, arriving block by block when the view opens
-        const n = g.w * g.h, size = Math.max(26, Math.min(58, 0.5 * P.sc * (g.span_deg || 0.12))), cw = size / g.w, max = g.max || Math.max(...g.cells, 1), shown = Math.floor(n * (ct.status === 'active' ? 1 : grow));
-        for (let k = 0; k < n; k++) { const v = g.cells[k]; if (!v) continue; if (((k * 7919) % n) >= shown) continue; c.fillStyle = (ct.status === 'active' ? 'rgba(245,196,81,' : 'rgba(95,212,230,') + (0.18 + 0.7 * Math.sqrt(v / max)).toFixed(2) + ')'; c.fillRect(p.x - size / 2 + (k % g.w) * cw, p.y - size / 2 + Math.floor(k / g.w) * cw, cw - 0.6, cw - 0.6); }
-      }
     });
     // each city's dot where the city is, and the line to its name when the name sits apart
     cities.forEach((ct, i) => {
@@ -136,6 +134,19 @@ export function createRegion({ root, data, here = 'phnom-penh', cityHref = () =>
       }
       c.globalAlpha = 1;
     }
+  }
+
+  // A city's own built-up ground beside its name: building counts on a small grid, from the city's build. The city on
+  // this page is whole; a built city arrives block by block when the view opens.
+  let thumbsDone = false;
+  function thumbs(now) {
+    if (thumbsDone) return; const grow = reduced ? 1 : Math.min(1, (now - S.born) / 1900); thumbsDone = grow >= 1;
+    cities.forEach((ct, i) => {
+      const cv2 = labels[i] && labels[i].querySelector('.rg-thumb'), g = ct.outline; if (!cv2 || !g || !g.grid) return;
+      const c = cv2.getContext('2d'), cw = cv2.width / g.cols, ch = cv2.height / g.rows, n = g.cols * g.rows, shown = Math.floor(n * (ct.status === 'active' ? 1 : grow)), col = ct.status === 'active' ? '245,196,81' : '95,212,230';
+      c.clearRect(0, 0, cv2.width, cv2.height);
+      for (let r = 0; r < g.rows; r++) for (let q = 0; q < g.cols; q++) { const v = +g.grid[r][q], k = r * g.cols + q; if (!v || ((k * 7919) % n) >= shown) continue; c.fillStyle = `rgba(${col},${(0.2 + 0.8 * v / 9).toFixed(2)})`; c.fillRect(q * cw, r * ch, cw - 0.5, ch - 0.5); }
+    });
   }
 
   // ---------- the two sides ----------
@@ -175,7 +186,8 @@ export function createRegion({ root, data, here = 'phnom-penh', cityHref = () =>
   function info(i) {
     const c = cities[i], n = name(c), f = c.features || [], ok = f.filter(x => x.status === 'verified').length, gaps = f.filter(x => x.status === 'unavailable' || x.status === 'failed').map(x => String(x.id).replace(/-/g, ' '));
     if (c.status === 'active') { const h = head ? head() : null; return w('rgInfoActive', { c: n }) + (h ? ' ' + h : ''); }
-    if (c.status === 'built') return w('rgInfoBuilt', { c: n, t: dur(c.elapsed_min || 0), a: ok, b: f.length, g: gaps.length ? gaps.join(', ') : '·' });
+    if (c.first) return w('rgInfoFirst', { c: n });
+    if (c.status === 'built') return w('rgInfoBuilt', { c: n, t: dur(mins(c)), a: ok, b: f.length, g: gaps.length ? gaps.join(', ') : '·' });
     return w('rgInfoTemplate', { c: n });
   }
   function text() {
@@ -185,7 +197,7 @@ export function createRegion({ root, data, here = 'phnom-penh', cityHref = () =>
     el.querySelectorAll('[data-k]').forEach(d => { d.textContent = w(d.dataset.k); });
     el.querySelectorAll('.rg-arm').forEach((A, i) => { A.querySelector('h3 b').textContent = i ? w('rgNodeN', { n: NODES }) : w('rgNode1'); A.querySelector('h3 small').textContent = w('rgAssumed'); });
     cities.forEach((c, i) => { const b = labels[i], on = S.on.has(i); b.querySelector('b').textContent = name(c); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on);
-      b.querySelector('small').textContent = c.status === 'active' ? (head ? head(true) || '' : '') : c.status === 'built' ? w('rgBuilt', { t: dur(c.elapsed_min || 0) }) : on ? w('evWhatIf') : w('rgTemplate'); });
+      b.querySelector('small').textContent = c.status === 'active' ? (head ? head(true) || '' : '') : c.first ? w('rgFirst') : c.status === 'built' ? w('rgBuilt', { t: dur(mins(c)) }) : on ? w('evWhatIf') : w('rgTemplate'); });
     $('#rg-n').textContent = S.on.size === 1 ? w('rgCity1') : w('rgCities', { n: S.on.size }); $('#rg-less').disabled = S.on.size <= 1; $('#rg-more').disabled = S.on.size >= cities.length;
     $('#rg-info').textContent = info(S.sel);
     // a built city has a page of its own
@@ -234,7 +246,7 @@ export function createRegion({ root, data, here = 'phnom-penh', cityHref = () =>
     if (opts.n) { S.on = new Set(order.slice(0, Math.max(1, Math.min(cities.length, opts.n)))); }
     else if (S.on.size === 1) { const b = order.find(k => cities[k].status === 'built'); if (b !== undefined) { S.on.add(b); S.sel = b; } }   // the built city joins as the view opens
     if (!labels.length) makeLabels(); slots(); model(); text(); fit();
-    S.born = performance.now(); S.t = reduced ? DAY : 0; setPlaying(!reduced); paint(); say(); last = performance.now();
+    S.born = performance.now(); thumbsDone = false; S.t = reduced ? DAY : 0; setPlaying(!reduced); paint(); say(); last = performance.now();
     if (onEnter) onEnter(opts); $('#rg-back').focus({ preventScroll: true });
   }
   function leave(silent) { if (!S.active) return; S.active = false; setPlaying(false); el.hidden = true; document.documentElement.classList.remove('regional'); if (onLeave) onLeave(!!silent); }

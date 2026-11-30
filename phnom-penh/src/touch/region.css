@@ -7,6 +7,7 @@
 #rg-labels { position: absolute; inset: 0; pointer-events: none; }
 .rg-city { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 2px 11px; border-radius: 14px; border: 1px solid rgba(244,241,234,.24); background: rgba(11,18,32,.84); color: var(--paper); text-align: left; }
 .rg-city span { display: grid; line-height: 1.2; }
+.rg-thumb { width: 40px; height: 32px; flex: none; border-radius: 4px; background: rgba(255,255,255,.05); margin-left: -4px; }
 .rg-city b { font-size: 13px; font-weight: 600; white-space: nowrap; }
 .rg-city small { font-size: 11px; color: var(--muted); white-space: nowrap; }
 .rg-city small:empty { display: none; }
