@@ -166,7 +166,7 @@ export const WORDS = {
   so_below: { en: 'At {time} the sun is below the horizon.', km: 'ម៉ោង {time} ព្រះអាទិត្យស្ថិតនៅក្រោមជើងមេឃ។', th: 'เวลา {time} ดวงอาทิตย์อยู่ใต้ขอบฟ้า' },
   so_height: { en: 'Building height (m)', km: 'កម្ពស់អគារ (ម)', th: 'ความสูงอาคาร (ม.)' },
   so_shadow: { en: 'shadow, toward the {dir}', km: 'ស្រមោល ទៅទិស{dir}', th: 'เงา ไปทาง{dir}' },
-  so_heightNote: { en: 'Heights in this city: 49 of 81,153 buildings are measured; most are estimated from their footprint.', km: 'កម្ពស់ក្នុងទីក្រុងនេះ៖ អគារ 49 ក្នុងចំណោម 81,153 ត្រូវបានវាស់; ភាគច្រើនប៉ាន់ស្មានពីផ្ទៃដី។', th: 'ความสูงในเมืองนี้: วัดแล้ว 49 จาก 81,153 อาคาร ส่วนใหญ่ประมาณจากขนาดฐาน' },
+  so_heightNote: { en: 'Heights in this city: 52 of 189,258 buildings are measured; most are estimated from their footprint.', km: 'កម្ពស់ក្នុងទីក្រុងនេះ៖ អគារ 52 ក្នុងចំណោម 189,258 ត្រូវបានវាស់; ភាគច្រើនប៉ាន់ស្មានពីផ្ទៃដី។', th: 'ความสูงในเมืองนี้: วัดแล้ว 52 จาก 189,258 อาคาร ส่วนใหญ่ประมาณจากขนาดฐาน' },
   so_chart: { en: 'Shadow length, 15:00–18:00 (m)', km: 'ប្រវែងស្រមោល 15:00–18:00 (ម)', th: 'ความยาวเงา 15:00–18:00 (ม.)' },
   so_math: { en: 'shadow = height ÷ tan(sun’s height above the horizon)', km: 'ស្រមោល = កម្ពស់ ÷ tan(កម្ពស់ព្រះអាទិត្យពីជើងមេឃ)', th: 'เงา = ความสูง ÷ tan(มุมเงยของดวงอาทิตย์)' },
   so_scrub: { en: 'Move the time bar: the city’s light follows the sun.', km: 'រំកិលរបារពេលវេលា៖ ពន្លឺទីក្រុងដើរតាមព្រះអាទិត្យ។', th: 'เลื่อนแถบเวลา: แสงของเมืองเปลี่ยนตามดวงอาทิตย์' },

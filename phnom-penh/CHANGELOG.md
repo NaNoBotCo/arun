@@ -31,3 +31,19 @@ External: team names and preliminary results left out (an illustrative face-miss
 ## Tests
 
 Kernel tests (node): v10's 24, plus cutoff, missing data, adapter, scenario, experiment and evaluation (7), notebook (12), machine (14), two shores (13). Browser (Chrome for Testing on an M2, not a phone): v10's 35 checks on the ARUN 11 file, ARUN 11's 35 checks (sizes 360×800, 390×844, 412×915, 915×412; Khmer and Thai; build, undo, drag, compare, notebook round trip, replay, reload, storage denied, no requests leaving the page, 2D fallback, 130% page zoom, editions), and the notebook, machine and two-shores sheet checks.
+
+## City page (`src/touch/`), 30 Nov 2026: reality layer
+
+The river card now reads DHRW's bulletins (60 days stored, parser and fetcher added); building shadows follow the sun; each number carries one of seven evidence words with its source a tap away; a card can be shared as a link to one view. The worker has a `/river` route, written and tested, not deployed. The table of what changed and where, the numbers found in the data and the list of what was not done are in `src/touch/README.md` under "Reality layer, 30 Nov"; sources are in `data/SOURCES.md`.
+
+Tests: 168 kernel (57 new: DHRW parser 19, river 13, shade 13, worker route 7, links 5), `test/touch-reality.mjs` 60 browser checks, `test/touch-shade.mjs` 13.
+
+## City page, 30 Nov 2026: every building, wider streets, the real day, a card for each kind of thing
+
+- Buildings: all 189,258 on the drawn ground (the file had been cut to an 8 km square). Far blocks draw roofs first and load after the first frame.
+- Streets: small streets across the whole drawn ground, 759 → 1,568 km.
+- The real day opens first: air from sensors and a model, rain from a weather model, the river from DHRW, traffic from Mapbox, asked once as the page opens (her word, 30 Nov) and again on a tap. The simulated storm is behind "What if".
+- A tap opens a card for the kind of thing under it: building, street, park, place of worship, pond, traffic light, bus line, sky (`src/touch/things.js`, `tools/make-things.mjs`).
+- Ground redrawn with edged roads; pictures on the four readings; "Now", "Earlier", "Forecast" on the date line; a "Now" button.
+- Checks: `test/touch-today.mjs` (46), `test/touch-things.mjs` (48), `test/kernels/flow.test.mjs`, `worker-today.test.mjs`.
+

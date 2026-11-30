@@ -1,11 +1,11 @@
 {
- "ranAt": "2026-11-27T14:56:58.009Z",
+ "ranAt": "2026-11-30T04:17:39.212Z",
  "browser": "Chrome for Testing (playwright chromium-1228), Apple M2, Metal",
  "results": [
   {
    "name": "360x800 loads",
    "ok": true,
-   "info": "{\"ms\":283,\"buildings\":81153,\"tier\":\"mid\",\"flat\":false,\"edition\":\"external\",\"restored\":false}"
+   "info": "{\"ms\":824,\"buildings\":189258,\"tier\":\"mid\",\"flat\":false,\"edition\":\"external\",\"restored\":false}"
   },
   {
    "name": "360x800 headline has minutes",
@@ -30,7 +30,7 @@
   {
    "name": "390x844 loads",
    "ok": true,
-   "info": "{\"ms\":264,\"buildings\":81153,\"tier\":\"mid\",\"flat\":false,\"edition\":\"external\",\"restored\":false}"
+   "info": "{\"ms\":715,\"buildings\":189258,\"tier\":\"mid\",\"flat\":false,\"edition\":\"external\",\"restored\":false}"
   },
   {
    "name": "390x844 headline has minutes",
@@ -100,12 +100,12 @@
   {
    "name": "frame rate on this Mac (GPU)",
    "ok": true,
-   "info": "58 fps, ready 264 ms"
+   "info": "56 fps, ready 715 ms"
   },
   {
    "name": "412x915 loads",
    "ok": true,
-   "info": "{\"ms\":253,\"buildings\":81153,\"tier\":\"mid\",\"flat\":false,\"edition\":\"external\",\"restored\":false}"
+   "info": "{\"ms\":724,\"buildings\":189258,\"tier\":\"mid\",\"flat\":false,\"edition\":\"external\",\"restored\":false}"
   },
   {
    "name": "412x915 headline has minutes",
@@ -130,7 +130,7 @@
   {
    "name": "915x412 loads",
    "ok": true,
-   "info": "{\"ms\":274,\"buildings\":81153,\"tier\":\"mid\",\"flat\":false,\"edition\":\"external\",\"restored\":false}"
+   "info": "{\"ms\":732,\"buildings\":189258,\"tier\":\"mid\",\"flat\":false,\"edition\":\"external\",\"restored\":false}"
   },
   {
    "name": "915x412 headline has minutes",

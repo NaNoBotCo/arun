@@ -1,0 +1,487 @@
+ <!DOCTYPE html>
+
+<html>
+	<meta http-equiv="X-UA-Compatible" content="IE=edge">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
+
+
+	<title>DHRW</title>
+<meta name="keywords" content="Ministry of Water Resources and Meteorology, Department of Hydrology and River Works, Kingdom of Cambodia">
+
+<link href="./resources/reset.css" rel="stylesheet" type="text/css">
+<link href="./resources/bootstrap.css" rel="stylesheet" type="text/css">
+<link href="./resources/bootstrap-theme.css" rel="stylesheet" type="text/css">
+<link href="./resources/HeaderFooterNavigation.css" rel="stylesheet" type="text/css">
+<link href="./resources/text.css" rel="stylesheet" type="text/css">
+<link href="./resources/layout.css" rel="stylesheet" type="text/css">
+<link href="./resources/controls.css" rel="stylesheet" type="text/css">
+<link href="./resources/PPDnCAR.css" rel="stylesheet" type="text/css">
+<link href="./resources/SmallerScreen.css" rel="stylesheet" type="text/css">
+<link href="./resources/font-awesome.min.css" rel="stylesheet">
+
+<script async="" src="./resources/analytics.js.download"></script><script src="./resources/jquery-1.9.1.js.download" type="text/javascript"></script>
+
+<script src="./resources/validate_1.10.0_jquery.validate.min.js.download" type="text/javascript"></script>
+<script src="./resources/ajax_mvc_3.0_jquery.validate.unobtrusive.min.js.download" type="text/javascript"></script>
+
+<script src="./resources/modernizr.min.js.download" type="text/javascript"></script>
+<script src="./resources/bootstrap.min.js.download"></script>
+
+
+<script src="amcharts/amcharts.js" type="text/javascript"></script>
+    <script src="amcharts/serial.js" type="text/javascript"></script>
+    <script src="https://www.amcharts.com/lib/3/themes/light.js"></script>
+      <script src="amcharts/plugins/export/export.js" type="text/javascript"></script>
+    <link href="amcharts/plugins/export/export.css" rel="stylesheet" type="text/css">
+    <script type="text/javascript" src="assets/bootstrap-table.js"></script>
+    
+    
+
+
+
+	
+
+<style type="text/css">
+  .rowheader {background: #e7f0f1;}
+  .divide {padding-bottom:4px;}
+  #FooterLinksRight a { color:#005983 !important;}
+  #FooterLinksRight a:hover { color:#348cce !important;}
+</style>
+
+	
+
+
+
+<!-- Header Image -->
+<style>
+.text-center {
+  background: #005983;
+  overflow: hidden;
+}
+#HeaderSearchBarBackground
+{
+	
+	background-image: url(/logo/logo1.jpg) !important;
+}
+h1 { 
+  display: block;
+  font-size: 2em;
+  margin-top: 0.9em;
+  margin-bottom: 0.67em;
+  margin-left: 0;
+  margin-right: 0;
+  font-weight: bold;
+  color:#005983;
+}
+.h3 { 
+  display: block;
+  font-size: 1.5em;
+  margin-top: 0.9em;
+  margin-bottom: 0.67em;
+  margin-left: 0;
+  margin-right: 0;
+  font-weight: bold;
+  color:#005983;
+}
+
+</style>
+</head>
+
+<body>
+	
+<!-- box for corona alert -->
+
+<!-- /box for corona alert -->	
+
+<div class="HeaderBackground">
+	<div class="container HeaderBorder">
+    	<header>
+        	<div class="row">
+            	<div class="col-xs-12 col-sm-2 col-md-3">
+                	<a href="#"><img src="./logo/dhrwlogo1.jpg" alt="" title="" class="SepaLogo"></a>
+                </div><!-- /col-sm-3 col-md-3 -->
+	            <div class="col-xs-12 col-sm-10 col-md-9">
+                    <div class="row">
+                    	<div class="col-sm-12"><h1>Ministry of Water Resources and Meteorology</h1></div>
+                        	
+                        <div class="col-sm-4"> </div>
+                                               
+                         <h3>Department of Hydrology and River Works</h3>
+                                
+                        	</div>
+                    </div>
+       				
+                   
+
+    	        </div><!-- /col-sm-9 col-md-9 -->
+            </div><!-- /rowxxxx -->
+        </header>
+    </div><!-- / container -->
+</div><!-- /HeaderBackground -->	
+
+<div id="PageHolder">
+	<div id="NavigationWrapper" class="HeaderDropShaddow">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-12 col-md-12">
+                	<div class="navbar-header">
+                        <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-target="#bs-example-navbar-collapse-1">
+                            <span class="sr-only">Toggle navigation</span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                            <span class="icon-bar"></span>
+                        </button>  
+                    </div><!-- /navbar-header -->
+                    <div class="collapse navbar-collapse" id="bs-example-navbar-collapse-1">
+                    	<nav id="NavigationBar">
+        					
+
+<ul>
+	<li>
+		<a href="index.php" title="Home">Home</a>
+	</li>
+<li>
+	<a href="bulletintbl.php" title="">Flood Information</a>
+		<ul>
+						<li><a href="bulletintbl.php" title="Daily bulletin">Flood Bulletin</a></li>	
+						<li><a href="warninginfo.php" title="">Warning</a></li>	
+						<li><a href="stations.php?StCode=014901&StName=Kratie" title="Hydrographs">Hydrographs</a></li>	
+                        <li><a href="Schematic.php?StCode=014501&StName=Stung%20Treng" title="Hydrographs">Schematic</a></li>	
+							
+		</ul>
+</li>
+		
+<li>
+	<a href="#" title="">GMS-FDRMM Project</a>
+		<ul>
+						<li><a href="overview.php" title="">Overview</a></li>	
+						<li><a href="procurements.php" title="">Procurements</a></li>	
+						<li><a href="reports.php" title="">Reports</a></li>	
+						<li><a href="contact.php" title="">Contact</a></li>	
+						
+		</ul>
+</li>
+	
+
+		
+<li>
+	<a href="http://www.nffc.dhrw-cam.org/" target="_blank" title="National Flood Forecasting Center">NFFC Flood & Drought</a>
+		
+</li>
+		
+<li>
+	<a href="aboutus.php" title="About us">About us</a>
+		
+</li>
+			
+
+	
+	
+
+</ul>
+
+<div class="ClearFloat"><!-- /clear --></div>
+		
+		
+      					</nav>
+                    </div><!-- / collapse navbar-collapse -->
+                    <div class="ClearFloat"><!-- / --></div>
+                </div><!-- /col-sm-12 col-md-12 -->
+            </div><!-- /row -->
+        </div><!-- /container -->
+    </div><!-- /nav wrapper -->	
+
+<div id="TextContainerNoBG" class="container MainContentWrapper homepage">
+    <div class="row MainBody">
+		
+		
+		
+        <div class="col-xs-12 col-sm-7 col-md-8">
+		
+			<!-- virus new box -->
+			
+				<div>
+                					<h2>Water Level Hydrograph of Bassac at Chaktomuk&nbsp;<br> Zero Gauge Height = -1.02m MSL</h2>
+						
+                </div><!-- /box -->
+			
+					
+			
+			
+<div id="chartdiv" style="height: 450px; border: 1px dotted #c33; margin: 5px 0 10px 0;"></div>
+<script>
+ 								var str = ["flood","alarm","Mean",,"2015","2019","2020","2022","2023","2024","2025","2026"];
+								
+  								var arr = str;
+								
+							//window.alert(arr);
+								
+								AmCharts.loadJSON = function(url) {
+								  // create the request
+								  if (window.XMLHttpRequest) {
+									// IE7+, Firefox, Chrome, Opera, Safari
+									var request = new XMLHttpRequest();
+								  } else {
+									// code for IE6, IE5
+									var request = new ActiveXObject('Microsoft.XMLHTTP');
+								  }
+								
+								  // load it
+								  // the last "false" parameter ensures that our code will wait before the
+								  // data is loaded
+								  request.open('GET', url, false);
+								  request.send();
+								
+								  // parse adn return the output
+								  return eval(request.responseText);
+								};
+								  </script>
+							  <script>
+							var chart;
+							
+
+							// create chart
+							AmCharts.ready(function() {
+							
+							  // load the data
+			 				var chartData = AmCharts.loadJSON('fetch_data.php?StCode=033401');
+							//window.alert (chartData);
+							//var chartData ="fechx.php";
+							
+							  // SERIAL CHART
+							  chart = new AmCharts.AmSerialChart();
+							  //chart.pathToImages = "http://www.amcharts.com/lib/images/";
+							 
+							  chart.dataProvider = chartData;
+							  AmCharts.addInitHandler(function(chart) {
+  
+							  // iterate through data
+							  for(var i = 0; i < chart.dataProvider.length; i++) {
+								var dp = chart.dataProvider[i];
+								for(var x in dp) {
+								  if (dp.hasOwnProperty(x) && !isNaN(dp[x]) && dp[x] == 0)
+									dp[x] = null;
+								}
+							  }
+							  
+							}, ["serial"]);
+							  chart.pathToImages = "https://www.amcharts.com/lib/3/images/";
+							  //chart.pathToImages = "amcharts/icon/";
+							  chart.categoryField = "Date";
+							 
+							  chart.dataDateFormat = "MM-DD";
+							  //chart.dateFormats.setKey("month", "MM");
+							//chart.periodChangeDateFormats.setKey("month", "MM");
+							// chart.export.enable = true;
+
+							  // value
+								var valueAxis = new AmCharts.ValueAxis();							
+								valueAxis.title = "Water Level (m)";
+								valueAxis.dashLength = 5;
+								valueAxis.axisAlpha = 0.5;
+								valueAxis.lineAlpha= 0;
+								valueAxis.gridThickness=0.5;
+								valueAxis.gridAlpha=0.5;
+								valueAxis.axisThickness=0.5;
+								valueAxis.trendLines=3;
+								valueAxis.lineColor= "#CC0000";
+								
+								chart.addValueAxis(valueAxis);
+							  
+							  // GRAPHS
+							////
+							var i=0;
+							for(i=1;i<=arr.length;i++)
+							{
+							  var graph = new AmCharts.AmGraph();
+							  graph.valueField = ""+ arr[i-1] +"";
+							  graph.title= ""+ arr[i-1] +"";
+							  graph.bulletBorderColor = "#FFFFFF";
+							  graph.lineColorField= "lineColor";
+							  graph.bulletBorderThickness = 5;
+							  if(i==1)
+							  {
+								  graph.lineColor ="#FF0000";
+								  graph.lineThickness = 3;
+							  }
+							  else if (i==2)
+							  {
+								  graph.lineThickness = 2;
+								   graph.lineColor ="#FFFF00";
+							  }
+							  else if (i==3)
+							  {
+								  graph.lineThickness = 3;
+								   graph.lineColor ="#33F6FF";
+							  }
+							  else if(i==arr.length)
+							  {
+								  graph.lineThickness = 3;
+								  graph.lineColor ="#808080";
+							  }
+							  else
+							  {
+								  graph.lineThickness = 1;
+							  }
+							  
+							  graph.lineAlpha = 2;
+							  graph.balloonText= ""+ arr[i-1] +":[["+ arr[i-1] +"]]";
+							  chart.addGraph(graph);
+							}
+							////
+							 
+							  
+							  // CATEGORY AXIS
+							  chart.categoryAxis.parseDates = false;
+							  chart.categoryAxis.equalSpacing = true;
+							  chart.categoryAxis.title ="Month-Day";
+							  //chart.zoom('07-Jan', '11-Nov');
+							// LEGEND
+								var legend = new AmCharts.AmLegend();
+								chart.addLegend(legend, "legenddiv");
+							// CURSOR
+								//var chartCursor = new AmCharts.ChartCursor();
+								//chart.addChartCursor(chartCursor);
+								var cCursor = new AmCharts.ChartCursor();
+								
+								//"chartCursor": {
+									//	"categoryBalloonDateFormat": "DD",
+										//"cursorAlpha": 0.1,
+										//"cursorColor":"#000000",
+										// "fullWidth":true,
+										//"valueBalloonsEnabled": false,
+										//"zoomable": false
+									//},
+								
+								cCursor.categoryBalloonDateFormat="DD-MMM";
+								cCursor.cursorAlpha=1;
+								cCursor.valueBalloonsEnabled=true;
+								cCursor.zoomable=false;
+								cCursor.fullWidth=false;
+								chart.addChartCursor(cCursor);
+							  // WRITE
+							 
+							
+							  
+							  // SCROLLBAR
+          
+		  
+		  
+							var chartScrollbar = new AmCharts.ChartScrollbar();
+							chartScrollbar.hideResizeGrips = false;
+							chart.addChartScrollbar(chartScrollbar);
+							
+							//chart.export = {"enabled": true};
+							
+							
+							chart.export ={"enabled": false,
+											"position": "bottom-right",
+											  "menu": [ {
+												"class": "export-main",
+												"menu": [ "PNG", "JPG" ]
+											  } ],
+											  	
+											};
+					//chart.export ={"enabled": true};								
+											  	
+											
+							
+							
+							
+							
+							  chart.write("chartdiv");
+							});
+							
+							  </script>			
+		
+		<!-- Bottom boxes row -->
+			
+		<!-- /Bottom boxes row-->
+		</div><!-- /col-xs-12 col-sm-7 col-md-8 -->
+         <div class="col-xs-12 col-sm-5 col-md-4">
+		
+			<div class="ClearFloat HomepageHeightAdd"><!-- /clear --></div>
+			<!-- 5 boxes right -->
+			<div class="HomepageRightBoxHolder HpGradientforBoxes">							
+
+
+							<div class="HomepageRightBox BoxDropShaddowAppear">
+                            							                           
+                             <div class="HomepageRightBoxInt1"><p><a href="stations.php?StCode=014501&StName=Stung Treng">Stung Treng</a></p></div>
+													                           
+                             <div class="HomepageRightBoxInt1"><p><a href="stations.php?StCode=014901&StName=Kratie">Kratie</a></p></div>
+													                           
+                             <div class="HomepageRightBoxInt1"><p><a href="stations.php?StCode=019802&StName=Kompong Cham">Kompong Cham</a></p></div>
+													                           
+                             <div class="HomepageRightBoxInt1"><p><a href="stations.php?StCode=033401&StName=Chaktomuk">Chaktomuk</a></p></div>
+													                           
+                             <div class="HomepageRightBoxInt1"><p><a href="stations.php?StCode=019806&StName=Neak Luong">Neak Luong</a></p></div>
+													                           
+                             <div class="HomepageRightBoxInt1"><p><a href="stations.php?StCode=033402&StName=Koh Khel">Koh Khel</a></p></div>
+													                           
+                             <div class="HomepageRightBoxInt1"><p><a href="stations.php?StCode=020102&StName=Prek Kdam">Prek Kdam</a></p></div>
+													                           
+                             <div class="HomepageRightBoxInt1"><p><a href="stations.php?StCode=020106&StName=Kampong Loung">Kampong Loung</a></p></div>
+						                			 
+                    		  
+              <div class="ClearFloat"><!-- /clear --></div>
+              </div><!-- /HomepageRightBox -->
+
+            	<div class="HomepageRightBoxFiller"></div><!-- /HomepageRightBoxFiller -->
+			</div><!-- /HomepageRightBoxHolder HpGradientforBoxes -->
+			<!-- /5 boxes right -->
+			<div class="ClearFloat"><!-- /clear --></div>
+            <div class="HomepageRightBoxHolder2 HpGradientforBoxes">
+                <div id="floodboxlink">
+	<a href="#" style="cursor: pointer; cursor: hand;" class="link" alt="Sign up for LIVE flood updates" title="LIVE flood updates">
+		<div class="HPFloodUDTxt">LIVE flood updates</div>
+	</a>
+    <a href="#" style="cursor: pointer; cursor: hand;" class="link" title="Live Flood Warnings" alt="Live Flood Warnings">
+		<div class="HPFloodwrnhld">
+			<img src="./resources/warning-1.jpg" alt="Flood Alerts" title="Flood Alerts">
+        	<div>0 Flood Alerts </div>
+        </div><!-- /HPFloodwrnhld -->
+        <div class="HPFloodwrnhld">
+        	<img src="./resources/warning-2.jpg" alt="Flood Warnings" title="Flood Warnings">
+            <div>0 Flood Warnings </div>
+		</div><!-- /HPFloodwrnhld -->
+        <div class="HPFloodwrnhld">
+        	<img src="./resources/warning-3.jpg" alt="Sever Flood Warnings" title="Sever Flood Warnings">
+            <div>0 Severe Flood Warnings </div>
+		</div><!-- /HPFloodwrnhld -->
+	</a>
+</div>
+ 
+</div><!-- /HomepageRightBoxHolder HpGradientforBoxes -->
+</div>		<!-- /col-xs-12 col-sm-5 col-md-4 -->
+	</div><!-- /row -->
+</div><!-- /container -->
+
+
+			
+    <footer class="container FooterStyle">
+    	<div class="row">
+        	
+             <div class="col-sm-7 col-md-12 FooterLinksLeft">    
+
+ <a href="index.php" title="Home" target="_self">Home</a>
+| <a href="bulletintbl.php" title="Site map" target="_self">Flood Bulletin</a>
+| <a href="warninginfo.php" title="Site map" target="_self">Warning</a>
+| <a href="stations.php?StCode=014901&StName=Kratie" title="" target="_self">Hydrographs</a>
+| <a href="Schematic.php?StCode=014501&StName=Stung%20Treng" title="" target="_self">Schematic</a>
+| <a href="reports.php" title="" target="_self">Reports</a>
+| <a href="login.php">login</a>
+
+</div><!-- /col-sm-8 col-md-8 -->
+
+               
+      	</div><!-- /row -->
+    </footer>
+</div><!--/pageholder -->		  
+		  
+ 
+	  
+<!-- Analytics End -->
+
+
+</body></html>

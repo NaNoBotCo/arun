@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Overture buildings (release 2026-11-18.0, ODbL; sources: Google Open Buildings, OpenStreetMap,
-Microsoft ML Buildings) for lon 104.890-104.965, lat 11.525-11.600 -> data/buildings.bin + .json.
+Microsoft ML Buildings) for the whole drawn ground, lon 104.85-105.00, lat 11.50-11.62 (tools/fetch-buildings.py)
+-> data/buildings.bin + .json.
 
 Binary layout (little endian), one record per building:
   uint8 n (corners, 3..12), uint8 height_m, uint8 flags (bit0 measured, bit1 floors, bit2 surface model, bit3..4 source 0 google 1 osm 2 microsoft)

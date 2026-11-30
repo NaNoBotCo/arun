@@ -211,34 +211,24 @@ export function cellAt(prep, x, y) {
   return r >= 0 && c >= 0 && r < g.h && c < g.w ? r * g.w + c : -1;
 }
 
-// The core streets (phnom-penh importers/core_osm.py) are every OSM highway inside this box, so inside it
-// the major/minor roads are not counted again.
-const CORE = { west: 104.875, east: 104.95, south: 11.515, north: 11.605 };
-
-// Kilometres of mapped street whose sample points (every ~10 m) fall in flooded cells.
+// Kilometres of mapped street whose sample points (every ~10 m) fall in flooded cells: small streets, secondary and
+// main roads, each class a separate set of OpenStreetMap ways, so nothing is counted twice.
+// (Until 30 Nov 2026 the small streets covered the centre's box alone and main roads inside that box were left out.)
 export function streetsUnder(prep, mask, geo, step = 10) {
-  const t = prep.t;
-  const inCore = (x, y) => { const lon = t.origin.lon + x / t.kx, lat = t.origin.lat + y / t.ky; return lon >= CORE.west && lon <= CORE.east && lat >= CORE.south && lat <= CORE.north; };
   let wet = 0, total = 0;
-  const run = (paths, coreOnly) => {
+  for (const paths of [geo.streets || [], geo.major || [], geo.minor || []]) {
     for (const p of paths) for (let i = 0; i + 3 < p.length; i += 2) {
       const ax = p[i], ay = p[i + 1], bx = p[i + 2], by = p[i + 3];
       const L = Math.hypot(bx - ax, by - ay);
       const n = Math.max(1, Math.ceil(L / step));
       for (let s = 0; s < n; s++) {
-        const f = (s + 0.5) / n, x = ax + (bx - ax) * f, y = ay + (by - ay) * f;
-        const core = inCore(x, y);
-        if (coreOnly !== core) continue;
-        const cell = cellAt(prep, x, y);
+        const f = (s + 0.5) / n, cell = cellAt(prep, ax + (bx - ax) * f, ay + (by - ay) * f);
         if (cell < 0) continue;
         total += L / n;
         if (mask[cell]) wet += L / n;
       }
     }
-  };
-  run(geo.streets || [], true);
-  run(geo.major || [], false);
-  run(geo.minor || [], false);
+  }
   return { km: wet / 1000, totalKm: total / 1000 };
 }
 

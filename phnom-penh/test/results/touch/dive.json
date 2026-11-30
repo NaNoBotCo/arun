@@ -1,0 +1,417 @@
+[
+ {
+  "name": "phone: enter says yes for a corner with a photo",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "phone: the photo fills the map and leaves the time bar",
+  "ok": true,
+  "note": "390 × 770, bottom 770, time bar top 770"
+ },
+ {
+  "name": "phone: the photo is drawn (not black)",
+  "ok": true,
+  "note": "mean brightness 127"
+ },
+ {
+  "name": "phone: it faces the way the map faced",
+  "ok": true,
+  "note": "photo 17.2°, map 17.2°"
+ },
+ {
+  "name": "phone: the view has levelled out",
+  "ok": true,
+  "note": "lat 0.0°, fov 92°"
+ },
+ {
+  "name": "phone: readings and buttons sit inside the box; the way up is 48 px and named",
+  "ok": true,
+  "note": "up 48 × 48 \"Up to the sky\""
+ },
+ {
+  "name": "phone: the photo credit links to Mapillary with its licence",
+  "ok": true,
+  "note": "Real photo · 25 Mar 2026 · vteck · Mapillary · CC BY-SA 4.0 · 111 m from the corner (63 px tall)"
+ },
+ {
+  "name": "phone: no reading is cut short",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "phone: turning the phone 30° right turns the view 30° right",
+  "ok": true,
+  "note": "17.2° → 47.2°"
+ },
+ {
+  "name": "phone: tipping the phone 20° down looks 20° down",
+  "ok": true,
+  "note": "lat -20.0°"
+ },
+ {
+  "name": "phone: 16:25: rain is drawn over the photo and said to be simulated",
+  "ok": true,
+  "note": "rain 69.4 mm/h, water 11.3 cm, 168919 drawn samples"
+ },
+ {
+  "name": "phone: readings follow the time bar",
+  "ok": true,
+  "note": "61/min vehicles 0m queue 81 AQI 70mm/h rain 11cm water"
+ },
+ {
+  "name": "phone: 20:30: the photo is darker than at 07:40",
+  "ok": true,
+  "note": "light 255 → 87"
+ },
+ {
+  "name": "phone: the older photo of the same corner, with its own credit",
+  "ok": true,
+  "note": "Back to 2026 · Real photo · 6 Jan 2023 · kaart_2 · Mapillary · CC BY-SA 4.0"
+ },
+ {
+  "name": "phone: the round button rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "phone: the map is where it was",
+  "ok": true,
+  "note": "{\"az\":-0.3,\"el\":0.78,\"dist\":11500,\"x\":-1700,\"z\":-300}"
+ },
+ {
+  "name": "phone: the back button rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "phone: the map is where it was (2)",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "phone: Esc rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "phone: a pinch past the widest view rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "phone: the map is where it was (3)",
+  "ok": true,
+  "note": "{\"az\":-0.3,\"el\":0.78,\"dist\":11500,\"x\":-1700,\"z\":-300}"
+ },
+ {
+  "name": "phone: a corner whose photo will not load closes by itself and then says no",
+  "ok": true,
+  "note": "first true, then has false, enter false"
+ },
+ {
+  "name": "phone: a corner that does not exist says no",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "phone: no page errors",
+  "ok": true,
+  "note": "[]"
+ },
+ {
+  "name": "side: enter says yes for a corner with a photo",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "side: the photo fills the map and leaves the time bar",
+  "ok": true,
+  "note": "844 × 334, bottom 334, time bar top 334"
+ },
+ {
+  "name": "side: the photo is drawn (not black)",
+  "ok": true,
+  "note": "mean brightness 105"
+ },
+ {
+  "name": "side: it faces the way the map faced",
+  "ok": true,
+  "note": "photo 17.2°, map 17.2°"
+ },
+ {
+  "name": "side: the view has levelled out",
+  "ok": true,
+  "note": "lat 0.0°, fov 70°"
+ },
+ {
+  "name": "side: readings and buttons sit inside the box; the way up is 48 px and named",
+  "ok": true,
+  "note": "up 48 × 48 \"Up to the sky\""
+ },
+ {
+  "name": "side: the photo credit links to Mapillary with its licence",
+  "ok": true,
+  "note": "Real photo · 25 Mar 2026 · vteck · Mapillary · CC BY-SA 4.0 · 111 m from the corner (47 px tall)"
+ },
+ {
+  "name": "side: no reading is cut short",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "side: turning the phone 30° right turns the view 30° right",
+  "ok": true,
+  "note": "17.2° → 47.2°"
+ },
+ {
+  "name": "side: tipping the phone 20° down looks 20° down",
+  "ok": true,
+  "note": "lat -20.0°"
+ },
+ {
+  "name": "side: 16:25: rain is drawn over the photo and said to be simulated",
+  "ok": true,
+  "note": "rain 69.4 mm/h, water 11.3 cm, 158567 drawn samples"
+ },
+ {
+  "name": "side: readings follow the time bar",
+  "ok": true,
+  "note": "61/min vehicles 0m queue 81 AQI 70mm/h rain 11cm water"
+ },
+ {
+  "name": "side: 20:30: the photo is darker than at 07:40",
+  "ok": true,
+  "note": "light 255 → 86"
+ },
+ {
+  "name": "side: the older photo of the same corner, with its own credit",
+  "ok": true,
+  "note": "Back to 2026 · Real photo · 6 Jan 2023 · kaart_2 · Mapillary · CC BY-SA 4.0"
+ },
+ {
+  "name": "side: the round button rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "side: the map is where it was",
+  "ok": true,
+  "note": "{\"az\":-0.3,\"el\":0.78,\"dist\":11500,\"x\":-1700,\"z\":-300}"
+ },
+ {
+  "name": "side: the back button rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "side: the map is where it was (2)",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "side: Esc rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "side: a pinch past the widest view rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "side: the map is where it was (3)",
+  "ok": true,
+  "note": "{\"az\":-0.3,\"el\":0.78,\"dist\":11500,\"x\":-1700,\"z\":-300}"
+ },
+ {
+  "name": "side: a corner whose photo will not load closes by itself and then says no",
+  "ok": true,
+  "note": "first true, then has false, enter false"
+ },
+ {
+  "name": "side: a corner that does not exist says no",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "side: no page errors",
+  "ok": true,
+  "note": "[]"
+ },
+ {
+  "name": "laptop: enter says yes for a corner with a photo",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "laptop: the photo fills the map and leaves the time bar",
+  "ok": true,
+  "note": "911 × 694, bottom 694, time bar top 694"
+ },
+ {
+  "name": "laptop: the photo is drawn (not black)",
+  "ok": true,
+  "note": "mean brightness 110"
+ },
+ {
+  "name": "laptop: it faces the way the map faced",
+  "ok": true,
+  "note": "photo 17.2°, map 17.2°"
+ },
+ {
+  "name": "laptop: the view has levelled out",
+  "ok": true,
+  "note": "lat 0.0°, fov 70°"
+ },
+ {
+  "name": "laptop: readings and buttons sit inside the box; the way up is 48 px and named",
+  "ok": true,
+  "note": "up 48 × 48 \"Up to the sky\""
+ },
+ {
+  "name": "laptop: the photo credit links to Mapillary with its licence",
+  "ok": true,
+  "note": "Real photo · 25 Mar 2026 · vteck · Mapillary · CC BY-SA 4.0 · 111 m from the corner (47 px tall)"
+ },
+ {
+  "name": "laptop: no reading is cut short",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "laptop: turning the phone 30° right turns the view 30° right",
+  "ok": true,
+  "note": "17.2° → 47.2°"
+ },
+ {
+  "name": "laptop: tipping the phone 20° down looks 20° down",
+  "ok": true,
+  "note": "lat -20.0°"
+ },
+ {
+  "name": "laptop: 16:25: rain is drawn over the photo and said to be simulated",
+  "ok": true,
+  "note": "rain 69.4 mm/h, water 11.3 cm, 158059 drawn samples"
+ },
+ {
+  "name": "laptop: readings follow the time bar",
+  "ok": true,
+  "note": "61/min vehicles 0m queue 81 AQI 70mm/h rain 11cm water"
+ },
+ {
+  "name": "laptop: 20:30: the photo is darker than at 07:40",
+  "ok": true,
+  "note": "light 255 → 87"
+ },
+ {
+  "name": "laptop: the older photo of the same corner, with its own credit",
+  "ok": true,
+  "note": "Back to 2026 · Real photo · 6 Jan 2023 · kaart_2 · Mapillary · CC BY-SA 4.0"
+ },
+ {
+  "name": "laptop: the round button rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "laptop: the map is where it was",
+  "ok": true,
+  "note": "{\"az\":-0.3,\"el\":0.78,\"dist\":11500,\"x\":-1700,\"z\":-300}"
+ },
+ {
+  "name": "laptop: the back button rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "laptop: the map is where it was (2)",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "laptop: Esc rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "laptop: wheeling out past the widest view rises back to the sky",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "laptop: the map is where it was (3)",
+  "ok": true,
+  "note": "{\"az\":-0.3,\"el\":0.78,\"dist\":11500,\"x\":-1700,\"z\":-300}"
+ },
+ {
+  "name": "laptop: a corner whose photo will not load closes by itself and then says no",
+  "ok": true,
+  "note": "first true, then has false, enter false"
+ },
+ {
+  "name": "laptop: a corner that does not exist says no",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "laptop: no page errors",
+  "ok": true,
+  "note": "[]"
+ },
+ {
+  "name": "small phone (360 × 640): no reading is cut short and the strip takes under 36% of the photo",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "small phone: no page errors",
+  "ok": true,
+  "note": "[]"
+ },
+ {
+  "name": "reduced motion: the photo fades in, the map stays put, the phone does not turn the view",
+  "ok": true,
+  "note": "lat 0, clip \"\""
+ },
+ {
+  "name": "reduced motion: the round button closes it",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "reduced motion: no page errors",
+  "ok": true,
+  "note": "[]"
+ },
+ {
+  "name": "km: no reading is cut short",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "km: the words are in the reader's language",
+  "ok": true,
+  "note": "ក្លែង​ធ្វើ · ឡើង​ទៅ​លើ​មេឃ"
+ },
+ {
+  "name": "km: no page errors",
+  "ok": true,
+  "note": "[]"
+ },
+ {
+  "name": "th: no reading is cut short",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "th: the words are in the reader's language",
+  "ok": true,
+  "note": "จำลอง · ขึ้นไปบนฟ้า"
+ },
+ {
+  "name": "th: no page errors",
+  "ok": true,
+  "note": "[]"
+ }
+]
