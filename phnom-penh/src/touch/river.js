@@ -2,14 +2,16 @@
 // stored bulletin to the last forecast day, the official forecast beside two plain guesses, how far off each has been,
 // this year against other years, and the other gauges. Every number is from data/river.json (tools/fetch-dhrw.mjs)
 // or worked out here from it; the tags say which.
-import { readings, knownAt, baselines, pairs, score, waiting, freshness, toMsl, wetted, dayInPhnomPenh, addDays, dayDiff } from '../kernels/river.js';
+import { readings, knownAt, baselines, pairs, score, waiting, freshness, toMsl, wetted, addDays, dayDiff, errors, range, around, rangeCheck } from '../kernels/river.js';
+import { city, cityDay, tz } from './city.js';
 import { recordsOf } from '../live/records.js';
 import { PROVIDER, SOURCE } from '../live/dhrw.js';
 import { tag } from './evidence.js';
 
-export const CHAK = '033401';
-export const GAUGE_LL = { lon: 104.9365, lat: 11.5628 };   // on the water where the rivers meet; a marker, not a surveyed position
+export const CHAK = city.gauge ? city.gauge.code : '033401';
+export const GAUGE_LL = city.gauge ? city.gauge.marker : { lon: 104.9365, lat: 11.5628 };   // on the water where the rivers meet; a marker, not a surveyed position
 const COL = { water: '#3aa0ff', fc: '#f5c451', line: '#5fd4e6', flat: '#9aa5b5', alarm: '#f5c451', flood: '#ff5a4d', paper: '#f4f1ea', bed: '#4a4033', later: 'rgba(244,241,234,.38)' };
+const RANGE = { lo: 0.1, hi: 0.9, min: 15 };       // the range: 10th to 90th of past misses, from 15 misses on
 const FONT = '10px Kantumruy Pro, Noto Sans Thai, system-ui';
 
 function size(cv) {
@@ -22,7 +24,7 @@ const m2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 
 export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
   const B = { ...R.bulletins };
-  const ch = R.chaktomuk || {}, zero = ch.zeroMsl ?? null;
+  const ch = R.station_charts || R.chaktomuk || {}, zero = ch.zeroMsl ?? null;
   let live = null, added = 0, root = null, sel = null;
   const latest = () => Object.keys(B).sort().pop();
   const first = () => Object.keys(B).sort()[0];
@@ -31,8 +33,16 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
   const dShort = d => new Date(d + 'T00:00:00Z').toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const dLong = d => new Date(d + 'T00:00:00Z').toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const stOf = (d, code = CHAK) => (B[d] ? B[d].stations.find(s => s.code === code) : null) || null;
-  const today = () => dayInPhnomPenh(now());
+  const today = () => cityDay(now());
   const asOf = () => (sel > latest() ? latest() : sel);
+  // the range as it was on day `as` (misses known that day), and its test on the readings that came after each forecast, up to that day
+  let rmemo = null;
+  function rangeOn(as) {
+    const key = as + '|' + Object.keys(B).length;
+    if (rmemo && rmemo.key === key) return rmemo.v;
+    const Bt = Object.fromEntries(Object.entries(B).filter(([d]) => d <= as));
+    return (rmemo = { key, v: { rg: range(B, CHAK, as, RANGE), chk: rangeCheck(Bt, CHAK, RANGE), n1: errors(B, CHAK, as)[1].length } }).v;
+  }
 
   // the level on the selected day: a reading, a forecast from the last bulletin, or nothing
   function levelOn(d) {
@@ -63,8 +73,10 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
       <p class="fine">${esc(w('rvDrag'))}</p>
       <h3 class="sec">${esc(w('rvLineT'))} ${tag(w, 'forecast', 'rv-fc')} ${tag(w, 'calc', 'rv-calc')}</h3>
       <canvas class="chart" id="rv-line" role="img" aria-label="${esc(w('rvLineT'))}"></canvas>
-      <div class="rv-key"><span><i style="background:${COL.paper}"></i>${esc(w('rvL1'))}</span><span><i class="dash" style="--c:${COL.fc}"></i>${esc(w('rvL2'))}</span><span><i class="dot" style="--c:${COL.line}"></i>${esc(w('rvL3'))}</span><span><i class="dash" style="--c:${COL.flat}"></i>${esc(w('rvL4'))}</span><span><i style="background:${COL.later}"></i>${esc(w('rvL5'))}</span></div>
+      <div class="rv-key"><span><i style="background:${COL.paper}"></i>${esc(w('rvL1'))}</span><span><i class="dash" style="--c:${COL.fc}"></i>${esc(w('rvL2'))}</span><span><i class="dot" style="--c:${COL.line}"></i>${esc(w('rvL3'))}</span><span><i class="dash" style="--c:${COL.flat}"></i>${esc(w('rvL4'))}</span><span><i style="background:${COL.later}"></i>${esc(w('rvL5'))}</span><span><i class="band"></i>${esc(w('rvRangeKey'))}</span><span><i class="ring"></i>${esc(w('rvRangeOut'))}</span></div>
       <p class="fine" id="rv-known"></p>
+      <p class="fine rv-range" id="rv-range">${tag(w, 'calc', 'rv-range')} <span id="rv-range-t"></span></p>
+      <p class="fine" id="rv-range-l"></p>
       <h3 class="sec">${esc(w('rvScoreT'))} ${tag(w, 'calc', 'rv-score')}</h3>
       <div id="rv-score"></div>
       <h3 class="sec">${esc(w('rvYearT'))} ${tag(w, 'measured', 'rv-year')}</h3>
@@ -130,7 +142,8 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
     let x0 = addDays(x1, -24); if (x0 < first()) x0 = first();
     const known = all.filter(r => r.date >= x0 && r.date <= as), later = all.filter(r => r.date > as && r.date <= x1);
     const k = knownAt(B, CHAK, as), fc = k && k.issued === as ? k.forecast : [], base = baselines(all, as) || [];
-    const vals = [...known, ...later].map(r => r.level).concat(fc.map(f => f.level), base.flatMap(b => [b.persistence, b.trend]).filter(v => v !== null));
+    const rc = rangeOn(as), band = fc.map(f => { const b = around(rc.rg[f.lead], f.level); return b ? { ...b, valid: f.valid, f: f.level } : null; }).filter(Boolean).filter(b => b.valid <= x1);
+    const vals = [...known, ...later].map(r => r.level).concat(fc.map(f => f.level), base.flatMap(b => [b.persistence, b.trend]).filter(v => v !== null), band.flatMap(b => [b.lo, b.hi]));
     let lo = Math.min(...vals), hi = Math.max(...vals); if (hi - lo < 0.4) { const mid = (hi + lo) / 2; lo = mid - 0.2; hi = mid + 0.2; } lo -= 0.05; hi += 0.05;
     const n = dayDiff(x1, x0), X = d => 26 + dayDiff(d, x0) / n * (W - 34), Y = v => 8 + (hi - v) / (hi - lo) * (H - 28);
     c.fillStyle = 'rgba(255,255,255,.04)'; c.fillRect(0, 0, W, H);
@@ -143,7 +156,20 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
     const path = (pts, col, dash, wd = 1.8) => { if (pts.length < 2) return; c.strokeStyle = col; c.lineWidth = wd; c.setLineDash(dash); c.beginPath(); pts.forEach(([d, v], i) => (i ? c.lineTo(X(d), Y(v)) : c.moveTo(X(d), Y(v)))); c.stroke(); c.setLineDash([]); };
     const dots = (pts, col, r = 2.2) => { c.fillStyle = col; for (const [d, v] of pts) { c.beginPath(); c.arc(X(d), Y(v), r, 0, 6.3); c.fill(); } };
     const lastK = known[known.length - 1];
-    if (later.length) { const lp = (lastK ? [[lastK.date, lastK.level]] : []).concat(later.map(r => [r.date, r.level])); path(lp, COL.later, [], 1.4); dots(later.map(r => [r.date, r.level]), COL.later, 2); }
+    if (band.length && lastK && lastK.date === as) {      // the range around the forecast: a soft ribbon, a cap on each day
+      c.fillStyle = 'rgba(245,196,81,.2)'; c.beginPath();
+      const first = band[0].valid === addDays(as, 1) ? [[as, lastK.level, lastK.level]] : [];
+      const rib = first.concat(band.map(b => [b.valid, b.lo, b.hi]));
+      rib.forEach(([d, l], i) => (i ? c.lineTo(X(d), Y(l)) : c.moveTo(X(d), Y(l))));
+      for (let i = rib.length - 1; i >= 0; i--) c.lineTo(X(rib[i][0]), Y(rib[i][2]));
+      c.closePath(); c.fill();
+      c.strokeStyle = 'rgba(245,196,81,.75)'; c.lineWidth = 1.4;
+      for (const b of band) for (const v of [b.lo, b.hi]) { c.beginPath(); c.moveTo(X(b.valid) - 5, Y(v)); c.lineTo(X(b.valid) + 5, Y(v)); c.stroke(); }
+    }
+    if (later.length) { const lp = (lastK ? [[lastK.date, lastK.level]] : []).concat(later.map(r => [r.date, r.level])); path(lp, COL.later, [], 1.4); dots(later.map(r => [r.date, r.level]), COL.later, 2);
+      c.strokeStyle = COL.paper; c.lineWidth = 1.5;                  // a later reading outside its day's range gets a ring
+      for (const b of band) { const r = later.find(x => x.date === b.valid); if (r && (r.level < b.lo - 1e-9 || r.level > b.hi + 1e-9)) { c.beginPath(); c.arc(X(r.date), Y(r.level), 5, 0, 6.3); c.stroke(); } }
+    }
     if (lastK && lastK.date === as) {
       path([[as, lastK.level], ...base.map(b => [b.valid, b.persistence])].filter(p => p[0] <= x1), COL.flat, [3, 4], 1.4);
       if (base[0] && base[0].trend !== null) path([[as, lastK.level], ...base.map(b => [b.valid, b.trend])].filter(p => p[0] <= x1), COL.line, [1, 3], 2);
@@ -152,6 +178,21 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
     path(known.map(r => [r.date, r.level]), COL.paper, [], 2); dots(known.map(r => [r.date, r.level]), COL.paper, 2);
     if (sel >= x0 && sel <= x1) { c.fillStyle = COL.water; c.fillRect(Math.round(X(sel)) - 1, 0, 2, H - 16); }
     const kn = root.querySelector('#rv-known'); if (kn) kn.textContent = w('rvKnown', { d: dLong(as) }) + (B[as] ? '' : ' · ' + w('rvMissing', { d: dShort(as) }));
+    drawRange(as, fc.length > 0, rc);
+  }
+
+  // the line under the chart: how often the range held on readings it had not seen, or why there is none
+  function drawRange(as, hasFc, rc) {
+    const t = root.querySelector('#rv-range-t'), l = root.querySelector('#rv-range-l'); if (!t || !l) return;
+    const live = [1, 2, 3].filter(n => rc.rg[n]);
+    const lead = L => (L.lead === 1 ? w('rvAhead1') : w('rvAheadN', { n: L.lead }));
+    if (!hasFc) { t.textContent = w('rvRangeNone', { d: dShort(as) }); l.textContent = ''; }
+    else if (!live.length) { t.textContent = w('rvRangeFew', { d: dShort(as), n: rc.n1, k: RANGE.min }); l.textContent = ''; }
+    else if (!rc.chk.tested) { t.textContent = w('rvRangeUntested'); l.textContent = ''; }
+    else {
+      t.textContent = w('rvRangeLine', { n: rc.chk.inside, m: rc.chk.tested });
+      l.textContent = [1, 2, 3].map(n => rc.chk.leads[n]).filter(L => L.tested).map(L => w('rvRangeLead', { l: lead(L), n: L.inside, m: L.tested })).join(' · ');
+    }
   }
 
   function drawScore() {
@@ -206,7 +247,7 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
     o.dataset.kind = L.kind;
     const inp = root.querySelector('#rv-day'); if (inp) { inp.value = String(dayDiff(sel, first())); inp.setAttribute('aria-valuetext', o.textContent); }
     const st = root.querySelector('#rv-state');
-    if (st) st.textContent = live && live.at ? w('rvFresh', { t: new Date(live.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' }) }) : w('rvSaved', { d: dLong((R.fetched_at || latest()).slice(0, 10)) });
+    if (st) st.textContent = live && live.at ? w('rvFresh', { t: new Date(live.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: tz }) }) : w('rvSaved', { d: dLong((R.fetched_at || latest()).slice(0, 10)) });
   }
   function draw() { if (!root || !root.querySelector('#rv-sec')) return; drawDay(); drawSection(); drawLine(); drawScore(); drawYear(); drawOthers(); }
 
@@ -223,12 +264,16 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
     const recs = recordsOf(b, meta), got = `${w('evGot')}: ${b.fetched_at || R.fetched_at} · ${b.via || ''}`;
     const datum = zero === null ? w('rvDatumNone') : w('rvDatum', { z: m2(-zero), v: m2(s.level ?? 0), s: m2(toMsl(s.level ?? 0, zero)) });
     const who = [w('evWho'), PROVIDER], lic = [w('evLicence'), w('rvNoLicence')];
-    if (id === 'rv-now') return { kind: head().kind, rows: [who, [w('evWhen'), `${dLong(L)} · ${w('rvHour')}`], [w('evWhere'), `Chaktomuk · Bassac · ${CHAK}. ${w('rvPlace')}`], [w('evUnit'), datum], lic],
+    if (id === 'rv-now') return { kind: head().kind, rows: [who, [w('evWhen'), `${dLong(L)} · ${w('rvHour')}`], [w('evWhere'), `${city.gauge ? city.gauge.name.en : 'Chaktomuk'} · ${city.gauge ? city.gauge.river : 'Bassac'} · ${CHAK}. ${w('rvPlace')}`], [w('evUnit'), datum], lic],
       link: { href: SOURCE }, record: recs.find(r => r.station_code === CHAK && r.type === 'observed'), hash: b.raw_hash, got };
     if (id === 'rv-fc') { const f = (s.forecast || [])[0]; return { kind: 'forecast', rows: [who, [w('evHow'), f ? w('rvFcHow', { i: dLong(L), d: `${dShort(s.forecast[0].valid)} – ${dShort(s.forecast[s.forecast.length - 1].valid)}` }) : ''], [w('evUnit'), datum], lic],
       link: { href: SOURCE }, record: recs.filter(r => r.station_code === CHAK && r.type === 'forecast'), hash: b.raw_hash, got }; }
     if (id === 'rv-calc' || id === 'rv-score') { const as = asOf(), used = Object.keys(B).filter(d => d <= as); return { kind: 'calc', rows: [[w('evHow'), `${w('rvCalcHow')} ${w('rvScoreHow')}`]],
       record: { type: 'derived', algorithm_version: 'river-baselines 1', as_of: as, input_ids: used.map(d => `dhrw:${CHAK}:obs:${d}`), snapshot: (R.hash || '').slice(0, 12) } }; }
+    if (id === 'rv-range') { const as = asOf(), rc = rangeOn(as), used = Object.keys(B).filter(d => d <= as), lead = n => (n === 1 ? w('rvAhead1') : w('rvAheadN', { n }));
+      const rows = [[w('evHow'), w('rvRangeHow', { k: RANGE.min })], [w('rvRangeTested'), [1, 2, 3].map(n => rc.chk.leads[n]).map(L => w('rvRangeLead', { l: lead(L.lead), n: L.inside, m: L.tested })).join(' · ')], [w('rvRangeTestHow'), w('rvRangeTestHow2')]];
+      return { kind: 'calc', rows, record: { type: 'derived', algorithm_version: 'river-range 1', as_of: as, quantiles: [RANGE.lo, RANGE.hi], min_misses: RANGE.min, misses_known: [1, 2, 3].map(n => rc.rg[n] ? rc.rg[n].n : null),
+        tested: [1, 2, 3].map(n => ({ lead: n, tested: rc.chk.leads[n].tested, inside: rc.chk.leads[n].inside })), input_ids: used.map(d => `dhrw:${CHAK}:obs:${d}`), snapshot: (R.hash || '').slice(0, 12) } }; }
     if (id === 'rv-sec') return { kind: 'measured', rows: [who, [w('evHow'), w('rvSecHow')], [w('evUnit'), datum], lic], link: ch.cross ? { href: ch.cross.source_url } : null,
       record: ch.cross ? { type: 'observed', variable: 'river cross-section', points: ch.cross.points.length, vertical_datum: 'mean sea level, Ha Tien', water_line_as_of: ch.cross.as_of, survey_date: null, unknown: ['survey_date', 'license'] } : null, hash: ch.cross ? ch.cross.raw_hash : null, got: ch.cross ? `${w('evGot')}: ${ch.cross.fetched_at}` : '' };
     if (id === 'rv-year') return { kind: 'measured', rows: [who, [w('evUnit'), datum], lic], link: ch.hydro ? { href: ch.hydro.source_url } : null,

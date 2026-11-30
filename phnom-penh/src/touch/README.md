@@ -235,3 +235,54 @@ The look:
 
 Checks: `test/touch-things.mjs` (48) taps or opens each kind and compares the card with the block files. `test/touch-today.mjs` has two more (46).
 
+
+## City packs and the factory, 30 Nov
+
+One engine, one pack per city. `cities/<id>/city.json` (`arun.city.pack.v1`) holds what makes a page that city's page: names in English, Khmer and Thai, the drawn ground and its origin, time zone, camera poses, first labels, the sun's site, the river gauge (a DHRW station code and a marker that is not a surveyed position) or null, the source registry with each licence as the source states it, and the capability inventory: every capability the Phnom Penh page has, with the status expected before a run. `tools/new-pack.mjs` writes a pack; `tools/build-touch.mjs --city <id>` builds `dist/arun-<id>.html` from the pack and `cities/<id>/data/`.
+
+`src/touch/city.js` is the page's one place for those facts (`DATA.city`, and the small `#arun-city` tag for modules that need a value when they load). A page built without a pack has Phnom Penh's values.
+
+`node tools/city-build.mjs --city <id>` runs the adapters in order for the pack's extent, builds the page, runs `test/touch-city.mjs`, and writes `manifest.json` and `receipt.json` (`arun.city.provision.v1`, checked by `tools/validate-city.mjs` for structure and by `test/kernels/city-pack.test.mjs` for every hash). A step that fails is recorded and the run goes on; the receipt lists what is missing. A template pack (`status: template`) gets a receipt of `not_started`.
+
+| Capability | Adapter | A city page has it when |
+|---|---|---|
+| Buildings | `fetch-buildings.py`, `make-buildings.py` (Overture, DuckDB over the public bucket) | Overture has footprints in the extent |
+| Main roads, small streets, parks, places of worship | `fetch-streets.mjs --roads` (Overpass), `make-geo.mjs` | OpenStreetMap has them |
+| River and lake outlines | `fetch-water.py` (Overture base theme) | Overture has water polygons |
+| Ground heights, satellite water | `fetch-dem.mjs`, `fetch-gsw.mjs`, `make-terrain.mjs` | the tiles cover the extent (worldwide coverage) |
+| People | `make-pop.py` (Meta, Cambodia 2020 from HDX) | the city is in Cambodia |
+| Traffic lights, places, bus lines, landmark names | `fetch-signals.mjs`, `fetch-places.mjs`, `fetch-landmarks.mjs` | OpenStreetMap has them |
+| Street photos | `fetch-panos.mjs` (Mapillary, needs a token in the environment) | Mapillary has panoramas near the junctions |
+| River readings, section and forecast | `fetch-dhrw.mjs --days 60` | the pack names a DHRW station |
+| Weather and air hours | `fetch-today.mjs` (a saved copy; no live route) | the model answers for the point |
+| Names of streets | `make-things.mjs` (no Psar rows outside Phnom Penh) | OpenStreetMap names them |
+| Landmark photos and texts, sensors, live route, live traffic | none | a gap in every city but Phnom Penh |
+
+The storm world is computed from the city's own streets and labelled Simulated. The region view reads `data/region.json` (`tools/make-region.mjs`).
+
+## The way between pages, the region, the forecast's range, and one laptop's timings, 30 Nov
+
+Built from the handoff of 30 Nov (`ARUN_Industrialization_Claude_Handoff_2026-11-30`). Her instruction in it: "I did this by myself in 5 days with a macbook and can transfer full capabilities to any city in <24 hours. WTF do i need a datacenter for? And wordlessly highlight the benefit to the datacenter owner for partnering with motdang/hongdam."
+
+| Asked | Now | Where |
+|---|---|---|
+| A way out of the city page (`site/CITY-CONTRACT.md` item 1) | The ARUN mark is a button: one menu to Observatory, Laboratory, Infrastructure and Evidence. Under `/city/` the links are relative; a copy of the page anywhere else opens the published pages in a new tab | `main.js` WAYS, `menu()`; `index.html` #brand |
+| Remember where the person was (item 2) | Before leaving, the address bar takes the view's link and `sessionStorage arun.return` takes it without the clock time and the language (the other pages accept letters, digits and `= & . , % -` there). Back, and the other page's "Back to the city", reopen the same card, minute and camera | `main.js` leaveFor |
+| Language (item 3) | A link's `l=`, then `?lang=`, then `localStorage arun.lang`, then the browser. Picking a language stores it; a link's language does not | `main.js` boot, #lang |
+| Receipts point at the Evidence page (item 4) | An evidence box has "About this source ›" to `../evidence/#src-<id>` for DHRW, OpenAQ, Open-Meteo, Mapbox, JRC water, GLO-30 heights, OpenStreetMap and Overture. A simulated value has none | `evidence.js` about; `main.js` srcOf |
+| A scenario in the link (item 5) | `rise=<metres>` (0 to 14 in steps of 0.5) with `k=water`: the Water card reopens with the river raised, labelled What if | `link.js`; `main.js` viewState, boot |
+| Frozen view beside the present | The share box gives the link as made, "This place, now" (same card and camera, no moment, no river record) and a record of what the page showed: each value with its label, the river record's hash, the page's build | `main.js` viewRecord, shareView |
+| The river forecast's range | A band round DHRW's three forecast days made from that forecast's own past misses (10th to 90th), drawn as it would have been on the chosen day, with the count of later readings that fell inside on days the band had not seen | `kernels/river.js` errors, range, rangeCheck; `touch/river.js` |
+| Out past the city | Pull out past the map's far limit (wheel, pinch or the − key), or use the data-center card or the tour: seven cities where they are, each marked as this page's city, built, or template; a shared service drawn as a dock at the map's edge and marked proposed | `render/world.js` maxDist, onZoomOutLimit; `touch/region.js` |
+| The same requests on one node and on eight | One simulated day. Each city switched on sends 6 requests an hour; both sides get the same requests. Slots light up, the queue grows, the numbers are the kernel's. "Stop the service 09–12" runs the same day with a three-hour stop: work in hand waits, each side says when its last result came and when it caught up | `kernels/region.js` (the Laboratory's E19 queue as it is); `touch/region.js` |
+| What one laptop does | `data/profile.json`: eleven jobs made of the page's own kernels, timed on one M2 laptop that was in use, and three batches on 1, 2, 4 and 8 workers with identical outputs. Arithmetic for a stated nightly batch sits apart and is labelled Calculated | `tools/profile.mjs`, `test/results/profile/profile.txt` |
+
+The region's arithmetic. `compare(cities, 8)` is the handoff prototype's model carried over without change, and a test checks it is equal to that prototype for one to six cities. The stop is done with E19 itself: the stopped hours do not exist on the service's own clock, so arrivals are moved onto that clock, E19 runs them as an explicit list, and start and end times are moved back. A test checks that nothing starts or finishes inside the stop and that no request's hours of work change. Requests, nodes, slots and hours are assumptions and the page says so on the tag (Simulated ›), which also gives the record.
+
+Numbers at the end of the simulated day (waiting, one node against eight): 1 city 17 / 0; 3 cities 288 / 0; 6 cities 718 / 10. With the stop and 3 cities, eight nodes catch up at 14:25 and one node does not by midnight.
+
+The range at Chaktomuk, tested on the stored record to 30 Nov: 35 of 43 later readings inside at one day ahead, 27 of 41 at two days, 20 of 39 at three. At Kampong Cham: 37 of 43, 35 of 41, 29 of 39. The card shows the counts as they are.
+
+Checks: `node test/touch-industrial.mjs` (63) covers the menu, Back, language, source links, the raised river, the share box and the region at 1366 × 768, 390 × 844, 360 × 640 and 844 × 390, with reduced motion, in three languages. `node test/touch-range.mjs` (26) covers the band. `test/kernels/region.test.mjs` (11), `river-range.test.mjs` (11), `profile.test.mjs` (11). `node test/touch-demo-industrial.mjs` records sixty seconds with no words added.
+
+Not done from the handoff: no shared service runs anywhere (the page works everything out on the device and says the service is a proposal); the Laboratory's other exhibits (E04, E15, E16, E17, E18) are not connected to the city; no real Android phone, no screen reader, no viewer who was not briefed; the Khmer and Thai are a first pass with no native reader.

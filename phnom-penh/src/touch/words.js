@@ -490,6 +490,14 @@ Object.assign(WORDS.en, {
   thBus: 'Bus line {r}', thStops: 'Stops', thLength: 'Length', thRide: 'Ride the line',
   thSun: 'The sun', thAbove: 'above the horizon', thRise: 'Sunrise', thNoon: 'Highest', thSet: 'Sunset', thDaylight: 'Daylight', thOneMetre: 'Something 1 m tall throws a shadow {l} m long now.', thSunHow: 'The sun’s position worked out for this date, time and place.',
   tdNowB: 'Now', tdNowA: 'Back to now', tdEarlier: 'Earlier', stThings: 'Tap anything: a building, a street, a park, a temple, a pond, the sky. Each opens its own card.',
+  rvRangeKey: 'Range from past misses', rvRangeOut: 'Later reading outside it',
+  rvRangeLine: 'Range from the forecast’s past misses · {n} of {m} later readings fell inside (tested on days it had not seen)',
+  rvRangeLead: '{l}: {n} of {m}', rvRangeTested: 'Later readings inside',
+  rvRangeFew: 'Too few past misses on {d} to draw a range: {n} so far, {k} needed.',
+  rvRangeNone: 'No forecast was made on {d}, so there is no range.',
+  rvRangeUntested: 'Range from the forecast’s past misses. No later readings to test it on yet.',
+  rvRangeHow: 'A miss is the forecast minus the reading that came later. For each day ahead, the range leaves out the lowest tenth and the highest tenth of past misses, then sits around the new forecast. It is drawn once {k} misses are known for that day ahead.',
+  rvRangeTestHow: 'Test', rvRangeTestHow2: 'Each forecast gets the range known on its own day. The reading that came later is then checked against it. Each count is readings inside, out of readings tested.',
 });
 Object.assign(WORDS.km, {
   tdTwoDays: 'ថ្ងៃ​នេះ និង​ថ្ងៃ​ស្អែក', tdSensors: 'ឧបករណ៍​វាស់​ឥឡូវ', tdSensorsN: 'ឧបករណ៍​វាស់ {n}', tdModelAir: 'គំរូ​ខ្យល់', tdModelWx: 'គំរូ​អាកាសធាតុ',
@@ -522,6 +530,14 @@ Object.assign(WORDS.km, {
   stThings: 'ចុច​លើ​អ្វី​ក៏​បាន៖ អគារ ផ្លូវ សួន វត្ត ស្រះ ឬ​មេឃ។ នីមួយៗ​បើក​កាត​របស់​វា។',
   tdEarlier: 'មុន​នេះ',
   tdNowB: 'ឥឡូវ', tdNowA: 'ត្រឡប់​ទៅ​ពេល​ឥឡូវ',
+  rvRangeKey: 'ចន្លោះ​ពី​ការ​ខុស​ពី​មុន', rvRangeOut: 'ការ​វាស់​ក្រោយ​នៅ​ក្រៅ​ចន្លោះ',
+  rvRangeLine: 'ចន្លោះ​ពី​ការ​ខុស​ពី​មុន​របស់​ការ​ព្យាករណ៍ · ការ​វាស់​ក្រោយ {n} ក្នុង {m} ដង​នៅ​ក្នុង​ចន្លោះ (ផ្ទៀង​នឹង​ថ្ងៃ​ដែល​វា​មិន​ទាន់​ឃើញ)',
+  rvRangeLead: '{l}៖ {n} ក្នុង {m}', rvRangeTested: 'ការ​វាស់​ក្រោយ​ក្នុង​ចន្លោះ',
+  rvRangeFew: 'ថ្ងៃ {d} ការ​ខុស​ពី​មុន​នៅ​តិច​ពេក មិន​អាច​គូរ​ចន្លោះ៖ មាន {n} ត្រូវ​មាន {k}',
+  rvRangeNone: 'ថ្ងៃ {d} មិន​មាន​ការ​ព្យាករណ៍ ដូច្នេះ​គ្មាន​ចន្លោះ',
+  rvRangeUntested: 'ចន្លោះ​ពី​ការ​ខុស​ពី​មុន​របស់​ការ​ព្យាករណ៍ មិន​ទាន់​មាន​ការ​វាស់​ក្រោយ​សម្រាប់​ផ្ទៀង',
+  rvRangeHow: 'ការ​ខុស​គឺ​ការ​ព្យាករណ៍​ដក​ការ​វាស់​ដែល​មក​ក្រោយ។ សម្រាប់​ថ្ងៃ​មុន​នីមួយៗ ចន្លោះ​ដក​ការ​ខុស​ពី​មុន​ដែល​ទាប​បំផុត​មួយ​ភាគ​ដប់ និង​ខ្ពស់​បំផុត​មួយ​ភាគ​ដប់​ចេញ រួច​ដាក់​ជុំវិញ​ការ​ព្យាករណ៍​ថ្មី។ គូរ​ពេល​ដឹង​ការ​ខុស {k} ដង​សម្រាប់​ថ្ងៃ​មុន​នោះ។',
+  rvRangeTestHow: 'ការ​ផ្ទៀង', rvRangeTestHow2: 'ការ​ព្យាករណ៍​នីមួយៗ​ទទួល​ចន្លោះ​ដែល​ដឹង​នៅ​ថ្ងៃ​របស់​វា។ បន្ទាប់​មក​ផ្ទៀង​នឹង​ការ​វាស់​ដែល​មក​ក្រោយ។ លេខ​នីមួយៗ​ជា​ចំនួន​ក្នុង​ចន្លោះ ក្នុង​ចំនួន​ដែល​បាន​ផ្ទៀង។',
 });
 Object.assign(WORDS.th, {
   tdTwoDays: 'วันนี้และพรุ่งนี้', tdSensors: 'เซนเซอร์ตอนนี้', tdSensorsN: 'เซนเซอร์ {n} ตัว', tdModelAir: 'แบบจำลองอากาศ', tdModelWx: 'แบบจำลองสภาพอากาศ',
@@ -554,4 +570,82 @@ Object.assign(WORDS.th, {
   stThings: 'แตะอะไรก็ได้ ตึก ถนน สวน วัด บ่อน้ำ หรือท้องฟ้า แต่ละอย่างเปิดการ์ดของตัวเอง',
   tdEarlier: 'ก่อนหน้านี้',
   tdNowB: 'ตอนนี้', tdNowA: 'กลับสู่เวลาปัจจุบัน',
+  rvRangeKey: 'ช่วงจากค่าคลาดเคลื่อนในอดีต', rvRangeOut: 'ค่าที่วัดได้ภายหลังอยู่นอกช่วง',
+  rvRangeLine: 'ช่วงจากค่าคลาดเคลื่อนในอดีตของค่าพยากรณ์ · ค่าที่วัดได้ภายหลัง {n} จาก {m} ครั้งอยู่ในช่วง (ทดสอบกับวันที่ช่วงนี้ยังไม่เคยเห็น)',
+  rvRangeLead: '{l}: {n} จาก {m}', rvRangeTested: 'ค่าที่วัดได้ภายหลังอยู่ในช่วง',
+  rvRangeFew: 'วันที่ {d} ยังมีค่าคลาดเคลื่อนในอดีตน้อยเกินไปที่จะวาดช่วง: มี {n} ต้องมี {k}',
+  rvRangeNone: 'วันที่ {d} ไม่มีการพยากรณ์ จึงไม่มีช่วง',
+  rvRangeUntested: 'ช่วงจากค่าคลาดเคลื่อนในอดีตของค่าพยากรณ์ ยังไม่มีค่าที่วัดได้ภายหลังไว้ทดสอบ',
+  rvRangeHow: 'ค่าคลาดเคลื่อนคือค่าพยากรณ์ลบค่าที่วัดได้ภายหลัง สำหรับแต่ละวันล่วงหน้า ช่วงนี้ตัดค่าคลาดเคลื่อนในอดีตที่ต่ำสุดหนึ่งในสิบและสูงสุดหนึ่งในสิบออก แล้ววางรอบค่าพยากรณ์ใหม่ วาดเมื่อรู้ค่าคลาดเคลื่อนครบ {k} ครั้งสำหรับวันล่วงหน้านั้น',
+  rvRangeTestHow: 'การทดสอบ', rvRangeTestHow2: 'ค่าพยากรณ์แต่ละครั้งได้ช่วงที่รู้ ณ วันของมันเอง แล้วเทียบกับค่าที่วัดได้ภายหลัง ตัวเลขแต่ละตัวคือจำนวนที่อยู่ในช่วง จากจำนวนที่ทดสอบ',
+});
+// Industrial pass, 30 Nov: a way to the other ARUN pages, a link's own source page, the same place now, and the region:
+// the same engine in other cities, sending requests to a shared service that is proposed and simulated.
+Object.assign(WORDS.en, {
+  navA: 'More of ARUN', navObs: 'Observatory', navLab: 'Laboratory', navInfra: 'Infrastructure', navEv: 'Evidence',
+  evAbout: 'About this source', shareNow: 'This place, now', shareRec: 'Record of this view',
+  rgOpen: 'The region ›', rgA: 'The region', rgTitle: 'Same engine. More cities.', rgBack: 'Back to the city',
+  rgCity1: '1 city', rgCities: '{n} cities', rgMore: 'Add a city', rgFewer: 'Take a city away',
+  rgTemplate: 'Template', rgBuilt: 'Built in {t}',
+  rgNode1: '1 node', rgNodeN: '{n} nodes', rgAssumed: 'assumed',
+  rgWaiting: 'Waiting', rgDone: 'Done', rgLongest: 'Longest wait', rgSlotH: 'Slot-hours used',
+  rgService: 'Shared service', rgProposed: 'proposed',
+  rgStop: 'Stop the service {a}–{b}', rgStopped: 'Stopped {a}–{b}', rgLast: 'last result {t}', rgCleared: 'Caught up at {t}', rgNotCleared: 'Not caught up by midnight',
+  rgHour: 'Hour of the day',
+  rgHow: 'One simulated day. Each city sends {r} requests an hour, of three kinds that take {a}, {b} and {c} hours of work. The service has 4 slots on each node. Both sides get the same requests at the same times. The requests, the nodes and the hours are assumptions, not counts of anything that exists.',
+  rgKinds: ['Forecast ensembles', 'Environmental analysis', 'Geospatial processing'],
+  rgInfoActive: '{c}: the city on this page.', rgInfoBuilt: '{c}: built from its own data in {t}. {a} of {b} features checked. Missing: {g}.', rgInfoTemplate: '{c}: a template. Nothing is built or measured there yet.',
+  stRegion: 'Pull out past the city: the same engine in other cities.',
+  rgWhere: 'Worked out on this device. The shared service is a proposal; none is running.',
+  rgOpenCity: 'Open {c}', rgFirst: 'The first city', rgRivers: 'Rivers', rgInfoFirst: '{c}: the first city on this engine.',
+});
+Object.assign(WORDS.km, {
+  navA: 'ទំព័រ​ផ្សេង​ទៀត​របស់ ARUN', navObs: 'អង្កេតដ្ឋាន', navLab: 'មន្ទីរពិសោធន៍', navInfra: 'ហេដ្ឋារចនាសម្ព័ន្ធ', navEv: 'ភស្តុតាង',
+  evAbout: 'អំពី​ប្រភព​នេះ', shareNow: 'កន្លែង​នេះ ឥឡូវ​នេះ', shareRec: 'កំណត់ត្រា​នៃ​ទិដ្ឋភាព​នេះ',
+  rgOpen: 'តំបន់ ›', rgA: 'តំបន់', rgTitle: 'ប្រព័ន្ធ​ដដែល។ ទីក្រុង​កាន់​តែ​ច្រើន។', rgBack: 'ត្រឡប់​ទៅ​ទីក្រុង',
+  rgCity1: 'ទីក្រុង 1', rgCities: 'ទីក្រុង {n}', rgMore: 'បន្ថែម​ទីក្រុង​មួយ', rgFewer: 'ដក​ទីក្រុង​មួយ',
+  rgTemplate: 'គំរូ', rgBuilt: 'សង់​ក្នុង {t}',
+  rgNode1: 'ថ្នាំង 1', rgNodeN: 'ថ្នាំង {n}', rgAssumed: 'សន្មត',
+  rgWaiting: 'រង់ចាំ', rgDone: 'រួច', rgLongest: 'រង់ចាំ​យូរ​បំផុត', rgSlotH: 'ស្លត-ម៉ោង​ដែល​បាន​ប្រើ',
+  rgService: 'សេវា​រួម', rgProposed: 'ស្នើ​ឡើង',
+  rgStop: 'បញ្ឈប់​សេវា {a}–{b}', rgStopped: 'ឈប់ {a}–{b}', rgLast: 'លទ្ធផល​ចុង​ក្រោយ {t}', rgCleared: 'ទាន់​វិញ​នៅ {t}', rgNotCleared: 'មិន​ទាន់​វិញ​ត្រឹម​កណ្ដាល​អធ្រាត្រ',
+  rgHour: 'ម៉ោង​នៃ​ថ្ងៃ',
+  rgHow: 'មួយ​ថ្ងៃ​ក្លែង​ធ្វើ។ ទីក្រុង​នីមួយៗ​បញ្ជូន​សំណើ {r} ក្នុង​មួយ​ម៉ោង មាន​បី​ប្រភេទ ដែល​ត្រូវ​ការ​ការងារ {a}, {b} និង {c} ម៉ោង។ សេវា​មាន 4 ស្លត​ក្នុង​មួយ​ថ្នាំង។ ទាំង​សង​ខាង​ទទួល​សំណើ​ដូច​គ្នា នៅ​ពេល​ដូច​គ្នា។ សំណើ ថ្នាំង និង​ម៉ោង​ជា​ការ​សន្មត មិន​មែន​ជា​ការ​រាប់​អ្វី​ដែល​មាន​ស្រាប់​ទេ។',
+  rgKinds: ['ការ​ព្យាករ​ជា​ក្រុម', 'ការ​វិភាគ​បរិស្ថាន', 'ការ​ដំណើរការ​ទិន្នន័យ​ភូមិសាស្ត្រ'],
+  rgInfoActive: '{c}៖ ទីក្រុង​នៅ​លើ​ទំព័រ​នេះ។', rgInfoBuilt: '{c}៖ សង់​ពី​ទិន្នន័យ​របស់​ខ្លួន​ក្នុង {t}។ មុខងារ {a} ក្នុង {b} បាន​ពិនិត្យ។ ខ្វះ៖ {g}។', rgInfoTemplate: '{c}៖ ជា​គំរូ។ មិន​ទាន់​សង់ ឬ​វាស់​អ្វី​នៅ​ទី​នោះ​ទេ។',
+  stRegion: 'បង្រួម​ចេញ​ហួស​ទីក្រុង៖ ប្រព័ន្ធ​ដដែល​នៅ​ទីក្រុង​ផ្សេង។',
+  rgWhere: 'គណនា​នៅ​លើ​ឧបករណ៍​នេះ។ សេវា​រួម​ជា​សំណើ មិន​ទាន់​មាន​ដំណើរការ​ទេ។',
+  rgOpenCity: 'បើក {c}', rgFirst: 'ទីក្រុង​ដំបូង', rgRivers: 'ទន្លេ', rgInfoFirst: '{c}៖ ទីក្រុង​ដំបូង​លើ​ប្រព័ន្ធ​នេះ។',
+});
+Object.assign(WORDS.th, {
+  navA: 'หน้าอื่นของ ARUN', navObs: 'หอสังเกตการณ์', navLab: 'ห้องทดลอง', navInfra: 'โครงสร้างพื้นฐาน', navEv: 'หลักฐาน',
+  evAbout: 'เกี่ยวกับแหล่งข้อมูลนี้', shareNow: 'ที่นี่ ตอนนี้', shareRec: 'บันทึกของมุมมองนี้',
+  rgOpen: 'ภูมิภาค ›', rgA: 'ภูมิภาค', rgTitle: 'ระบบเดียวกัน เมืองมากขึ้น', rgBack: 'กลับไปที่เมือง',
+  rgCity1: '1 เมือง', rgCities: '{n} เมือง', rgMore: 'เพิ่มหนึ่งเมือง', rgFewer: 'เอาออกหนึ่งเมือง',
+  rgTemplate: 'แม่แบบ', rgBuilt: 'สร้างใน {t}',
+  rgNode1: '1 โหนด', rgNodeN: '{n} โหนด', rgAssumed: 'สมมติ',
+  rgWaiting: 'รออยู่', rgDone: 'เสร็จ', rgLongest: 'รอนานที่สุด', rgSlotH: 'ชั่วโมงสล็อตที่ใช้',
+  rgService: 'บริการร่วม', rgProposed: 'ข้อเสนอ',
+  rgStop: 'หยุดบริการ {a}–{b}', rgStopped: 'หยุด {a}–{b}', rgLast: 'ผลล่าสุด {t}', rgCleared: 'ตามทันเมื่อ {t}', rgNotCleared: 'ตามไม่ทันก่อนเที่ยงคืน',
+  rgHour: 'ชั่วโมงของวัน',
+  rgHow: 'หนึ่งวันจำลอง แต่ละเมืองส่งคำขอ {r} ครั้งต่อชั่วโมง มีสามประเภท ใช้งาน {a}, {b} และ {c} ชั่วโมง บริการมี 4 สล็อตต่อโหนด ทั้งสองฝั่งได้รับคำขอชุดเดียวกันในเวลาเดียวกัน คำขอ โหนด และชั่วโมงเป็นค่าสมมติ ไม่ใช่การนับสิ่งที่มีอยู่จริง',
+  rgKinds: ['พยากรณ์แบบกลุ่ม', 'วิเคราะห์สิ่งแวดล้อม', 'ประมวลผลข้อมูลภูมิสารสนเทศ'],
+  rgInfoActive: '{c}: เมืองในหน้านี้', rgInfoBuilt: '{c}: สร้างจากข้อมูลของเมืองเองใน {t} ตรวจแล้ว {a} จาก {b} ความสามารถ ขาด: {g}', rgInfoTemplate: '{c}: เป็นแม่แบบ ยังไม่ได้สร้างหรือวัดอะไรที่นั่น',
+  stRegion: 'ซูมออกเลยตัวเมือง: ระบบเดียวกันในเมืองอื่น',
+  rgWhere: 'คำนวณบนเครื่องนี้ บริการร่วมเป็นข้อเสนอ ยังไม่มีการเปิดใช้',
+  rgOpenCity: 'เปิด {c}', rgFirst: 'เมืองแรก', rgRivers: 'แม่น้ำ', rgInfoFirst: '{c}: เมืองแรกบนระบบนี้',
+});
+
+// City pages, 30 Nov: a city with no river gauge or no place rows says so.
+Object.assign(WORDS.en, {
+  rvNone: 'No river gauge in this city\u2019s data.', rvNoGauge: 'No gauge',
+  thNoPlaces: 'Places inside buildings are not in this city\u2019s data.',
+});
+Object.assign(WORDS.km, {
+  rvNone: 'គ្មាន​បង្គោល​វាស់​ទឹក​ទន្លេ​ក្នុង​ទិន្នន័យ​នៃ​ទីក្រុង​នេះ​ទេ។', rvNoGauge: 'គ្មាន​បង្គោល',
+  thNoPlaces: 'កន្លែង​ក្នុង​អគារ​មិន​មាន​ក្នុង​ទិន្នន័យ​នៃ​ទីក្រុង​នេះ​ទេ។',
+});
+Object.assign(WORDS.th, {
+  rvNone: 'ไม่มีเสาวัดระดับน้ำในข้อมูลของเมืองนี้', rvNoGauge: 'ไม่มีเสาวัด',
+  thNoPlaces: 'สถานที่ภายในอาคารไม่มีในข้อมูลของเมืองนี้',
 });

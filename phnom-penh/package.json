@@ -8,6 +8,8 @@
   "scripts": {
     "data": "node tools/make-data.mjs",
     "build": "node tools/build.mjs --edition external && node tools/build.mjs --edition private",
+    "profile": "node tools/profile.mjs",
+    "profile:stencil": "node tools/industrial/benchmark.mjs",
     "test": "node --test test/kernels/*.test.mjs",
     "test:browser": "node tools/build.mjs --edition external && node test/run.mjs"
   },

@@ -8,8 +8,9 @@ const ms = d => Date.parse(d + 'T00:00:00Z');
 export const addDays = (iso, n) => new Date(ms(iso) + n * DAY).toISOString().slice(0, 10);
 export const dayDiff = (a, b) => Math.round((ms(a) - ms(b)) / DAY);
 
-// the calendar day in Phnom Penh (UTC+7, no summer time) for an instant
-export const dayInPhnomPenh = (t = Date.now()) => new Date(+t + 7 * 3600e3).toISOString().slice(0, 10);
+// the calendar day in a city for an instant, given the city's offset from UTC in milliseconds (Phnom Penh: UTC+7, no summer time)
+export const dayInCity = (t = Date.now(), offMs = 7 * 3600e3) => new Date(+t + offMs).toISOString().slice(0, 10);
+export const dayInPhnomPenh = (t = Date.now()) => dayInCity(t, 7 * 3600e3);
 
 const stationIn = (b, code) => (b && b.stations ? b.stations.find(s => s.code === code) : null) || null;
 
@@ -112,4 +113,61 @@ export function wetted(points, h) {
     width += b - a; area += (b - a) * ((h - ya) + (h - yb)) / 2;
   }
   return { width, area };
+}
+
+// ---- a range from the forecast's own past misses, and a test of that range on days it had not seen ----
+// A miss is the forecast minus the reading that came later. A range around a new forecast f is [f − q_hi, f − q_lo],
+// because reading = forecast − miss. It says where readings landed relative to past forecasts; it is not a probability.
+
+// signed misses by lead (1, 2, 3 days) of every forecast whose day had a published reading on or before `asOf`.
+// `method` picks what is scored: 'official' (the forecast), 'persistence' (no change) or 'trend' (the straight line).
+export function errors(bulletins, station, asOf, method = 'official') {
+  const out = { 1: [], 2: [], 3: [] };
+  for (const p of pairs(bulletins, station, asOf)) {
+    const f = p[method], lead = p.lead ?? dayDiff(p.valid, p.issue);
+    if (p.observed === null || f === null || f === undefined || !out[lead]) continue;
+    out[lead].push(Math.round((f - p.observed) * 1e4) / 1e4);
+  }
+  return out;
+}
+
+// quantile q (0..1) of a list: sort, then interpolate linearly between the two nearest places, at position q·(n−1)
+export function quantile(list, q) {
+  const s = [...list].sort((a, b) => a - b), n = s.length;
+  if (!n) return null;
+  const pos = q * (n - 1), i = Math.floor(pos), t = pos - i;
+  return i + 1 < n ? s[i] + (s[i + 1] - s[i]) * t : s[i];
+}
+
+// per lead: the lo and hi quantiles of the misses known on `asOf` and how many there were; null for a lead with fewer than `min`
+export function range(bulletins, station, asOf, { lo = 0.1, hi = 0.9, min = 15, method = 'official' } = {}) {
+  const e = errors(bulletins, station, asOf, method), out = {};
+  for (const lead of [1, 2, 3]) out[lead] = e[lead].length < min ? null : { lead, n: e[lead].length, lo: Math.round(quantile(e[lead], lo) * 1e4) / 1e4, hi: Math.round(quantile(e[lead], hi) * 1e4) / 1e4 };
+  return out;
+}
+
+// the range around one forecast value, from one lead's entry of range(); null when that lead has no range
+export const around = (r, f) => (r && f !== null && f !== undefined ? { lo: Math.round((f - r.hi) * 1e4) / 1e4, hi: Math.round((f - r.lo) * 1e4) / 1e4 } : null);
+
+// Walk forward. For every forecast made on day d: build the range from the misses known on day d only, and once the
+// forecast's day has a reading, record whether the reading fell inside. Per lead: tested, inside, share, and the list.
+export function rangeCheck(bulletins, station, { lo = 0.1, hi = 0.9, min = 15, method = 'official' } = {}) {
+  const all = pairs(bulletins, station), items = [];
+  const byIssue = new Map();
+  for (const p of all) (byIssue.get(p.issue) || byIssue.set(p.issue, []).get(p.issue)).push(p);
+  for (const d of [...byIssue.keys()].sort()) {
+    const r = range(bulletins, station, d, { lo, hi, min, method });
+    for (const p of byIssue.get(d)) {
+      const f = p[method], b = r[p.lead] ? around(r[p.lead], f) : null;
+      if (!b || p.observed === null) continue;
+      items.push({ day: d, valid: p.valid, lead: p.lead, forecast: f, lo: b.lo, hi: b.hi, reading: p.observed, inside: p.observed >= b.lo - 1e-9 && p.observed <= b.hi + 1e-9 });
+    }
+  }
+  const leads = {};
+  for (const lead of [1, 2, 3]) {
+    const l = items.filter(x => x.lead === lead), inside = l.filter(x => x.inside).length;
+    leads[lead] = { lead, tested: l.length, inside, share: l.length ? inside / l.length : null };
+  }
+  const tested = items.length, inside = items.filter(x => x.inside).length;
+  return { leads, tested, inside, share: tested ? inside / tested : null, items };
 }

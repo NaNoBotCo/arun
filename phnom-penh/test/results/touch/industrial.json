@@ -1,0 +1,322 @@
+{
+ "when": "2026-11-30T08:27:54.644Z",
+ "pass": 63,
+ "of": 63,
+ "results": [
+  {
+   "name": "the ARUN mark opens one menu with the four other pages",
+   "ok": true,
+   "detail": "Observatory · Laboratory · Infrastructure · Evidence"
+  },
+  {
+   "name": "each menu line is a link at least 44 px tall, opening in the same tab on the site",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a second press closes the menu",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "leaving stores the view for the other pages, in the form they accept",
+   "ok": true,
+   "detail": "#v=1&m=25&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30"
+  },
+  {
+   "name": "Back reopens the same card",
+   "ok": true,
+   "detail": "river → river"
+  },
+  {
+   "name": "Back reopens the same minute",
+   "ok": true,
+   "detail": "25 → 25"
+  },
+  {
+   "name": "Back reopens the same camera",
+   "ok": true,
+   "detail": "{\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8}"
+  },
+  {
+   "name": "the stored view opens the same card and camera",
+   "ok": true,
+   "detail": "{\"cam\":{\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8},\"sel\":\"river\"}"
+  },
+  {
+   "name": "away from /city/ the menu opens the published pages in a new tab",
+   "ok": true,
+   "detail": "https://nanobotco.github.io/arun/observatory/"
+  },
+  {
+   "name": "with nothing stored the browser's language is used",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "picking a language stores it for all ARUN pages",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the stored language is used on the next visit",
+   "ok": true,
+   "detail": "ទំព័រ​ផ្សេង​ទៀត​របស់ ARUN"
+  },
+  {
+   "name": "?lang= comes before the stored language",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a link's own language comes first, and does not replace the stored one",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the river reading's box links to DHRW on the Evidence page",
+   "ok": true,
+   "detail": "../evidence/#src-dhrw"
+  },
+  {
+   "name": "each kind of source has its page: sensors, weather model, traffic, satellite water, heights, streets",
+   "ok": true,
+   "detail": "{\"rv-fc\":\"dhrw\",\"td-sensors\":\"openaq\",\"td-wx\":\"openmeteo\",\"flow\":\"mapbox\",\"sat\":\"gsw\",\"whatif\":\"glo30\",\"calc-reach\":\"osm\",\"shade\":\"none\",\"sim\":null,\"whatif-dc\":null}"
+  },
+  {
+   "name": "a simulated value has no source page to point at",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "following it stores the view first",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a link made with the river raised carries rise=",
+   "ok": true,
+   "detail": "v=1&m=-440&c=-1700,300,11500,-0.3,0.78&k=water&rise=9&w=storm&l=en&s=b4024e5a2dbd&r=2026-11-30"
+  },
+  {
+   "name": "the link reopens the Water card with the river raised, labelled What if",
+   "ok": true,
+   "detail": "{\"rise\":9,\"sel\":\"water\",\"slider\":\"9\",\"out\":\"+9 m\",\"tag\":true,\"under\":{\"p\":\"19,000\",\"rest\":\", 3 schools, 1 market\"}}"
+  },
+  {
+   "name": "the same people and places are counted as when the link was made",
+   "ok": true,
+   "detail": "{\"p\":\"19,000\",\"rest\":\", 3 schools, 1 market\"}"
+  },
+  {
+   "name": "a rise beyond the slider is brought to its top; a word in its place is ignored",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "rise without the Water card raises nothing",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the link as made carries the moment and the river record",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "\"This place, now\" is the same card and camera without the moment or the record",
+   "ok": true,
+   "detail": "v=1&m=25&c=-1700,300,11500,-0.3,0.78&k=river&w=today&l=en"
+  },
+  {
+   "name": "the record says what the page showed, each value with its label",
+   "ok": true,
+   "detail": "{\"gauge\":\"Chaktomuk\",\"day\":\"2026-11-30\",\"level_m\":3.6,\"label\":\"Measured\",\"by\":\"DHRW\",\"record_date\":\"2026-11-30\",\"record_sha256\":\"b4024e5a2dbd\"}"
+  },
+  {
+   "name": "the record carries no local path and no name",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pulling out with the wheel stops at the far limit of the map, then opens the region",
+   "ok": true,
+   "detail": "distance 30000 m after 1 more turns"
+  },
+  {
+   "name": "seven cities, the city on this page among them and switched on",
+   "ok": true,
+   "detail": "phnom-penh:active kampong-cham:built siem-reap:template battambang:template chiang-mai:template vientiane:template pakse:template"
+  },
+  {
+   "name": "the map's furniture steps back; the ARUN mark stays",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "1 city: waiting, done and slot-hours on screen equal the kernel's",
+   "ok": true,
+   "detail": "1 node: 17 waiting, 122 done | 8 nodes: 0 waiting, 133 done"
+  },
+  {
+   "name": "one node is drawn as 4 slots and eight nodes as 32",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "3 cities: waiting, done and slot-hours on screen equal the kernel's",
+   "ok": true,
+   "detail": "1 node: 288 waiting, 126 done | 8 nodes: 0 waiting, 403 done"
+  },
+  {
+   "name": "6 cities: waiting, done and slot-hours on screen equal the kernel's",
+   "ok": true,
+   "detail": "1 node: 718 waiting, 126 done | 8 nodes: 10 waiting, 806 done"
+  },
+  {
+   "name": "with the service stopped: nothing finishes, the work in hand waits, and each side says when its last result came",
+   "ok": true,
+   "detail": "Stopped 09:00–12:00 · last result 08:49 | Stopped 09:00–12:00 · last result 08:54"
+  },
+  {
+   "name": "after the stop: eight nodes catch up at the kernel's hour; one node does not by midnight",
+   "ok": true,
+   "detail": "Not caught up by midnight | Caught up at 14:25"
+  },
+  {
+   "name": "the + button adds cities one at a time",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the city on this page cannot be switched off",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a tap on a city switches it on; a template city is then marked What if and described as a template",
+   "ok": true,
+   "detail": "Battambang: a template. Nothing is built or measured there yet."
+  },
+  {
+   "name": "the Simulated tag says what is assumed and gives the record",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no price or money word in the region, in English, Khmer or Thai",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the region is written in Khmer and in Thai",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "one node is not called a laptop and eight are not called a data center",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "Esc leaves the region and the map is where it was",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the − key pressed on past the limit opens the region",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the + key leaves it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the browser's Back leaves it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pushing in with the wheel leaves it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the back button leaves it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the data-center card leads to the region",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "a link made in the region names it and its cities",
+   "ok": true,
+   "detail": "v=1&m=25&c=-105,660,30000,-0.3,0.78&k=region&n=3&w=today&at=2026-11-30T15:25&l=en&s=b4024e5a2dbd&r=2026-11-30"
+  },
+  {
+   "name": "the link opens the region with three cities",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "on a phone, pinching out past the far limit opens the region",
+   "ok": true,
+   "detail": "2 pinches"
+  },
+  {
+   "name": "390 × 844: the seven names are whole, inside the map, and clear of each other, the dock and the back button",
+   "ok": true,
+   "detail": "{\"clash\":0,\"inside\":true,\"small\":[],\"dockHit\":0,\"scrollX\":false,\"mapH\":338,\"range\":44}"
+  },
+  {
+   "name": "every button in the region is at least 40 px each way; nothing scrolls sideways",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "pinching in on the region leaves it",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "360 × 640: names whole and apart, both sides readable, the clock within reach",
+   "ok": true,
+   "detail": "{\"clash\":0,\"inside\":true,\"scrollX\":false,\"arms\":true,\"reach\":true}"
+  },
+  {
+   "name": "844 × 390, on its side: names whole and apart, both sides readable, the clock within reach",
+   "ok": true,
+   "detail": "{\"clash\":0,\"inside\":true,\"scrollX\":false,\"arms\":true,\"reach\":true}"
+  },
+  {
+   "name": "with reduced motion the region opens on the finished day and does not play",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the tour has a step for the region; the tour card stays on screen there",
+   "ok": true,
+   "detail": "step 12 of 13"
+  },
+  {
+   "name": "the next step leaves the region",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "nothing asked of any other site",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

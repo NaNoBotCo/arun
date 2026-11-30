@@ -5,9 +5,12 @@
 // One file per 2.2 km block, the same blocks the buildings are drawn in; the page fetches a block when it is first touched.
 import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { pathToFileURL } from 'node:url';
+import { here, D, RAWP } from './city-lib.mjs';
 const REPO = process.env.PP_REPO || `${process.env.HOME}/Developer/claude code projects/phnom-penh`;
-const R = p => new URL('../' + p, import.meta.url);
-const geo = JSON.parse(readFileSync(R('data/geo.json'), 'utf8')), g = JSON.parse(readFileSync(R('data/terrain.json'), 'utf8')).grid;
+const geo = JSON.parse(readFileSync(D('geo.json'), 'utf8')), g = JSON.parse(readFileSync(D('terrain.json'), 'utf8')).grid;
+// places inside buildings come from Psar Phnom Penh, which covers Phnom Penh only; a city pack with psar: null gets named ways, parks and places of worship
+const WITH_PLACES = !here.pack || !!here.pack.psar;
 const TILE = 2200, LAT0 = 11.30, LNG0 = 104.60;                       // the places file counts 1e-5 degrees from this corner
 const X = lon => (lon - geo.origin.lon) * geo.kx, Y = lat => (lat - geo.origin.lat) * geo.ky;
 const inGrid = (lon, lat) => lon >= g.west && lon <= g.east && lat >= g.south && lat <= g.north;
@@ -15,11 +18,11 @@ const key = (x, y) => Math.floor(x / TILE) + '_' + Math.floor(y / TILE);
 const tiles = new Map(), T = k => { if (!tiles.has(k)) tiles.set(k, { p: [], w: [], k: [], t: [] }); return tiles.get(k); };
 
 // ---- places
-const src = readFileSync(`${REPO}/docs/data/places.js`), text = src.toString('utf8');
+const src = WITH_PLACES ? readFileSync(`${REPO}/docs/data/places.js`) : Buffer.alloc(0), text = src.toString('utf8');
 const grab = name => JSON.parse(text.slice(text.indexOf(`window.${name}=`) + name.length + 8, text.indexOf(';', text.indexOf(`window.${name}=`) + 1) > 0 && name === 'PP_CATS' ? text.lastIndexOf(']') + 1 : text.indexOf('";\n') + 1 || undefined));
-const rowsStr = (() => { const a = text.indexOf('window.PP_ROWS=') + 15; let i = a + 1; while (i < text.length) { if (text[i] === '\\') i += 2; else if (text[i] === '"') break; else i++; } return JSON.parse(text.slice(a, i + 1)); })();
-const cats = JSON.parse(text.slice(text.indexOf('window.PP_CATS=') + 15).replace(/;\s*$/, ''));
-const rows = rowsStr.split('\n'); let nP = 0;
+const rowsStr = !WITH_PLACES ? '' : (() => { const a = text.indexOf('window.PP_ROWS=') + 15; let i = a + 1; while (i < text.length) { if (text[i] === '\\') i += 2; else if (text[i] === '"') break; else i++; } return JSON.parse(text.slice(a, i + 1)); })();
+const cats = WITH_PLACES ? JSON.parse(text.slice(text.indexOf('window.PP_CATS=') + 15).replace(/;\s*$/, '')) : [];
+const rows = WITH_PLACES ? rowsStr.split('\n') : []; let nP = 0;
 rows.forEach((row, r) => {
   const c = row.split('\t'); if (c.length < 5 || !c[0]) return;
   const lat = LAT0 + parseInt(c[3], 36) / 1e5, lon = LNG0 + parseInt(c[4], 36) / 1e5;
@@ -31,9 +34,9 @@ rows.forEach((row, r) => {
 // ---- names
 const nm = t => [t.name || '', t['name:en'] || '', t['name:km'] || ''];
 let nW = 0, nK = 0, nT = 0;
-for (const [file, cls] of [['data/raw/streets-wide.json', 2], ['data/raw/roads-wide.json', 0]]) {
-  if (!existsSync(R(file))) { console.log('not on disk:', file); continue; }
-  for (const el of JSON.parse(readFileSync(R(file), 'utf8')).elements) {
+for (const [file, cls] of [['streets-wide.json', 2], ['roads-wide.json', 0]]) {
+  if (!existsSync(RAWP(file))) { console.log('not on disk:', file); continue; }
+  for (const el of JSON.parse(readFileSync(RAWP(file), 'utf8')).elements) {
     const t = el.tags || {}, pts = (el.geometry || []).filter(Boolean);
     if (!pts.length) continue;
     if (t.highway) {
@@ -50,8 +53,8 @@ for (const [file, cls] of [['data/raw/streets-wide.json', 2], ['data/raw/roads-w
     }
   }
 }
-const dir = R('data/things/'); rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
+const dir = pathToFileURL(D('things/')); rmSync(dir, { recursive: true, force: true }); mkdirSync(dir, { recursive: true });
 let bytes = 0; const index = {};
 for (const [k, v] of tiles) { const s = JSON.stringify(v); writeFileSync(new URL(k + '.json', dir), s); bytes += s.length; index[k] = [v.p.length, v.w.length, v.k.length, v.t.length]; }
-writeFileSync(R('data/things.json'), JSON.stringify({ tile: TILE, cats, tiles: index, places: { from: 'Psar Phnom Penh, NaNoBotCo/phnom-penh docs/data/places.js', sha256: createHash('sha256').update(src).digest('hex'), rows: rows.length, kept: nP, link: 'https://nanobotco.github.io/phnom-penh/#/p/' }, names: { from: 'OpenStreetMap through Overpass (ODbL)', ways: nW, parks: nK, worship: nT } }));
+writeFileSync(D('things.json'), JSON.stringify({ tile: TILE, cats, tiles: index, places: !WITH_PLACES ? null : { from: 'Psar Phnom Penh, NaNoBotCo/phnom-penh docs/data/places.js', sha256: createHash('sha256').update(src).digest('hex'), rows: rows.length, kept: nP, link: 'https://nanobotco.github.io/phnom-penh/#/p/' }, names: { from: 'OpenStreetMap through Overpass (ODbL)', ways: nW, parks: nK, worship: nT } }));
 console.log(`${tiles.size} blocks, ${(bytes / 1048576).toFixed(1)} MB: ${nP} places of ${rows.length}, ${nW} named ways, ${nK} named parks, ${nT} named places of worship; ${cats.length} kinds`);

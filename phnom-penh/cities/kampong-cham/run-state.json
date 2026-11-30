@@ -1,0 +1,257 @@
+{
+ "city": "kampong-cham",
+ "started_at": "2026-11-30T07:25:25.413Z",
+ "steps": {
+  "dem": {
+   "id": "dem",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:25:25.414Z",
+     "seconds": 3.2,
+     "status": "ok",
+     "note": "$ node tools/fetch-dem.mjs | dem 540 x 432 tiles 2 min 1.99 p50 13.92 p95 45.74 max 102.72"
+    }
+   ],
+   "status": "ok",
+   "seconds": 3.2,
+   "note": "$ node tools/fetch-dem.mjs | dem 540 x 432 tiles 2 min 1.99 p50 13.92 p95 45.74 max 102.72"
+  },
+  "gsw": {
+   "id": "gsw",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:25:28.637Z",
+     "seconds": 5.7,
+     "status": "ok",
+     "note": "$ node tools/fetch-gsw.mjs | tile 40000 40000 res 0.00025 -0.00025 tiled true | gsw 600 x 480 seen once 53.7%"
+    }
+   ],
+   "status": "ok",
+   "seconds": 5.7,
+   "note": "tile 40000 40000 res 0.00025 -0.00025 tiled true | gsw 600 x 480 seen once 53.7%"
+  },
+  "buildings": {
+   "id": "buildings",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:25:34.348Z",
+     "seconds": 220.7,
+     "status": "ok",
+     "note": "{\"measured\": 0, \"floors\": 0, \"surface\": 73, \"estimated\": 44103, \"dropped_small\": 10888} 44176 890072 | /Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/tools/make-buildings.py:56: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimen"
+    }
+   ],
+   "status": "ok",
+   "seconds": 220.7,
+   "note": "/Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/tools/make-buildings.py:56: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0) |   p = np.array(pts[i]); d = abs(np.cross(b - a, p -"
+  },
+  "water": {
+   "id": "water",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:29:15.082Z",
+     "seconds": 34.4,
+     "status": "ok",
+     "note": "$ python3 tools/fetch-water.py | 94 water polygons {\"water\": 13, \"reservoir\": 5, \"canal\": 1, \"pond\": 56, \"lake\": 17, \"river\": 2} licence fields in the data: {\"OpenStreetMap ODbL-1.0\": 94} -> /Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/cities/kampong-cham/raw/water"
+    }
+   ],
+   "status": "ok",
+   "seconds": 34.4,
+   "note": "$ python3 tools/fetch-water.py | 94 water polygons {\"water\": 13, \"reservoir\": 5, \"canal\": 1, \"pond\": 56, \"lake\": 17, \"river\": 2} licence fields in the data: {\"OpenStreetMap ODbL-1.0\": 94} -> /Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/cities/kampong-cham/raw/water"
+  },
+  "streets": {
+   "id": "streets",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:29:49.516Z",
+     "seconds": 73.4,
+     "status": "ok",
+     "note": "from https://overpass-api.de/api/interpreter | 913 ways {\"residential\":802,\"unclassified\":77,\"worship\":27,\"pedestrian\":7} 0.6 MB fetched 2026-11-30T07:30:22.271Z | 155 main and secondary road ways, 29 named"
+    }
+   ],
+   "status": "ok",
+   "seconds": 73.4,
+   "note": "913 ways {\"residential\":802,\"unclassified\":77,\"worship\":27,\"pedestrian\":7} 0.6 MB fetched 2026-11-30T07:30:22.271Z | 155 main and secondary road ways, 29 named"
+  },
+  "geo": {
+   "id": "geo",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:31:02.908Z",
+     "seconds": 0.8,
+     "status": "ok",
+     "note": "$ node tools/make-geo.mjs | beyond the centre box: {\"streets\":878,\"parks\":0,\"wats\":19} | geo { water: 75, major: 35, minor: 120, streets: 878, parks: 0, wats: 19 }"
+    }
+   ],
+   "status": "ok",
+   "seconds": 0.8,
+   "note": "beyond the centre box: {\"streets\":878,\"parks\":0,\"wats\":19} | geo { water: 75, major: 35, minor: 120, streets: 878, parks: 0, wats: 19 }"
+  },
+  "terrain": {
+   "id": "terrain",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:31:03.752Z",
+     "seconds": 0.9,
+     "status": "ok",
+     "note": "$ node tools/make-terrain.mjs | terrain 540 x 432 river cells 31478 (29.2 km²) other water 7317 components 90 river components 3 bytes 1245823"
+    }
+   ],
+   "status": "ok",
+   "seconds": 0.9,
+   "note": "$ node tools/make-terrain.mjs | terrain 540 x 432 river cells 31478 (29.2 km²) other water 7317 components 90 river components 3 bytes 1245823"
+  },
+  "signals": {
+   "id": "signals",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:31:17.907Z",
+     "seconds": 296.2,
+     "status": "ok",
+     "note": "traffic lights 0 extent {\"west\":105.39,\"south\":11.93,\"east\":105.54,\"north\":12.05} | overpass: https://overpass-api.de/api/interpreter HTTP 502 | overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout"
+    }
+   ],
+   "status": "ok",
+   "seconds": 296.2,
+   "note": "overpass: https://overpass-api.de/api/interpreter HTTP 502 | overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout"
+  },
+  "places": {
+   "id": "places",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:36:29.094Z",
+     "seconds": 26.1,
+     "status": "ok",
+     "note": "$ node tools/fetch-places.mjs places | places 46 hospitals 5 schools 34 markets 7"
+    }
+   ],
+   "status": "ok",
+   "seconds": 26.1,
+   "note": "$ node tools/fetch-places.mjs places | places 46 hospitals 5 schools 34 markets 7"
+  },
+  "buses": {
+   "id": "buses",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:37:10.193Z",
+     "seconds": 36.2,
+     "status": "ok",
+     "note": "$ node tools/fetch-places.mjs buses | bus routes 0 stops 0 named 0 kB 0"
+    }
+   ],
+   "status": "ok",
+   "seconds": 36.2,
+   "note": "$ node tools/fetch-places.mjs buses | bus routes 0 stops 0 named 0 kB 0"
+  },
+  "landmarks": {
+   "id": "landmarks",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:38:01.372Z",
+     "seconds": 304.1,
+     "status": "ok",
+     "note": "overpass: https://overpass-api.de/api/interpreter HTTP 502 | overpass: https://overpass.kumi.systems/api/interpreter HTTP 504 | overpass: https://overpass.private.coffee/api/interpreter HTTP 504"
+    }
+   ],
+   "status": "ok",
+   "seconds": 304.1,
+   "note": "overpass: https://overpass.kumi.systems/api/interpreter HTTP 504 | overpass: https://overpass.private.coffee/api/interpreter HTTP 504"
+  },
+  "pop": {
+   "id": "pop",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:43:05.436Z",
+     "seconds": 27.6,
+     "status": "ok",
+     "note": "$ python3 tools/make-pop.py /Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/cities/_cache/khm_general_2020_csv.zip | rows 13172894 inside 20477 people in grid 100472 kB 16"
+    }
+   ],
+   "status": "ok",
+   "seconds": 27.6,
+   "note": "downloaded 63 MB from HDX, sha256 5489afe9ae3d"
+  },
+  "things": {
+   "id": "things",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:43:33.031Z",
+     "seconds": 1.1,
+     "status": "ok",
+     "note": "$ node tools/make-things.mjs | 22 blocks, 0.0 MB: 0 places of 0, 51 named ways, 0 named parks, 11 named places of worship; 0 kinds"
+    }
+   ],
+   "status": "ok",
+   "seconds": 1.1,
+   "note": "$ node tools/make-things.mjs | 22 blocks, 0.0 MB: 0 places of 0, 51 named ways, 0 named parks, 11 named places of worship; 0 kinds"
+  },
+  "panos": {
+   "id": "panos",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:43:34.148Z",
+     "seconds": 6.2,
+     "status": "ok",
+     "note": "J-16 no panorama | J-17 no panorama | J-18 no panorama"
+    }
+   ],
+   "status": "ok",
+   "seconds": 6.2,
+   "note": "J-17 no panorama | J-18 no panorama"
+  },
+  "river": {
+   "id": "river",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:43:40.318Z",
+     "seconds": 127.5,
+     "status": "ok",
+     "note": "bulletin 2026-11-30: new, 7 stations | 2026-11-05: no bulletin (no station rows) | data/river.json: 60 bulletins, 1 days without one, 0 revisions, snapshot 31099ab6eb6b"
+    }
+   ],
+   "status": "ok",
+   "seconds": 127.5,
+   "note": "2026-11-05: no bulletin (no station rows) | data/river.json: 60 bulletins, 1 days without one, 0 revisions, snapshot 31099ab6eb6b"
+  },
+  "today": {
+   "id": "today",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:45:47.859Z",
+     "seconds": 1.4,
+     "status": "ok",
+     "note": "$ node tools/fetch-today.mjs | data/today.json 2026-11-30T07:45:49.290Z weather hours 96 air hours 96 sensors 0"
+    }
+   ],
+   "status": "ok",
+   "seconds": 1.4,
+   "note": "$ node tools/fetch-today.mjs | data/today.json 2026-11-30T07:45:49.290Z weather hours 96 air hours 96 sensors 0"
+  },
+  "page": {
+   "id": "page",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:45:49.300Z",
+     "seconds": 0.9,
+     "status": "ok",
+     "note": "cached world 18 junctions 78 ms | sha256 2eafd3021aac5858b120fc412c96187ab8013cb9010895e6a4b9ec703f13e04d | dist/arun-kampong-cham.html 3.56 MB js 967 kB 290 ms"
+    },
+    {
+     "started_at": "2026-11-30T07:46:57.196Z",
+     "seconds": 1.1,
+     "status": "ok",
+     "note": "cached world 18 junctions 72 ms | sha256 3eb235342f44952ac23ede3039f97488ff2410f9b90b4df8446ebaa31b8b028a | dist/arun-kampong-cham.html 3.56 MB js 967 kB 282 ms"
+    }
+   ],
+   "status": "ok",
+   "seconds": 2,
+   "note": "sha256 3eb235342f44952ac23ede3039f97488ff2410f9b90b4df8446ebaa31b8b028a | dist/arun-kampong-cham.html 3.56 MB js 967 kB 282 ms"
+  }
+ },
+ "log": [],
+ "engine_commit": "5ffa12445a99033719cc6b692245611ff1fc06f1",
+ "dirty_at_start": [],
+ "browser": {
+  "seconds": 22.4,
+  "code": 0
+ }
+}

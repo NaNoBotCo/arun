@@ -1,0 +1,618 @@
+{
+ "schema": "arun.city.manifest.v1",
+ "city": "phnom-penh",
+ "names": {
+  "en": "Phnom Penh",
+  "km": "ភ្នំពេញ",
+  "th": "พนมเปญ"
+ },
+ "pack_sha256": "4863498f134e2bffb42845d8d7e03dcb57052193f321ab64dc97807033ac9928",
+ "status": "active",
+ "note": "The page as it stands today, listed from data/; nothing was fetched or timed for this manifest.",
+ "engine_commit": "1e6facbf68c04f99fda63dadc04e8d83dd743720",
+ "extent": {
+  "west": 104.85,
+  "south": 11.5,
+  "east": 105,
+  "north": 11.62
+ },
+ "origin": {
+  "lon": 104.93,
+  "lat": 11.56
+ },
+ "artifacts": [
+  {
+   "path": "data/geo.json",
+   "bytes": 565751,
+   "sha256": "80d1150adddf8f065e2bd97992907e0da16e4021270cc8f00c11f3603a0b2e54"
+  },
+  {
+   "path": "data/terrain.json",
+   "bytes": 1245278,
+   "sha256": "e36cc5cc3873053c2e6235cdfa97499ad784669005563085a040275acd31371f"
+  },
+  {
+   "path": "data/buildings.bin",
+   "bytes": 3941130,
+   "sha256": "0ff2021d2c07bee06cf56f5259d8a663ad941663e4d51edf2bcb001ece794b33"
+  },
+  {
+   "path": "data/buildings.json",
+   "bytes": 763,
+   "sha256": "40773968cb3692b2b96d0c582eaf2370ed6130728d073e2110badc92d359c832"
+  },
+  {
+   "path": "data/signals.json",
+   "bytes": 6727,
+   "sha256": "62868f62981d6cf320dca20caed3fd2a68a0f5bd3f16bfa517fb997a68ca2c25"
+  },
+  {
+   "path": "data/places.json",
+   "bytes": 30412,
+   "sha256": "7dd4817a2d708cdff10bf81f38e5f826ba1ad499c1e09710fce8940aecf9da3e"
+  },
+  {
+   "path": "data/buses.json",
+   "bytes": 73231,
+   "sha256": "1c2764546ddf3cae4ce0feb3c6fea84591db1da8d4845ac0aadb7fb69af153b7"
+  },
+  {
+   "path": "data/pop.json",
+   "bytes": 45656,
+   "sha256": "fbbdc1a163d2be09a8225be8088821f1399f9f81086da4a0e06d4f1400720c66"
+  },
+  {
+   "path": "data/panos.json",
+   "bytes": 5074,
+   "sha256": "7436cf114d7a3bd5b1186b8bd19185dc85108689f3c2ac0712e82d4a0a293fec"
+  },
+  {
+   "path": "data/photos.json",
+   "bytes": 5892,
+   "sha256": "e31082739196743f7db77b0ad507f3628445106c918ac30c1cf602b6d44f62e8"
+  },
+  {
+   "path": "data/landmarks.json",
+   "bytes": 16589,
+   "sha256": "05df2e40c9d192a357fe72d14fba04c4046908cf9e85ebf5ac29d9a41bc6c115"
+  },
+  {
+   "path": "data/landmarks-wiki.json",
+   "bytes": 6777,
+   "sha256": "2adc56dfe0e88a9b85565514c62e9fa6103b21178a7a29075df698698ca1b05b"
+  },
+  {
+   "path": "data/things.json",
+   "bytes": 16749,
+   "sha256": "4c759fed21e6eafaaf3b812bcc830f94005bac7cb67543e0c9aa38faec2cf8e0"
+  },
+  {
+   "path": "data/today.json",
+   "bytes": 8461,
+   "sha256": "8670f64b859b655a89648398343e5ecd6e6e7159c3641d3ed24afb1e279b4530"
+  },
+  {
+   "path": "data/river.json",
+   "bytes": 237921,
+   "sha256": "98dc96e00458102cda0c0e0a11946bb66a954c4daf0e1870346da5186dce3f34"
+  }
+ ],
+ "capabilities": [
+  {
+   "id": "buildings",
+   "expected": {
+    "status": "verified",
+    "note": "189,258 footprints"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "overture-buildings",
+    "licence": "Per source inside Overture (OSM, Microsoft, Google)"
+   }
+  },
+  {
+   "id": "roads",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "osm-overpass",
+    "licence": "ODbL"
+   }
+  },
+  {
+   "id": "small-streets",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "osm-overpass",
+    "licence": "ODbL"
+   }
+  },
+  {
+   "id": "water-outlines",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "overture-water",
+    "licence": "ODbL-1.0"
+   }
+  },
+  {
+   "id": "parks-worship",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "osm-overpass",
+    "licence": "ODbL"
+   }
+  },
+  {
+   "id": "terrain",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "copernicus-glo30",
+    "licence": "Free with attribution"
+   }
+  },
+  {
+   "id": "satellite-water",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "jrc-gsw",
+    "licence": "Free with attribution"
+   }
+  },
+  {
+   "id": "people",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "meta-hrsl",
+    "licence": "CC BY 4.0"
+   }
+  },
+  {
+   "id": "traffic-lights",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "osm-overpass",
+    "licence": "ODbL"
+   }
+  },
+  {
+   "id": "places",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "osm-overpass",
+    "licence": "ODbL"
+   }
+  },
+  {
+   "id": "bus-lines",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "osm-overpass",
+    "licence": "ODbL"
+   }
+  },
+  {
+   "id": "street-photos",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "mapillary",
+    "licence": "CC BY-SA 4.0, credited per photo"
+   }
+  },
+  {
+   "id": "landmark-names",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "osm-overpass",
+    "licence": "ODbL"
+   }
+  },
+  {
+   "id": "landmark-photos",
+   "expected": {
+    "status": "verified",
+    "note": "made by hand"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "hand-made",
+    "licence": "none stated"
+   }
+  },
+  {
+   "id": "landmark-texts",
+   "expected": {
+    "status": "verified",
+    "note": "written by hand"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "hand-made",
+    "licence": "none stated"
+   }
+  },
+  {
+   "id": "street-names",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "osm-overpass",
+    "licence": "ODbL"
+   }
+  },
+  {
+   "id": "place-cards",
+   "expected": {
+    "status": "verified",
+    "note": "59,782 places"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "psar-phnom-penh",
+    "licence": "CDLA-Permissive-2.0, © Overture Maps Foundation"
+   }
+  },
+  {
+   "id": "river-readings",
+   "expected": {
+    "status": "verified",
+    "note": "Chaktomuk"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "dhrw",
+    "licence": "none stated"
+   }
+  },
+  {
+   "id": "river-section",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "dhrw",
+    "licence": "none stated"
+   }
+  },
+  {
+   "id": "weather-model",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "open-meteo",
+    "licence": "Free plan is for non-commercial use"
+   }
+  },
+  {
+   "id": "air-model",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "open-meteo-cams",
+    "licence": "CAMS data are free with attribution"
+   }
+  },
+  {
+   "id": "air-sensors",
+   "expected": {
+    "status": "verified",
+    "note": "through the Phnom Penh worker"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "openaq",
+    "licence": "Per sensor provider, passed through in the reply"
+   }
+  },
+  {
+   "id": "live-route",
+   "expected": {
+    "status": "verified",
+    "note": "arun-live worker"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "",
+    "licence": ""
+   }
+  },
+  {
+   "id": "live-traffic",
+   "expected": {
+    "status": "verified",
+    "note": "Mapbox, asked from the phone"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "mapbox",
+    "licence": "Product Terms of 20 Oct 2026: without a paid order, traffic data is for internal evaluation"
+   }
+  },
+  {
+   "id": "river-forecast",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "dhrw",
+    "licence": "none stated"
+   }
+  },
+  {
+   "id": "storm-world",
+   "expected": {
+    "status": "verified",
+    "note": "Simulated"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "",
+    "licence": ""
+   }
+  },
+  {
+   "id": "rise-scenario",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "copernicus-glo30; jrc-gsw",
+    "licence": "Free with attribution; Free with attribution"
+   }
+  },
+  {
+   "id": "shadows",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "",
+    "licence": ""
+   }
+  },
+  {
+   "id": "reach",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "",
+    "licence": ""
+   }
+  },
+  {
+   "id": "three-languages",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "",
+    "licence": ""
+   }
+  },
+  {
+   "id": "share-link",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "",
+    "licence": ""
+   }
+  },
+  {
+   "id": "evidence-trail",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "present in today's page; see data/SOURCES.md for what was checked and when",
+    "source": "",
+    "licence": ""
+   }
+  }
+ ],
+ "sources": [
+  {
+   "id": "overture-buildings",
+   "adapter": "tools/fetch-buildings.py, tools/make-buildings.py",
+   "url": "https://overturemaps.org/",
+   "licence": "Per source inside Overture (OSM, Microsoft, Google)",
+   "licence_note": "Overture Maps buildings 2026-11-18.0; make-buildings.py records ODbL 1.0 for the theme and credits Google Open Buildings, OpenStreetMap and Microsoft ML Buildings."
+  },
+  {
+   "id": "overture-water",
+   "adapter": "tools/fetch-water.py",
+   "url": "https://overturemaps.org/",
+   "licence": "ODbL-1.0",
+   "licence_note": "Overture Maps base theme 2026-11-18.0, water polygons; the licence is the value in each feature's own sources field (OpenStreetMap)."
+  },
+  {
+   "id": "osm-overpass",
+   "adapter": "tools/fetch-streets.mjs, tools/fetch-signals.mjs, tools/fetch-places.mjs, tools/fetch-landmarks.mjs",
+   "url": "https://overpass-api.de/",
+   "licence": "ODbL",
+   "licence_note": "© OpenStreetMap contributors. Queried one request at a time with pauses, a generic user agent, and a second mirror as fallback."
+  },
+  {
+   "id": "copernicus-glo30",
+   "adapter": "tools/fetch-dem.mjs",
+   "url": "https://copernicus-dem-30m.s3.amazonaws.com/",
+   "licence": "Free with attribution",
+   "licence_note": "Copernicus GLO-30 DSM, read by HTTP range requests. A surface model: roofs and trees read as ground."
+  },
+  {
+   "id": "jrc-gsw",
+   "adapter": "tools/fetch-gsw.mjs",
+   "url": "https://global-surface-water.appspot.com/",
+   "licence": "Free with attribution",
+   "licence_note": "JRC Global Surface Water v1.4, 1984-2021, 30 m squares."
+  },
+  {
+   "id": "meta-hrsl",
+   "adapter": "tools/make-pop.py",
+   "url": "https://data.humdata.org/dataset/cambodia-high-resolution-population-density-maps-demographic-estimates",
+   "licence": "CC BY 4.0",
+   "licence_note": "Meta and CIESIN High Resolution Population Density Maps, Cambodia 2020 (khm_general_2020_csv.zip, 65 MB). HDX lists the dataset as Creative Commons Attribution."
+  },
+  {
+   "id": "mapillary",
+   "adapter": "tools/fetch-panos.mjs",
+   "url": "https://www.mapillary.com/",
+   "licence": "CC BY-SA 4.0, credited per photo",
+   "licence_note": "Needs a Mapillary token in the environment; the token is not written into any file."
+  },
+  {
+   "id": "dhrw",
+   "adapter": "tools/fetch-dhrw.mjs",
+   "url": "https://www.dhrw-cam.org/bulletintbl.php",
+   "licence": "none stated",
+   "licence_note": "dhrw-cam.org states no licence or terms of reuse on the pages read (data/SOURCES.md).."
+  },
+  {
+   "id": "open-meteo",
+   "adapter": "tools/fetch-today.mjs",
+   "url": "https://open-meteo.com/",
+   "licence": "Free plan is for non-commercial use",
+   "licence_note": "Weather model hours, a saved copy at build time. A model's values, not a gauge."
+  },
+  {
+   "id": "open-meteo-cams",
+   "adapter": "tools/fetch-today.mjs",
+   "url": "https://open-meteo.com/en/docs/air-quality-api",
+   "licence": "CAMS data are free with attribution",
+   "licence_note": "CAMS global air model through the Open-Meteo air-quality API, one cell of about 45 km."
+  },
+  {
+   "id": "openaq",
+   "adapter": "live-worker /now (Phnom Penh only)",
+   "url": "https://openaq.org/",
+   "licence": "Per sensor provider, passed through in the reply",
+   "licence_note": "Read through the Phnom Penh worker with a private key; a city without a worker has no sensors."
+  },
+  {
+   "id": "mapbox",
+   "adapter": "src/touch/flow.js (from the phone, public token)",
+   "url": "https://www.mapbox.com/",
+   "licence": "Product Terms of 20 Oct 2026: without a paid order, traffic data is for internal evaluation",
+   "licence_note": "City builds run with ARUN_NO_MAPBOX=1; live traffic is listed as unavailable."
+  },
+  {
+   "id": "psar-phnom-penh",
+   "adapter": "tools/make-things.mjs (Phnom Penh only)",
+   "url": "https://nanobotco.github.io/phnom-penh/",
+   "licence": "CDLA-Permissive-2.0, © Overture Maps Foundation",
+   "licence_note": "Places inside buildings; rows cover Phnom Penh only."
+  },
+  {
+   "id": "hand-made",
+   "adapter": "none",
+   "url": null,
+   "licence": "none stated",
+   "licence_note": "Landmark photos and texts for Phnom Penh were made by hand."
+  }
+ ]
+}

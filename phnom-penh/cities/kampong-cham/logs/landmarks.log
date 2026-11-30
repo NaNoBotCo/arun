@@ -1,0 +1,6 @@
+$ node tools/fetch-landmarks.mjs
+17 named elements, 17 kept; with English 17 Khmer 2 Thai 0 ; first: cheung-kok-eco-village koh-pen-bamboo-bridge kampong-ruessei-pagoda koh-pen-pagoda prasat-wat-nokor-bachey tonl-m wat-nokor food-market
+overpass: https://overpass-api.de/api/interpreter HTTP 502
+overpass: https://overpass.kumi.systems/api/interpreter HTTP 504
+overpass: https://overpass.private.coffee/api/interpreter HTTP 504
+

@@ -1,0 +1,139 @@
+{
+ "at": "2026-11-30T08:21:45.953Z",
+ "record": {
+  "latest": "2026-11-30",
+  "hash": "b4024e5a2dbd"
+ },
+ "checks": [
+  {
+   "name": "today: the line under the chart has the kernel’s counts",
+   "ok": true,
+   "note": "Range from the forecast’s past misses · 82 of 123 later readings fell inside (tested on days it had not seen)"
+  },
+  {
+   "name": "today: the counts for each day ahead equal the kernel’s",
+   "ok": true,
+   "note": "1 day ahead: 35 of 43 · 2 days ahead: 27 of 41 · 3 days ahead: 20 of 39"
+  },
+  {
+   "name": "today: the band is drawn on the forecast chart",
+   "ok": true,
+   "note": "1 fill"
+  },
+  {
+   "name": "today: the line is tagged Calculated",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "today: no word of chance on the band",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "phone: the tag is at least 40 px to tap, the card does not scroll sideways",
+   "ok": true,
+   "note": "85.5625x40"
+  },
+  {
+   "name": "evidence: says how it is made, with the counts for each day ahead",
+   "ok": true,
+   "note": "HowA miss is the forecast minus the reading that came later."
+  },
+  {
+   "name": "evidence: the record carries the quantiles, the minimum and the tested counts",
+   "ok": true,
+   "note": "[{\"lead\":1,\"tested\":43,\"inside\":35},{\"lead\":2,\"tested\":41,\"inside\":27},{\"lead\":3,\"tested\":39,\"inside\":20}]"
+  },
+  {
+   "name": "evidence: no word of chance",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "past day 10 Nov: the band is drawn",
+   "ok": true,
+   "note": "1 fill"
+  },
+  {
+   "name": "past day 10 Nov: the counts use only the days up to then",
+   "ok": true,
+   "note": "Range from the forecast’s past misses · 52 of 63 later readings fell inside (tested on days it had not seen)"
+  },
+  {
+   "name": "a day with too few misses (2026-10-10): the too-few line, no band, no counts",
+   "ok": true,
+   "note": "Too few past misses on 10 Oct to draw a range: 9 so far, 15 needed."
+  },
+  {
+   "name": "the first day with a range (2026-10-16): a band, and no reading yet to test it on",
+   "ok": true,
+   "note": "Range from the forecast’s past misses. No later readings to test it on yet."
+  },
+  {
+   "name": "a day with no bulletin (5 Nov): no band, and the line says no forecast was made",
+   "ok": true,
+   "note": "No forecast was made on 5 Nov, so there is no range."
+  },
+  {
+   "name": "a day past the last reading: the band of the last bulletin, counts as of the last reading",
+   "ok": true,
+   "note": "Range from the forecast’s past misses · 82 of 123 later readings fell inside (tested on days it had not seen)"
+  },
+  {
+   "name": "kernel: Kampong Cham tested and inside, per day ahead",
+   "ok": true,
+   "note": "37/43 35/41 29/39"
+  },
+  {
+   "name": "km: the range line is in the language, with the kernel’s numbers",
+   "ok": true,
+   "note": "ចន្លោះ​ពី​ការ​ខុស​ពី​មុន​របស់​ការ​ព្យាករណ៍ · ការ​វាស់​ក្រោយ 82 ក្នុង 123 ដង​នៅ​ក្នុង​ចន្លោះ (ផ្ទៀង​នឹង​ថ្ងៃ​ដែល​វា​មិន​ទាន់​ឃើញ)"
+  },
+  {
+   "name": "km: the counts for each day ahead are there",
+   "ok": true,
+   "note": "មុន ១ ថ្ងៃ៖ 35 ក្នុង 43 · មុន 2 ថ្ងៃ៖ 27 ក្នុង 41 · មុន 3 ថ្ងៃ៖ 20 ក្នុង 39"
+  },
+  {
+   "name": "km: the evidence has no unfilled words",
+   "ok": true,
+   "note": "របៀបការ​ខុស​គឺ​ការ​ព្យាករណ៍​ដក"
+  },
+  {
+   "name": "km: no sideways scroll on the card",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "th: the range line is in the language, with the kernel’s numbers",
+   "ok": true,
+   "note": "ช่วงจากค่าคลาดเคลื่อนในอดีตของค่าพยากรณ์ · ค่าที่วัดได้ภายหลัง 82 จาก 123 ครั้งอยู่ในช่วง (ทดสอบกับวันที่ช่วงนี้ยังไม่เคยเห็น)"
+  },
+  {
+   "name": "th: the counts for each day ahead are there",
+   "ok": true,
+   "note": "ล่วงหน้า 1 วัน: 35 จาก 43 · ล่วงหน้า 2 วัน: 27 จาก 41 · ล่วงหน้า 3 วัน: 20 จาก 39"
+  },
+  {
+   "name": "th: the evidence has no unfilled words",
+   "ok": true,
+   "note": "วิธีค่าคลาดเคลื่อนคือค่าพยากรณ"
+  },
+  {
+   "name": "th: no sideways scroll on the card",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "laptop 1366x768: band drawn, counts equal the kernel’s, the chart and the line fit the panel",
+   "ok": true,
+   "note": "420 px"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

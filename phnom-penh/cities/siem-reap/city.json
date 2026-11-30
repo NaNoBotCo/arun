@@ -1,0 +1,623 @@
+{
+ "schema": "arun.city.pack.v1",
+ "id": "siem-reap",
+ "names": {
+  "en": "Siem Reap",
+  "km": "សៀមរាប",
+  "th": "เสียมเรียบ"
+ },
+ "country": "Cambodia",
+ "extent": {
+  "west": 103.7814,
+  "south": 13.3033,
+  "east": 103.9314,
+  "north": 13.4233
+ },
+ "centre_box": {
+  "west": 103.8189,
+  "south": 13.3333,
+  "east": 103.8939,
+  "north": 13.3933
+ },
+ "origin": {
+  "lon": 103.8564,
+  "lat": 13.3633
+ },
+ "timezone": {
+  "name": "Asia/Phnom_Penh",
+  "utc_offset_minutes": 420
+ },
+ "languages": [
+  "en",
+  "km",
+  "th"
+ ],
+ "camera": {
+  "home": {
+   "x": 0,
+   "y": 0,
+   "dist": 9500,
+   "az": -0.3,
+   "el": 0.78
+  },
+  "opening_from": {
+   "x": 0,
+   "y": 0,
+   "dist": 3600,
+   "az": -1.92,
+   "el": 0.2
+  },
+  "rise": {
+   "x": 0,
+   "y": 0,
+   "dist": 13000,
+   "az": -0.3,
+   "el": 0.9
+  },
+  "dc": {
+   "x": 0,
+   "y": 1800,
+   "h": 900
+  }
+ },
+ "labels": [],
+ "anchor": null,
+ "sun": {
+  "lat": 13.3633,
+  "lon": 103.8564
+ },
+ "traffic_extent": {
+  "x0": -8123,
+  "x1": 8123,
+  "y0": -6634,
+  "y1": 6634
+ },
+ "gauge": null,
+ "live": null,
+ "psar": null,
+ "weather_point": {
+  "lat": 13.3633,
+  "lon": 103.8564
+ },
+ "height_centre_m": [
+  0,
+  0
+ ],
+ "sources": [
+  {
+   "id": "overture-buildings",
+   "adapter": "tools/fetch-buildings.py, tools/make-buildings.py",
+   "url": "https://overturemaps.org/",
+   "licence": "Per source inside Overture (OSM, Microsoft, Google)",
+   "licence_note": "Overture Maps buildings 2026-11-18.0; make-buildings.py records ODbL 1.0 for the theme and credits Google Open Buildings, OpenStreetMap and Microsoft ML Buildings."
+  },
+  {
+   "id": "overture-water",
+   "adapter": "tools/fetch-water.py",
+   "url": "https://overturemaps.org/",
+   "licence": "ODbL-1.0",
+   "licence_note": "Overture Maps base theme 2026-11-18.0, water polygons; the licence is the value in each feature's own sources field (OpenStreetMap)."
+  },
+  {
+   "id": "osm-overpass",
+   "adapter": "tools/fetch-streets.mjs, tools/fetch-signals.mjs, tools/fetch-places.mjs, tools/fetch-landmarks.mjs",
+   "url": "https://overpass-api.de/",
+   "licence": "ODbL",
+   "licence_note": "© OpenStreetMap contributors. Queried one request at a time with pauses, a generic user agent, and a second mirror as fallback."
+  },
+  {
+   "id": "copernicus-glo30",
+   "adapter": "tools/fetch-dem.mjs",
+   "url": "https://copernicus-dem-30m.s3.amazonaws.com/",
+   "licence": "Free with attribution",
+   "licence_note": "Copernicus GLO-30 DSM, read by HTTP range requests. A surface model: roofs and trees read as ground."
+  },
+  {
+   "id": "jrc-gsw",
+   "adapter": "tools/fetch-gsw.mjs",
+   "url": "https://global-surface-water.appspot.com/",
+   "licence": "Free with attribution",
+   "licence_note": "JRC Global Surface Water v1.4, 1984-2021, 30 m squares."
+  },
+  {
+   "id": "meta-hrsl",
+   "adapter": "tools/make-pop.py",
+   "url": "https://data.humdata.org/dataset/cambodia-high-resolution-population-density-maps-demographic-estimates",
+   "licence": "CC BY 4.0",
+   "licence_note": "Meta and CIESIN High Resolution Population Density Maps, Cambodia 2020 (khm_general_2020_csv.zip, 65 MB). HDX lists the dataset as Creative Commons Attribution."
+  },
+  {
+   "id": "mapillary",
+   "adapter": "tools/fetch-panos.mjs",
+   "url": "https://www.mapillary.com/",
+   "licence": "CC BY-SA 4.0, credited per photo",
+   "licence_note": "Needs a Mapillary token in the environment; the token is not written into any file."
+  },
+  {
+   "id": "dhrw",
+   "adapter": "tools/fetch-dhrw.mjs",
+   "url": "https://www.dhrw-cam.org/bulletintbl.php",
+   "licence": "none stated",
+   "licence_note": "dhrw-cam.org states no licence or terms of reuse on the pages read (data/SOURCES.md).."
+  },
+  {
+   "id": "open-meteo",
+   "adapter": "tools/fetch-today.mjs",
+   "url": "https://open-meteo.com/",
+   "licence": "Free plan is for non-commercial use",
+   "licence_note": "Weather model hours, a saved copy at build time. A model's values, not a gauge."
+  },
+  {
+   "id": "open-meteo-cams",
+   "adapter": "tools/fetch-today.mjs",
+   "url": "https://open-meteo.com/en/docs/air-quality-api",
+   "licence": "CAMS data are free with attribution",
+   "licence_note": "CAMS global air model through the Open-Meteo air-quality API, one cell of about 45 km."
+  },
+  {
+   "id": "openaq",
+   "adapter": "live-worker /now (Phnom Penh only)",
+   "url": "https://openaq.org/",
+   "licence": "Per sensor provider, passed through in the reply",
+   "licence_note": "Read through the Phnom Penh worker with a private key; a city without a worker has no sensors."
+  },
+  {
+   "id": "mapbox",
+   "adapter": "src/touch/flow.js (from the phone, public token)",
+   "url": "https://www.mapbox.com/",
+   "licence": "Product Terms of 20 Oct 2026: without a paid order, traffic data is for internal evaluation",
+   "licence_note": "City builds run with ARUN_NO_MAPBOX=1; live traffic is listed as unavailable."
+  },
+  {
+   "id": "psar-phnom-penh",
+   "adapter": "tools/make-things.mjs (Phnom Penh only)",
+   "url": "https://nanobotco.github.io/phnom-penh/",
+   "licence": "CDLA-Permissive-2.0, © Overture Maps Foundation",
+   "licence_note": "Places inside buildings; rows cover Phnom Penh only."
+  },
+  {
+   "id": "hand-made",
+   "adapter": "none",
+   "url": null,
+   "licence": "none stated",
+   "licence_note": "Landmark photos and texts for Phnom Penh were made by hand."
+  }
+ ],
+ "capabilities": [
+  {
+   "id": "buildings",
+   "label": "Building footprints and heights",
+   "group": "geometry",
+   "step": "buildings",
+   "sources": [
+    "overture-buildings"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "roads",
+   "label": "Main and secondary roads",
+   "group": "geometry",
+   "step": "streets",
+   "sources": [
+    "osm-overpass"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "small-streets",
+   "label": "Small streets",
+   "group": "geometry",
+   "step": "streets",
+   "sources": [
+    "osm-overpass"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "water-outlines",
+   "label": "River, lake and pond outlines",
+   "group": "geometry",
+   "step": "water",
+   "sources": [
+    "overture-water"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "parks-worship",
+   "label": "Parks and places of worship",
+   "group": "geometry",
+   "step": "streets",
+   "sources": [
+    "osm-overpass"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "terrain",
+   "label": "Ground heights",
+   "group": "geometry",
+   "step": "terrain",
+   "sources": [
+    "copernicus-glo30"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "satellite-water",
+   "label": "Satellite water record",
+   "group": "geometry",
+   "step": "terrain",
+   "sources": [
+    "jrc-gsw"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "people",
+   "label": "People per flood cell",
+   "group": "geometry",
+   "step": "pop",
+   "sources": [
+    "meta-hrsl"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "traffic-lights",
+   "label": "Traffic lights",
+   "group": "geometry",
+   "step": "signals",
+   "sources": [
+    "osm-overpass"
+   ],
+   "expected": {
+    "status": "partial",
+    "note": "OSM maps few traffic lights in a small city"
+   },
+   "got": null
+  },
+  {
+   "id": "places",
+   "label": "Schools, hospitals and markets",
+   "group": "geometry",
+   "step": "places",
+   "sources": [
+    "osm-overpass"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "bus-lines",
+   "label": "Bus lines and stops",
+   "group": "geometry",
+   "step": "buses",
+   "sources": [
+    "osm-overpass"
+   ],
+   "expected": {
+    "status": "unavailable",
+    "note": "no bus relations expected in OSM"
+   },
+   "got": null
+  },
+  {
+   "id": "street-photos",
+   "label": "360 degree street photos at the junctions",
+   "group": "geometry",
+   "step": "panos",
+   "sources": [
+    "mapillary"
+   ],
+   "expected": {
+    "status": "partial",
+    "note": "Mapillary coverage is uneven"
+   },
+   "got": null
+  },
+  {
+   "id": "landmark-names",
+   "label": "Landmark names in three languages",
+   "group": "geometry",
+   "step": "landmarks",
+   "sources": [
+    "osm-overpass"
+   ],
+   "expected": {
+    "status": "partial",
+    "note": "names from OSM tags; Khmer and Thai names are often missing"
+   },
+   "got": null
+  },
+  {
+   "id": "landmark-photos",
+   "label": "Landmark photos",
+   "group": "geometry",
+   "step": null,
+   "sources": [
+    "hand-made"
+   ],
+   "expected": {
+    "status": "unavailable",
+    "note": "no permitted automatic source"
+   },
+   "got": null
+  },
+  {
+   "id": "landmark-texts",
+   "label": "Landmark texts",
+   "group": "geometry",
+   "step": null,
+   "sources": [
+    "hand-made"
+   ],
+   "expected": {
+    "status": "unavailable",
+    "note": "texts stay a gap"
+   },
+   "got": null
+  },
+  {
+   "id": "street-names",
+   "label": "Names of streets, parks and places of worship",
+   "group": "geometry",
+   "step": "things",
+   "sources": [
+    "osm-overpass"
+   ],
+   "expected": {
+    "status": "partial",
+    "note": "many ways carry no name tag"
+   },
+   "got": null
+  },
+  {
+   "id": "place-cards",
+   "label": "Places inside a tapped building",
+   "group": "geometry",
+   "step": null,
+   "sources": [
+    "psar-phnom-penh"
+   ],
+   "expected": {
+    "status": "unavailable",
+    "note": "Psar rows cover Phnom Penh only"
+   },
+   "got": null
+  },
+  {
+   "id": "river-readings",
+   "label": "River readings at a gauge",
+   "group": "observations",
+   "step": "river",
+   "sources": [
+    "dhrw"
+   ],
+   "expected": {
+    "status": "unavailable",
+    "note": "no DHRW station expected at Siem Reap"
+   },
+   "got": null
+  },
+  {
+   "id": "river-section",
+   "label": "Gauge cross-section and yearly chart",
+   "group": "observations",
+   "step": "river",
+   "sources": [
+    "dhrw"
+   ],
+   "expected": {
+    "status": "unavailable",
+    "note": "no gauge"
+   },
+   "got": null
+  },
+  {
+   "id": "weather-model",
+   "label": "Weather model hours (saved copy)",
+   "group": "observations",
+   "step": "today",
+   "sources": [
+    "open-meteo"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "air-model",
+   "label": "Air model hours (saved copy)",
+   "group": "observations",
+   "step": "today",
+   "sources": [
+    "open-meteo-cams"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "air-sensors",
+   "label": "PM2.5 sensors reporting now",
+   "group": "observations",
+   "step": null,
+   "sources": [
+    "openaq"
+   ],
+   "expected": {
+    "status": "unavailable",
+    "note": "no worker for this city"
+   },
+   "got": null
+  },
+  {
+   "id": "live-route",
+   "label": "Live route for newer readings",
+   "group": "observations",
+   "step": null,
+   "sources": [],
+   "expected": {
+    "status": "unavailable",
+    "note": "no worker for this city"
+   },
+   "got": null
+  },
+  {
+   "id": "live-traffic",
+   "label": "Live traffic on main roads",
+   "group": "observations",
+   "step": null,
+   "sources": [
+    "mapbox"
+   ],
+   "expected": {
+    "status": "unavailable",
+    "note": "Mapbox terms: evaluation only"
+   },
+   "got": null
+  },
+  {
+   "id": "river-forecast",
+   "label": "River forecast against two plain guesses, scored",
+   "group": "forecast",
+   "step": "river",
+   "sources": [
+    "dhrw"
+   ],
+   "expected": {
+    "status": "unavailable",
+    "note": "no gauge"
+   },
+   "got": null
+  },
+  {
+   "id": "storm-world",
+   "label": "Simulated storm world on the city's own geometry",
+   "group": "scenarios",
+   "step": "page",
+   "sources": [],
+   "expected": {
+    "status": "verified",
+    "note": "Simulated"
+   },
+   "got": null
+  },
+  {
+   "id": "rise-scenario",
+   "label": "Possible water level (What if)",
+   "group": "scenarios",
+   "step": "page",
+   "sources": [
+    "copernicus-glo30",
+    "jrc-gsw"
+   ],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "shadows",
+   "label": "Shadows from the sun and the buildings",
+   "group": "scenarios",
+   "step": "page",
+   "sources": [],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "reach",
+   "label": "How far from here",
+   "group": "scenarios",
+   "step": "page",
+   "sources": [],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "three-languages",
+   "label": "English, Khmer and Thai on the page",
+   "group": "localization",
+   "step": "page",
+   "sources": [],
+   "expected": {
+    "status": "partial",
+    "note": "city names written by the session; no native review"
+   },
+   "got": null
+  },
+  {
+   "id": "share-link",
+   "label": "Share link that opens the same view",
+   "group": "sharing",
+   "step": "page",
+   "sources": [],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  },
+  {
+   "id": "evidence-trail",
+   "label": "Evidence words and source links",
+   "group": "sharing",
+   "step": "page",
+   "sources": [],
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": null
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+$ node tools/fetch-places.mjs places
+places 46 hospitals 5 schools 34 markets 7
+

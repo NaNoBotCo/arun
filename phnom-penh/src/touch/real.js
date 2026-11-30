@@ -2,8 +2,9 @@
 // reaches in ten minutes now (Mapbox isochrone, asked on tap), places and people under a possible river level,
 // and live readings (OpenAQ sensors, Open-Meteo) through the arun-live worker.
 import * as THREE from 'three';
+import { city } from './city.js';
 
-export const LIVE_URL = 'https://arun-live.nanobotco.workers.dev/now';
+export const LIVE_URL = city.live ? city.live.now : null;   // a city with no live route asks nothing
 const PALETTE = ['#4fc3f7', '#ffb347', '#a98bff', '#5fd4e6', '#f06292', '#9ccc65', '#ffd54f', '#7986cb', '#4db6ac', '#e57373'];
 
 // screen-width ribbons along polylines: lines = [{ pts: [[x, y], …], col: '#hex' }]
@@ -133,13 +134,14 @@ export function inRing(r, x, y) {
 }
 
 // ---------- live readings through the worker ----------
-export const RIVER_URL = LIVE_URL.replace(/\/now$/, '/river');
+export const RIVER_URL = LIVE_URL && LIVE_URL.replace(/\/now$/, '/river');
 export const fetchLive = (ms = 8000) => getJson(LIVE_URL, ms);
 // the weather model's and the air model's hours, and the sensors reporting now
-export const fetchToday = (ms = 9000) => getJson(LIVE_URL.replace(/\/now$/, '/today'), ms);
+export const fetchToday = (ms = 9000) => getJson(LIVE_URL && LIVE_URL.replace(/\/now$/, '/today'), ms);
 // the worker's copy of DHRW's latest bulletins; until that route is deployed this fails and the page stays on its saved copy
 export const fetchRiver = (ms = 8000) => getJson(RIVER_URL, ms);
 async function getJson(url, ms) {
+  if (!url) throw { why: 'off' };
   if (!navigator.onLine) throw { why: 'offline' };
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
   try {
