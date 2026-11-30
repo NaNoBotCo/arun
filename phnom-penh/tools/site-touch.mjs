@@ -6,14 +6,14 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync } fro
 const [docs, path = 'city'] = process.argv.slice(2);
 const url = `https://nanobotco.github.io/arun/${path}/`;
 const title = 'ARUN · Phnom Penh, ready for tomorrow';
-const desc = 'Phnom Penh as it is now, on the real map, for a phone, a laptop or a wall: the river as Cambodia\'s river office measures it, air from sensors and a forecast, rain from a weather model, traffic from Mapbox on a tap, building shadows that turn with the sun, a 360° street photo at each corner. A simulated storm waits behind "What if". English, Khmer, Thai.';
+const desc = 'Phnom Penh as it is now, on the real map, for a phone, a laptop or a wall: the river as Cambodia\'s river office measures it, air from sensors and a forecast, rain from a weather model, traffic from Mapbox on a tap, building shadows that turn with the sun, a 360° street photo at each corner. Tap a building for the places inside it, a street for its shade. A simulated storm waits behind "What if". English, Khmer, Thai.';
 const esc = s => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 const tags = `<link rel="canonical" href="${url}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="NaNoBotCo">
 <meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${url}card.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Phnom Penh in 3D at morning, street cameras glowing at junctions, with the words A city ready for tomorrow">
+<meta property="og:image:alt" content="Phnom Penh in 3D from above, its rivers meeting at Chaktomuk, with the words A city ready for tomorrow">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(title)}"><meta name="twitter:description" content="${esc(desc)}"><meta name="twitter:image" content="${url}card.jpg">`;
 const html = readFileSync(new URL('../dist/arun-touch.html', import.meta.url), 'utf8').replace(/(<title>[^<]*<\/title>)/, `$1\n${tags}`);
 mkdirSync(`${docs}/${path}`, { recursive: true });
@@ -22,7 +22,8 @@ writeFileSync(`${docs}/${path}/index.html`, html);
 mkdirSync(`${docs}/${path}/pano`, { recursive: true });
 for (const f of readdirSync(new URL('../data/panos/', import.meta.url))) if (f.endsWith('.jpg')) copyFileSync(new URL('../data/panos/' + f, import.meta.url), `${docs}/${path}/pano/${f}`);
 // older 360° photos (then and now) and the landmark photos, beside the page
-for (const [src, dst, ext] of [['panos-old', 'pano-then', '.jpg'], ['photos', 'photo', '.webp']]) {
+// and the per-block places and street names a tap on a building or a street reads (tools/make-things.mjs)
+for (const [src, dst, ext] of [['panos-old', 'pano-then', '.jpg'], ['photos', 'photo', '.webp'], ['things', 'things', '.json']]) {
   mkdirSync(`${docs}/${path}/${dst}`, { recursive: true });
   for (const f of readdirSync(new URL(`../data/${src}/`, import.meta.url))) if (f.endsWith(ext)) copyFileSync(new URL(`../data/${src}/` + f, import.meta.url), `${docs}/${path}/${dst}/${f}`);
 }

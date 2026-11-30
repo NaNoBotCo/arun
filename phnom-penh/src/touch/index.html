@@ -28,10 +28,10 @@
     </header>
     <div id="coach" role="status" hidden><span id="coach-t"></span><button id="coach-next" data-w="next">Next</button><button id="coach-x" class="cx" aria-label="Skip the tour">×</button></div>
     <nav id="chips" aria-label="City now">
-      <button class="cchip" data-k="air"><span class="tl" data-w="tAir">Air</span><span class="tv"><b id="c-air">·</b></span></button>
-      <button class="cchip" data-k="rain"><span class="tl" data-w="tRain">Rain</span><span class="tv"><b id="c-rain">·</b></span></button>
-      <button class="cchip" data-k="water"><span class="tl" data-w="tWater">Water</span><span class="tv"><b id="c-water">·</b></span></button>
-      <button class="cchip" data-k="traffic"><span class="tl" data-w="tTraffic">Traffic</span><span class="tv"><b id="c-traffic">·</b></span></button>
+      <button class="cchip" data-k="air"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h10a3 3 0 1 0-3-3M3 14h14a3 3 0 1 1-3 3M3 19h7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tl" data-w="tAir">Air</span><span class="tv"><b id="c-air">·</b></span></button>
+      <button class="cchip" data-k="rain"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.6 6 7.8 6 11a6 6 0 0 1-12 0c0-3.2 2.5-6.4 6-11Z" fill="currentColor"/></svg><span class="tl" data-w="tRain">Rain</span><span class="tv"><b id="c-rain">·</b></span></button>
+      <button class="cchip" data-k="water"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3.3-1.8 5-1.2M2 16c2.5-2.5 5-2.5 7.5 0s5 2.5 7.5 0 3.3-1.8 5-1.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="tl" data-w="tWater">Water</span><span class="tv"><b id="c-water">·</b></span></button>
+      <button class="cchip" data-k="traffic"><svg class="ci" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.6-4.2A2 2 0 0 1 8.5 5.5h7a2 2 0 0 1 1.900 1.3L19 11m-14 0h14a2 2 0 0 1 2 2v4h-2.2m-13.6 0H3v-4a2 2 0 0 1 2-2Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7.5" cy="17" r="1.8" fill="currentColor"/><circle cx="16.5" cy="17" r="1.8" fill="currentColor"/></svg><span class="tl" data-w="tTraffic">Traffic</span><span class="tv"><b id="c-traffic">·</b></span></button>
     </nav>
     <ol id="steps" aria-label="Tour"></ol>
     <section id="card" hidden aria-live="off">
@@ -52,6 +52,7 @@
   <div id="holdtag" hidden></div>
   <div id="toast" role="status" hidden></div>
   <div id="timebar">
+    <button id="now-b" class="round" aria-label="Back to now" hidden><b>Now</b></button>
     <button id="play" class="round" aria-label="Play"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path id="play-i" d="M7 4v16l13-8z" fill="currentColor"/></svg></button>
     <div class="tb">
       <div class="tb-row"><span id="t-day"></span><b id="t-clock">07:40</b></div>

@@ -38,6 +38,8 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
   const { ctx, page } = await open();
   const f = await front(page);
   check('the page opens on the real day, at now', f.what === 'today' && f.clock === '12:00' && /30 Nov/.test(f.day), `${f.day} ${f.clock}`);
+  check('the date line says this is now', /^Now · /.test(f.day), f.day);
+  check('ahead of now the date line says Forecast, behind it Earlier, and a Now button leads back', await page.evaluate(async () => { const d = () => document.getElementById('t-day').textContent, nb = document.getElementById('now-b'), hid0 = nb.hidden; __touch.setTime(__S.m + 600); const a = d(), shown = !nb.hidden && nb.getBoundingClientRect().height >= 40; __touch.setTime(__S.m - 900); const b = d(); nb.click(); await new Promise(r => setTimeout(r, 1400)); return hid0 && shown && /^Forecast · /.test(a) && /^Earlier · /.test(b) && /^Now · /.test(d()) && nb.hidden; }));
   check('no alert on a day when the sensors and the forecasts are calm', f.alerts.length === 0, f.alerts.join(' | ') || 'none');
   check('no simulated layers on the front: no modelled cars, no PM field, no dials', f.traffic === false && f.air === false && f.dials === 0);
   check('the air reading is the median of the sensors that reported (11.0 µg/m³ → Moderate)', f.chips.air === 'OK' || f.chips.air === 'Moderate', f.chips.air);

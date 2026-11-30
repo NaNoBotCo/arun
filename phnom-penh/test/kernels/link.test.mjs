@@ -37,3 +37,15 @@ test('malformed parts are dropped', () => {
   assert.equal(decodeView('#v=1&c=0,0,11500,0,9').cam, undefined, 'a camera looking from under the ground');
   assert.equal(decodeView('#v=1&c=0,0,1e9,0,0.8').cam, undefined);
 });
+
+test('a card for a tapped thing travels in the link', () => {
+  for (const kind of ['bld', 'street', 'park', 'wat', 'lake']) {
+    const d = decodeView(encodeView({ m: -180, sel: { kind, x: 1234.4, y: -987.6, b: 5, layer: 2 }, what: 'today' }));
+    assert.deepEqual(d.sel, { kind, x: 1234, y: -988 }, kind + ': the place on the ground, and nothing the page can find again from it');
+    assert.equal(d.what, 'today');
+  }
+  for (const kind of ['signal', 'bus']) assert.deepEqual(decodeView(encodeView({ m: 0, sel: { kind, i: 7, x: 1, y: 2 } })).sel, { kind, i: 7 });
+  assert.deepEqual(decodeView(encodeView({ m: 0, sel: { kind: 'sky' } })).sel, { kind: 'sky' });
+  assert.equal(decodeView('#v=1&k=bld&p=12').sel, undefined);
+  assert.equal(decodeView('#v=1&k=signal&i=-1').sel, undefined);
+});

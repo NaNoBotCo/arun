@@ -24,6 +24,7 @@ import { encodeView, decodeView } from './link.js';
 import { createShade } from './shade.js';
 import { createToday } from './today.js';
 import { createFlow, LAPSE } from './flow.js';
+import { createThings } from './things.js';
 import { setEpoch } from '../render/sun.js';
 import { dayInPhnomPenh } from '../kernels/river.js';
 
@@ -81,7 +82,8 @@ function openArea() {
 layout();
 let pano = null, panoThen = null, signals = null, drive = null, buses = null, spots = null, area = null, popArr = null, placeCells = null; const panoFail = new Set();
 let world, sim, ALERTS = [], FX, grid, airBuf, airLayer, traffic, junc, tbar, prepR, city, reachLayer, scene = null, simMs = 0;
-let lastAirM = 1e9, lastCard = 0, river = null, shade = null, BLD = null, makeCity = null, today = null, flow = null, flowSum = null, flowErr = null;
+let lastAirM = 1e9, lastCard = 0, river = null, shade = null, BLD = null, makeCity = null, today = null, flow = null, flowSum = null, flowErr = null, things = null;
+const THINGS = ['bld', 'street', 'park', 'wat', 'lake', 'signal', 'bus', 'sky'];
 const dayNames = () => (REAL && today ? [today.dayName(0), today.dayName(1), today.dayName(2)] : w('days'));
 const LMK = {};
 
@@ -126,8 +128,11 @@ function setTime(m, user) {
     sim.J.forEach((j, i) => { if ((i * 7 + step) % 4 === 0) junc.packet(i, STATE_COL[jState(i, S.m, C.k).state]); });
   }
   renderAlerts(); chips(C);
+  if (REAL) $('#now-b').hidden = Math.abs(S.m - today.mNow()) < 12;       // away from now: a way back
   const L = SIM.label(S.m);
-  $('#t-day').textContent = dayNames()[L.day] || ''; $('#t-clock').textContent = L.hhmm;
+  // on the real day the date line says where on the bar this is: now, earlier today, or a forecast
+  const dOff = REAL ? S.m - today.mNow() : 0, lead = !REAL ? '' : Math.abs(dOff) < 12 ? w('tdNowB') : dOff > 0 ? w('evForecast') : w('tdEarlier');
+  $('#t-day').textContent = (lead ? lead + ' · ' : '') + (dayNames()[L.day] || ''); $('#t-day').dataset.when = !REAL ? '' : Math.abs(dOff) < 12 ? 'now' : dOff > 0 ? 'ahead' : 'before'; $('#t-clock').textContent = L.hhmm;
   tbar.set(S.m, `${dayNames()[L.day]} ${L.hhmm}`);
   const now = performance.now();
   if (S.sel && (now - lastCard > 120 || !S.playing)) { lastCard = now; updateCard(C); }
@@ -210,7 +215,7 @@ function killViews() { if (scene) { scene.destroy(); scene = null; } if (panoThe
 const mapBearing = () => -world.ctrl.az * 180 / Math.PI;
 const fmtDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
 function openCard(sel) {
-  killViews(); if (drive) drive.clear(); clearReal();
+  killViews(); if (drive) drive.clear(); clearReal(); if (things) things.leave();
   if (reachLayer && !(sel.kind === 'place' && sel.held)) reachLayer.visible(false);
   hideTitle(); endOpening();
   if (!(sel.kind === 'place' && sel.held)) clearHold();
@@ -231,7 +236,7 @@ function closeCard() {
 addEventListener('popstate', () => { if (skipPop) { skipPop = false; return; } dropCard(); });
 function dropCard() {
   if (!S.sel) return;
-  killViews(); if (drive) drive.clear(); clearReal();
+  killViews(); if (drive) drive.clear(); clearReal(); if (things) things.leave();
   if (reachLayer) reachLayer.visible(false);
   if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); }
   clearHold();
@@ -374,6 +379,8 @@ function buildCard() {
       <div class="sub"><span class="tagreal">${w('real')}</span><span>${esc(w(st.r.length === 1 ? 'busLines1' : 'busLines', { n: st.r.length }))}</span></div>
       <div class="list">${st.r.map(ri => { const r = DATA.buses.routes[ri]; return `<div><span><i class="bdot" style="background:${buses ? buses.colOf(ri) : '#4fc3f7'}"></i>${esc([r.ref, r.name].filter(Boolean).join(' · '))}</span></div>`; }).join('')}</div>
       <p class="fine">${w('busNote')}</p>`;
+  } else if (things && THINGS.includes(s.kind)) {
+    el.innerHTML = things.html(s); things.mount(el, s, { reach: (x, y) => { clearHold(); runReach(x, y); }, wide: () => world.flyTo({ x: POSE.x, y: POSE.y, dist: 15000, az: world.ctrl.az, el: 0.95 }, 1400) });
   } else if (s.kind === 'river') {
     if (!river) { el.innerHTML = `<h2>${w('rvTitle')}</h2><p class="fine">${w('unavailable')}</p>`; return; }
     el.innerHTML = river.html(); river.mount(el); loadRiver();
@@ -405,6 +412,8 @@ function updateCard(C) {
     $('#pkt').textContent = '{\n' + Object.entries(p).map(([kk, v]) => `  "${kk}": ${JSON.stringify(v)}`).join(',\n') + '\n}';
     $('#pbytes').textContent = w('bytes', { n: scene.packetBytes() });
     drawSeries($('#jchart'), [{ a: j.flow, col: '#ffb347', max: j.peak * 1.15 }, { a: j.queue, col: '#ff5a4d', max: 600 }]);
+  } else if (things && s.kind === 'sky') {
+    things.update($('#card-body'), s, m);
   } else if (REAL && (s.kind === 'air' || s.kind === 'rain')) {
     today.update($('#card-body'), s.kind, m);
   } else if (s.kind === 'air') {
@@ -692,6 +701,8 @@ function makeStoryToday() {
   st.push({ cap: () => { const nx = today.nextRain(); return nx ? w('tdNextRain', { t: today.whenOf(nx.m), mm: nx.mm.toFixed(1), p: nx.prob ?? '·' }) : w('tdNoRain'); }, go: () => { tweenTime(START); openCard({ kind: 'rain' }); } });
   if (flow && flow.on) st.push({ cap: () => w('stFlow'), go: () => { clearHold(); tweenTime(START); world.flyTo(POSE, 1400); openCard({ kind: 'traffic' }); } });
   st.push({ cap: () => w(coarse ? 'stHold' : 'stHoldM'), go: () => { closeCard(); tweenTime(START); world.flyTo({ x: cm.x, y: cm.y - 900, dist: 6200, az: POSE.az, el: 0.86 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => holdAt(cm.x, cm.y, 600), reduced ? 0 : 1500); } });
+  const iThings = st.length;
+  if (things) st.push({ cap: () => w('stThings'), go: () => { clearHold(); tweenTime(START); world.flyTo({ x: cm.x + 200, y: cm.y - 300, dist: 1300, az: 0.5, el: 0.7 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => { if (S.story !== iThings) return; const t = things.at(cm.x, cm.y); if (t.kind !== 'river') openCard(t); }, reduced ? 0 : 1400); } });
   st.push({ cap: () => w('stTWhat'), go: () => { clearHold(); world.flyTo(POSE, 1400); openCard({ kind: 'dc' }); } });
   st.push({ cap: () => w('st9'), go: () => { closeCard(); world.flyTo(POSE, 1400); clearTimeout(tourT); tourT = setTimeout(() => { if (S.tour && S.story === STORY.length - 1) tourOff(true); }, 9000); } });
   return st;
@@ -720,9 +731,32 @@ function fillFlow() {
     <p class="fine">${esc(w('liveAt', { t: new Date(flowSum.at).toLocaleTimeString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' }) }))} ${esc(w('flowNote', { x: LAPSE }))}${flowErr ? ' ' + esc(w('liveFail')) : ''}</p>`;
   o.querySelectorAll('[data-a]').forEach(d => d.onclick = () => { const a = sim.J[+d.dataset.a], z = sim.J[+d.dataset.b]; world.flyTo({ x: (a.x + z.x) / 2, y: (a.y + z.y) / 2, dist: Math.max(2200, Math.hypot(a.x - z.x, a.y - z.y) * 2.2), az: world.ctrl.az, el: 0.9 }, 1100); });
 }
+// ten minutes on foot from a spot: the streets lit, the buildings and (from the population map) the people within reach
+function walkFrom(x, y) {
+  if (!city && makeCity) makeCity();
+  if (!city) return null;
+  if (!rd) rd = { dist: new Float64Array(city.nN), times: new Float32Array(city.nB) };
+  const st = K.startAt(city, x, y); if (!st || st.node < 0) return null;
+  K.reach(city, st, 'foot', null, 660, rd.dist); K.doorTimes(city, rd.dist, 0, rd.times);
+  reachLayer.set(rd.dist, city.cost.foot, null, null); reachLayer.pin(x, y); reachLayer.U.uBudget.value = 600; reachLayer.U.uFront.value = 600; reachLayer.visible(true);
+  let buildings = 0, people = 0; const seen = new Set();
+  for (let b = 0; b < city.nB; b++) if (rd.times[b] <= 600) { buildings++; const c = cellAt(prepR, city.centres.x[b], city.centres.y[b]); if (c >= 0 && !seen.has(c)) { seen.add(c); if (popArr) people += popArr[c] / 10; } }
+  return { buildings, people };
+}
+// the sensors that reported, as dots on the map with their reading; a tap opens the air card
+let todaySensorEls = [];
+function showSensors() {
+  for (const L of todaySensorEls) { L.el.remove(); const i = labelEls.indexOf(L); if (i >= 0) labelEls.splice(i, 1); } todaySensorEls = [];
+  for (const a of today.sensors().list) {
+    const el = document.createElement('div'), cat = SIM.catOf(SIM.aqi(a.pm25)); el.className = 'lbl tap sensor'; el.setAttribute('role', 'button'); el.tabIndex = 0;
+    el.innerHTML = `<i style="background:${cat.col}"></i>PM2.5 ${a.pm25}`; el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCard({ kind: 'air' }); } }); $('#labels').append(el);
+    const L = { el, p: toLocal(a.lon, a.lat), id: 'sensor', h: 40, w: 0 }; labelEls.splice(2, 0, L); todaySensorEls.push(L);
+  }
+}
 // newer hours and sensors from the live route; without it the page stays on the copy saved when it was built
 async function loadToday() {
   try { if (today.merge(await fetchToday())) { lastAlertKey = ''; setTime(S.m, 'force'); tbar.redraw(); if (S.tour) renderStory(); } } catch (e) { /* the saved copy stands */ }
+  showSensors();
 }
 function renderStory(animate) {
   const t = $('#coach-t'), b = $('#coach-next'), last = S.story >= STORY.length - 1;
@@ -940,6 +974,7 @@ function evidenceFor(id) {
   if (id.startsWith('rv-')) return river ? river.evidence(id) : null;
   if (id === 'shade') return shade ? shade.evidence() : null;
   if (id.startsWith('td-')) return today ? today.evidence(id) : null;
+  if (id === 'th-sun') return things ? things.evidence(id) : null;
   if (id === 'flow') return { kind: 'measured', rows: [[w('evHow'), w('flowHow')], [w('evWho'), 'Mapbox'], [w('evWhen'), flowSum ? new Date(flowSum.at).toISOString() : '']], link: { href: 'https://www.mapbox.com/about/maps/' }, record: flowSum ? { type: 'derived from live vehicle and phone traces by the provider', variable: 'speed and congestion level by stretch of road', requests: flow.routes.length, km: Math.round(flowSum.sum.km * 10) / 10, stored: false, time_lapse_on_map: LAPSE } : null };
   if (id === 'whatif-dc') return { kind: 'whatif', rows: [[w('evHow'), w('whatIfT')]] };
   if (id === 'sim') return { kind: 'sim', rows: [[w('evHow'), w('simHow', { ms: Math.round(simMs) })], [w('evWhere'), w('simNote')]] };
@@ -989,13 +1024,15 @@ function labelAt(cx, cy) {
 function labelText() { for (const L of labelEls) { if (L.id === 'sensor') continue; if (L.id === 'dc') { L.el.textContent = w('dc4'); L.w = 0; continue; } if (L.id === 'gauge') { const h = river.head(); L.el.textContent = w('rvGauge', { v: h.s.level === null ? '·' : h.s.level.toFixed(2) }) + (h.fresh.state === 'old' ? ' · ' + river.dShort(h.date) : ''); L.el.dataset.kind = h.kind; L.w = 0; continue; } const l = LMK[L.id]; L.el.textContent = (l[lang] || l.en).split(' · ')[0]; L.w = 0; } }
 function placeLabels() {
   const A = openArea(), taken = etaBoxes.slice(), bottom = innerHeight - A.b - 6, top = MODE === 'tall' ? 130 : 58;
+  const rr = $('#rail').getBoundingClientRect();
   for (const L of labelEls) {
     const q = world.project(L.p.x, L.p.y, L.h || 30), wd = L.w || (L.w = L.el.offsetWidth || 80);
     if (L.id === 'dc') q.y += 34;
     let show = q.on && q.y > top && q.y < bottom && q.x > A.l + 12 && q.x < innerWidth - A.r - 12 && !(L.minor && world.ctrl.dist > 7000);
+    // a name stays whole: clear of the round buttons and of both edges
+    if (show) { const edge = q.y > rr.top - 16 && q.y < rr.bottom + 16 ? rr.left - 8 : innerWidth - A.r - 10; if (q.x + wd / 2 > edge) q.x = edge - wd / 2; if (q.x - wd / 2 < A.l + 8) q.x = A.l + 8 + wd / 2; }
     if (show) for (const t of taken) if (Math.abs(t.x - q.x) < (t.w + wd) / 2 + 4 && Math.abs(t.y - q.y) < 22) { show = false; break; }
     L.el.style.display = show ? '' : 'none';
-    if (show && L.id === 'gauge') { const rr = $('#rail').getBoundingClientRect(), edge = q.y > rr.top - 16 && q.y < rr.bottom + 16 ? rr.left - 8 : innerWidth - A.r - 10; if (q.x + wd / 2 > edge) q.x = edge - wd / 2; }
     if (show) { L.el.style.transform = `translate(${(q.x - wd / 2).toFixed(0)}px, ${(q.y - 10).toFixed(0)}px)`; taken.push({ x: q.x, y: q.y, w: wd }); }
   }
 }
@@ -1005,6 +1042,7 @@ function applyLang(l) {
   document.querySelectorAll('[data-w]').forEach(el => { el.textContent = w(el.dataset.w); });
   $('#world').setAttribute('aria-label', w('simNote'));
   $('#layers').setAttribute('aria-label', w('layers')); $('#card-share').setAttribute('aria-label', w('share'));
+  $('#now-b').querySelector('b').textContent = w('tdNowB'); $('#now-b').setAttribute('aria-label', w('tdNowA'));
   $('#mode').textContent = w(REAL ? 'modeToday' : 'modeStorm'); $('#mode').setAttribute('aria-label', w(REAL ? 'whatIfB' : 'backToday'));
   if (REAL) document.querySelector('.cchip[data-k="water"] .tl').textContent = w('rvOpen'); else document.querySelector('.brand [data-w="place"]').textContent = w('placeStorm'); $('#compass').setAttribute('aria-label', w('north')); $('#orbit').setAttribute('aria-label', w('orbit'));
   $('#home').setAttribute('aria-label', w('home')); $('#coach-x').setAttribute('aria-label', w('skipTour')); $('#grip').setAttribute('aria-label', w('panelW')); $('#steps').setAttribute('aria-label', w('tour'));
@@ -1023,12 +1061,18 @@ const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0
 function onTap(cx, cy) {
   if (!S.ready || S.opening) return;
   const r = $('#world').getBoundingClientRect();
-  const lb = labelAt(cx, cy); if (lb) return lb === 'gauge' ? openRiver(true) : openLandmark(lb);
+  const lb = labelAt(cx, cy); if (lb) return lb === 'gauge' ? openRiver(true) : lb === 'sensor' ? openCard({ kind: 'air' }) : openLandmark(lb);
   const hit = junc.pick(world.project, cx - r.left, cy - r.top, 34);
   if (hit === 'dc') return openCard({ kind: 'dc' });
   if (hit >= 0) return openCard({ kind: 'j', i: hit });
   const stp = buses ? buses.pick(world.project, cx - r.left, cy - r.top) : -1;
   if (stp >= 0) return openCard({ kind: 'stop', i: stp });
+  // on the real day each kind of thing has its own card (src/touch/things.js); in the simulated storm a tap on the ground is as before
+  if (things) {
+    const th = things.pick(cx, cy, { busesNear: !!(buses && buses.near), signalsOn: S.layers.signals });
+    if (th.kind === 'sky') pulseTime();
+    return th.kind === 'river' && river ? openRiver() : openCard(th.kind === 'river' ? { kind: 'place', x: 0, y: 0 } : th);
+  }
   const g = world.pickGround(cx, cy); if (!g) { pulseTime(); return; }
   if (river && prepR) { const c = cellAt(prepR, g.x, g.y); if (c >= 0 && prepR.t.water[c] === 1) return openRiver(); }
   openCard({ kind: 'place', x: g.x, y: g.y });
@@ -1062,7 +1106,7 @@ async function boot() {
   const buildings = await gunzip(DATA.buildings); BLD = buildings; T.unzip = performance.now() - t0;
   const terrain = decodeTerrain(DATA.terrain);
   const tier = Q.get('tier') || ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ? 'low' : 'mid');
-  world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, shadows: true, lod: Q.has('lod') ? +Q.get('lod') : tier === 'low' ? 4000 : 6000, farRoofs: Q.has('far') ? +Q.get('far') : 0.5, lazyBuildings: 5200, reducedMotion: reduced, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
+  world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, look: 'city', shadows: true, lod: Q.has('lod') ? +Q.get('lod') : tier === 'low' ? 4000 : 6000, farRoofs: Q.has('far') ? +Q.get('far') : 0.5, lazyBuildings: 5200, reducedMotion: reduced, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
     onHold: holdStart, onHoldEnd: holdEnd, onZoomLimit: zoomLimit });
   world.setStorm(REAL ? { ...SIM.storm, cells: [] } : SIM.storm); world.setRise(1); world.flyTo(LINK && LINK.cam ? LINK.cam : POSE, 0);
   world.onFlash = k => buzz(k > 0.75 ? [24, 40, 70] : [18, 30, 40]);   // lightning, felt in the hand
@@ -1112,6 +1156,8 @@ async function boot() {
   { const later = () => { if (city) return; if (S.opening || S.playing || tween) return setTimeout(later, 1200); makeCity(); }; setTimeout(later, 2500); }
   T.city = performance.now() - t0;
   BOOT.set(0.97); await frame();
+  if (REAL) things = createThings({ world, DATA, w, esc, lang: () => lang, getM: () => S.m, prep: () => prepR, shadeOf, flow: () => flow, cell: (x, y) => cellAt(prepR, x, y), walkFrom, askFlow: () => runFlow(),
+    orbit: wait => { if (!reduced) S.orbit = { left: 2 * Math.PI, wait: performance.now() + wait, rate: 0.3 }; } });
   makeLabels(); if (!REAL) makeEtas(); tbar.resize();
   STORY = REAL ? makeStoryToday() : makeStory(); renderStory();
   if (REAL) loadToday();
@@ -1130,6 +1176,7 @@ async function boot() {
     if (signals) signals.frame(reduced ? 0 : now, S.layers.signals);
     if (drive) drive.frame(world.ctrl.dist, world.camera);
     if (flow) flow.frame(reduced ? 0 : dt, world.ctrl.dist, world.camera);
+    if (things) things.frame(dt);
     if (buses) buses.frame(world.ctrl.dist, world.camera, S.layers.buses);
     if (area) area.frame(world.ctrl.dist, world.camera);
     if (S.playing) { const rate = S.m >= -30 && S.m <= 240 ? 5 : 30; setTime(S.m + dt * rate); if (S.m >= SIM.M1) setPlaying(false); }
@@ -1137,7 +1184,7 @@ async function boot() {
     let qm = 0, rmax = 0; for (const j of sim.J) { qm += j.queue[k]; rmax = Math.max(rmax, j.rain[k]); } qm /= sim.J.length;
     traffic.frame(reduced ? 0 : dt, SIM.trafficProfile(S.m) * (1 - 0.35 * Math.min(1, rmax / 40)), nightOf(S.m), 1 - Math.min(0.75, qm / 300), S.layers.traffic);
     airLayer.frame(reduced ? 0 : dt, S.layers.air);
-    junc.frame(reduced ? 0 : dt, { cams: S.layers.cams });
+    junc.frame(reduced ? 0 : dt, { cams: S.layers.cams, quiet: REAL });
     stepHold(dt);
     if (reachLayer && reachAnim) { const u = Math.min(1, (now - reachAnim.t0) / 1400); reachLayer.U.uFront.value = 600 * (1 - Math.pow(1 - u, 2.2)); if (u >= 1) reachAnim = null; }
     if (reachLayer) reachLayer.frame(world.ctrl.dist, dt);
@@ -1159,7 +1206,10 @@ async function boot() {
   if (Q.get('open')) openCard(Q.get('open') === 'j' ? { kind: 'j', i: +(Q.get('i') || 0) } : { kind: Q.get('open') });
   if (LINK) {
     const s = LINK.sel;
-    const ok = s && !(s.kind === 'j' && s.i >= sim.J.length) && !(s.kind === 'river' && !river) && !(s.kind === 'lmk' && !LMK[s.id]) && !(s.kind === 'stop' && !(DATA.buses && s.i < DATA.buses.stops.length));
+    if (s && things && ['bld', 'street', 'park', 'wat', 'lake'].includes(s.kind)) { const t = things.at(s.x, s.y, { want: s.kind }); Object.assign(s, t.kind === s.kind ? t : { kind: 'place' }); }
+    if (s && s.kind === 'signal') { const p = DATA.signals && DATA.signals.pts[s.i]; if (p) Object.assign(s, { x: p[0], y: p[1] }); else s.kind = 'place'; }
+    if (s && !things && THINGS.includes(s.kind)) Object.assign(s, { kind: 'place', x: s.x || 0, y: s.y || 0 });
+    const ok = s && !(s.kind === 'bus' && !(DATA.buses && s.i < DATA.buses.routes.length)) && !(s.kind === 'j' && s.i >= sim.J.length) && !(s.kind === 'river' && !river) && !(s.kind === 'lmk' && !LMK[s.id]) && !(s.kind === 'stop' && !(DATA.buses && s.i < DATA.buses.stops.length));
     if (ok) { openCard(s); if (s.kind === 'river' && LINK.day) river.day = LINK.day; }
     if (river && LINK.hash && LINK.hash !== river.hash) toast(w('linkOld', { a: LINK.recordDate ? river.dLong(LINK.recordDate) : LINK.hash, b: river.dLong(river.recordDate) }));
   }
@@ -1169,12 +1219,13 @@ $('#play').addEventListener('click', () => { tween = null; hideTitle(); if (S.m 
 $('#card-x').addEventListener('click', closeCard);
 $('#card-share').addEventListener('click', shareView);
 $('#mode').addEventListener('click', () => switchWorld(REAL ? 'storm' : 'today'));
+$('#now-b').addEventListener('click', () => { if (!REAL || !today) return; hideTitle(); setPlaying(false); tweenTime(Math.max(SIM.M0, Math.min(SIM.M1, Math.round(today.mNow())))); });
 bindEvidence($('#card-body'), { w, esc, lookup: evidenceFor });
 $('#compass').addEventListener('click', () => { hideTitle(); S.orbit = null; const c = world.ctrl; world.flyTo({ x: c.target.x, y: -c.target.z, dist: c.dist, az: Math.round(c.az / (2 * Math.PI)) * 2 * Math.PI, el: c.el }, 700); });
 const goHome = () => { if (!world) return; hideTitle(); S.orbit = null; world.flyTo({ ...POSE, az: POSE.az + Math.round((world.ctrl.az - POSE.az) / (2 * Math.PI)) * 2 * Math.PI }, 900); };
 $('#home').addEventListener('click', goHome);
 $('#orbit').addEventListener('click', () => { hideTitle(); S.orbit = S.orbit && S.orbit.left === Infinity ? null : { left: Infinity, rate: 0.35 }; });
-$('#world').addEventListener('pointerdown', () => { if (S.orbit) S.orbit = null; });
+$('#world').addEventListener('pointerdown', () => { if (S.orbit) S.orbit = null; if (things) things.stopRide(); });
 $('#coach-next').addEventListener('click', storyNext);
 $('#coach-x').addEventListener('click', () => tourOff(true));
 // the first touch of all skips the opening and does nothing else
@@ -1218,6 +1269,6 @@ addEventListener('keydown', e => {
   else if (e.key === 'n' || e.key === 'N') { if (S.tour) storyNext(); }
 });
 
-window.__touch = { what: WHAT, today: () => today, flow: () => flow, flowSum: () => flowSum, runFlow: () => runFlow(), switchWorld, shade: () => shadeOf(), river: () => river, isRiver: (x, y) => { const c = prepR ? cellAt(prepR, x, y) : -1; return c >= 0 && prepR.t.water[c] === 1; }, link: () => viewLink(), share: () => shareView(), evidence: id => evidenceFor(id), panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
+window.__touch = { things: () => things, what: WHAT, today: () => today, flow: () => flow, flowSum: () => flowSum, runFlow: () => runFlow(), switchWorld, shade: () => shadeOf(), river: () => river, isRiver: (x, y) => { const c = prepR ? cellAt(prepR, x, y) : -1; return c >= 0 && prepR.t.water[c] === 1; }, link: () => viewLink(), share: () => shareView(), evidence: id => evidenceFor(id), panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
   mode: () => MODE, panel: () => PW, tourOn, tourOff, hold: (x, y, auto = 600) => holdAt(x, y, auto), holdEnd: () => holdEnd(false), eta: i => etaOf(i, S.m), endOpening: () => endOpening(true), pose: () => POSE };
 boot().catch(e => { console.error(e); window.__error = String(e && e.stack || e); BOOT.fail(w('bootFail')); });

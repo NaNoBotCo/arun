@@ -1,7 +1,8 @@
 // A link to one view: the minute on the time bar, where the camera is, which card is open, the day on the river card,
 // the language, and which river record the page had when the link was made (its hash and date).
 // The page that opens the link shows the same view, and says so when its river record is a different one.
-const KINDS = new Set(['air', 'rain', 'water', 'traffic', 'dc', 'river', 'j', 'place', 'lmk', 'stop']);
+const KINDS = new Set(['air', 'rain', 'water', 'traffic', 'dc', 'river', 'j', 'place', 'lmk', 'stop', 'bld', 'street', 'park', 'wat', 'lake', 'signal', 'bus', 'sky']);
+const AT = new Set(['place', 'bld', 'street', 'park', 'wat', 'lake']), NUM = new Set(['j', 'stop', 'signal', 'bus']);
 const f = (v, d) => (Math.round(v * 10 ** d) / 10 ** d).toString();
 
 export function encodeView(v) {
@@ -9,8 +10,8 @@ export function encodeView(v) {
   if (v.cam) p.push(`c=${[f(v.cam.x, 0), f(v.cam.y, 0), f(v.cam.dist, 0), f(v.cam.az, 3), f(v.cam.el, 3)].join(',')}`);
   if (v.sel && KINDS.has(v.sel.kind)) {
     p.push(`k=${v.sel.kind}`);
-    if (v.sel.kind === 'j' || v.sel.kind === 'stop') p.push(`i=${v.sel.i | 0}`);
-    if (v.sel.kind === 'place') p.push(`p=${f(v.sel.x, 0)},${f(v.sel.y, 0)}`);
+    if (NUM.has(v.sel.kind)) p.push(`i=${v.sel.i | 0}`);
+    if (AT.has(v.sel.kind)) p.push(`p=${f(v.sel.x, 0)},${f(v.sel.y, 0)}`);
     if (v.sel.kind === 'lmk') p.push(`id=${encodeURIComponent(v.sel.id)}`);
   }
   if (v.what === 'today' || v.what === 'storm') p.push(`w=${v.what}`);
@@ -33,8 +34,8 @@ export function decodeView(hash, { m0 = -Infinity, m1 = Infinity } = {}) {
   const k = q.get('k');
   if (KINDS.has(k)) {
     const i = Number(q.get('i')), p = (q.get('p') || '').split(',').map(Number), id = q.get('id');
-    if (k === 'j' || k === 'stop') { if (Number.isInteger(i) && i >= 0 && i < 1e5) out.sel = { kind: k, i }; }
-    else if (k === 'place') { if (p.length === 2 && p.every(Number.isFinite)) out.sel = { kind: k, x: p[0], y: p[1] }; }
+    if (NUM.has(k)) { if (Number.isInteger(i) && i >= 0 && i < 1e5) out.sel = { kind: k, i }; }
+    else if (AT.has(k)) { if (p.length === 2 && p.every(Number.isFinite)) out.sel = { kind: k, x: p[0], y: p[1] }; }
     else if (k === 'lmk') { if (id && /^[a-z0-9-]{1,60}$/.test(id)) out.sel = { kind: k, id }; }
     else out.sel = { kind: k };
   }

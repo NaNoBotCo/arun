@@ -125,7 +125,7 @@ export function createWorld(canvas, data, opts = {}) {
     uSkyTop: { value: new THREE.Color() }, uSkyHor: { value: new THREE.Color() }, uAmb: { value: new THREE.Color() },
     uTime: { value: 0 }, uDusk: { value: 0 }, uRise: { value: 1 }, uRiseO: { value: new THREE.Vector2(1128, 1484) },
     uRain: { value: null }, uRainDom: { value: new THREE.Vector4(RAIN_DOM.x0, RAIN_DOM.y0, RAIN_DOM.x1 - RAIN_DOM.x0, RAIN_DOM.y1 - RAIN_DOM.y0) },
-    uFlood: { value: null }, uFloodOn: { value: 0 }, uFloodDom: { value: new THREE.Vector4() },
+    uFlood: { value: null }, uFloodOn: { value: 0 }, uFloodB: { value: 0 }, uFloodDom: { value: new THREE.Vector4() },
     uSel: { value: new THREE.Vector3(0, 0, -1) }, uCamDist: { value: 10000 }, uGhost: { value: 0 },
     // the look of night, first light and the storm: how dark it is (0 day, 1 night), how near sunrise or sunset,
     // the colour low in the sky toward the sun, lightning, and the city's lamp light as a picture
@@ -266,9 +266,9 @@ export function createWorld(canvas, data, opts = {}) {
 
   const outerExt = extentOf(geo, 'outer'), innerExt = extentOf(geo, 'inner', terrain);
   const big = tier === 'low' ? 2048 : 4096;
-  const outerCv = paintGround(tier === 'low' ? 1024 : 2048, tier === 'low' ? 1024 : 2048, outerExt, geo, terrain, false);
+  const outerCv = paintGround(tier === 'low' ? 1024 : 2048, tier === 'low' ? 1024 : 2048, outerExt, geo, terrain, false, opts.look);
   const innerW = big, innerH = Math.round(big * (innerExt.y1 - innerExt.y0) / (innerExt.x1 - innerExt.x0));
-  const innerCv = paintGround(innerW, innerH, innerExt, geo, terrain, true);
+  const innerCv = paintGround(innerW, innerH, innerExt, geo, terrain, true, opts.look);
   const mkTex = cv => { const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; };
   const plane = (ext, tex, inner) => {
     const g = new THREE.PlaneGeometry(ext.x1 - ext.x0, ext.y1 - ext.y0);
@@ -301,6 +301,7 @@ export function createWorld(canvas, data, opts = {}) {
       }`,
     fragmentShader: `${NOISE}${SKYFN}
       uniform sampler2D uRain; uniform vec4 uRainDom; uniform vec3 uAmb; uniform float uDusk, uNight, uTwi, uGold, uFlash; uniform vec3 uSel; uniform vec2 uFlashPos;
+      uniform sampler2D uFlood; uniform vec4 uFloodDom; uniform float uFloodB;
       varying vec3 vWorld; varying vec4 vCol;
       #include <fog_pars_fragment>
       void main(){
@@ -361,6 +362,8 @@ export function createWorld(canvas, data, opts = {}) {
         if (uGold > 0.0) { float gl = dot(col, vec3(0.3, 0.55, 0.15)); col *= mix(vec3(1.0), mix(vec3(0.80, 0.92, 1.28), vec3(1.2, 1.02, 0.74), smoothstep(0.05, 0.32, gl)), uGold); }
         if (wet > 0.004) col = mix(col, col*0.7 + skyColor(reflect(normalize(vWorld - cameraPosition), n))*0.08, wet*0.8);
         if (uSel.z > 0.0) { float d = length(xy - uSel.xy); col += vec3(0.5, 0.38, 0.1) * (1.0 - smoothstep(uSel.z*0.2, uSel.z, d)) * 0.35; }
+        // a card that marks ground (where satellites used to see water) marks the buildings standing on it too
+        if (uFloodB > 0.0) { vec2 fu = (xy - uFloodDom.xy) / uFloodDom.zw; if (fu.x > 0.0 && fu.x < 1.0 && fu.y > 0.0 && fu.y < 1.0) col = mix(col, vec3(0.13, 0.47, 0.86), texture2D(uFlood, vec2(fu.x, 1.0 - fu.y)).r * uFloodB * 0.72); }
         gl_FragColor = vec4(col, 1.0);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
@@ -901,6 +904,8 @@ export function createWorld(canvas, data, opts = {}) {
     return best;
   }
   function pickGround(cx, cy) { const g = groundAt(cx, cy); return g ? { x: g.x, y: -g.z } : null; }
+  // the line of sight through a screen point: where it starts and which way it goes (scene coordinates, y up)
+  function pickRay(cx, cy) { const r = canvas.getBoundingClientRect(); nd2.set(((cx - r.left) / r.width) * 2 - 1, -((cy - r.top) / r.height) * 2 + 1); ray.setFromCamera(nd2, camera); const o = ray.ray.origin, d = ray.ray.direction; return { ox: o.x, oy: o.y, oz: o.z, dx: d.x, dy: d.y, dz: d.z }; }
 
   // ---------- frame ----------
   let simT = 0, lastFrame = performance.now(), fps = 60, frames = 0, fpsT = performance.now(), lastBlock = 0;
@@ -972,7 +977,7 @@ export function createWorld(canvas, data, opts = {}) {
     setStorm, setTime(t) { simT = t; setTime(t); },
     setForecast(field) { forecastField = field; lastT = -1; setTime(simT); },
     setGhost, clearGhost() { ghost.geometry.dispose(); ghost.geometry = new THREE.BufferGeometry(); },
-    setFlood(mask) { if (!mask) { U.uFloodOn.value = 0; return; } for (let i = 0; i < mask.length; i++) floodData[i] = mask[i] ? 255 : 0; floodTex.needsUpdate = true; U.uFloodOn.value = 1; },
+    setFlood(mask, onBuildings) { U.uFloodB.value = mask && onBuildings ? 1 : 0; if (!mask) { U.uFloodOn.value = 0; return; } for (let i = 0; i < mask.length; i++) floodData[i] = mask[i] ? 255 : 0; floodTex.needsUpdate = true; U.uFloodOn.value = 1; },
     setRise(v) { U.uRise.value = v; },
     // building shadows exist only when the world was made with { shadows: true } (the context then has a stencil buffer)
     setShadows(on) { if (!opts.shadows) return false; shadowsOn = !!on; applyShadowVisibility(); return shadowsOn; },
@@ -981,7 +986,7 @@ export function createWorld(canvas, data, opts = {}) {
     addGlyph, finishGlyphs, removeGlyph, moveGlyph, glyph: id => glyphs.get(id), glyphs, setLinks, pulse,
     setTruth(v) { truthOn = !!v; lastT = -1; setTime(simT); }, get truth() { return truthOn; },
     setGlyphState(id, st) { const g = glyphs.get(id); if (!g) return; Object.assign(g.userData, st); if ('off' in st) g.material.map = st.off ? iconTex.off : iconTex[g.userData.kind]; g.material.opacity = st.off ? 0.55 : 1; },
-    flyTo, project, pickGlyph, pickGround, resize, frame, setOcclusion, zoomAbout,
+    flyTo, project, pickGlyph, pickGround, pickRay, resize, frame, setOcclusion, zoomAbout,
     get busy() { return ptrs.size > 0; },
     innerCanvas: innerCv, innerExt,
   };

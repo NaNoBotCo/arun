@@ -38,7 +38,9 @@ function terrainTint(terrain) {
   return cv;
 }
 
-export function paintGround(W, H, ext, geo, terrain, detail) {
+// look 'city': streets drawn the way a paper street map draws them, a pale road with a darker edge, main roads warm yellow,
+// so the street grid reads at a glance; parks and temple grounds a little fuller. Without it, the earlier flat tones.
+export function paintGround(W, H, ext, geo, terrain, detail, look) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
   const sx = W / (ext.x1 - ext.x0), sy = H / (ext.y1 - ext.y0);
@@ -53,13 +55,19 @@ export function paintGround(W, H, ext, geo, terrain, detail) {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(tint, (te.x0 - ext.x0) * sx, (ext.y1 - te.y1) * sy, (te.x1 - te.x0) * sx, (te.y1 - te.y0) * sy);
   }
-  ctx.fillStyle = '#6f9e5a'; ctx.beginPath(); for (const p of geo.parks) path(p, true); ctx.fill('nonzero');
-  ctx.fillStyle = '#c9a86a'; ctx.beginPath(); for (const p of geo.wats) path(p, true); ctx.fill('nonzero');
+  const city = look === 'city';
+  ctx.fillStyle = city ? '#79b062' : '#6f9e5a'; ctx.beginPath(); for (const p of geo.parks) path(p, true); ctx.fill('nonzero');
+  ctx.fillStyle = city ? '#dcb466' : '#c9a86a'; ctx.beginPath(); for (const p of geo.wats) path(p, true); ctx.fill('nonzero');
   ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-  const roads = [['minor', '#e6dbc4', 9], ['major', '#f1e4c4', 15]];
-  if (detail) roads.unshift(['streets', '#ddd1b8', 6]);
+  const roads = city ? [['minor', '#fbf6e9', 10, '#b9ac90'], ['major', '#ffe9ad', 16, '#c99a3c']] : [['minor', '#e6dbc4', 9], ['major', '#f1e4c4', 15]];
+  if (detail) roads.unshift(city ? ['streets', '#f4eede', 6.5, '#c3b79c'] : ['streets', '#ddd1b8', 6]);
+  // edges first, for every class, so a small street's edge does not cut across a main road
+  if (city) for (const [k, , wm, edge] of roads) {
+    ctx.strokeStyle = edge; ctx.lineWidth = Math.max(detail ? 1.3 : 0.9, wm * sx) + (detail ? 1.4 : 0.8);
+    ctx.beginPath(); for (const p of geo[k]) path(p, false); ctx.stroke();
+  }
   for (const [k, col, wm] of roads) {
-    ctx.strokeStyle = col; ctx.lineWidth = Math.max(detail ? 0.9 : 0.7, wm * sx);
+    ctx.strokeStyle = col; ctx.lineWidth = Math.max(detail ? (city ? 1.1 : 0.9) : 0.7, wm * sx);
     ctx.beginPath(); for (const p of geo[k]) path(p, false); ctx.stroke();
   }
   // water: cut out, so the shader can draw it

@@ -318,3 +318,19 @@ h3.sec .ev, h2 .ev { margin-left: 4px; }
 button.simtag#mode { min-height: 40px; padding: 0 11px; border-radius: 20px; border: 1px solid rgba(245,196,81,.65); background: rgba(245,196,81,.12); color: var(--paper); font-size: 12px !important; font-weight: 600; white-space: nowrap; cursor: pointer; display: inline-flex; align-items: center; }
 html[data-mode="side"] button.simtag#mode { min-height: 32px; }
 @media (max-width: 374px) { button.simtag#mode { display: inline-flex; } .brand [data-w="place"] { display: none; } }
+
+/* a tap on a thing: the places in a building, a street's shade through the day */
+.th-pl a.pl { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.06); color: var(--paper); text-decoration: none; font-size: 14px; }
+.th-pl a.pl small { color: var(--cyan); font-size: 11px; white-space: nowrap; }
+.chart.th-bars { height: 46px; border-radius: 6px; margin: 6px 0 0; }
+.lbl.tap.sensor { pointer-events: none; }
+
+/* plainer at a glance: a picture on each reading, a way back to now, a mark on tags that they open */
+.cchip { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 4px; row-gap: 1px; align-content: center; align-items: center; justify-items: start; }
+.cchip .ci { grid-row: 1; grid-column: 1; width: 15px; height: 15px; color: var(--dc, var(--muted)); }
+.cchip .tl { grid-row: 1; grid-column: 2; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cchip .tv { grid-row: 2; grid-column: 1 / -1; }
+@media (max-width: 374px) { .cchip .ci { width: 13px; height: 13px; } }
+#now-b { order: 2; flex: none; } #now-b b { font-size: 11px; letter-spacing: .02em; } #now-b[hidden] { display: none; }
+button.ev > span::after { content: '›'; margin-left: 5px; opacity: .75; font-weight: 700; }
+#t-day[data-when="now"] { color: var(--paper); font-weight: 600; } #t-day[data-when="ahead"] { color: var(--gold); }

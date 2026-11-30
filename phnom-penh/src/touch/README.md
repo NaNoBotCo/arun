@@ -199,3 +199,39 @@ Traffic (`src/touch/flow.js`): one tap asks Mapbox four times (two runs of corne
 Checks: `test/touch-today.mjs` (44) sets the page's clock to 12:00 on 30 Nov 2026 and answers the live route from the Open-Meteo replies saved that day and a stand-in for Mapbox. The older suites open the storm world (their page servers set `window.__ARUN_MODE`).
 
 First real readings, 30 Nov 12:25: sensors 3.6, 5.9 and 22.2 µg/m³ (median AQI 33, Good), air model AQI 30; 32 °C, no rain; traffic 19 km/h on 127 km of main roads, 12% slower than usual. The simulated Friday shows unhealthy air at the same hour of its own day.
+
+## A tap on each kind of thing, and a plainer face, 30 Nov
+
+On the real day a tap finds what is under the finger (`src/touch/things.js`) and each kind opens a card of its own. In the simulated storm a tap on the ground works as before.
+
+| Tapped | Card | From |
+|---|---|---|
+| Building | The places inside it, each a link to its page on Psar Phnom Penh; height, floors, footprint; its shadow now; "Look around from here". The roof turns gold. | Overture buildings; Psar Phnom Penh places |
+| Street | Its name; share of the stretch in shade for each quarter hour of the day; Mapbox speed near it once traffic was asked for; "How far from here". The stretch is marked. | OpenStreetMap; `src/kernels/shade.js` |
+| Park | Name, size, buildings and people within a ten-minute walk | OpenStreetMap; Meta population |
+| Place of worship | Name, faith, today's sunrise and sunset with bearings, drawn as two lines; places inside | OpenStreetMap; solar position |
+| Pond or lake | How often satellites saw water there; land where water was seen in a quarter or more of clear views turns blue, with the buildings on it (2,831) | JRC Global Surface Water |
+| Traffic light | The roads that meet there; Mapbox speeds through it, or a button that asks | OpenStreetMap; Mapbox |
+| Bus line | Stops, length, a ride along the line | OpenStreetMap |
+| Sky | The sun's height now, its curve for the day, sunrise, highest point, sunset, daylight | Solar position |
+| River, corner, landmark, bus stop, data center, gauge label, sensor label | As before | |
+
+The tap walks down the line of sight and takes the first building whose roof is above the line (`world.pickRay`), so a tap on a tower's wall opens the tower and not the street behind it.
+
+Places and names are not in the page file. `tools/make-things.mjs` cuts them into 59 block files (`data/things/<i>_<j>.json`, 2.2 km squares, 4 MB in all): 59,782 of Psar Phnom Penh's 73,337 places that fall on the drawn ground, 2,841 named ways, 22 parks, 64 places of worship. A block is fetched when something in it is first tapped. The one-file copy has no block files; there a building still gives its height and shadow, and says the places load on the web page.
+
+A link carries the new cards: `k=bld|street|park|wat|lake` with `p=x,y`, `k=signal|bus` with `i=`, `k=sky`.
+
+The look:
+
+- Ground: roads drawn with an edge and a fill in three classes (main roads gold, like a paper street map), greener parks, temple grounds in ochre (`paintGround(..., 'city')`).
+- The four readings each carry a picture (air, rain, river, traffic) beside the word; the value has the full width.
+- The date line says where on the bar the page is: "Now", "Earlier" or "Forecast". Away from now a round "Now" button leads back.
+- Every evidence tag ends in "›", the mark the page uses for "opens".
+- Corner marks on the real day are small dots for the street photos; the camera beacons belong to the simulated storm.
+- Place names stay whole: they move clear of the round buttons and the screen edge.
+- The tour has one more step, "Tap anything", which opens the Central Market building.
+- The bus ride moves at 110–170 m a second on the map, whatever the line's length.
+
+Checks: `test/touch-things.mjs` (48) taps or opens each kind and compares the card with the block files. `test/touch-today.mjs` has two more (46).
+

@@ -8,11 +8,11 @@ import { fileURLToPath } from 'node:url';
 const out = process.argv[2] || 'test/results/touch/sizes';
 const lang = process.argv[3] || 'en';
 mkdirSync(out, { recursive: true });
-const DIRS = { pano: 'data/panos', 'pano-then': 'data/panos-old', photo: 'data/photos' };
+const DIRS = { pano: 'data/panos', 'pano-then': 'data/panos-old', photo: 'data/photos', things: 'data/things' };
 export function serve(file = process.env.ARUN_FILE || 'dist/arun-touch.html') {
   return createServer((q, r) => {
-    const m = q.url.split('?')[0].match(/^\/(pano|pano-then|photo)\/([\w.-]+)$/);
-    if (m) { const p = `${DIRS[m[1]]}/${m[2]}`; if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': p.endsWith('.webp') ? 'image/webp' : 'image/jpeg' }); return r.end(readFileSync(p)); }
+    const m = q.url.split('?')[0].match(/^\/(pano|pano-then|photo|things)\/([\w.-]+)$/);
+    if (m) { const p = `${DIRS[m[1]]}/${m[2]}`; if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': p.endsWith('.json') ? 'application/json' : p.endsWith('.webp') ? 'image/webp' : 'image/jpeg' }); return r.end(readFileSync(p)); }
     // the suites written for the simulated storm open that world unless the URL names the other (?what=today)
     r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<script>window.__ARUN_MODE = ${JSON.stringify(process.env.ARUN_MODE || 'storm')}</script>` + readFileSync(file, 'utf8'));
   }).listen(0);

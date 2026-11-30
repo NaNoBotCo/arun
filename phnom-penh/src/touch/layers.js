@@ -189,7 +189,7 @@ export function createJunctions(world, junctions, dc) {
     frame(dt, opts = {}) {
       clock += dt;
       items.forEach((it, i) => {
-        const base = it.sel ? 0.07 : 0.05;
+        const base = it.sel ? 0.07 : opts.quiet ? 0.034 : 0.05;       // quiet: a small mark for a street photo, not a beacon for a camera
         const s = base * (it.pulse ? 1 + 0.15 * Math.sin(clock * 6 + i) : 1);
         it.sp.scale.set(s, s, 1); it.sp.visible = opts.cams !== false;
         const q = Math.min(900, it.qm || 0);
@@ -197,7 +197,7 @@ export function createJunctions(world, junctions, dc) {
         const rr = 80 + q * 0.9; it.ring.scale.set(rr, 1, rr);
         it.ring.material.color.set(q >= 250 ? '#ff5a4d' : '#ffb347'); it.ring.material.opacity = Math.min(0.8, 0.25 + q / 600);
       });
-      stalk.visible = opts.cams !== false;
+      stalk.visible = opts.cams !== false && !opts.quiet;
       big.forEach((m, i) => { if (!m.visible) return; const u = (clock * 0.45 + i * 0.25) % 1; const r = 300 + 900 * u; m.scale.set(r, 1, r); m.material.opacity = 0.75 * (1 - u); });
       let n = 0;
       for (let k = packets.length - 1; k >= 0; k--) { packets[k].t += dt / 1.6; if (packets[k].t >= 1) packets.splice(k, 1); }

@@ -57,7 +57,7 @@
  {
   "name": "strokes are at least 4 s apart",
   "ok": true,
-  "note": "gaps 5484, 4850"
+  "note": "gaps 5481, 7268"
  },
  {
   "name": "dry weather: no lightning",

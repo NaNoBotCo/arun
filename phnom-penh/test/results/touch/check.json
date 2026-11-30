@@ -1,12 +1,12 @@
 {
- "when": "2026-11-28T08:33:07.828Z",
+ "when": "2026-11-30T05:54:23.971Z",
  "browser": "Chrome for Testing 1228 (playwright-core), macOS, Apple M2, GPU on",
  "note": "not an Android phone",
  "results": [
   {
    "name": "opens on the simulated city with the cached world",
    "ok": true,
-   "detail": "ready 312 ms, full 686 ms, alerts air rain water traffic"
+   "detail": "ready 660 ms, full 660 ms, alerts air rain water traffic"
   },
   {
    "name": "07:40 Friday: an air alert is on screen, with its warning time",
@@ -16,7 +16,7 @@
   {
    "name": "words on the first screen, counted",
    "ok": true,
-   "detail": "25: ● Bad air now corners warned ahead Each glowing dot is a street camera. Next Air Unhealthy Rain None Water Dry Traffic Heavy Fri Nov"
+   "detail": "27: ● Bad air now corners warned ahead Each glowing dot is a street camera. Next × Air Unhealthy Rain None Water Dry Traffic Heavy Fri Nov 360°"
   },
   {
    "name": "map above the chips and time bar at rest",
@@ -86,12 +86,12 @@
   {
    "name": "possible water level: streets under water from the river model",
    "ok": true,
-   "detail": "354 km of street under water"
+   "detail": "848 km of street under water\nIn the blue: about 528,000 people, 64 schools, 7 hospitals, 13 markets.\nSchool\nHospital\nMarket\nPeople: Meta population map 2020, CC BY 4.0. Places: OpenStreetMap."
   },
   {
    "name": "touching the ground: facts here and how far from here",
    "ok": true,
-   "detail": "place 38,494 buildings within 10 min by tuk-tuk"
+   "detail": "place Mapbox didn’t answer. Try again. Showing the tuk-tuk model instead: 54,022 buildings within 10 min by tuk-tuk"
   },
   {
    "name": "controls at least 40 px tall",
@@ -131,15 +131,15 @@
   {
    "name": "CPU slowed 4×: ready, one time step, frame rate with a street view open",
    "ok": true,
-   "detail": "first frame 1063 ms ({\"world\":756,\"sim\":249,\"ready\":1063}), all ready 2324 ms; one time step 85 ms; 59 fps"
+   "detail": "first frame 2673 ms ({\"unzip\":642,\"world\":1891,\"sim\":263,\"layers\":2409,\"ground\":2583,\"city\":2601,\"ready\":2673}), all ready 2673 ms; one time step 85 ms; 17 fps"
   },
   {
-   "name": "no outside requests",
+   "name": "no outside requests (live worker and Mapbox only on a tap, refused here)",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "no errors",
+   "name": "no errors (the refused live requests aside)",
    "ok": true,
    "detail": ""
   }

@@ -44,6 +44,8 @@ const data = {
   pop: existsSync(R('data/pop.json')) ? JSON.parse(readFileSync(R('data/pop.json'))) : null,
   photos: existsSync(R('data/photos.json')) ? JSON.parse(readFileSync(R('data/photos.json'))) : null,
   wiki: existsSync(R('data/landmarks-wiki.json')) ? JSON.parse(readFileSync(R('data/landmarks-wiki.json'))) : null,
+  // which blocks have places and names to fetch, and the kinds of place (tools/make-things.mjs); the block files sit beside the page
+  things: existsSync(R('data/things.json')) ? JSON.parse(readFileSync(R('data/things.json'))) : null,
   // the weather and air models' hours and the sensors, as fetched at build time (tools/fetch-today.mjs); the page asks the live route for newer
   today: existsSync(R('data/today.json')) ? JSON.parse(readFileSync(R('data/today.json'))) : null,
   // the river as DHRW publishes it: bulletins, the Chaktomuk cross-section and hydrograph (tools/fetch-dhrw.mjs)
