@@ -14,10 +14,22 @@ otherwise an estimate from footprint area and distance from the riverfront, with
 import duckdb, json, math, struct, sys, hashlib, re
 from pathlib import Path
 import numpy as np
+import os
 ROOT = Path(__file__).resolve().parent.parent
-O_LON, O_LAT = 104.93, 11.56
+# a city (ARUN_CITY=<id>): origin and the centre the height estimate measures from come from its pack; Phnom Penh: 104.93 E, 11.56 N and (-900, 300) m
+city = os.environ.get('ARUN_CITY')
+if city:
+    PACK = json.loads((ROOT / 'cities' / city / 'city.json').read_text())
+    O_LON, O_LAT = PACK['origin']['lon'], PACK['origin']['lat']
+    CX0, CY0 = PACK['height_centre_m']
+    DATA = ROOT / 'cities' / city / PACK['data_dir'] if PACK.get('data_dir') else ROOT / 'cities' / city / 'data'
+    RAW = ROOT / 'cities' / city / 'raw'
+else:
+    O_LON, O_LAT = 104.93, 11.56
+    CX0, CY0 = -900, 300
+    DATA = ROOT / 'data'; RAW = ROOT / 'data/raw'
 KX = 111320 * math.cos(math.radians(O_LAT)); KY = 110574
-dem = json.loads((ROOT / 'data/raw/dem.json').read_text())
+dem = json.loads((RAW / 'dem.json').read_text())
 Z = np.array(dem['z'], dtype=np.float32).reshape(dem['h'], dem['w'])
 # local ground: 20th percentile in a 9x9 window (~270 m), done by blocks for speed
 def local_ground(z, r=4):
@@ -54,7 +66,7 @@ def simplify_ring(pts, tol=0.8):
 def area(pts):
     return 0.5 * sum(pts[i][0] * pts[(i + 1) % len(pts)][1] - pts[(i + 1) % len(pts)][0] * pts[i][1] for i in range(len(pts)))
 con = duckdb.connect()
-rows = con.execute(f"select id, height, num_floors, src, wkt from '{ROOT}/data/raw/buildings.parquet'").fetchall()
+rows = con.execute(f"select id, height, num_floors, src, wkt from '{RAW}/buildings.parquet'").fetchall()
 SRC = {'Google Open Buildings': 0, 'OpenStreetMap': 1, 'Microsoft ML Buildings': 2}
 # riverfront line for the distance heuristic: Sisowath Quay runs roughly north-south at x ~ 0..+300 m
 out = bytearray(); kept = 0; stats = {'measured': 0, 'floors': 0, 'surface': 0, 'estimated': 0, 'dropped_small': 0}
@@ -75,7 +87,7 @@ for bid, h, fl, src, wkt in rows:
         ex = dsm_excess(O_LON + cx / KX, O_LAT + cy / KY)
         if ex > 15: height = min(ex, 60); flags |= 4; stats['surface'] += 1
         else:
-            d = math.hypot(cx + 900, cy - 300)  # distance from the old-town centre (~Central Market to riverside)
+            d = math.hypot(cx - CX0, cy - CY0)  # distance from the old-town centre (Phnom Penh: ~Central Market to riverside)
             jit = int(hashlib.md5(bid.encode()).hexdigest()[:4], 16) / 65535
             floors = 1 + (3.2 if d < 2500 else 2.2 if d < 5000 else 1.0) * (0.6 + 0.8 * jit) * min(1.0, abs(a) / 120 + 0.3)
             height = floors * 3.3; stats['estimated'] += 1
@@ -83,8 +95,8 @@ for bid, h, fl, src, wkt in rows:
     out += struct.pack('<BBB', len(ring), height, flags)
     for x, y in ring: out += struct.pack('<hh', max(-32767, min(32767, round(x * 2))), max(-32767, min(32767, round(y * 2))))
     kept += 1
-(ROOT / 'data/buildings.bin').write_bytes(bytes(out))
+(DATA / 'buildings.bin').write_bytes(bytes(out))
 meta = {'count': kept, 'bytes': len(out), 'stats': stats, 'release': 'Overture 2026-11-18.0 buildings', 'licence': 'ODbL 1.0 (Overture buildings theme); sources Google Open Buildings, OpenStreetMap, Microsoft ML Buildings',
         'credit': '© OpenStreetMap contributors, Overture Maps Foundation; Google Open Buildings; Microsoft ML Buildings', 'heights': __doc__.split('Height,')[1].strip()}
-(ROOT / 'data/buildings.json').write_text(json.dumps(meta, indent=1))
+(DATA / 'buildings.json').write_text(json.dumps(meta, indent=1))
 print(json.dumps(meta['stats']), kept, len(out))

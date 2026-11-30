@@ -6,11 +6,11 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { makeFixture } from '../src/touch/fixture.js';
+import { D } from './city-lib.mjs';
 const tok = process.env.MAPILLARY_TOKEN; if (!tok) { console.error('MAPILLARY_TOKEN missing'); process.exit(2); }
-const R = p => new URL('../' + p, import.meta.url);
-const geo = JSON.parse(readFileSync(R('data/geo.json')));
+const geo = JSON.parse(readFileSync(D('geo.json')));
 const fx = makeFixture(geo);
-mkdirSync(R('data/panos/'), { recursive: true });
+mkdirSync(D('panos/'), { recursive: true });
 const out = {}, now = Date.now();
 for (const j of fx.junctions) {
   const lon = geo.origin.lon + j.x / geo.kx, lat = geo.origin.lat + j.y / geo.ky, d = 0.0012;
@@ -23,11 +23,11 @@ for (const j of fx.junctions) {
   }).sort((a, b) => a.score - b.score)[0];
   if (!best) { console.log(j.id, 'no panorama'); continue; }
   const img = Buffer.from(await (await fetch(best.x.thumb_2048_url)).arrayBuffer());
-  const f = fileURLToPath(R(`data/panos/${j.id}.jpg`)); writeFileSync(f, img);
+  const f = D(`panos/${j.id}.jpg`); writeFileSync(f, img);
   execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '72', '-Z', '2048', f, '--out', f], { stdio: 'ignore' });
   const [plon, plat] = (best.x.computed_geometry || best.x.geometry).coordinates;
   out[j.id] = { id: best.x.id, date: new Date(best.x.captured_at).toISOString().slice(0, 10), by: best.x.creator?.username || '', heading: best.x.computed_compass_angle ?? best.x.compass_angle ?? 0,
     dist: Math.round(best.dist), x: Math.round((plon - geo.origin.lon) * geo.kx), y: Math.round((plat - geo.origin.lat) * geo.ky), kb: Math.round(readFileSync(f).length / 1024) };
   console.log(j.id, out[j.id].date, out[j.id].dist + ' m', out[j.id].by, out[j.id].kb + ' kB');
 }
-writeFileSync(R('data/panos.json'), JSON.stringify({ source: 'Mapillary', licence: 'CC BY-SA 4.0', fetched: new Date().toISOString().slice(0, 10), panos: out }, null, 1));
+writeFileSync(D('panos.json'), JSON.stringify({ source: 'Mapillary', licence: 'CC BY-SA 4.0', fetched: new Date().toISOString().slice(0, 10), panos: out }, null, 1));

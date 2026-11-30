@@ -8,11 +8,12 @@
 //   water Uint8 1 = river (the connected Mekong / Tonle Sap / Bassac water), 2 = other mapped water
 // Decode with decodeTerrain() in src/kernels/skyreach.js.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { D, RAWP } from './city-lib.mjs';
 
-const rd = p => JSON.parse(readFileSync(new URL(p, import.meta.url)));
-const dem = rd('../data/raw/dem.json');
-const gsw = rd('../data/raw/gsw.json');
-const geo = rd('../data/geo.json');
+const rd = p => JSON.parse(readFileSync(p));
+const dem = rd(RAWP('dem.json'));
+const gsw = rd(RAWP('gsw.json'));
+const geo = rd(D('geo.json'));
 const { w: W, h: H } = dem;
 const N = W * H;
 const dLon = (dem.east - dem.west) / W, dLat = (dem.north - dem.south) / H;
@@ -106,7 +107,7 @@ const out = {
   sources: { dem: dem.source, gsw: gsw.source, osm: geo.source },
   z: b64(z), occ: b64(occ), water: b64(water),
 };
-writeFileSync(new URL('../data/terrain.json', import.meta.url), JSON.stringify(out));
+writeFileSync(D('terrain.json'), JSON.stringify(out));
 const nRiver = water.reduce((a, v) => a + (v === 1), 0), nOther = water.reduce((a, v) => a + (v === 2), 0);
 console.log('terrain', W, 'x', H, 'river cells', nRiver, `(${(nRiver * cellKm2).toFixed(1)} km²)`, 'other water', nOther,
   'components', sizes.length, 'river components', isRiver.filter(Boolean).length, 'bytes', JSON.stringify(out).length);

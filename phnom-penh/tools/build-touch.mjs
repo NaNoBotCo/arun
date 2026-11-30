@@ -1,4 +1,5 @@
 // The draft as one offline HTML file: node tools/build-touch.mjs [--out dist/arun-touch.html]
+// A city page: node tools/build-touch.mjs --city <id> builds dist/arun-<id>.html from cities/<id>/city.json and cities/<id>/data/ (and the folder dist/arun-<id>/ with the page, things/ and pano/ beside it).
 // Same map data as the Phnom Penh demo (streets, buildings, terrain, landmarks), plus the cached world
 // (junction sites and their rain warnings from the nowcast kernel, src/touch/fixture.js). No photos.
 import { build } from 'esbuild';
@@ -6,9 +7,14 @@ import { readFileSync, writeFileSync, mkdirSync, statSync, existsSync } from 'no
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { makeFixture } from '../src/touch/fixture.js';
+import { cityArg, paths, pagePart, sha256 } from './city-lib.mjs';
+import { join } from 'node:path';
+import { copyFileSync, readdirSync } from 'node:fs';
 const R = p => new URL('../' + p, import.meta.url);
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const out = arg('--out', 'dist/arun-touch.html');
+const CITY = cityArg(), CP = paths(CITY);
+const out = arg('--out', CITY ? `dist/arun-${CITY}.html` : 'dist/arun-touch.html');
+const DP = p => join(CP.data, p), hasD = p => existsSync(DP(p)), rdD = p => JSON.parse(readFileSync(DP(p)));   // this city's data folder (data/ for Phnom Penh)
 const t0 = Date.now();
 // until src/touch/street.js exists, --stub-street points the build at a stand-in
 const stub = arg('--stub-street', null);
@@ -24,33 +30,38 @@ const fonts = `
 const MBF = `${process.env.HOME}/.tokens/MAPBOX_TOKEN`;
 const MBT = process.env.ARUN_NO_MAPBOX ? '' : (process.env.ARUN_MAPBOX_TOKEN || (existsSync(MBF) ? readFileSync(MBF, 'utf8').trim() : ''));
 if (MBT && !MBT.startsWith('pk.')) { console.error('MAPBOX token must be a public pk. token'); process.exit(2); }
-const landmarks = JSON.parse(readFileSync(R('data/landmarks.json'))).map(({ id, lat, lng, en, km, th, t_en, t_km, t_th }) => ({ id, lat, lng, en, km, th, t_en, t_km, t_th }));
-const geoJ = JSON.parse(readFileSync(R('data/geo.json')));
+const landmarks = (hasD('landmarks.json') ? rdD('landmarks.json') : []).map(({ id, lat, lng, en, km, th, t_en, t_km, t_th }) => ({ id, lat, lng, en, km, th, t_en, t_km, t_th }));
+const geoJ = rdD('geo.json');
 const tf = Date.now();
 const fixture = makeFixture(geoJ);
 console.log('cached world', fixture.junctions.length, 'junctions', Date.now() - tf, 'ms');
+// the city pack's page-facing part; a city with no landmark labels set shows its first eight landmarks
+const pack = CITY ? CP.pack : null, city = pack ? pagePart(pack) : null;
+if (city && !city.labels.length) city.labels = landmarks.slice(0, 8).map(l => l.id);
+if (city && city.anchor && !landmarks.some(l => l.id === city.anchor)) city.anchor = null;
+if (city && !city.anchor && city.labels.length) city.anchor = city.labels[0];
 const data = {
-  built: new Date().toISOString(), draft: 'touch', fixture,
+  built: new Date().toISOString(), draft: 'touch', fixture, ...(city ? { city } : {}),
   geo: geoJ,
-  terrain: JSON.parse(readFileSync(R('data/terrain.json'))),
-  buildings: gzipSync(readFileSync(R('data/buildings.bin')), { level: 9 }).toString('base64'),
+  terrain: rdD('terrain.json'),
+  buildings: gzipSync(readFileSync(DP('buildings.bin')), { level: 9 }).toString('base64'),
   landmarks,
   // real: 360° street photos at the junctions (Mapillary, CC BY-SA 4.0; files served beside the page as pano/J-xx.jpg) and OpenStreetMap traffic lights
-  panos: existsSync(R('data/panos.json')) ? JSON.parse(readFileSync(R('data/panos.json'))) : null,
-  signals: existsSync(R('data/signals.json')) ? JSON.parse(readFileSync(R('data/signals.json'))) : null,
+  panos: hasD('panos.json') ? rdD('panos.json') : null,
+  signals: hasD('signals.json') ? rdD('signals.json') : null,
   // real: places and bus lines (OpenStreetMap, ODbL), people per flood cell (Meta 2020, CC BY 4.0), landmark photos and Wikipedia links, older 360° photos
-  places: existsSync(R('data/places.json')) ? JSON.parse(readFileSync(R('data/places.json'))) : null,
-  buses: existsSync(R('data/buses.json')) ? JSON.parse(readFileSync(R('data/buses.json'))) : null,
-  pop: existsSync(R('data/pop.json')) ? JSON.parse(readFileSync(R('data/pop.json'))) : null,
-  photos: existsSync(R('data/photos.json')) ? JSON.parse(readFileSync(R('data/photos.json'))) : null,
-  wiki: existsSync(R('data/landmarks-wiki.json')) ? JSON.parse(readFileSync(R('data/landmarks-wiki.json'))) : null,
+  places: hasD('places.json') ? rdD('places.json') : null,
+  buses: hasD('buses.json') ? rdD('buses.json') : null,
+  pop: hasD('pop.json') ? rdD('pop.json') : null,
+  photos: hasD('photos.json') ? rdD('photos.json') : null,
+  wiki: hasD('landmarks-wiki.json') ? rdD('landmarks-wiki.json') : null,
   // which blocks have places and names to fetch, and the kinds of place (tools/make-things.mjs); the block files sit beside the page
-  things: existsSync(R('data/things.json')) ? JSON.parse(readFileSync(R('data/things.json'))) : null,
+  things: hasD('things.json') ? rdD('things.json') : null,
   // the weather and air models' hours and the sensors, as fetched at build time (tools/fetch-today.mjs); the page asks the live route for newer
-  today: existsSync(R('data/today.json')) ? JSON.parse(readFileSync(R('data/today.json'))) : null,
+  today: hasD('today.json') ? rdD('today.json') : null,
   // the river as DHRW publishes it: bulletins, the Chaktomuk cross-section and hydrograph (tools/fetch-dhrw.mjs)
-  river: existsSync(R('data/river.json')) ? JSON.parse(readFileSync(R('data/river.json'))) : null,
-  panosOld: existsSync(R('data/panos-old.json')) ? JSON.parse(readFileSync(R('data/panos-old.json'))) : null,
+  river: hasD('river.json') ? rdD('river.json') : null,
+  panosOld: hasD('panos-old.json') ? rdD('panos-old.json') : null,
   // real: drive times asked of Mapbox when a person taps (public pk. token; ARUN_NO_MAPBOX=1 leaves it out)
   mapbox: MBT ? { token: MBT, logo: readFileSync(R('data/mapbox-logo.svg'), 'utf8') } : null,
 };
@@ -64,9 +75,15 @@ for (let i = 1; i <= PIECES; i++) {
   tags += `<script type="application/json" class="arun-data">${json.slice(at, to)}</script><script>__boot.set(${(0.05 + 0.5 * i / PIECES).toFixed(3)})</script>\n`; at = to;
 }
 const boot = readFileSync(R('src/touch/boot.js'), 'utf8');
-const html = readFileSync(R('src/touch/index.html'), 'utf8')
+// a city page names its own city in the title, the description and the first label; the small #arun-city tag lets modules read it when they load
+const cityTag = city ? `<script type="application/json" id="arun-city">${JSON.stringify(city).replace(/</g, '\\u003c')}</script>\n` : '';
+const nameOf = city ? city.names.en : 'Phnom Penh';
+const cityDesc = city && city.id !== 'phnom-penh' ? `${nameOf} on the real map: buildings, streets and ground from open data, ${city.gauge ? `the river as Cambodia's river office measures it at ${city.gauge.name.en}, ` : ''}air and rain from weather models, shadows from the sun. A simulated storm waits behind What if.` : null;
+let tpl = readFileSync(R('src/touch/index.html'), 'utf8');
+if (cityDesc) tpl = tpl.replace(/<meta name="description" content="[^"]*">/, () => `<meta name="description" content="${cityDesc.replace(/"/g, '&quot;')}">`).split('Phnom Penh').join(nameOf);
+const html = tpl
   .replace('/*FONTS*/', () => fonts).replace('/*CSS*/', () => css).replace('/*BOOT*/', () => boot)
-  .replace('/*DATA*/', () => tags)
+  .replace('/*DATA*/', () => cityTag + tags)
   .replace('/*JS*/', () => js.replace(/<\/script/g, '<\\/script'));
 // no local paths or private links in the file
 const STR = existsSync(R('private/strings.json')) ? JSON.parse(readFileSync(R('private/strings.json'))).forbidden : ['/Users/', 'claude.ai'];
@@ -75,6 +92,16 @@ const hits = STR.filter(s => scan.includes(s));
 if (hits.length) { console.error('touch build carries private strings:', hits.join(', ')); process.exit(2); }
 mkdirSync(R(out.split('/').slice(0, -1).join('/') + '/'), { recursive: true });
 writeFileSync(R(out), html);
+if (CITY) {   // the page with its block files and photos beside it, as site-touch.mjs lays them out
+  const side = R(out.replace(/\.html$/, '') + '/').pathname;
+  mkdirSync(side, { recursive: true }); writeFileSync(join(side, 'index.html'), html);
+  for (const [src, dst, ext] of [['panos', 'pano', '.jpg'], ['things', 'things', '.json']]) {
+    if (!existsSync(DP(src))) continue;
+    mkdirSync(join(side, dst), { recursive: true });
+    for (const f of readdirSync(DP(src))) if (f.endsWith(ext)) copyFileSync(join(DP(src), f), join(side, dst, f));
+  }
+}
+console.log('sha256', sha256(html));
 console.log(out, (statSync(R(out)).size / 1048576).toFixed(2), 'MB', 'js', (js.length / 1024).toFixed(0), 'kB', Date.now() - t0, 'ms');
 const art = html.replace(/^<!doctype html>\s*<html[^>]*>\s*<head>\s*<meta charset="utf-8">\s*<meta name="viewport"[^>]*>/i, '')
   .replace(/<\/head>\s*<body>/i, '').replace(/<\/body>\s*<\/html>\s*$/i, '');
