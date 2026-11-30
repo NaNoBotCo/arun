@@ -101,3 +101,31 @@ node test/touch-demo.mjs                    # test/results/touch/video/demo.mp4
 - The river series is simulated, not gauge data. The possible water level has no dikes or drains.
 - The street view's west and south queues are out of frame.
 - Map labels are display only. The beacons and chips are the touch targets.
+
+## Review of 30 Nov: what changed, and where
+
+The review's items, each with the file that carries the change. `node test/touch-next.mjs` checks them on the built page (59 checks); `node test/touch-dive.mjs` checks the street view (83).
+
+| Review item | Now | Where |
+|---|---|---|
+| Major 1 · tour cannot be skipped | × on the tour card; the visit remembers it (sessionStorage `arun.tour`); the last card closes with Done or by itself after 9 s; Tour in the layers menu starts it again | `main.js` tourOff, tourOn, storyGo |
+| Major 2 · twist reversed | clockwise fingers turn the map clockwise; pinch and twist act about the point between the fingers | `render/world.js` camera control |
+| Major 3 · phone on its side | one bottom bar carries play, the four readings and time; a card takes 44% at the right | `touch.css` `[data-mode="side"]`, `main.js` layout |
+| Major 4 · stray taps | a tap is one finger down and up, nothing else: not after two fingers, a cancel, a hold, or the touch that closed a menu | `render/world.js` end(), `main.js` outside() |
+| Major 5 · no loader | a sun that rises with the share of the page that has arrived, then with each start-up step | `index.html` #boot, `boot.js`, `tools/build-touch.mjs` (data in 16 pieces) |
+| Major 6 · wheel zoom | zooms toward the cursor, eased; a trackpad pinch too | `render/world.js` zoomAbout, stepMove |
+| Major 7 · wide screens | a panel at the left, a third of the screen; drag its edge between a quarter and a half, or to the edge to fold it away; the tour is also a list in the panel | `touch.css` `[data-mode="wide"]`, `main.js` layout, grip |
+| Minor 1 · recentre | whole-city button in the rail; key 0 | `main.js` goHome |
+| Minor 2 · layers menu | a second press closes it; a touch outside closes it and opens nothing | `main.js` menu, outside |
+| Minor 3 · header backdrop | ARUN sits on a dark pill | `touch.css` .brand |
+| Minor 4 · "headlights" behind vehicles, 16:40–17:50 | that was the wake in standing water, drawn as a pale wedge; now two thin ripple lines | `street.js` wake |
+
+Added with them:
+
+- Opening: the first visit starts before dawn, high up; the sun and the buildings rise as the view comes down to 07:40. One touch skips it. `main.js` startOpening.
+- Dials: a ring on each warned corner drains from the warning to the moment heavy rain, then water, reaches it in the simulation, with the minutes left. `main.js` placeEtas.
+- Press and hold: light runs through the streets from the finger as far as a tuk-tuk gets, up to 15 minutes, with the count of buildings. `main.js` holdAt.
+- Street view: keep zooming in on a camera, or press Stand here on its card, to land in the real 360° photo, full screen; the phone's movement turns the view; the simulated hour's rain, evening and water are drawn over it. `dive.js`.
+- Glide after a flick, keys (space, arrows, + −, 0, N, Esc), a short buzz when time crosses a warning or an event.
+
+Layout is chosen in `layout()`: `side` when the screen is wider than tall and at most 520 px high, `wide` from 900 px, else `tall`.

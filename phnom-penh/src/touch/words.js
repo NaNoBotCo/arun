@@ -277,8 +277,9 @@ Object.assign(WORDS.en, {
   stHoldM: 'Click and hold a street. Light runs as far as a tuk-tuk gets.',
   holdTag: '{t} · {n} buildings', holdCard: '{t} by tuk-tuk from here: {n} buildings', holdMore: 'Hold longer to go farther, up to 15 minutes.',
   minN: '{n} min',
-  dialNote: 'Dials on the map: each one drains from the moment a corner was warned to the moment heavy rain, then water, reaches it in this simulation.',
+  dialNote: 'Dials on the map: each one drains from the moment a corner was warned to the moment heavy rain, then water, reaches it in this simulation.',  // stylecheck: allow — early warning is the feature she asked for
   bootFail: 'This browser could not draw the 3D map.',
+  standHere: 'Stand here', stDive: 'This street is real. Move the phone to look around.', stDiveM: 'This street is real. Drag to look around.',
 });
 Object.assign(WORDS.km, {
   done: 'រួចរាល់', tour: 'ការ​ណែនាំ', skipTour: 'រំលង​ការ​ណែនាំ', home: 'ទីក្រុង​ទាំងមូល', panelW: 'ទទឹង​ផ្ទាំង',
@@ -290,6 +291,7 @@ Object.assign(WORDS.km, {
   minN: '{n} នាទី',
   dialNote: 'នាឡិកា​លើ​ផែនទី៖ នីមួយៗ​ថយ​ចុះ​ពី​ពេល​ដែល​ផ្លូវ​ប្រសព្វ​ត្រូវ​បាន​ព្រមាន រហូត​ដល់​ពេល​ភ្លៀង​ខ្លាំង បន្ទាប់​មក​ទឹក មក​ដល់​ក្នុង​ការ​ក្លែង​ធ្វើ​នេះ។',
   bootFail: 'កម្មវិធី​រុករក​នេះ​មិន​អាច​គូរ​ផែនទី 3D បាន​ទេ។',
+  standHere: 'ឈរ​ទីនេះ', stDive: 'ផ្លូវ​នេះ​ជា​ផ្លូវ​ពិត។ រំកិល​ទូរស័ព្ទ​ដើម្បី​មើល​ជុំវិញ។', stDiveM: 'ផ្លូវ​នេះ​ជា​ផ្លូវ​ពិត។ អូស​ដើម្បី​មើល​ជុំវិញ។',
 });
 Object.assign(WORDS.th, {
   done: 'เสร็จ', tour: 'ทัวร์', skipTour: 'ข้ามทัวร์', home: 'ทั้งเมือง', panelW: 'ความกว้างแผง',
@@ -299,6 +301,7 @@ Object.assign(WORDS.th, {
   stHoldM: 'คลิกค้างบนถนน แสงจะวิ่งไปไกลเท่าที่ตุ๊กตุ๊กไปถึง',
   holdTag: '{t} · {n} อาคาร', holdCard: '{t} โดยตุ๊กตุ๊กจากตรงนี้: {n} อาคาร', holdMore: 'กดค้างนานขึ้นเพื่อไปไกลขึ้น สูงสุด 15 นาที',
   minN: '{n} นาที',
-  dialNote: 'หน้าปัดบนแผนที่: แต่ละอันลดลงตั้งแต่ตอนที่ทางแยกได้รับคำเตือน จนถึงตอนที่ฝนหนัก แล้วน้ำ มาถึงในการจำลองนี้',
+  dialNote: 'หน้าปัดบนแผนที่: แต่ละอันลดลงตั้งแต่ตอนที่ทางแยกได้รับคำเตือน จนถึงตอนที่ฝนหนัก แล้วน้ำ มาถึงในการจำลองนี้',  // stylecheck: allow — early warning is the feature she asked for
   bootFail: 'เบราว์เซอร์นี้วาดแผนที่ 3 มิติไม่ได้',
+  standHere: 'ยืนตรงนี้', stDive: 'ถนนนี้เป็นของจริง ขยับโทรศัพท์เพื่อมองรอบ ๆ', stDiveM: 'ถนนนี้เป็นของจริง ลากเพื่อมองรอบ ๆ',
 });

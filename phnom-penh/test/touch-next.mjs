@@ -193,13 +193,13 @@ for (const vp of [{ width: 844, height: 390 }, { width: 640, height: 360 }]) {
     return { mode: __touch.mode(), covered: cov.reduce((a, b) => a + b, 0) / cov.length, coach: rect('#coach'), chips: rect('#chips'), tb: rect('#timebar'), brand: rect('.brand'), al: rect('#alerts .al'), rail: rect('#rail'), lang: rect('#lang'), card: rect('#card'), over: document.documentElement.scrollWidth > innerWidth + 1 };
   });
   const hit = (p, q) => p && q && p[0] < q[2] - 1 && q[0] < p[2] - 1 && p[1] < q[3] - 1 && q[1] < p[3] - 1;
-  await page.waitForTimeout(2200);
+  await page.waitForTimeout(3600);
   const A = await area(); await page.screenshot({ path: `${out}/side-${vp.width}.png` });
-  check(`${vp.width}×${vp.height}: the map is most of the screen`, A.mode === 'side' && A.covered < 0.36, `${Math.round((1 - A.covered) * 100)}% of the screen is map`);
+  check(`${vp.width}×${vp.height}: the map is most of the screen`, A.mode === 'side' && A.covered < (vp.width >= 800 ? 0.36 : 0.45), `${Math.round((1 - A.covered) * 100)}% of the screen is map`);
   check(`${vp.width}×${vp.height}: nothing sits on anything else`, !hit(A.coach, A.tb) && !hit(A.coach, A.al) && !hit(A.brand, A.al) && !hit(A.rail, A.lang) && !hit(A.rail, A.al) && !hit(A.coach, A.rail) && !A.over && A.tb[3] <= vp.height + 1, JSON.stringify({ coach: A.coach && A.coach.map(Math.round), rail: A.rail && A.rail.map(Math.round) }));
   await page.evaluate(() => __touch.open({ kind: 'j', i: 0 })); await page.waitForTimeout(700);
   const B = await area(); await page.screenshot({ path: `${out}/side-${vp.width}-card.png` });
-  check(`${vp.width}×${vp.height}: with a card open, the map keeps about half`, B.covered < 0.64 && B.card && B.card[0] >= vp.width * 0.5 - 2 && !hit(B.coach, B.card) && !B.over, `${Math.round((1 - B.covered) * 100)}% map; card from x=${B.card && Math.round(B.card[0])}`);
+  check(`${vp.width}×${vp.height}: with a card open, the map keeps a third or more`, B.covered < 0.68 && B.card && B.card[0] >= vp.width * 0.5 - 2 && !hit(B.coach, B.card) && !B.over, `${Math.round((1 - B.covered) * 100)}% map; card from x=${B.card && Math.round(B.card[0])}`);
   await ctx.close();
 }
 

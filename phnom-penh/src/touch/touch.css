@@ -12,7 +12,8 @@ html:lang(km) { --font: 'Kantumruy Pro', system-ui, sans-serif; }
 html:lang(th) { --font: 'Noto Sans Thai', 'Kantumruy Pro', system-ui, sans-serif; }
 button { font: inherit; color: inherit; cursor: pointer; }
 #app { position: fixed; inset: 0; height: 100dvh; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
-#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: 0; }
+#world { position: absolute; inset: 0; width: 100%; height: 100%; display: block; outline: 0; cursor: grab; }
+#world:active { cursor: grabbing; }
 
 /* the first thing on screen: the sun comes up as the city loads */
 #boot { position: fixed; inset: 0; z-index: 100; display: grid; place-content: center; justify-items: center; gap: 12px; background: radial-gradient(120% 80% at 50% 62%, #3a2a4a 0, #17203a 45%, #0b1220 100%); color: #f4f1ea; font-family: system-ui, sans-serif; transition: opacity .9s ease, visibility 0s .9s; }
@@ -177,12 +178,13 @@ html[data-mode="side"].carded #chips { display: grid; }
 html[data-mode="side"] #coach { right: auto; bottom: calc(var(--tbH) + var(--sb) + 8px); max-width: min(470px, 58vw); font-size: 14px; padding: 3px 2px 3px 14px; }
 html[data-mode="side"] #coach-next { min-height: 40px; min-width: 76px; }
 html[data-mode="side"] .cx { height: 40px; width: 36px; }
-html[data-mode="side"].carded #coach { max-width: calc(100vw - min(420px, 48vw) - 24px - var(--sl)); }
+html[data-mode="side"].carded #coach { max-width: calc(100vw - min(400px, 44vw) - 24px - var(--sl)); }
 html[data-mode="side"] #title { top: 26%; }
 html[data-mode="side"] #title span { font-size: 22px; max-width: 420px; }
-html[data-mode="side"] #card { left: auto; right: 0; width: calc(min(420px, 48vw) + var(--sr)); top: 0; max-height: none; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding-top: calc(var(--st) + 8px); }
+html[data-mode="side"] #card { left: auto; right: 0; width: calc(min(400px, 44vw) + var(--sr)); top: 0; max-height: none; border-radius: 0; border-top: 0; border-left: 1px solid var(--line); padding-top: calc(var(--st) + 8px); }
 html[data-mode="side"].carded #rail, html[data-mode="side"].carded #lang { display: none; }
-html[data-mode="side"].carded #alerts { width: min(260px, 34vw); }
+html[data-mode="side"].carded #alerts { display: none; }
+@media (max-width: 700px) { html[data-mode="side"] #coach { max-width: 52vw; font-size: 13.5px; } html[data-mode="side"] #alerts { width: min(250px, 40vw); } }
 
 /* ---------- tablet, laptop, projector: details in a panel at the side, the map stays whole ---------- */
 html[data-mode="wide"] { --mapL: var(--pw); }
@@ -264,3 +266,9 @@ h3.sec { font-size: 14px; font-weight: 600; margin: 12px 0 4px; color: var(--gol
 .street.tn:not(.shield) .tn-h, .street.tn:not(.shield) .tn-y { display: block; }
 .street.shield .pano-cv.then { display: none; }
 #reach-o .verdict { display: block; color: var(--paper); margin: 8px 0 2px; }
+
+/* inside a street photo: the tour's line rides at the top, the readings are the photo's own */
+.tabs .go { margin-left: auto; border-color: rgba(245,196,81,.6); color: var(--gold); background: rgba(245,196,81,.1); }
+html.diving[data-mode="tall"] #coach { z-index: 9; top: calc(var(--st) + 66px); bottom: auto !important; }
+html.diving[data-mode="side"] #coach { z-index: 9; top: calc(var(--st) + 8px); bottom: auto; left: calc(var(--sl) + 66px); max-width: min(470px, 52vw); }
+html.diving #holdtag { display: none; }

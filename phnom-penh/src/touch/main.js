@@ -16,6 +16,7 @@ import { createDrive, CONG } from './drive.js';
 import { createBuses, createSpots, createArea, inRing, fetchLive, fetchIsochrone, PLACE_COL } from './real.js';
 import { createTimebar, HAZ_COL } from './timebar.js';
 import { createStreetView } from './street.js';
+import { createDive } from './dive.js'; let dive = null;   // dive:
 import { WORDS } from './words.js';
 
 const $ = s => document.querySelector(s);
@@ -50,17 +51,19 @@ function layout() {
   const W = innerWidth, H = innerHeight, root = document.documentElement;
   MODE = W > H && H <= 520 ? 'side' : W >= 900 ? 'wide' : 'tall';
   root.dataset.mode = MODE;
+  if (Q.has('shot')) root.dataset.panel = 'off';
   if (MODE === 'wide' && root.dataset.panel !== 'off') { const share = Math.max(0.25, Math.min(0.5, +(store.get('arun.pw') || 1 / 3))); PW = Math.round(Math.max(Math.min(300, W * 0.5), W * share)); }
   else PW = 0;
-  root.style.setProperty('--pw', PW + 'px');
+  root.style.setProperty('--pw', PW + 'px'); areaV = null;
 }
 const cardOpen = () => !!S.sel && !$('#card').hidden;
 // the part of the screen the map can be seen in, in pixels from each edge
+let areaNo = -1, areaV = null, frameNo = 0;
 function openArea() {
+  if (areaNo === frameNo && areaV) return areaV;
   const tb = $('#timebar').offsetHeight;
-  if (MODE === 'wide') return { l: PW, r: 0, t: 0, b: tb };
-  if (MODE === 'side') return { l: 0, r: cardOpen() ? $('#card').offsetWidth : 0, t: 0, b: tb };
-  return { l: 0, r: 0, t: 0, b: tb + (cardOpen() ? $('#card').offsetHeight : 56) };
+  areaV = MODE === 'wide' ? { l: PW, r: 0, t: 0, b: tb } : MODE === 'side' ? { l: 0, r: cardOpen() ? $('#card').offsetWidth : 0, t: 0, b: tb } : { l: 0, r: 0, t: 0, b: tb + (cardOpen() ? $('#card').offsetHeight : 56) };
+  areaNo = frameNo; return areaV;
 }
 layout();
 let pano = null, panoThen = null, signals = null, drive = null, buses = null, spots = null, area = null, popArr = null, placeCells = null; const panoFail = new Set();
@@ -207,7 +210,7 @@ function buildCard() {
     const pn = DATA.panos && !panoFail.has(j.id) ? DATA.panos.panos[j.id] : null;
     if (!pn) S.jview = 'shield'; else if (!S.jview) S.jview = 'photo';
     el.innerHTML = `<h2>${j.id} <span style="font-weight:400;color:var(--muted)">${esc(nearName(j.x, j.y))}</span></h2>
-      <div class="tabs" role="tablist">${pn ? `<button role="tab" data-v="photo">${w('vPhoto')}</button>` : ''}<button role="tab" data-v="shield">${w('tShield')}</button></div>
+      <div class="tabs" role="tablist">${pn ? `<button role="tab" data-v="photo">${w('vPhoto')}</button>` : ''}<button role="tab" data-v="shield">${w('tShield')}</button>${pn && dive && dive.has(s.i) ? `<button class="go" id="dive-b">${w('standHere')}</button>` : ''}</div>
       <div class="street" id="street"><canvas></canvas><span class="hint">↔ ${esc(w('st1p').split(/[.។]/)[1] || '')}</span></div>
       <div class="credit" id="credit"></div>
       ${drive && drive.on ? `<div class="drive"><h3 class="sec">${w('liveH')} <span class="tagreal">${w('real')}</span></h3><div id="drive-o" aria-live="polite"></div><button class="btn" id="drive-b"></button></div>` : ''}
@@ -240,12 +243,13 @@ function buildCard() {
     }
     const setView = v => {
       S.jview = v; box.classList.toggle('shield', v === 'shield');
-      el.querySelectorAll('.tabs button').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
+      el.querySelectorAll('.tabs button[data-v]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.v === v)));
       const pt = pn && panoThen && DATA.panosOld ? DATA.panosOld.panos[j.id] : null;
       $('#credit').innerHTML = v === 'photo' && pn ? `<a href="https://www.mapillary.com/app/?pKey=${pn.id}" target="_blank" rel="noopener">${esc(w('photoBy', { d: fmtDate(pn.date), by: pn.by }))}</a>${pt ? ` · <a href="https://www.mapillary.com/app/?pKey=${pt.id}" target="_blank" rel="noopener">${esc(w('thenBy', { d: fmtDate(pt.date), by: pt.by }))}</a>` : ''}${pn.dist > 40 ? ' · ' + esc(w('fromCorner', { m: pn.dist })) : ''}`
         : `<span class="tagsim">${w('camSim')}</span>`;
     };
-    el.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+    el.querySelectorAll('.tabs button[data-v]').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+    if ($('#dive-b')) $('#dive-b').onclick = () => dive.enter(s.i, { bearing: pano ? pano.bearing() : undefined, from: 'card' });
     setView(S.jview);
     if (S.dkFor !== s.i) { S.dk = 0; S.dkFor = s.i; }
     if ($('#drive-b')) { driveLabel(s.i); $('#drive-b').onclick = () => runDrive(s.i); }
@@ -577,8 +581,12 @@ function makeStory() {
   st.push({ cap: () => w('st0'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); tweenTime(START); world.flyTo(POSE, 1400); } });
   st.push({ cap: () => w(coarse ? 'stTurn' : 'stTurnM'), go: () => { closeCard(); tweenTime(START); world.flyTo(POSE, 1000); if (!reduced) S.orbit = { left: 2 * Math.PI, wait: performance.now() + 1100, rate: 0.9 }; } });
   const i1 = worstAir(), hasPano = () => DATA.panos && DATA.panos.panos[sim.J[i1].id] && !panoFail.has(sim.J[i1].id);
-  st.push({ cap: () => w(hasPano() ? 'st1p' : 'st1'), go: () => { S.orbit = null; tweenTime(START); world.flyTo(poseNear(sim.J[i1]), 1400); S.jview = hasPano() ? 'photo' : 'shield'; S.sweepPano = !reduced; if (S.sel && S.sel.kind === 'j') { killViews(); S.sel = { kind: 'j', i: i1 }; buildCard(); updateCard(cityNow(S.m)); } else openCard({ kind: 'j', i: i1 }); if (!hasPano() && !reduced) sweep = { t0: performance.now() + 500 }; } });
-  st.push({ cap: () => w('st1'), go: () => { S.jview = 'shield'; if (!(S.sel && S.sel.kind === 'j')) openCard({ kind: 'j', i: i1 }); else { const b = document.querySelector('.tabs [data-v="shield"]'); if (b) b.click(); } if (!reduced) sweep = { t0: performance.now() + 300 }; } });
+  const canDive = () => !!(dive && hasPano() && dive.has(i1)), iDive = st.length;
+  st.push({ cap: () => w(canDive() ? (coarse ? 'stDive' : 'stDiveM') : hasPano() ? 'st1p' : 'st1'), dive: true, go: () => {
+    S.orbit = null; tweenTime(START);
+    if (canDive()) { dropCard(); world.flyTo(poseNear(sim.J[i1], 1700), 900); clearTimeout(demoT); demoT = setTimeout(() => { if (S.story === iDive && dive.active < 0) dive.enter(i1, { from: 'tour' }); }, reduced ? 0 : 950); return; }
+    world.flyTo(poseNear(sim.J[i1]), 1400); S.jview = hasPano() ? 'photo' : 'shield'; S.sweepPano = !reduced; if (S.sel && S.sel.kind === 'j') { killViews(); S.sel = { kind: 'j', i: i1 }; buildCard(); updateCard(cityNow(S.m)); } else openCard({ kind: 'j', i: i1 }); if (!hasPano() && !reduced) sweep = { t0: performance.now() + 500 }; } });
+  st.push({ cap: () => w('st1'), go: () => { world.flyTo(poseNear(sim.J[i1]), 1200); S.jview = 'shield'; if (!(S.sel && S.sel.kind === 'j')) openCard({ kind: 'j', i: i1 }); else { const b = document.querySelector('.tabs [data-v="shield"]'); if (b) b.click(); } if (!reduced) sweep = { t0: performance.now() + 300 }; } });
   if (air && air.issue != null && air.event != null) st.push({ cap: () => w('st2', { t: dur(air.event - air.issue) }), go: () => { world.flyTo(POSE, 1400); tweenTime(START); openCard({ kind: 'air' }); } });
   if (rain && rain.issue != null) st.push({ cap: () => w('st3'), go: () => { closeCard(); world.flyTo(POSE, 1400); tweenTime(rain.issue + 1); } });
   if (rain && rain.event != null && rain.lead != null) st.push({ cap: () => w('st4', { t: dur(rain.lead) }), go: () => { closeCard(); tweenTime(rain.event + 20); } });
@@ -611,11 +619,12 @@ function renderSteps() {
   }
   [...ol.children].forEach((li, i) => { const b = li.firstChild; b.lastChild.textContent = STORY[i].cap(); if (i === S.story && (S.tour || S.stepped)) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
 }
-let tourT = 0, demoT = 0;
+let tourT = 0, demoT = 0, coachB = '';
 function storyGo(i) {
   hideTitle(); endOpening(); clearTimeout(tourT); clearTimeout(demoT);
   if (!STORY.length) return;
   if (S.hold && S.hold.auto) clearHold();
+  if (dive && dive.active >= 0) dive.exit();
   S.story = Math.max(0, Math.min(STORY.length - 1, i)); S.stepped = true;
   STORY[S.story].go(); renderStory(true);
   $('#coach-next').classList.remove('glow');
@@ -626,7 +635,7 @@ function storyNext() {
   storyGo(S.story + 1);
 }
 // the tour can be left at any step; this visit remembers it was seen
-function tourOff(remember) { S.tour = false; clearTimeout(tourT); $('#coach').hidden = true; if (remember) store.set('arun.tour', 'seen'); renderSteps(); }
+function tourOff(remember) { S.tour = false; clearTimeout(tourT); clearTimeout(demoT); $('#coach').hidden = true; if (remember) store.set('arun.tour', 'seen'); renderSteps(); }
 function tourOn() { S.tour = true; $('#coach').hidden = false; storyGo(0); }
 
 // ---------- the opening: day breaks over the city, and the buildings come up with the sun ----------
@@ -680,16 +689,15 @@ function stepHold(dt) {
   if (h.auto && h.sec >= h.auto) { h.live = false; setTimeout(() => { if (S.hold === h) $('#holdtag').hidden = true; }, 3200); }
 }
 // keep pushing in on a camera and you land in its street photo (the dive, when it is part of the build)
-let DIVE = null;
 function zoomLimit(cx, cy) {
-  if (!DIVE || !S.ready || S.opening) return;
+  if (!dive || !S.ready || S.opening || dive.active >= 0) return;
   const g = world.pickGround(cx, cy); if (!g) return;
-  let best = -1, bd = 450; sim.J.forEach((j, i) => { const d = Math.hypot(j.x - g.x, j.y - g.y); if (d < bd && DIVE.has(i)) { bd = d; best = i; } });
-  if (best >= 0) { closeCard(); DIVE.enter(best, { from: 'zoom' }); }
+  let best = -1, bd = 450; sim.J.forEach((j, i) => { const d = Math.hypot(j.x - g.x, j.y - g.y); if (d < bd && dive.has(i)) { bd = d; best = i; } });
+  if (best >= 0) { dropCard(); dive.enter(best, { from: 'zoom' }); }
 }
 
 // ---------- dials on warned corners: each drains from its warning to the moment the rain, then the water, arrives ----------
-const etaEls = [], ETA_COL = { rain: '#ffb347', water: '#5fb4ff' };
+const etaEls = [], etaBoxes = [], ETA_COL = { rain: '#ffb347', water: '#5fb4ff' };
 function makeEtas() {
   for (let i = 0; i < FX.junctions.length; i++) {
     const d = document.createElement('div'), n = document.createElement('div'); d.className = 'eta'; n.className = 'etan'; d.style.display = n.style.display = 'none';
@@ -725,10 +733,11 @@ function placeEtas() {
   });
   if (hit) buzz(14);
   // the minutes left, on as many dials as fit without touching, soonest first
-  act.sort((a, b) => a.left - b.left); const put = [];
+  act.sort((a, b) => a.left - b.left); const put = []; etaBoxes.length = 0;
   for (const { E, left } of act) {
     const bx = E.x + 12, by = E.y - 44, free = put.length < 12 && !put.some(q => Math.abs(q.x - bx) < 60 && Math.abs(q.y - by) < 22);
-    if (free) { put.push({ x: bx, y: by }); const txt = w('minN', { n: Math.max(1, Math.ceil(left)) }); if (txt !== E.txt) { E.txt = txt; E.n.textContent = txt; } E.n.style.display = ''; E.n.style.translate = `${E.x.toFixed(1)}px ${E.y.toFixed(1)}px`; }
+    etaBoxes.push({ x: E.x, y: E.y + 10, w: 50 });
+    if (free) { put.push({ x: bx, y: by }); etaBoxes.push({ x: E.x + 38, y: E.y - 24, w: 56 }); const txt = w('minN', { n: Math.max(1, Math.ceil(left)) }); if (txt !== E.txt) { E.txt = txt; E.n.textContent = txt; } E.n.style.display = ''; E.n.style.translate = `${E.x.toFixed(1)}px ${E.y.toFixed(1)}px`; }
     else E.n.style.display = 'none';
   }
 }
@@ -791,7 +800,7 @@ function labelAt(cx, cy) {
 }
 function labelText() { for (const L of labelEls) { if (L.id === 'sensor') continue; if (L.id === 'dc') { L.el.textContent = w('dc4'); L.w = 0; continue; } const l = LMK[L.id]; L.el.textContent = (l[lang] || l.en).split(' · ')[0]; L.w = 0; } }
 function placeLabels() {
-  const A = openArea(), taken = [], bottom = innerHeight - A.b - 6, top = MODE === 'tall' ? 130 : 58;
+  const A = openArea(), taken = etaBoxes.slice(), bottom = innerHeight - A.b - 6, top = MODE === 'tall' ? 130 : 58;
   for (const L of labelEls) {
     const q = world.project(L.p.x, L.p.y, L.h || 30), wd = L.w || (L.w = L.el.offsetWidth || 80);
     if (L.id === 'dc') q.y += 34;
@@ -810,6 +819,7 @@ function applyLang(l) {
   $('#home').setAttribute('aria-label', w('home')); $('#coach-x').setAttribute('aria-label', w('skipTour')); $('#grip').setAttribute('aria-label', w('panelW')); $('#steps').setAttribute('aria-label', w('tour'));
   for (const E of etaEls) E.txt = '';
   if (STORY.length) renderStory(); labelText(); lastAlertKey = '';
+  if (dive) dive.setLang();   // dive:
   if (S.ready) { tbar.redraw(); if (S.sel) { killViews(); buildCard(); } setTime(S.m); }
 }
 
@@ -867,6 +877,11 @@ async function boot() {
   airLayer = createAir(world, grid);
   traffic = createTraffic(world, DATA.geo, { count: tier === 'low' ? 2200 : 4200, extent: { x0: -12000, x1: 9000, y0: -9000, y1: 9000 } });
   junc = createJunctions(world, FX.junctions, DC);
+  // dive: fall into the real street photo at a camera corner (src/touch/dive.js)
+  dive = createDive({ root: $('#app'), world, getSim: () => sim, panos: DATA.panos, panosOld: DATA.panosOld, getLang: () => lang, getTime: () => S.m, reduced, nameOf: i => nearName(sim.J[i].x, sim.J[i].y), nightOf,
+    onEnter: () => { S.orbit = null; clearHold(); hideTitle(); document.documentElement.classList.add('diving'); if (S.sel && S.sel.kind === 'j') killViews(); buzz([10, 60, 24]); },
+    onExit: () => { document.documentElement.classList.remove('diving'); if (S.sel && S.sel.kind === 'j' && !$('#card').hidden) { killViews(); buildCard(); updateCard(cityNow(S.m)); } } });
+  window.__dive = dive; window.__touch.dive = (i, o) => dive.enter(i, o); window.__touch.diveOut = () => dive.exit();
   if (DATA.signals) signals = createSignals(world, DATA.signals.pts);
   if (DATA.buses) buses = createBuses(world, DATA.buses);
   spots = createSpots(world); area = createArea(world);
@@ -891,7 +906,7 @@ async function boot() {
   if (cine) startOpening(); else { setTime(S.m, 'force'); if (Q.has('shot')) $('#title').classList.remove('gone'); }
   let last = performance.now();
   const loop = now => {
-    const dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const dt = Math.min(0.1, (now - last) / 1000); last = now; frameNo++;
     if (tween) { const u = Math.min(1, (now - tween.t0) / tween.ms), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; setTime(tween.from + (tween.to - tween.from) * e); if (u >= 1) tween = null; }
     if (rise) { const u = Math.max(0, Math.min(1, (now - rise.t0) / rise.ms)); world.setRise(0.02 + 0.98 * (1 - Math.pow(1 - u, 2.4))); if (u >= 1) rise = null; }
     if (sweep && scene && now > sweep.t0) { const u = Math.min(1, (now - sweep.t0) / 1800), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; S.divider = 0.92 - 0.6 * e; scene.set({ divider: S.divider }); if (u >= 1) sweep = null; }
@@ -912,8 +927,11 @@ async function boot() {
     if (reachLayer && reachAnim) { const u = Math.min(1, (now - reachAnim.t0) / 1400); reachLayer.U.uFront.value = 600 * (1 - Math.pow(1 - u, 2.2)); if (u >= 1) reachAnim = null; }
     if (reachLayer) reachLayer.frame(world.ctrl.dist, dt);
     const A = openArea(); world.setOcclusion(A.r, A.b, A.l, A.t);
-    $('#coach').style.bottom = MODE === 'tall' && cardOpen() ? `calc(${$('#card').offsetHeight + 84}px + env(safe-area-inset-bottom))` : '';
-    world.frame(now); placeLabels(); placeEtas();
+    const cb = MODE === 'tall' && cardOpen() && !(dive && dive.active >= 0) ? `calc(${$('#card').offsetHeight + 84}px + env(safe-area-inset-bottom))` : '';
+    if (cb !== coachB) { coachB = cb; $('#coach').style.bottom = cb; }
+    // inside a street photo the city under it is not drawn
+    if (!(dive && dive.covering)) { world.frame(now); placeEtas(); placeLabels(); }
+    if (dive) dive.frame(now);   // dive:
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -961,12 +979,14 @@ addEventListener('resize', relayout);
 }
 // keys, for a laptop or a wall: space plays, arrows move time, + and − zoom, 0 shows the whole city, N is the tour's next step
 addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeMenu(); if (S.opening) endOpening(true); else if (S.sel) closeCard(); else clearHold(); return; }
+  const inStreet = !!(dive && dive.active >= 0);
+  if (e.key === 'Escape') { closeMenu(); if (inStreet) return; if (S.opening) endOpening(true); else if (S.sel) closeCard(); else clearHold(); return; }
   if (!S.ready || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY)$/.test(e.target.tagName) || e.target.closest('#grip, .tn-h, #card')) return;
   if (S.opening) { endOpening(true); return; }
   const A = openArea(), cx = A.l + (innerWidth - A.l - A.r) / 2, cy = A.t + (innerHeight - A.t - A.b) / 2;
   if (e.key === ' ') { e.preventDefault(); $('#play').click(); }
   else if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); tween = null; setPlaying(false); setTime(S.m + (e.key === 'ArrowRight' ? 1 : -1) * (e.shiftKey ? 60 : 10), true); }
+  else if (inStreet) return;
   else if (e.key === '+' || e.key === '=') { world.ctrl.anim = null; world.zoomAbout(cx, cy, 0.8); }
   else if (e.key === '-' || e.key === '_') { world.ctrl.anim = null; world.zoomAbout(cx, cy, 1.25); }
   else if (e.key === '0' || e.key === 'Home') goHome();
