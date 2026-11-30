@@ -60,6 +60,8 @@ const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { r
 // the other ARUN pages. Under /city/ on the published site they are one folder up; a copy of this page anywhere else
 // (one offline file, a preview) opens the published pages in a new tab.
 const SITE_HERE = /\/city\/(index\.html)?$/.test(location.pathname), SITE = SITE_HERE ? '../' : 'https://nanobotco.github.io/arun/';
+// a copy opened as /city/index.html (a preview with no web server behind it) names index.html in its links too
+const INDEX = SITE_HERE && /index\.html$/.test(location.pathname) ? 'index.html' : '';
 const WAYS = [['observatory', 'navObs'], ['laboratory', 'navLab'], ['infrastructure', 'navInfra'], ['evidence', 'navEv']];
 let region = null;
 // a short buzz in the hand, where the phone has one
@@ -1298,7 +1300,7 @@ $('#card-x').addEventListener('click', closeCard);
 $('#card-share').addEventListener('click', shareView);
 $('#mode').addEventListener('click', () => switchWorld(REAL ? 'storm' : 'today'));
 $('#now-b').addEventListener('click', () => { if (!REAL || !today) return; hideTitle(); setPlaying(false); tweenTime(Math.max(SIM.M0, Math.min(SIM.M1, Math.round(today.mNow())))); });
-const aboutSrc = id => ({ href: SITE + 'evidence/#src-' + id, out: !SITE_HERE });
+const aboutSrc = id => ({ href: SITE + 'evidence/' + INDEX + '#src-' + id, out: !SITE_HERE });
 bindEvidence($('#card-body'), { w, esc, lookup: evidenceFor, about: aboutSrc, leaving: () => leaveFor() });
 $('#compass').addEventListener('click', () => { hideTitle(); S.orbit = null; const c = world.ctrl; world.flyTo({ x: c.target.x, y: -c.target.z, dist: c.dist, az: Math.round(c.az / (2 * Math.PI)) * 2 * Math.PI, el: c.el }, 700); });
 const goHome = () => { if (!world) return; hideTitle(); S.orbit = null; world.flyTo({ ...POSE, az: POSE.az + Math.round((world.ctrl.az - POSE.az) / (2 * Math.PI)) * 2 * Math.PI }, 900); };
@@ -1315,7 +1317,7 @@ addEventListener('pointerdown', e => {
 }, { capture: true });
 $('#lang').addEventListener('click', e => menu(e.currentTarget, [['English', 'en'], ['ខ្មែរ', 'km'], ['ไทย', 'th']].map(([n, l]) => [n, l === lang, () => { applyLang(l); try { localStorage.setItem('arun.lang', l); } catch (err) { /* private mode */ } }])));
 // the ARUN mark: one quiet menu to the other pages
-$('#brand').addEventListener('click', e => menu(e.currentTarget, WAYS.map(([path, k]) => ({ href: SITE + path + '/', label: w(k), out: !SITE_HERE, go: leaveFor }))));
+$('#brand').addEventListener('click', e => menu(e.currentTarget, WAYS.map(([path, k]) => ({ href: SITE + path + '/' + INDEX, label: w(k), out: !SITE_HERE, go: leaveFor }))));
 $('#layers').addEventListener('click', e => menu(e.currentTarget, [...[...(REAL ? [] : [['lAir', 'air'], ['lTraffic', 'traffic']]), ['lSignals', 'signals'], ['lBuses', 'buses'], [REAL ? 'lPhotos' : 'lCams', 'cams'], ['lShade', 'shade']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; if (id === 'shade') world.setShadows(S.layers.shade); }]), [w('tour'), false, tourOn, true]], true));
 document.querySelectorAll('.cchip').forEach(b => b.addEventListener('click', () => {
   const k = REAL && b.dataset.k === 'water' ? 'river' : b.dataset.k;

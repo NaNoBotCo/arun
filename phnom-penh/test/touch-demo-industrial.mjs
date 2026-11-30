@@ -28,7 +28,7 @@ await page.waitForFunction(() => window.__ready && window.__ready.full, null, { 
 mark('the city'); await wait(1800); await tapEl('#coach-x'); await wait(1400);
 // 5–15 s: the river as measured, then back through the days: the forecast, its range, the readings that followed
 mark('the river'); await tapEl('.lbl.gauge'); await wait(2200);
-await page.evaluate(() => { const c = document.querySelector('#card'); const e = document.querySelector('#rv-day'); if (e) c.scrollTop = Math.max(0, e.getBoundingClientRect().top - c.getBoundingClientRect().top - 250); }); await wait(500);
+await page.evaluate(() => { const c = document.querySelector('#card'); const e = document.querySelector('#rv-day'); if (e) c.scrollTop += e.getBoundingClientRect().top - c.getBoundingClientRect().top - 56; }); await wait(500);
 { const b = await page.locator('#rv-day').boundingBox(); if (b) { const y = b.y + b.height / 2; await slide([b.x + b.width * 0.93, y], [b.x + b.width * 0.55, y], 2600); await wait(900); await slide([b.x + b.width * 0.55, y], [b.x + b.width * 0.8, y], 1500); await wait(900); } }
 // 15–25 s: where the number comes from
 mark('where a number comes from'); await page.evaluate(() => { document.querySelector('#card').scrollTop = 0; }); await wait(400);
