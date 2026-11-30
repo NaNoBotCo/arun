@@ -490,6 +490,14 @@ Object.assign(WORDS.en, {
   thBus: 'Bus line {r}', thStops: 'Stops', thLength: 'Length', thRide: 'Ride the line',
   thSun: 'The sun', thAbove: 'above the horizon', thRise: 'Sunrise', thNoon: 'Highest', thSet: 'Sunset', thDaylight: 'Daylight', thOneMetre: 'Something 1 m tall throws a shadow {l} m long now.', thSunHow: 'The sun’s position worked out for this date, time and place.',
   tdNowB: 'Now', tdNowA: 'Back to now', tdEarlier: 'Earlier', stThings: 'Tap anything: a building, a street, a park, a temple, a pond, the sky. Each opens its own card.',
+  rvRangeKey: 'Range from past misses', rvRangeOut: 'Later reading outside it',
+  rvRangeLine: 'Range from the forecast’s past misses · {n} of {m} later readings fell inside (tested on days it had not seen)',
+  rvRangeLead: '{l}: {n} of {m}', rvRangeTested: 'Later readings inside',
+  rvRangeFew: 'Too few past misses on {d} to draw a range: {n} so far, {k} needed.',
+  rvRangeNone: 'No forecast was made on {d}, so there is no range.',
+  rvRangeUntested: 'Range from the forecast’s past misses. No later readings to test it on yet.',
+  rvRangeHow: 'A miss is the forecast minus the reading that came later. For each day ahead, the range leaves out the lowest tenth and the highest tenth of past misses, then sits around the new forecast. It is drawn once {k} misses are known for that day ahead.',
+  rvRangeTestHow: 'Test', rvRangeTestHow2: 'Each forecast gets the range known on its own day. The reading that came later is then checked against it. Each count is readings inside, out of readings tested.',
 });
 Object.assign(WORDS.km, {
   tdTwoDays: 'ថ្ងៃ​នេះ និង​ថ្ងៃ​ស្អែក', tdSensors: 'ឧបករណ៍​វាស់​ឥឡូវ', tdSensorsN: 'ឧបករណ៍​វាស់ {n}', tdModelAir: 'គំរូ​ខ្យល់', tdModelWx: 'គំរូ​អាកាសធាតុ',
@@ -522,6 +530,14 @@ Object.assign(WORDS.km, {
   stThings: 'ចុច​លើ​អ្វី​ក៏​បាន៖ អគារ ផ្លូវ សួន វត្ត ស្រះ ឬ​មេឃ។ នីមួយៗ​បើក​កាត​របស់​វា។',
   tdEarlier: 'មុន​នេះ',
   tdNowB: 'ឥឡូវ', tdNowA: 'ត្រឡប់​ទៅ​ពេល​ឥឡូវ',
+  rvRangeKey: 'ចន្លោះ​ពី​ការ​ខុស​ពី​មុន', rvRangeOut: 'ការ​វាស់​ក្រោយ​នៅ​ក្រៅ​ចន្លោះ',
+  rvRangeLine: 'ចន្លោះ​ពី​ការ​ខុស​ពី​មុន​របស់​ការ​ព្យាករណ៍ · ការ​វាស់​ក្រោយ {n} ក្នុង {m} ដង​នៅ​ក្នុង​ចន្លោះ (ផ្ទៀង​នឹង​ថ្ងៃ​ដែល​វា​មិន​ទាន់​ឃើញ)',
+  rvRangeLead: '{l}៖ {n} ក្នុង {m}', rvRangeTested: 'ការ​វាស់​ក្រោយ​ក្នុង​ចន្លោះ',
+  rvRangeFew: 'ថ្ងៃ {d} ការ​ខុស​ពី​មុន​នៅ​តិច​ពេក មិន​អាច​គូរ​ចន្លោះ៖ មាន {n} ត្រូវ​មាន {k}',
+  rvRangeNone: 'ថ្ងៃ {d} មិន​មាន​ការ​ព្យាករណ៍ ដូច្នេះ​គ្មាន​ចន្លោះ',
+  rvRangeUntested: 'ចន្លោះ​ពី​ការ​ខុស​ពី​មុន​របស់​ការ​ព្យាករណ៍ មិន​ទាន់​មាន​ការ​វាស់​ក្រោយ​សម្រាប់​ផ្ទៀង',
+  rvRangeHow: 'ការ​ខុស​គឺ​ការ​ព្យាករណ៍​ដក​ការ​វាស់​ដែល​មក​ក្រោយ។ សម្រាប់​ថ្ងៃ​មុន​នីមួយៗ ចន្លោះ​ដក​ការ​ខុស​ពី​មុន​ដែល​ទាប​បំផុត​មួយ​ភាគ​ដប់ និង​ខ្ពស់​បំផុត​មួយ​ភាគ​ដប់​ចេញ រួច​ដាក់​ជុំវិញ​ការ​ព្យាករណ៍​ថ្មី។ គូរ​ពេល​ដឹង​ការ​ខុស {k} ដង​សម្រាប់​ថ្ងៃ​មុន​នោះ។',
+  rvRangeTestHow: 'ការ​ផ្ទៀង', rvRangeTestHow2: 'ការ​ព្យាករណ៍​នីមួយៗ​ទទួល​ចន្លោះ​ដែល​ដឹង​នៅ​ថ្ងៃ​របស់​វា។ បន្ទាប់​មក​ផ្ទៀង​នឹង​ការ​វាស់​ដែល​មក​ក្រោយ។ លេខ​នីមួយៗ​ជា​ចំនួន​ក្នុង​ចន្លោះ ក្នុង​ចំនួន​ដែល​បាន​ផ្ទៀង។',
 });
 Object.assign(WORDS.th, {
   tdTwoDays: 'วันนี้และพรุ่งนี้', tdSensors: 'เซนเซอร์ตอนนี้', tdSensorsN: 'เซนเซอร์ {n} ตัว', tdModelAir: 'แบบจำลองอากาศ', tdModelWx: 'แบบจำลองสภาพอากาศ',
@@ -554,6 +570,14 @@ Object.assign(WORDS.th, {
   stThings: 'แตะอะไรก็ได้ ตึก ถนน สวน วัด บ่อน้ำ หรือท้องฟ้า แต่ละอย่างเปิดการ์ดของตัวเอง',
   tdEarlier: 'ก่อนหน้านี้',
   tdNowB: 'ตอนนี้', tdNowA: 'กลับสู่เวลาปัจจุบัน',
+  rvRangeKey: 'ช่วงจากค่าคลาดเคลื่อนในอดีต', rvRangeOut: 'ค่าที่วัดได้ภายหลังอยู่นอกช่วง',
+  rvRangeLine: 'ช่วงจากค่าคลาดเคลื่อนในอดีตของค่าพยากรณ์ · ค่าที่วัดได้ภายหลัง {n} จาก {m} ครั้งอยู่ในช่วง (ทดสอบกับวันที่ช่วงนี้ยังไม่เคยเห็น)',
+  rvRangeLead: '{l}: {n} จาก {m}', rvRangeTested: 'ค่าที่วัดได้ภายหลังอยู่ในช่วง',
+  rvRangeFew: 'วันที่ {d} ยังมีค่าคลาดเคลื่อนในอดีตน้อยเกินไปที่จะวาดช่วง: มี {n} ต้องมี {k}',
+  rvRangeNone: 'วันที่ {d} ไม่มีการพยากรณ์ จึงไม่มีช่วง',
+  rvRangeUntested: 'ช่วงจากค่าคลาดเคลื่อนในอดีตของค่าพยากรณ์ ยังไม่มีค่าที่วัดได้ภายหลังไว้ทดสอบ',
+  rvRangeHow: 'ค่าคลาดเคลื่อนคือค่าพยากรณ์ลบค่าที่วัดได้ภายหลัง สำหรับแต่ละวันล่วงหน้า ช่วงนี้ตัดค่าคลาดเคลื่อนในอดีตที่ต่ำสุดหนึ่งในสิบและสูงสุดหนึ่งในสิบออก แล้ววางรอบค่าพยากรณ์ใหม่ วาดเมื่อรู้ค่าคลาดเคลื่อนครบ {k} ครั้งสำหรับวันล่วงหน้านั้น',
+  rvRangeTestHow: 'การทดสอบ', rvRangeTestHow2: 'ค่าพยากรณ์แต่ละครั้งได้ช่วงที่รู้ ณ วันของมันเอง แล้วเทียบกับค่าที่วัดได้ภายหลัง ตัวเลขแต่ละตัวคือจำนวนที่อยู่ในช่วง จากจำนวนที่ทดสอบ',
 });
 // Industrial pass, 30 Nov: a way to the other ARUN pages, a link's own source page, the same place now, and the region:
 // the same engine in other cities, sending requests to a shared service that is proposed and simulated.
