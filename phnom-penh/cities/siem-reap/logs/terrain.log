@@ -1,0 +1,3 @@
+$ node tools/make-terrain.mjs
+terrain 540 x 432 river cells 988 (0.9 km²) other water 2759 components 331 river components 1 bytes 1245749
+

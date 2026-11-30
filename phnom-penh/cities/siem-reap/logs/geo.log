@@ -1,0 +1,11 @@
+$ node tools/make-geo.mjs
+beyond the centre box: {"streets":6532,"parks":28,"wats":28}
+geo {
+  water: 323,
+  major: 61,
+  minor: 360,
+  streets: 6532,
+  parks: 28,
+  wats: 28
+}  
+

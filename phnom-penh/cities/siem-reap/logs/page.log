@@ -1,0 +1,5 @@
+$ node tools/build-touch.mjs
+cached world 28 junctions 224 ms
+sha256 8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd
+dist/arun-siem-reap.html 5.05 MB js 967 kB 513 ms
+

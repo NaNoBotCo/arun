@@ -1,0 +1,4 @@
+$ node tools/fetch-gsw.mjs
+tile 40000 40000 res 0.00025 -0.00025 tiled true
+gsw 600 x 480 seen once 15.5%
+
