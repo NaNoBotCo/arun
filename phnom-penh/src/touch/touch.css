@@ -301,6 +301,8 @@ h3.sec .ev, h2 .ev { margin-left: 4px; }
 .rv-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); margin: 2px 0 4px; }
 .rv-key i { display: inline-block; width: 16px; height: 3px; margin-right: 5px; vertical-align: 3px; border-radius: 2px; }
 .rv-key i.dash { background: repeating-linear-gradient(90deg, var(--c) 0 5px, transparent 5px 8px); } .rv-key i.dot { background: repeating-linear-gradient(90deg, var(--c) 0 2px, transparent 2px 5px); }
+.rv-key i.band { height: 9px; vertical-align: -1px; background: rgba(245,196,81,.3); border: 1px solid rgba(245,196,81,.75); box-sizing: border-box; } .rv-key i.ring { width: 9px; height: 9px; border: 1.5px solid var(--paper); border-radius: 50%; vertical-align: -1px; box-sizing: border-box; }
+.rv-range { margin-top: 2px; }
 .rv-t { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; margin: 4px 0; }
 .rv-t th, .rv-t td { padding: 7px 4px; text-align: right; border-bottom: 1px solid rgba(255,255,255,.06); font-weight: 400; }
 .rv-t thead th { color: var(--muted); font-size: 11px; } .rv-t tbody th { text-align: left; white-space: nowrap; } .rv-t tbody th i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
