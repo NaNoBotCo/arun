@@ -976,7 +976,9 @@ export function createWorld(canvas, data, opts = {}) {
   function moveGlyph(id, x, y) { const g = glyphs.get(id); if (!g) return; g.position.copy(W2(x, y, g.userData.h)); g.userData.x = x; g.userData.y = y; finishGlyphs(); }
 
   resize(); applyCam();
-  return {
+  // forget how far a person has pushed against either zoom limit (the city page calls this when the region view closes)
+  const resetLimit = () => { push = 0; pushed = false; pushOut = 0; pushedOut = false; };
+  return { resetLimit,
     renderer, scene, camera, ctrl, U,
     // the look: setHaze(0..1) veils the day sky when the air is bad; flash(strength 0..1, x, y) is one stroke of
     // lightning (they also come by themselves in heavy rain); onFlash, when set, is called with each stroke's strength

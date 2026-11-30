@@ -1230,7 +1230,7 @@ async function boot() {
   if (DATA.region) {
     const head = short => { if (!river) return ''; const h = river.head(); return h.s.level === null ? '' : `${short ? '' : 'Chaktomuk '}${h.s.level.toFixed(2)} m · ${w(EV[h.kind] || 'evMeasured')}`; };
     region = createRegion({ root: $('#app'), data: DATA.region, w, esc, dur, num, lang: () => lang, reduced, head,
-      onLeave: silent => { if (!silent && history.state && history.state.region) { skipPop = true; history.back(); } world.resize(); setTime(S.m, 'force'); } });
+      onLeave: silent => { if (!silent && history.state && history.state.region) { skipPop = true; history.back(); } world.resetLimit(); world.resize(); setTime(S.m, 'force'); } });
     if (region) bindEvidence(region.el, { w, esc, lookup: evidenceFor });
   }
   makeLabels(); if (!REAL) makeEtas(); tbar.resize();
