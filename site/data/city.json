@@ -1,7 +1,7 @@
 {
  "from": {
   "ref": "origin/touch-draft",
-  "commit": "e8f895aa653f349525c6ffe61cbeb0a850fde017",
+  "commit": "bc33bbeafa7a38d23b8d82102bbef1ae004d21ed",
   "committed": "2026-11-30",
   "repo_path": "phnom-penh/"
  },
@@ -1404,15 +1404,15 @@
  },
  "counts": {
   "buildings": {
-   "n": 81153,
+   "n": 189258,
    "release": "Overture 2026-11-18.0 buildings",
    "licence": "ODbL 1.0 (Overture buildings theme); sources Google Open Buildings, OpenStreetMap, Microsoft ML Buildings",
    "heights": {
-    "measured": 49,
-    "floors": 793,
-    "surface": 105,
-    "estimated": 80206,
-    "dropped_small": 10654
+    "measured": 52,
+    "floors": 975,
+    "surface": 175,
+    "estimated": 188056,
+    "dropped_small": 26931
    }
   },
   "traffic_lights": {

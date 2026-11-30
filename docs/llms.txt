@@ -18,7 +18,7 @@ ARUN is a set of pages about one city, Phnom Penh, and the tools behind them. Th
 ## What is measured, and what is not
 
 - Measured: the river level at Chaktomuk, published each day by Cambodia's Department of Hydrology and River Works (DHRW). Stored reading: 3.60 m on 2026-11-30. 60 of 61 days from 2026-10-01 to 2026-11-30 are stored. DHRW states no licence on the pages read.
-- Measured, from open data: 81153 building outlines (Overture Maps 2026-11-18.0), 394 traffic lights, 35 bus lines and 202 stops (OpenStreetMap), 28 corners with a 360° street photo (Mapillary, CC BY-SA 4.0).
+- Measured, from open data: 189258 building outlines (Overture Maps 2026-11-18.0), 394 traffic lights, 35 bus lines and 202 stops (OpenStreetMap), 28 corners with a 360° street photo (Mapillary, CC BY-SA 4.0).
 - Calculated: building shadows; forecast scores (DHRW's average miss one, two and three days ahead: 4.0, 6.7, 10.5 cm over 57 forecasts).
 - Simulated: the 48 hours of air, rain, street water and traffic on the city page; the storm in the storm forecasting sandbox; every facility in the resilience simulator; every place in the Laboratory.
 - What if: the higher river on the city page. It is a scenario a person sets, not a forecast.
