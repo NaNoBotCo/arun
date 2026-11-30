@@ -35,6 +35,13 @@ export const ROUTES = [
     description: 'Phnom Penh as it is now, in 3D on the mapped city: the river at Chaktomuk as DHRW publishes it with a three-day forecast, air from sensors and a forecast, rain from a weather model, live traffic from Mapbox, building shadows from the sun, 360° street photos, and a card for each building, street, park or temple you tap. A simulated storm waits behind “What if”.',
   },
   {
+    id: 'kampong-cham', path: 'city/kampong-cham/', built: 'sibling', nav: false, category: 'city', updated: '2026-11-30', card: 'city/kampong-cham/card.jpg',
+    source: 'branch touch-draft · phnom-penh/tools/site-touch.mjs <docs> city/kampong-cham --city kampong-cham',
+    label: { en: 'Kampong Cham', km: 'កំពង់ចាម', th: 'กำปงจาม' },
+    title: 'ARUN · Kampong Cham, ready for tomorrow',
+    description: 'Kampong Cham on the Mekong, made by the engine behind the Phnom Penh page from Kampong Cham’s own data in a timed build of 22 minutes: buildings, streets, ground heights, the satellite water record and the river gauge as DHRW publishes it. No street photos, bus lines or traffic lights were found for it; the page’s build record lists what is missing.',
+  },
+  {
     id: 'observatory', path: 'observatory/', built: 'platform', nav: true, category: 'platform', updated: '2026-11-30', card: 'observatory/card.jpg',
     label: { en: 'Observatory', km: 'អង្កេតដ្ឋាន', th: 'หอสังเกตการณ์' },
     title: 'ARUN Observatory · Phnom Penh by the numbers that have a source',

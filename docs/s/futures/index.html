@@ -440,6 +440,35 @@ a.tile:hover { transform: translateY(-2px); }
 .rain-kind button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
 .rain[data-state='fail'] .rain-legend { display: none; }
 
+/* the same-requests figure on Infrastructure */
+.scale { border: 1px solid var(--line); border-radius: var(--r-l); padding: 14px 16px; margin: 16px 0; background: var(--panel); }
+.scale h3 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.scale p { max-width: 72ch; }
+.scale-pick { display: grid; gap: 4px; margin: 10px 0; }
+.scale-pick label { font-weight: 700; }
+.scale-pick input[type='range'] { width: 100%; max-width: 420px; min-height: 44px; accent-color: var(--c-fc); }
+.scale-t th[scope='row'] { font-family: var(--font-text); font-size: var(--step-0); letter-spacing: 0; color: var(--fg); background: transparent; font-weight: 400; }
+.scale-t th, .scale-t td { padding: 8px 7px; }
+.scale-t td { text-align: right; white-space: nowrap; }
+.scale-t tbody tr:last-child > * { border-bottom: 0; }
+.scale-t thead th:not(:first-child) { text-align: right; }
+.scale-plot { margin: 12px 0; }
+.scale-plot svg { display: block; width: 100%; height: 120px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--bg); }
+.scale-plot path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.scale-axis { stroke: var(--line); stroke-width: 1; }
+.scale-line0 { stroke: var(--c-fc); stroke-width: 2.5; stroke-dasharray: 7 4; }
+.scale-line1 { stroke: var(--c-meas); stroke-width: 2.5; }
+.scale-x { display: flex; justify-content: space-between; }
+.scale-key { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 6px 0; }
+.scale-key .k0, .scale-key .k1 { display: inline-block; width: 26px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: middle; }
+.scale-key .k0 { border-color: var(--c-fc); border-top-style: dashed; }
+.scale-key .k1 { border-color: var(--c-meas); }
+.scale-data summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.scale figcaption { margin-top: 10px; }
+.profile { margin: 24px 0; }
+.profile h3 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.profile h4 { margin: 14px 0 0; font-size: var(--step-0); }
+
 </style>
 </head>
 <body>
@@ -457,8 +486,8 @@ a.tile:hover { transform: translateY(-2px); }
 <hr class="dawnline" aria-hidden="true">
 <main id="main"><div class="wrap story">
 <div class="page-head"><p><span class="ev ev-whatif"><span class="l" data-l="en">What if</span><span class="l" data-l="km" lang="km">ចុះ​បើ</span><span class="l" data-l="th" lang="th">ถ้าสมมติ</span></span></p><h1><span class="l" data-l="en">What if the river rose?</span><span class="l" data-l="km" lang="km">ចុះ​បើ​ទន្លេ​ឡើង?</span><span class="l" data-l="th" lang="th">ถ้าแม่น้ำสูงขึ้นล่ะ</span></h1><p class="lede"><span class="l" data-l="en">Raise the river by hand and count the streets, schools and people under it. A what-if, not a forecast.</span><span class="l" data-l="km" lang="km">លើក​ទឹក​ទន្លេ​ដោយ​ដៃ ហើយ​រាប់​ផ្លូវ សាលា និង​មនុស្ស​ដែល​នៅ​ក្រោម​ទឹក។ នេះ​ជា «ចុះ​បើ» មិនមែន​ជា​ការ​ព្យាករណ៍​ទេ។</span><span class="l" data-l="th" lang="th">ยกระดับแม่น้ำด้วยมือ แล้วนับถนน โรงเรียน และผู้คนที่อยู่ใต้น้ำ เป็นการสมมติ ไม่ใช่การพยากรณ์</span></p></div>
-<p><a class="btn gold" href="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water" data-city="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water"><span class="l" data-l="en">Open this view of the city</span><span class="l" data-l="km" lang="km">បើក​ទិដ្ឋភាព​នេះ​នៃ​ទីក្រុង</span><span class="l" data-l="th" lang="th">เปิดมุมมองนี้ของเมือง</span></a></p>
-<a href="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water" data-city="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water"><img src="../../assets/story-futures.jpg" width="960" height="600" alt=""></a>
+<p><a class="btn gold" href="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water&rise=9" data-city="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water&rise=9"><span class="l" data-l="en">Open this view of the city</span><span class="l" data-l="km" lang="km">បើក​ទិដ្ឋភាព​នេះ​នៃ​ទីក្រុង</span><span class="l" data-l="th" lang="th">เปิดมุมมองนี้ของเมือง</span></a></p>
+<a href="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water&rise=9" data-city="../../city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water&rise=9"><img src="../../assets/story-futures.jpg" width="960" height="600" alt=""></a>
 <p class="small muted"><span class="l" data-l="en">The main number in this view is labelled</span><span class="l" data-l="km" lang="km">លេខ​សំខាន់​ក្នុង​ទិដ្ឋភាព​នេះ​មាន​ស្លាក</span><span class="l" data-l="th" lang="th">ตัวเลขหลักในมุมมองนี้ติดป้ายว่า</span> <span class="ev ev-whatif"><span class="l" data-l="en">What if</span><span class="l" data-l="km" lang="km">ចុះ​បើ</span><span class="l" data-l="th" lang="th">ถ้าสมมติ</span></span> · <span class="l" data-l="en">A scenario a person chose. It is not a forecast and nobody expects it.</span><span class="l" data-l="km" lang="km">ស្ថានភាព​ដែល​មនុស្ស​ម្នាក់​បាន​ជ្រើស។ វា​មិនមែន​ជា​ការ​ព្យាករណ៍​ទេ ហើយ​គ្មាន​អ្នក​ណា​រំពឹង​ថា​វា​កើត​ឡើង។</span><span class="l" data-l="th" lang="th">สถานการณ์ที่คนเลือกขึ้นมา ไม่ใช่การพยากรณ์ และไม่มีใครคาดว่าจะเกิดขึ้น</span></p>
 </div></main>
 <div class="cardface" aria-hidden="true" style="--cardpic:url(../../assets/story-futures.jpg)"><b><span class="sun"></span>ARUN</b><strong>What if the river rose?</strong><em>What if · Phnom Penh</em></div>
@@ -601,6 +630,8 @@ a.tile:hover { transform: translateY(-2px); }
     var back = get(sessionStorage, 'arun.return');
     if (back && /^#v=1&[\w=&.,%-]{1,300}$/.test(back)) { R.setAttribute('data-from-city', '1'); D.querySelectorAll('a[data-back]').forEach(function (a) { a.setAttribute('data-city', a.getAttribute('data-back') + back); }); }
     setLang(lang, q.has('lang') && LANGS.indexOf(q.get('lang')) >= 0);
+    // the words have now changed length: a link to a part of the page (evidence/#src-dhrw) is brought back into view
+    if (location.hash.length > 1) { try { var at = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (at) at.scrollIntoView(); } catch (e) { /* an address that is not an id */ } }
     askFeeds();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', ready); else ready();

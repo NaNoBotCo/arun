@@ -420,13 +420,42 @@ a.tile:hover { transform: translateY(-2px); }
 .rain-kind button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
 .rain[data-state='fail'] .rain-legend { display: none; }
 
+/* the same-requests figure on Infrastructure */
+.scale { border: 1px solid var(--line); border-radius: var(--r-l); padding: 14px 16px; margin: 16px 0; background: var(--panel); }
+.scale h3 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.scale p { max-width: 72ch; }
+.scale-pick { display: grid; gap: 4px; margin: 10px 0; }
+.scale-pick label { font-weight: 700; }
+.scale-pick input[type='range'] { width: 100%; max-width: 420px; min-height: 44px; accent-color: var(--c-fc); }
+.scale-t th[scope='row'] { font-family: var(--font-text); font-size: var(--step-0); letter-spacing: 0; color: var(--fg); background: transparent; font-weight: 400; }
+.scale-t th, .scale-t td { padding: 8px 7px; }
+.scale-t td { text-align: right; white-space: nowrap; }
+.scale-t tbody tr:last-child > * { border-bottom: 0; }
+.scale-t thead th:not(:first-child) { text-align: right; }
+.scale-plot { margin: 12px 0; }
+.scale-plot svg { display: block; width: 100%; height: 120px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--bg); }
+.scale-plot path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.scale-axis { stroke: var(--line); stroke-width: 1; }
+.scale-line0 { stroke: var(--c-fc); stroke-width: 2.5; stroke-dasharray: 7 4; }
+.scale-line1 { stroke: var(--c-meas); stroke-width: 2.5; }
+.scale-x { display: flex; justify-content: space-between; }
+.scale-key { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 6px 0; }
+.scale-key .k0, .scale-key .k1 { display: inline-block; width: 26px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: middle; }
+.scale-key .k0 { border-color: var(--c-fc); border-top-style: dashed; }
+.scale-key .k1 { border-color: var(--c-meas); }
+.scale-data summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.scale figcaption { margin-top: 10px; }
+.profile { margin: 24px 0; }
+.profile h3 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.profile h4 { margin: 14px 0 0; font-size: var(--step-0); }
+
 </style></head>
 <body>
 <header class="top"><div class="top-in wrap"><a class="brand" href="/arun/"><span class="sun" aria-hidden="true"></span><span>ARUN</span></a>
 <div class="tools"><div class="langs" role="group" aria-label="Language"><button type="button" data-code="en" aria-pressed="true">EN</button><button type="button" data-code="km" lang="km" aria-pressed="false">ខ្មែរ</button><button type="button" data-code="th" lang="th" aria-pressed="false">ไทย</button></div></div></div></header>
 <main id="main"><div class="wrap page-head"><h1><span class="l" data-l="en">This address is not on ARUN</span><span class="l" data-l="km" lang="km">អាសយដ្ឋាន​នេះ​មិន​មាន​នៅ​លើ ARUN</span><span class="l" data-l="th" lang="th">ไม่พบที่อยู่นี้บน ARUN</span></h1><p class="lede"><span class="l" data-l="en">The page may have moved. Older ARUN links still open; the list below has where each one went.</span><span class="l" data-l="km" lang="km">ទំព័រ​នេះ​ប្រហែល​ជា​បាន​ប្តូរ​ទី​កន្លែង។ តំណ ARUN ចាស់ៗ​នៅ​តែ​បើក​បាន ហើយ​បញ្ជី​ខាង​ក្រោម​បង្ហាញ​ថា​នីមួយៗ​ទៅ​ណា។</span><span class="l" data-l="th" lang="th">หน้านี้อาจย้ายไปแล้ว ลิงก์ ARUN เก่ายังเปิดได้ รายการข้างล่างบอกว่าแต่ละลิงก์ไปอยู่ที่ไหน</span></p>
 <p><a class="btn gold" href="/arun/city/"><span class="l" data-l="en">Explore Phnom Penh</span><span class="l" data-l="km" lang="km">ស្វែង​យល់​ភ្នំពេញ</span><span class="l" data-l="th" lang="th">สำรวจพนมเปญ</span></a></p>
-<ul class="gaps"><li><a href="/arun/"><span class="l" data-l="en">ARUN</span><span class="l" data-l="km" lang="km">អរុណ</span><span class="l" data-l="th" lang="th">อรุณ</span></a> <span class="muted small">/arun/</span></li><li><a href="/arun/city/"><span class="l" data-l="en">City</span><span class="l" data-l="km" lang="km">ទីក្រុង</span><span class="l" data-l="th" lang="th">เมือง</span></a> <span class="muted small">/arun/city/</span></li><li><a href="/arun/observatory/"><span class="l" data-l="en">Observatory</span><span class="l" data-l="km" lang="km">អង្កេតដ្ឋាន</span><span class="l" data-l="th" lang="th">หอสังเกตการณ์</span></a> <span class="muted small">/arun/observatory/</span></li><li><a href="/arun/laboratory/"><span class="l" data-l="en">Laboratory</span><span class="l" data-l="km" lang="km">មន្ទីរពិសោធន៍</span><span class="l" data-l="th" lang="th">ห้องทดลอง</span></a> <span class="muted small">/arun/laboratory/</span></li><li><a href="/arun/infrastructure/"><span class="l" data-l="en">Infrastructure</span><span class="l" data-l="km" lang="km">ហេដ្ឋារចនាសម្ព័ន្ធ</span><span class="l" data-l="th" lang="th">โครงสร้างพื้นฐาน</span></a> <span class="muted small">/arun/infrastructure/</span></li><li><a href="/arun/evidence/"><span class="l" data-l="en">Evidence</span><span class="l" data-l="km" lang="km">ភស្តុតាង</span><span class="l" data-l="th" lang="th">หลักฐาน</span></a> <span class="muted small">/arun/evidence/</span></li><li><a href="/arun/phnom-penh/"><span class="l" data-l="en">Storm forecasting sandbox</span><span class="l" data-l="km" lang="km">កន្លែង​សាកល្បង​ព្យាករ​ព្យុះ</span><span class="l" data-l="th" lang="th">สนามทดลองพยากรณ์พายุ</span></a> <span class="muted small">/arun/phnom-penh/</span></li><li><a href="/arun/resilience/"><span class="l" data-l="en">Infrastructure resilience simulator</span><span class="l" data-l="km" lang="km">កម្មវិធី​ក្លែង​ធ្វើ​ភាព​ធន់​នៃ​ហេដ្ឋារចនាសម្ព័ន្ធ</span><span class="l" data-l="th" lang="th">ตัวจำลองความทนทานของโครงสร้างพื้นฐาน</span></a> <span class="muted small">/arun/resilience/</span></li></ul>
+<ul class="gaps"><li><a href="/arun/"><span class="l" data-l="en">ARUN</span><span class="l" data-l="km" lang="km">អរុណ</span><span class="l" data-l="th" lang="th">อรุณ</span></a> <span class="muted small">/arun/</span></li><li><a href="/arun/city/"><span class="l" data-l="en">City</span><span class="l" data-l="km" lang="km">ទីក្រុង</span><span class="l" data-l="th" lang="th">เมือง</span></a> <span class="muted small">/arun/city/</span></li><li><a href="/arun/city/kampong-cham/"><span class="l" data-l="en">Kampong Cham</span><span class="l" data-l="km" lang="km">កំពង់ចាម</span><span class="l" data-l="th" lang="th">กำปงจาม</span></a> <span class="muted small">/arun/city/kampong-cham/</span></li><li><a href="/arun/observatory/"><span class="l" data-l="en">Observatory</span><span class="l" data-l="km" lang="km">អង្កេតដ្ឋាន</span><span class="l" data-l="th" lang="th">หอสังเกตการณ์</span></a> <span class="muted small">/arun/observatory/</span></li><li><a href="/arun/laboratory/"><span class="l" data-l="en">Laboratory</span><span class="l" data-l="km" lang="km">មន្ទីរពិសោធន៍</span><span class="l" data-l="th" lang="th">ห้องทดลอง</span></a> <span class="muted small">/arun/laboratory/</span></li><li><a href="/arun/infrastructure/"><span class="l" data-l="en">Infrastructure</span><span class="l" data-l="km" lang="km">ហេដ្ឋារចនាសម្ព័ន្ធ</span><span class="l" data-l="th" lang="th">โครงสร้างพื้นฐาน</span></a> <span class="muted small">/arun/infrastructure/</span></li><li><a href="/arun/evidence/"><span class="l" data-l="en">Evidence</span><span class="l" data-l="km" lang="km">ភស្តុតាង</span><span class="l" data-l="th" lang="th">หลักฐาน</span></a> <span class="muted small">/arun/evidence/</span></li><li><a href="/arun/phnom-penh/"><span class="l" data-l="en">Storm forecasting sandbox</span><span class="l" data-l="km" lang="km">កន្លែង​សាកល្បង​ព្យាករ​ព្យុះ</span><span class="l" data-l="th" lang="th">สนามทดลองพยากรณ์พายุ</span></a> <span class="muted small">/arun/phnom-penh/</span></li><li><a href="/arun/resilience/"><span class="l" data-l="en">Infrastructure resilience simulator</span><span class="l" data-l="km" lang="km">កម្មវិធី​ក្លែង​ធ្វើ​ភាព​ធន់​នៃ​ហេដ្ឋារចនាសម្ព័ន្ធ</span><span class="l" data-l="th" lang="th">ตัวจำลองความทนทานของโครงสร้างพื้นฐาน</span></a> <span class="muted small">/arun/resilience/</span></li></ul>
 <h2><span class="l" data-l="en">Older links</span><span class="l" data-l="km" lang="km">តំណ​ចាស់</span><span class="l" data-l="th" lang="th">ลิงก์เก่า</span></h2><p><span class="l" data-l="en">Links ending in #e01 to #e21, #lab, #tour, #desk, #trust, #sources, #compare, #ideas or #status now open in the Laboratory.</span><span class="l" data-l="km" lang="km">តំណ​ដែល​បញ្ចប់​ដោយ #e01 ដល់ #e21, #lab, #tour, #desk, #trust, #sources, #compare, #ideas ឬ #status ឥឡូវ​បើក​ក្នុង​មន្ទីរពិសោធន៍។</span><span class="l" data-l="th" lang="th">ลิงก์ที่ลงท้ายด้วย #e01 ถึง #e21, #lab, #tour, #desk, #trust, #sources, #compare, #ideas หรือ #status ตอนนี้เปิดในห้องทดลอง</span></p></div></main>
 <script>// Runs on the platform pages. Plain script, no build step: tools/site.mjs inlines it.
 // Storage contract shared with the Laboratory (and read by the city page once it adopts it):
@@ -561,6 +590,8 @@ a.tile:hover { transform: translateY(-2px); }
     var back = get(sessionStorage, 'arun.return');
     if (back && /^#v=1&[\w=&.,%-]{1,300}$/.test(back)) { R.setAttribute('data-from-city', '1'); D.querySelectorAll('a[data-back]').forEach(function (a) { a.setAttribute('data-city', a.getAttribute('data-back') + back); }); }
     setLang(lang, q.has('lang') && LANGS.indexOf(q.get('lang')) >= 0);
+    // the words have now changed length: a link to a part of the page (evidence/#src-dhrw) is brought back into view
+    if (location.hash.length > 1) { try { var at = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (at) at.scrollIntoView(); } catch (e) { /* an address that is not an id */ } }
     askFeeds();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', ready); else ready();

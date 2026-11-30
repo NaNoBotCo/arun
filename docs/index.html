@@ -441,6 +441,35 @@ a.tile:hover { transform: translateY(-2px); }
 .rain-kind button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
 .rain[data-state='fail'] .rain-legend { display: none; }
 
+/* the same-requests figure on Infrastructure */
+.scale { border: 1px solid var(--line); border-radius: var(--r-l); padding: 14px 16px; margin: 16px 0; background: var(--panel); }
+.scale h3 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.scale p { max-width: 72ch; }
+.scale-pick { display: grid; gap: 4px; margin: 10px 0; }
+.scale-pick label { font-weight: 700; }
+.scale-pick input[type='range'] { width: 100%; max-width: 420px; min-height: 44px; accent-color: var(--c-fc); }
+.scale-t th[scope='row'] { font-family: var(--font-text); font-size: var(--step-0); letter-spacing: 0; color: var(--fg); background: transparent; font-weight: 400; }
+.scale-t th, .scale-t td { padding: 8px 7px; }
+.scale-t td { text-align: right; white-space: nowrap; }
+.scale-t tbody tr:last-child > * { border-bottom: 0; }
+.scale-t thead th:not(:first-child) { text-align: right; }
+.scale-plot { margin: 12px 0; }
+.scale-plot svg { display: block; width: 100%; height: 120px; border: 1px solid var(--line); border-radius: var(--r-m); background: var(--bg); }
+.scale-plot path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.scale-axis { stroke: var(--line); stroke-width: 1; }
+.scale-line0 { stroke: var(--c-fc); stroke-width: 2.5; stroke-dasharray: 7 4; }
+.scale-line1 { stroke: var(--c-meas); stroke-width: 2.5; }
+.scale-x { display: flex; justify-content: space-between; }
+.scale-key { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: center; margin: 6px 0; }
+.scale-key .k0, .scale-key .k1 { display: inline-block; width: 26px; height: 0; border-top: 3px solid; margin-right: 6px; vertical-align: middle; }
+.scale-key .k0 { border-color: var(--c-fc); border-top-style: dashed; }
+.scale-key .k1 { border-color: var(--c-meas); }
+.scale-data summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
+.scale figcaption { margin-top: 10px; }
+.profile { margin: 24px 0; }
+.profile h3 { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; }
+.profile h4 { margin: 14px 0 0; font-size: var(--step-0); }
+
 </style>
 <link rel="preload" as="image" href="assets/hero-wide.jpg" media="(min-width: 901px), (orientation: landscape)">
 <link rel="preload" as="image" href="assets/hero-tall.jpg" media="(max-width: 900px) and (orientation: portrait)">
@@ -485,7 +514,7 @@ a.tile:hover { transform: translateY(-2px); }
 <a class="card" href="city/#v=1&m=130&c=-1700,300,9000,-0.3,0.7&k=traffic" data-city="city/#v=1&m=130&c=-1700,300,9000,-0.3,0.7&k=traffic" data-story="movement">
 <img src="assets/story-movement.jpg" width="960" height="600" alt="" loading="lazy" decoding="async">
 <span class="in"><span class="ev ev-simulated"><span class="l" data-l="en">Simulated</span><span class="l" data-l="km" lang="km">ក្លែង​ធ្វើ</span><span class="l" data-l="th" lang="th">จำลอง</span></span><h3><span class="l" data-l="en">Where does the evening traffic queue?</span><span class="l" data-l="km" lang="km">តើ​ចរាចរណ៍​ពេល​ល្ងាច​ជាប់​ជួរ​នៅ​ត្រង់​ណា?</span><span class="l" data-l="th" lang="th">รถติดยาวตรงไหนตอนเย็น</span></h3><p><span class="l" data-l="en">A modelled rush hour at 394 mapped traffic lights. Tap a corner for a drive time from Mapbox now.</span><span class="l" data-l="km" lang="km">ម៉ោង​ស្ទះ​ដែល​បាន​ធ្វើ​គំរូ​នៅ​ភ្លើង​ចរាចរណ៍ 394 ក្នុង​ផែនទី។ ប៉ះ​ជ្រុង​ផ្លូវ​មួយ ដើម្បី​ឃើញ​ពេល​បើក​ឡាន​ពី Mapbox ឥឡូវ​នេះ។</span><span class="l" data-l="th" lang="th">ชั่วโมงเร่งด่วนจากแบบจำลองที่สัญญาณไฟจราจร 394 จุดบนแผนที่ แตะที่หัวมุมเพื่อดูเวลาขับรถจาก Mapbox ตอนนี้</span></p><span class="go"><span class="l" data-l="en">Open in the city</span><span class="l" data-l="km" lang="km">បើក​ក្នុង​ទីក្រុង</span><span class="l" data-l="th" lang="th">เปิดในเมือง</span> →</span></span></a>
-<a class="card" href="city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water" data-city="city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water" data-story="futures">
+<a class="card" href="city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water&rise=9" data-city="city/#v=1&m=-440&c=-600,700,15000,-0.3,0.9&k=water&rise=9" data-story="futures">
 <img src="assets/story-futures.jpg" width="960" height="600" alt="" loading="lazy" decoding="async">
 <span class="in"><span class="ev ev-whatif"><span class="l" data-l="en">What if</span><span class="l" data-l="km" lang="km">ចុះ​បើ</span><span class="l" data-l="th" lang="th">ถ้าสมมติ</span></span><h3><span class="l" data-l="en">What if the river rose?</span><span class="l" data-l="km" lang="km">ចុះ​បើ​ទន្លេ​ឡើង?</span><span class="l" data-l="th" lang="th">ถ้าแม่น้ำสูงขึ้นล่ะ</span></h3><p><span class="l" data-l="en">Raise the river by hand and count the streets, schools and people under it. A what-if, not a forecast.</span><span class="l" data-l="km" lang="km">លើក​ទឹក​ទន្លេ​ដោយ​ដៃ ហើយ​រាប់​ផ្លូវ សាលា និង​មនុស្ស​ដែល​នៅ​ក្រោម​ទឹក។ នេះ​ជា «ចុះ​បើ» មិនមែន​ជា​ការ​ព្យាករណ៍​ទេ។</span><span class="l" data-l="th" lang="th">ยกระดับแม่น้ำด้วยมือ แล้วนับถนน โรงเรียน และผู้คนที่อยู่ใต้น้ำ เป็นการสมมติ ไม่ใช่การพยากรณ์</span></p><span class="go"><span class="l" data-l="en">Open in the city</span><span class="l" data-l="km" lang="km">បើក​ក្នុង​ទីក្រុង</span><span class="l" data-l="th" lang="th">เปิดในเมือง</span> →</span></span></a></div></div></section>
 <section class="sheet dawn" id="how"><div class="wrap"><h2><span class="l" data-l="en">How it works</span><span class="l" data-l="km" lang="km">របៀប​ដែល​វា​ដំណើរការ</span><span class="l" data-l="th" lang="th">ทำงานอย่างไร</span></h2>
@@ -639,6 +668,8 @@ a.tile:hover { transform: translateY(-2px); }
     var back = get(sessionStorage, 'arun.return');
     if (back && /^#v=1&[\w=&.,%-]{1,300}$/.test(back)) { R.setAttribute('data-from-city', '1'); D.querySelectorAll('a[data-back]').forEach(function (a) { a.setAttribute('data-city', a.getAttribute('data-back') + back); }); }
     setLang(lang, q.has('lang') && LANGS.indexOf(q.get('lang')) >= 0);
+    // the words have now changed length: a link to a part of the page (evidence/#src-dhrw) is brought back into view
+    if (location.hash.length > 1) { try { var at = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (at) at.scrollIntoView(); } catch (e) { /* an address that is not an id */ } }
     askFeeds();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', ready); else ready();

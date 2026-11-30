@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-11-30T06:21:22.578Z",
+  "ranAt": "2026-11-30T08:33:22.900Z",
   "browser": "Chromium 149.0.7827.55",
   "executable": "chromium_headless_shell-1228/chrome-headless-shell-mac-arm64/chrome-headless-shell",
   "firefox": "not installed on this machine: untested",
@@ -69,6 +69,11 @@
       "name": "L. Replay from Compare reproduces every metric",
       "ok": true,
       "detail": "Reproduced: every metric matches the saved run"
+    },
+    {
+      "name": "N. E19 panel \"Same requests, one node and eight\": Simulated, the kernel's numbers for 1, 3 and 6 cities by keyboard and typing, a line over 24 hours with its text table, no price words",
+      "ok": true,
+      "detail": "{\"at3\":true,\"at6\":true,\"at1\":true,\"rows\":49,\"canvas\":1,\"banned\":false,\"said\":true,\"errors\":0,\"requests\":0}"
     },
     {
       "name": "M. Page runs from a file:// URL",
