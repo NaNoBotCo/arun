@@ -242,7 +242,7 @@ function finish(browser) {
       ...(pack.gauge ? ['The river gauge marker is placed on the water beside the town by hand and is not a surveyed position. DHRW states no licence.'] : ['No river gauge: the page says so.']),
       'Mapbox live traffic and the OpenAQ sensor feed are not part of a city build; the page makes no outside request of its own.',
       'Names of the city in Khmer and Thai, and the new words, were written by the session and have not been read by native speakers.',
-      'Pack authoring (writing city.json from the generator) happened before started_at; the receipt lists it under manual_steps with its time.',
+      'Pack authoring (one tools/new-pack.mjs command per city, then the capability inventory) happened before started_at, in commit 5ffa124; it is not counted in elapsed_minutes or manual_minutes.',
     ],
   };
   return { receipt, features, manifest };
