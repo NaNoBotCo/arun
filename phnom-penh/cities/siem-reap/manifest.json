@@ -1,0 +1,782 @@
+{
+ "schema": "arun.city.manifest.v1",
+ "city": "siem-reap",
+ "names": {
+  "en": "Siem Reap",
+  "km": "សៀមរាប",
+  "th": "เสียมเรียบ"
+ },
+ "pack_sha256": "13c77fa74902d841dd10de06816e211069b68ec0326cf81caddb7c462ecd249b",
+ "engine_commit": "89eb968088e4ffdc0920a58f111615b9d0a74d6e",
+ "built_with": {
+  "node": "v24.7.0",
+  "python": "Python 3.9.6",
+  "machine": "Darwin arm64",
+  "os": "15.8.1"
+ },
+ "extent": {
+  "west": 103.7814,
+  "south": 13.3033,
+  "east": 103.9314,
+  "north": 13.4233
+ },
+ "origin": {
+  "lon": 103.8564,
+  "lat": 13.3633
+ },
+ "artifacts": [
+  {
+   "path": "cities/siem-reap/data/buildings.bin",
+   "bytes": 2377924,
+   "sha256": "da79eb04465c55d665d8ac4077b7dd82df3a7502649a98a6862e7bc76a4de4cc"
+  },
+  {
+   "path": "cities/siem-reap/data/buildings.json",
+   "bytes": 761,
+   "sha256": "e47438db975ad02be54f65f4288dd899c2c1932e61772d2c1b64b9cdd41ecb51"
+  },
+  {
+   "path": "cities/siem-reap/data/buses.json",
+   "bytes": 12716,
+   "sha256": "85c6449e53035037e6e80ac12044134b7c8d575e734bf1d7c21e7f92a1ba780f"
+  },
+  {
+   "path": "cities/siem-reap/data/dhrw-stations.json",
+   "bytes": 714,
+   "sha256": "6c63e1e561c4d23d094b9548814cc360c071e0e7b4ac8ef8d86e2d9f08515518"
+  },
+  {
+   "path": "cities/siem-reap/data/geo.json",
+   "bytes": 335780,
+   "sha256": "53aa54856c8e4251237b3d4bb6dca19d5a4c0a0d6ec0317fffc16e1994aed30c"
+  },
+  {
+   "path": "cities/siem-reap/data/landmarks.json",
+   "bytes": 8457,
+   "sha256": "8e3c5c9ef6a74159867b71101879f36f8b751d42b8202425a99f2639cdaa04d1"
+  },
+  {
+   "path": "cities/siem-reap/data/panos.json",
+   "bytes": 4386,
+   "sha256": "c3c5308739d2753929a840646dd092756b61b8bdf1684f7956de6005c3aee349"
+  },
+  {
+   "path": "cities/siem-reap/data/places.json",
+   "bytes": 4883,
+   "sha256": "40664eeb34e6cc3bfa4ce8d2fcd5e94a4829fcc33304e0b47a8a2ac872884922"
+  },
+  {
+   "path": "cities/siem-reap/data/pop.json",
+   "bytes": 36563,
+   "sha256": "50952df03922f6b57d13535b2ea9dee0b4e618bd6744be63de0aa2cb9917a832"
+  },
+  {
+   "path": "cities/siem-reap/data/signals.json",
+   "bytes": 521,
+   "sha256": "0a986602f421acc8b6f71d738cd11b6272e7c4b7920b42bce0f2857a578ef7b1"
+  },
+  {
+   "path": "cities/siem-reap/data/terrain.json",
+   "bytes": 1245756,
+   "sha256": "e192e925e745304c1930b7cec896e5839faaad0eeebba43d45aac44b08d8c45a"
+  },
+  {
+   "path": "cities/siem-reap/data/things.json",
+   "bytes": 879,
+   "sha256": "e16b4ed84478d6d65990426ae45b013b9a324a074154e54d2cc06ec54ede2c31"
+  },
+  {
+   "path": "cities/siem-reap/data/today.json",
+   "bytes": 7923,
+   "sha256": "c364a38690ab0c9f55bf76e658639da7cb171e7e9355e677274495b89f0197b6"
+  },
+  {
+   "path": "dist/arun-siem-reap.html",
+   "bytes": 5300447,
+   "sha256": "8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd"
+  }
+ ],
+ "folders": {
+  "things": {
+   "files": 43,
+   "bytes": 132977,
+   "sha256": "4d6e62b20b648859c958233470593829ab1a9647a1d71a21bd615983f8b840c6"
+  },
+  "panos": {
+   "files": 23,
+   "bytes": 6010285,
+   "sha256": "fabd3979781aafd913402069ad5375bad790e517a6a4b367d4788e6aee8cd6e7"
+  }
+ },
+ "capabilities": [
+  {
+   "id": "buildings",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "115960 footprints kept; heights: 16 measured, 135 from floors, 5 from a surface model, 115804 estimated; 26134 under 25 m2 left out",
+    "source": "overture-buildings (https://overturemaps.org/)",
+    "licence": "Per source inside Overture (OSM, Microsoft, Google)",
+    "artifact_sha256": "da79eb04465c55d665d8ac4077b7dd82df3a7502649a98a6862e7bc76a4de4cc"
+   }
+  },
+  {
+   "id": "roads",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "61 main and 360 secondary runs from OpenStreetMap (Overpass), main = motorway to primary, secondary = secondary and tertiary",
+    "source": "osm-overpass (https://overpass-api.de/)",
+    "licence": "ODbL",
+    "artifact_sha256": "53aa54856c8e4251237b3d4bb6dca19d5a4c0a0d6ec0317fffc16e1994aed30c"
+   }
+  },
+  {
+   "id": "small-streets",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "6532 runs",
+    "source": "osm-overpass (https://overpass-api.de/)",
+    "licence": "ODbL",
+    "artifact_sha256": "53aa54856c8e4251237b3d4bb6dca19d5a4c0a0d6ec0317fffc16e1994aed30c"
+   }
+  },
+  {
+   "id": "water-outlines",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "323 rings from Overture base water",
+    "source": "overture-water (https://overturemaps.org/)",
+    "licence": "ODbL-1.0",
+    "artifact_sha256": "53aa54856c8e4251237b3d4bb6dca19d5a4c0a0d6ec0317fffc16e1994aed30c"
+   }
+  },
+  {
+   "id": "parks-worship",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "28 parks and 28 places of worship",
+    "source": "osm-overpass (https://overpass-api.de/)",
+    "licence": "ODbL",
+    "artifact_sha256": "53aa54856c8e4251237b3d4bb6dca19d5a4c0a0d6ec0317fffc16e1994aed30c"
+   }
+  },
+  {
+   "id": "terrain",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "540 x 432 cells of 30 m; river cells 988 (0.9 km2)",
+    "source": "copernicus-glo30 (https://copernicus-dem-30m.s3.amazonaws.com/)",
+    "licence": "Free with attribution",
+    "artifact_sha256": "e192e925e745304c1930b7cec896e5839faaad0eeebba43d45aac44b08d8c45a"
+   }
+  },
+  {
+   "id": "satellite-water",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "15.6% of cells with water seen at least once, 1984-2021",
+    "source": "jrc-gsw (https://global-surface-water.appspot.com/)",
+    "licence": "Free with attribution",
+    "artifact_sha256": "e192e925e745304c1930b7cec896e5839faaad0eeebba43d45aac44b08d8c45a"
+   }
+  },
+  {
+   "id": "people",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "348472 people in the grid (Meta 2020)",
+    "source": "meta-hrsl (https://data.humdata.org/dataset/cambodia-high-resolution-population-density-maps-demographic-estimates)",
+    "licence": "CC BY 4.0",
+    "artifact_sha256": "50952df03922f6b57d13535b2ea9dee0b4e618bd6744be63de0aa2cb9917a832"
+   }
+  },
+  {
+   "id": "traffic-lights",
+   "expected": {
+    "status": "partial",
+    "note": "OSM maps few traffic lights in a small city"
+   },
+   "got": {
+    "status": "verified",
+    "note": "27 traffic lights in OpenStreetMap",
+    "source": "osm-overpass (https://overpass-api.de/)",
+    "licence": "ODbL",
+    "artifact_sha256": "0a986602f421acc8b6f71d738cd11b6272e7c4b7920b42bce0f2857a578ef7b1"
+   }
+  },
+  {
+   "id": "places",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "122 places: 10 hospitals, 89 schools, 23 markets",
+    "source": "osm-overpass (https://overpass-api.de/)",
+    "licence": "ODbL",
+    "artifact_sha256": "40664eeb34e6cc3bfa4ce8d2fcd5e94a4829fcc33304e0b47a8a2ac872884922"
+   }
+  },
+  {
+   "id": "bus-lines",
+   "expected": {
+    "status": "unavailable",
+    "note": "no bus relations expected in OSM"
+   },
+   "got": {
+    "status": "partial",
+    "note": "1 routes, 3 stops in OpenStreetMap",
+    "source": "osm-overpass (https://overpass-api.de/)",
+    "licence": "ODbL",
+    "artifact_sha256": "85c6449e53035037e6e80ac12044134b7c8d575e734bf1d7c21e7f92a1ba780f"
+   }
+  },
+  {
+   "id": "street-photos",
+   "expected": {
+    "status": "partial",
+    "note": "Mapillary coverage is uneven"
+   },
+   "got": {
+    "status": "verified",
+    "note": "23 of 28 junctions have a 360 degree photo within about 130 m (Mapillary)",
+    "source": "mapillary (https://www.mapillary.com/)",
+    "licence": "CC BY-SA 4.0, credited per photo",
+    "artifact_sha256": "c3c5308739d2753929a840646dd092756b61b8bdf1684f7956de6005c3aee349"
+   }
+  },
+  {
+   "id": "landmark-names",
+   "expected": {
+    "status": "partial",
+    "note": "names from OSM tags; Khmer and Thai names are often missing"
+   },
+   "got": {
+    "status": "partial",
+    "note": "40 named places from OpenStreetMap: English 40, Khmer 32, Thai 1, all three 1; no photos or texts",
+    "source": "osm-overpass (https://overpass-api.de/)",
+    "licence": "ODbL",
+    "artifact_sha256": "8e3c5c9ef6a74159867b71101879f36f8b751d42b8202425a99f2639cdaa04d1"
+   }
+  },
+  {
+   "id": "landmark-photos",
+   "expected": {
+    "status": "unavailable",
+    "note": "no permitted automatic source"
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "no permitted automatic source; Phnom Penh's were made by hand",
+    "source": "hand-made (no url)",
+    "licence": "none stated",
+    "artifact_sha256": null
+   }
+  },
+  {
+   "id": "landmark-texts",
+   "expected": {
+    "status": "unavailable",
+    "note": "texts stay a gap"
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "texts stay a gap; Phnom Penh's were written by hand",
+    "source": "hand-made (no url)",
+    "licence": "none stated",
+    "artifact_sha256": null
+   }
+  },
+  {
+   "id": "street-names",
+   "expected": {
+    "status": "partial",
+    "note": "many ways carry no name tag"
+   },
+   "got": {
+    "status": "verified",
+    "note": "376 named ways, 5 named parks, 38 named places of worship",
+    "source": "osm-overpass (https://overpass-api.de/)",
+    "licence": "ODbL",
+    "artifact_sha256": "e16b4ed84478d6d65990426ae45b013b9a324a074154e54d2cc06ec54ede2c31"
+   }
+  },
+  {
+   "id": "place-cards",
+   "expected": {
+    "status": "unavailable",
+    "note": "Psar rows cover Phnom Penh only"
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "places inside buildings come from Psar Phnom Penh rows, which cover Phnom Penh only",
+    "source": "psar-phnom-penh (https://nanobotco.github.io/phnom-penh/)",
+    "licence": "CDLA-Permissive-2.0, © Overture Maps Foundation",
+    "artifact_sha256": null
+   }
+  },
+  {
+   "id": "river-readings",
+   "expected": {
+    "status": "unavailable",
+    "note": "no DHRW station expected at Siem Reap"
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "DHRW's bulletin of 2026-11-30 (read 2026-11-30) lists 7 stations (Stung Treng, Kratie, Kampong Cham, Prek Kdam, Chaktomuk, Neak Loeung, Koh Khel); none at Siem Reap; the page says there is no river gauge",
+    "source": "dhrw (https://www.dhrw-cam.org/bulletintbl.php)",
+    "licence": "none stated",
+    "artifact_sha256": "6c63e1e561c4d23d094b9548814cc360c071e0e7b4ac8ef8d86e2d9f08515518"
+   }
+  },
+  {
+   "id": "river-section",
+   "expected": {
+    "status": "unavailable",
+    "note": "no gauge"
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "DHRW's bulletin of 2026-11-30 (read 2026-11-30) lists 7 stations (Stung Treng, Kratie, Kampong Cham, Prek Kdam, Chaktomuk, Neak Loeung, Koh Khel); none at Siem Reap; the page says there is no river gauge",
+    "source": "dhrw (https://www.dhrw-cam.org/bulletintbl.php)",
+    "licence": "none stated",
+    "artifact_sha256": "6c63e1e561c4d23d094b9548814cc360c071e0e7b4ac8ef8d86e2d9f08515518"
+   }
+  },
+  {
+   "id": "weather-model",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "96 hours from the weather model at 13.3633, 103.8564",
+    "source": "open-meteo (https://open-meteo.com/)",
+    "licence": "Free plan is for non-commercial use",
+    "artifact_sha256": "c364a38690ab0c9f55bf76e658639da7cb171e7e9355e677274495b89f0197b6"
+   }
+  },
+  {
+   "id": "air-model",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "96 hours from the CAMS air model",
+    "source": "open-meteo-cams (https://open-meteo.com/en/docs/air-quality-api)",
+    "licence": "CAMS data are free with attribution",
+    "artifact_sha256": "c364a38690ab0c9f55bf76e658639da7cb171e7e9355e677274495b89f0197b6"
+   }
+  },
+  {
+   "id": "air-sensors",
+   "expected": {
+    "status": "unavailable",
+    "note": "no worker for this city"
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "sensor readings come through the Phnom Penh worker only; this page has none and shows the air model's hours",
+    "source": "openaq (https://openaq.org/)",
+    "licence": "Per sensor provider, passed through in the reply",
+    "artifact_sha256": null
+   }
+  },
+  {
+   "id": "live-route",
+   "expected": {
+    "status": "unavailable",
+    "note": "no worker for this city"
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "no worker for this city; the page asks nothing and stays on the copy saved at build time",
+    "source": null,
+    "licence": null,
+    "artifact_sha256": null
+   }
+  },
+  {
+   "id": "live-traffic",
+   "expected": {
+    "status": "unavailable",
+    "note": "Mapbox terms: evaluation only"
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "built with ARUN_NO_MAPBOX=1: Mapbox terms allow evaluation only",
+    "source": "mapbox (https://www.mapbox.com/)",
+    "licence": "Product Terms of 20 Oct 2026: without a paid order, traffic data is for internal evaluation",
+    "artifact_sha256": null
+   }
+  },
+  {
+   "id": "river-forecast",
+   "expected": {
+    "status": "unavailable",
+    "note": "no gauge"
+   },
+   "got": {
+    "status": "unavailable",
+    "note": "DHRW's bulletin of 2026-11-30 (read 2026-11-30) lists 7 stations (Stung Treng, Kratie, Kampong Cham, Prek Kdam, Chaktomuk, Neak Loeung, Koh Khel); none at Siem Reap; the page says there is no river gauge",
+    "source": "dhrw (https://www.dhrw-cam.org/bulletintbl.php)",
+    "licence": "none stated",
+    "artifact_sha256": "6c63e1e561c4d23d094b9548814cc360c071e0e7b4ac8ef8d86e2d9f08515518"
+   }
+  },
+  {
+   "id": "storm-world",
+   "expected": {
+    "status": "verified",
+    "note": "Simulated"
+   },
+   "got": {
+    "status": "verified",
+    "note": "28 junction sites picked from this city's streets; 28 warned by the nowcast kernel; labelled Simulated on the page",
+    "source": "computed on the page from this city's own data",
+    "licence": "not applicable (computed)",
+    "artifact_sha256": "8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd"
+   }
+  },
+  {
+   "id": "rise-scenario",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "the river raised 9 m on the page floods low ground and counts streets under water: 1579 km of street under water",
+    "source": "copernicus-glo30 (https://copernicus-dem-30m.s3.amazonaws.com/); jrc-gsw (https://global-surface-water.appspot.com/)",
+    "licence": "Free with attribution; Free with attribution",
+    "artifact_sha256": "8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd"
+   }
+  },
+  {
+   "id": "shadows",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "a building's shadow and a spot's shade for the day: In the sun now · In shade for 2 h 43 min of the 11 h 18 min of daylight on 20",
+    "source": "computed on the page from this city's own data",
+    "licence": "not applicable (computed)",
+    "artifact_sha256": "8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd"
+   }
+  },
+  {
+   "id": "reach",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "press and hold lights streets reached in ten minutes: 37646 buildings within 8 min of the centre",
+    "source": "computed on the page from this city's own data",
+    "licence": "not applicable (computed)",
+    "artifact_sha256": "8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd"
+   }
+  },
+  {
+   "id": "three-languages",
+   "expected": {
+    "status": "partial",
+    "note": "city names written by the session; no native review"
+   },
+   "got": {
+    "status": "partial",
+    "note": "English, Khmer and Thai each show the city's own name: សៀមរាប · เสียมเรียบ; names and the new words written by the session, no native review",
+    "source": null,
+    "licence": null,
+    "artifact_sha256": null
+   }
+  },
+  {
+   "id": "share-link",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "a link made on the page opens the same view: checked at both sizes in both worlds",
+    "source": "computed on the page from this city's own data",
+    "licence": "not applicable (computed)",
+    "artifact_sha256": "8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd"
+   }
+  },
+  {
+   "id": "evidence-trail",
+   "expected": {
+    "status": "verified",
+    "note": "expected from the source"
+   },
+   "got": {
+    "status": "verified",
+    "note": "an evidence word opens its source rows: HowMade on this phone by the page’s own model, in 64 ms. Not a reading",
+    "source": "computed on the page from this city's own data",
+    "licence": "not applicable (computed)",
+    "artifact_sha256": "8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd"
+   }
+  }
+ ],
+ "sources": [
+  {
+   "id": "overture-buildings",
+   "adapter": "tools/fetch-buildings.py, tools/make-buildings.py",
+   "url": "https://overturemaps.org/",
+   "licence": "Per source inside Overture (OSM, Microsoft, Google)",
+   "licence_note": "Overture Maps buildings 2026-11-18.0; make-buildings.py records ODbL 1.0 for the theme and credits Google Open Buildings, OpenStreetMap and Microsoft ML Buildings."
+  },
+  {
+   "id": "overture-water",
+   "adapter": "tools/fetch-water.py",
+   "url": "https://overturemaps.org/",
+   "licence": "ODbL-1.0",
+   "licence_note": "Overture Maps base theme 2026-11-18.0, water polygons; the licence is the value in each feature's own sources field (OpenStreetMap)."
+  },
+  {
+   "id": "osm-overpass",
+   "adapter": "tools/fetch-streets.mjs, tools/fetch-signals.mjs, tools/fetch-places.mjs, tools/fetch-landmarks.mjs",
+   "url": "https://overpass-api.de/",
+   "licence": "ODbL",
+   "licence_note": "© OpenStreetMap contributors. Queried one request at a time with pauses, a generic user agent, and a second mirror as fallback."
+  },
+  {
+   "id": "copernicus-glo30",
+   "adapter": "tools/fetch-dem.mjs",
+   "url": "https://copernicus-dem-30m.s3.amazonaws.com/",
+   "licence": "Free with attribution",
+   "licence_note": "Copernicus GLO-30 DSM, read by HTTP range requests. A surface model: roofs and trees read as ground."
+  },
+  {
+   "id": "jrc-gsw",
+   "adapter": "tools/fetch-gsw.mjs",
+   "url": "https://global-surface-water.appspot.com/",
+   "licence": "Free with attribution",
+   "licence_note": "JRC Global Surface Water v1.4, 1984-2021, 30 m squares."
+  },
+  {
+   "id": "meta-hrsl",
+   "adapter": "tools/make-pop.py",
+   "url": "https://data.humdata.org/dataset/cambodia-high-resolution-population-density-maps-demographic-estimates",
+   "licence": "CC BY 4.0",
+   "licence_note": "Meta and CIESIN High Resolution Population Density Maps, Cambodia 2020 (khm_general_2020_csv.zip, 65 MB). HDX lists the dataset as Creative Commons Attribution."
+  },
+  {
+   "id": "mapillary",
+   "adapter": "tools/fetch-panos.mjs",
+   "url": "https://www.mapillary.com/",
+   "licence": "CC BY-SA 4.0, credited per photo",
+   "licence_note": "Needs a Mapillary token in the environment; the token is not written into any file."
+  },
+  {
+   "id": "dhrw",
+   "adapter": "tools/fetch-dhrw.mjs",
+   "url": "https://www.dhrw-cam.org/bulletintbl.php",
+   "licence": "none stated",
+   "licence_note": "dhrw-cam.org states no licence or terms of reuse on the pages read (data/SOURCES.md).."
+  },
+  {
+   "id": "open-meteo",
+   "adapter": "tools/fetch-today.mjs",
+   "url": "https://open-meteo.com/",
+   "licence": "Free plan is for non-commercial use",
+   "licence_note": "Weather model hours, a saved copy at build time. A model's values, not a gauge."
+  },
+  {
+   "id": "open-meteo-cams",
+   "adapter": "tools/fetch-today.mjs",
+   "url": "https://open-meteo.com/en/docs/air-quality-api",
+   "licence": "CAMS data are free with attribution",
+   "licence_note": "CAMS global air model through the Open-Meteo air-quality API, one cell of about 45 km."
+  },
+  {
+   "id": "openaq",
+   "adapter": "live-worker /now (Phnom Penh only)",
+   "url": "https://openaq.org/",
+   "licence": "Per sensor provider, passed through in the reply",
+   "licence_note": "Read through the Phnom Penh worker with a private key; a city without a worker has no sensors."
+  },
+  {
+   "id": "mapbox",
+   "adapter": "src/touch/flow.js (from the phone, public token)",
+   "url": "https://www.mapbox.com/",
+   "licence": "Product Terms of 20 Oct 2026: without a paid order, traffic data is for internal evaluation",
+   "licence_note": "City builds run with ARUN_NO_MAPBOX=1; live traffic is listed as unavailable."
+  },
+  {
+   "id": "psar-phnom-penh",
+   "adapter": "tools/make-things.mjs (Phnom Penh only)",
+   "url": "https://nanobotco.github.io/phnom-penh/",
+   "licence": "CDLA-Permissive-2.0, © Overture Maps Foundation",
+   "licence_note": "Places inside buildings; rows cover Phnom Penh only."
+  },
+  {
+   "id": "hand-made",
+   "adapter": "none",
+   "url": null,
+   "licence": "none stated",
+   "licence_note": "Landmark photos and texts for Phnom Penh were made by hand."
+  }
+ ],
+ "steps": [
+  {
+   "id": "dem",
+   "status": "ok",
+   "seconds": 2.6,
+   "attempts": 1,
+   "note": "$ node tools/fetch-dem.mjs | dem 540 x 432 tiles 1 min 3.12 p50 15.29 p95 24.36 max 83.8"
+  },
+  {
+   "id": "gsw",
+   "status": "ok",
+   "seconds": 4.7,
+   "attempts": 1,
+   "note": "tile 40000 40000 res 0.00025 -0.00025 tiled true | gsw 600 x 480 seen once 15.5%"
+  },
+  {
+   "id": "buildings",
+   "status": "ok",
+   "seconds": 195.2,
+   "attempts": 1,
+   "note": "/Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/tools/make-buildings.py:56: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0) |   p = np.array(pts[i]); d = abs(np.cross(b - a, p -"
+  },
+  {
+   "id": "water",
+   "status": "ok",
+   "seconds": 20.5,
+   "attempts": 1,
+   "note": "$ python3 tools/fetch-water.py | 381 water polygons {\"physical\": 1, \"canal\": 26, \"water\": 194, \"reservoir\": 79, \"lake\": 1, \"pond\": 78, \"river\": 2} licence fields in the data: {\"OpenStreetMap ODbL-1.0\": 381} -> /Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/cities/sie"
+  },
+  {
+   "id": "streets",
+   "status": "ok",
+   "seconds": 62.7,
+   "attempts": 1,
+   "note": "6714 ways {\"pedestrian\":26,\"residential\":6314,\"unclassified\":282,\"worship\":51,\"living_street\":3,\"park\":38} 4.0 MB fetched 2026-11-30T07:52:11.622Z | 421 main and secondary road ways, 222 named"
+  },
+  {
+   "id": "geo",
+   "status": "ok",
+   "seconds": 1.1,
+   "attempts": 1,
+   "note": "  wats: 28 | }"
+  },
+  {
+   "id": "terrain",
+   "status": "ok",
+   "seconds": 1,
+   "attempts": 1,
+   "note": "$ node tools/make-terrain.mjs | terrain 540 x 432 river cells 988 (0.9 km²) other water 2759 components 331 river components 1 bytes 1245749"
+  },
+  {
+   "id": "signals",
+   "status": "ok",
+   "seconds": 449,
+   "attempts": 1,
+   "note": "overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout | overpass: https://overpass.private.coffee/api/interpreter The operation was aborted due to timeout"
+  },
+  {
+   "id": "places",
+   "status": "ok",
+   "seconds": 651.1,
+   "attempts": 1,
+   "note": "overpass: https://overpass-api.de/api/interpreter HTTP 502 | overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout"
+  },
+  {
+   "id": "buses",
+   "status": "ok",
+   "seconds": 818.4,
+   "attempts": 1,
+   "note": "overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout | overpass: https://overpass.private.coffee/api/interpreter The operation was aborted due to timeout"
+  },
+  {
+   "id": "landmarks",
+   "status": "ok",
+   "seconds": 752.8,
+   "attempts": 1,
+   "note": "overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout | overpass: https://overpass.private.coffee/api/interpreter The operation was aborted due to timeout"
+  },
+  {
+   "id": "pop",
+   "status": "ok",
+   "seconds": 14.7,
+   "attempts": 1,
+   "note": "reused the stored zip, sha256 5489afe9ae3d"
+  },
+  {
+   "id": "things",
+   "status": "ok",
+   "seconds": 0.9,
+   "attempts": 1,
+   "note": "$ node tools/make-things.mjs | 43 blocks, 0.1 MB: 0 places of 0, 376 named ways, 5 named parks, 38 named places of worship; 0 kinds"
+  },
+  {
+   "id": "panos",
+   "status": "ok",
+   "seconds": 175.9,
+   "attempts": 1,
+   "note": "J-27 2024-10-11 1 m ThailandCambodia 219 kB | J-28 2024-12-27 2 m ThailandCambodia 307 kB"
+  },
+  {
+   "id": "river",
+   "status": "ok",
+   "seconds": 1.1,
+   "attempts": 1,
+   "note": "$ node tools/dhrw-find-station.mjs | 7 stations in the bulletin of 2026-11-30: Stung Treng, Kratie, Kampong Cham, Prek Kdam, Chaktomuk, Neak Loeung, Koh Khel; at Siem Reap: none"
+  },
+  {
+   "id": "today",
+   "status": "ok",
+   "seconds": 1.5,
+   "attempts": 1,
+   "note": "$ node tools/fetch-today.mjs | data/today.json 2026-11-30T08:41:19.064Z weather hours 96 air hours 96 sensors 0"
+  },
+  {
+   "id": "page",
+   "status": "ok",
+   "seconds": 0.9,
+   "attempts": 1,
+   "note": "sha256 8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd | dist/arun-siem-reap.html 5.05 MB js 967 kB 513 ms"
+  }
+ ]
+}

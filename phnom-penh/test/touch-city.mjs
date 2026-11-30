@@ -46,9 +46,9 @@ async function one(id) {
   async function open(vp, q, { hash = '' } = {}) {
     const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: true, isMobile: vp.width < 700 });
     const page = await ctx.newPage(), errs = [], outside = [];
-    page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !(ALLOW && /Failed to load resource/.test(m.text()))) errs.push(m.text()); });   // Phnom Penh: the refused worker and Mapbox requests log this
     if (ALLOW) await ctx.route(ALLOW, r => r.abort());
-    page.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) outside.push(u.slice(0, 80)); });
+    page.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:') && !(ALLOW && ALLOW.test(u))) outside.push(u.slice(0, 80)); });
     await page.goto(base + q + hash);
     await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 120000 });
     await page.waitForFunction(() => window.__error || !window.__S.opening, null, { timeout: 30000 });
@@ -96,9 +96,13 @@ async function one(id) {
     if (vp.width === 390 && what === 'storm') {
       try {
         await page.evaluate(() => window.__touch.open({ kind: 'water' })); await page.waitForTimeout(400);
-        await page.evaluate(() => { const r = document.querySelector('#rise'); r.value = 9; r.dispatchEvent(new Event('input')); }); await page.waitForTimeout(900);
-        const rs = await page.locator('#rise-s').innerText(); const km = /(\d+)\s*km/.exec(rs);
-        probes.rise = { ok: !!km && +km[1] > 0, detail: rs.split('\n')[0] }; await page.evaluate(() => window.__touch.close());
+        // a city with a river gauge raises the river; one without says there is no such what-if, and offers no slider
+        if (await page.$('#rise')) {
+          await page.evaluate(() => { const r = document.querySelector('#rise'); r.value = 9; r.dispatchEvent(new Event('input')); }); await page.waitForTimeout(900);
+          const rs = await page.locator('#rise-s').innerText(); const km = /(\d+)\s*km/.exec(rs);
+          probes.rise = { ok: !!km && +km[1] > 0, detail: rs.split('\n')[0] };
+        } else { const t = await page.locator('#rise-none').innerText().catch(() => ''); probes.rise = { ok: /no river gauge/.test(t), detail: 'not offered: ' + t.slice(0, 60) }; }
+        await page.evaluate(() => window.__touch.close());
       } catch (e) { probes.rise = { ok: false, detail: String(e.message).slice(0, 100) }; }
       try {
         await page.evaluate(() => window.__touch.open({ kind: 'place', x: 0, y: 0 })); await page.waitForTimeout(600);

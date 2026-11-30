@@ -1,0 +1,263 @@
+{
+ "cities": [
+  "siem-reap"
+ ],
+ "passed": 38,
+ "total": 38,
+ "probes": {
+  "rise": {
+   "ok": true,
+   "detail": "1579 km of street under water"
+  },
+  "shade": {
+   "ok": true,
+   "detail": "In the sun now · In shade for 2 h 43 min of the 11 h 18 min of daylight on 20"
+  },
+  "reach": {
+   "ok": true,
+   "detail": "37646 buildings within 8 min of the centre"
+  },
+  "evidence": {
+   "ok": true,
+   "detail": "HowMade on this phone by the page’s own model, in 64 ms. Not a reading"
+  },
+  "languages": {
+   "ok": true,
+   "detail": "សៀមរាប · เสียมเรียบ"
+  },
+  "share": {
+   "ok": true,
+   "detail": "checked at both sizes in both worlds"
+  }
+ },
+ "results": [
+  {
+   "city": "siem-reap",
+   "name": "390x844 today: starts without a page error",
+   "ok": true,
+   "detail": "ready"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 today: the world is today",
+   "ok": true,
+   "detail": "today"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 today: the city's own name in the header",
+   "ok": true,
+   "detail": "Siem Reap · ARUN · Siem Reap"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 today: buildings drawn",
+   "ok": true,
+   "detail": "115960 in the world, 115960 in the file"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 today: the river says plainly that this city has no gauge",
+   "ok": true,
+   "detail": "No river gauge in this city’s data."
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 today: time zone Asia/Phnom_Penh: the bar's day starts at the city's midnight",
+   "ok": true,
+   "detail": "bar 2026-11-30T08:00:00.000Z · tag Asia/Phnom_Penh"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 today: a share link opens the same minute, world and language",
+   "ok": true,
+   "detail": "v=1&m=40&c=0,0,9500,-0.3,0.78&w=today&at=2026-11-30T15:40&l=en -> m 40 today en"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 today: no console errors",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 today: nothing fetched from outside the page",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 storm: starts without a page error",
+   "ok": true,
+   "detail": "ready"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 storm: the world is storm",
+   "ok": true,
+   "detail": "storm"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 storm: the city's own name in the header (storm: the title)",
+   "ok": true,
+   "detail": "Simulated storm · ARUN · Siem Reap"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 storm: buildings drawn",
+   "ok": true,
+   "detail": "115960 in the world, 115960 in the file"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 storm: the river says plainly that this city has no gauge",
+   "ok": true,
+   "detail": "No gauge"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 storm: time zone Asia/Phnom_Penh: the page carries it",
+   "ok": true,
+   "detail": "Asia/Phnom_Penh"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 storm: a share link opens the same minute, world and language",
+   "ok": true,
+   "detail": "v=1&m=-440&c=0,0,9500,-0.3,0.78&w=storm&l=en -> m -440 storm en"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 storm: no console errors",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "city": "siem-reap",
+   "name": "390x844 storm: nothing fetched from outside the page",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "city": "siem-reap",
+   "name": "probes: rise, shade, reach, evidence",
+   "ok": true,
+   "detail": "rise: ok · shade: ok · reach: ok · evidence: ok"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 today: starts without a page error",
+   "ok": true,
+   "detail": "ready"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 today: the world is today",
+   "ok": true,
+   "detail": "today"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 today: the city's own name in the header",
+   "ok": true,
+   "detail": "Siem Reap · ARUN · Siem Reap"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 today: buildings drawn",
+   "ok": true,
+   "detail": "115960 in the world, 115960 in the file"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 today: the river says plainly that this city has no gauge",
+   "ok": true,
+   "detail": "No river gauge in this city’s data."
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 today: time zone Asia/Phnom_Penh: the bar's day starts at the city's midnight",
+   "ok": true,
+   "detail": "bar 2026-11-30T08:00:00.000Z · tag Asia/Phnom_Penh"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 today: a share link opens the same minute, world and language",
+   "ok": true,
+   "detail": "v=1&m=40&c=0,0,9500,-0.3,0.78&w=today&at=2026-11-30T15:40&l=en -> m 40 today en"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 today: no console errors",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 today: nothing fetched from outside the page",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 storm: starts without a page error",
+   "ok": true,
+   "detail": "ready"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 storm: the world is storm",
+   "ok": true,
+   "detail": "storm"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 storm: the city's own name in the header (storm: the title)",
+   "ok": true,
+   "detail": "Simulated storm · ARUN · Siem Reap"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 storm: buildings drawn",
+   "ok": true,
+   "detail": "115960 in the world, 115960 in the file"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 storm: the river says plainly that this city has no gauge",
+   "ok": true,
+   "detail": "No gauge"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 storm: time zone Asia/Phnom_Penh: the page carries it",
+   "ok": true,
+   "detail": "Asia/Phnom_Penh"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 storm: a share link opens the same minute, world and language",
+   "ok": true,
+   "detail": "v=1&m=-440&c=0,0,9500,-0.3,0.78&w=storm&l=en -> m -440 storm en"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 storm: no console errors",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "city": "siem-reap",
+   "name": "1366x768 storm: nothing fetched from outside the page",
+   "ok": true,
+   "detail": "none"
+  },
+  {
+   "city": "siem-reap",
+   "name": "languages: Khmer and Thai headers carry the city's own name",
+   "ok": true,
+   "detail": "សៀមរាប · เสียมเรียบ"
+  }
+ ]
+}

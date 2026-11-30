@@ -1,0 +1,3 @@
+$ node tools/fetch-dem.mjs
+dem 540 x 432 tiles 1 min 3.12 p50 15.29 p95 24.36 max 83.8
+

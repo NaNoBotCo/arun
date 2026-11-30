@@ -1,0 +1,44 @@
+{
+ "source": "https://www.dhrw-cam.org/bulletintbl.php",
+ "read_at": "2026-11-30T08:41:17.417Z",
+ "bulletin_date": "2026-11-30",
+ "stations": [
+  {
+   "code": "014501",
+   "name": "Stung Treng",
+   "river": "Mekong"
+  },
+  {
+   "code": "014901",
+   "name": "Kratie",
+   "river": "Mekong"
+  },
+  {
+   "code": "019802",
+   "name": "Kampong Cham",
+   "river": "Mekong"
+  },
+  {
+   "code": "020102",
+   "name": "Prek Kdam",
+   "river": "Tonle Sap"
+  },
+  {
+   "code": "033401",
+   "name": "Chaktomuk",
+   "river": "Bassac"
+  },
+  {
+   "code": "019806",
+   "name": "Neak Loeung",
+   "river": "Mekong"
+  },
+  {
+   "code": "033402",
+   "name": "Koh Khel",
+   "river": "Bassac"
+  }
+ ],
+ "city": "Siem Reap",
+ "match": []
+}
