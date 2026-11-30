@@ -1,7 +1,7 @@
 {
  "from": {
-  "ref": "origin/touch-draft",
-  "commit": "851001904b4321aaf09b328a21c27488599503a8",
+  "ref": "0c40569",
+  "commit": "0c405692e166ac2ea4a8d2d20870ecd2bfc2699a",
   "committed": "2026-11-30",
   "repo_path": "phnom-penh/"
  },
