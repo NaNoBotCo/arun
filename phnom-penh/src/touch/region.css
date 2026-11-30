@@ -61,6 +61,8 @@
 #rg-clock { font-size: 15px; font-variant-numeric: tabular-nums; min-width: 46px; }
 #rg-t { flex: 1; min-width: 0; height: 44px; accent-color: var(--gold); touch-action: none; }
 #region .ev-box { margin-top: 2px; }
+.rg-credit { margin: 6px 0 0; font-size: 11px; color: var(--muted); }
+.rg-credit a { color: inherit; }
 
 /* the map's own furniture steps back while the region is up; the ARUN mark, the language and the tour stay */
 html.regional #chips, html.regional #timebar, html.regional #rail, html.regional #alerts, html.regional #labels, html.regional #title, html.regional #holdtag, html.regional #world { visibility: hidden; pointer-events: none; }

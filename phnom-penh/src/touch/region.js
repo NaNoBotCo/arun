@@ -30,6 +30,7 @@ export function createRegion({ root, data, here = 'phnom-penh', cityHref = () =>
         <div><dt data-k="rgLongest"></dt><dd data-v="oldest"></dd></div><div><dt data-k="rgSlotH"></dt><dd data-v="slotH"></dd></div></dl><p class="rg-note" data-v="note"></p></div>`).join('')}</div>
       <canvas class="chart" id="rg-chart" aria-hidden="true"></canvas>
       <div class="rg-time"><button id="rg-play" class="round sm" type="button"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path id="rg-play-i" d="M7 4v16l13-8z" fill="currentColor"/></svg></button><b id="rg-clock">00:00</b><input id="rg-t" type="range" min="0" max="${DAY}" step="${1 / 12}" value="0"></div>
+      <p class="credit rg-credit" id="rg-credit"></p>
       <div class="sr" id="rg-live" aria-live="polite"></div>
     </div>`;
   root.append(el);
@@ -193,6 +194,7 @@ export function createRegion({ root, data, here = 'phnom-penh', cityHref = () =>
   function text() {
     el.setAttribute('aria-label', w('rgA')); $('#rg-title').textContent = w('rgTitle'); $('#rg-tag').innerHTML = tag(w, 'sim', 'rg-sim');
     $('#rg-back').setAttribute('aria-label', w('rgBack')); $('#rg-less').setAttribute('aria-label', w('rgFewer')); $('#rg-more').setAttribute('aria-label', w('rgMore'));
+    $('#rg-credit').innerHTML = `${esc(w('rgRivers'))}: <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a>`;
     $('#rg-svc').textContent = w('rgService'); $('#rg-t').setAttribute('aria-label', w('rgHour')); $('#rg-stop').textContent = w('rgStop', { a: hh(STOP.from).slice(0, 2), b: hh(STOP.to).slice(0, 2) });
     el.querySelectorAll('[data-k]').forEach(d => { d.textContent = w(d.dataset.k); });
     el.querySelectorAll('.rg-arm').forEach((A, i) => { A.querySelector('h3 b').textContent = i ? w('rgNodeN', { n: NODES }) : w('rgNode1'); A.querySelector('h3 small').textContent = w('rgAssumed'); });
