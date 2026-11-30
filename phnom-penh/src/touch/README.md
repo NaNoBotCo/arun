@@ -129,3 +129,40 @@ Added with them:
 - Glide after a flick, keys (space, arrows, + −, 0, N, Esc), a short buzz when time crosses a warning or an event.
 
 Layout is chosen in `layout()`: `side` when the screen is wider than tall and at most 520 px high, `wide` from 900 px, else `tall`.
+
+## Reality layer, 30 Nov: what is measured, and how the page shows it
+
+Built from the handoff of 30 Nov (`ARUN_Reality_Layer_Claude_Handoff_2026-11-30.md`). P0 only: the river, the sun, the words on each number, and a link to one view.
+
+| Asked | Now | Where |
+|---|---|---|
+| Dated DHRW fixture and a parser | Today's bulletin and 59 earlier days (1 Oct – 30 Nov 2026), fetched from DHRW; a parser that reads the Khmer table by its headings, gives `null` for a missing cell, and lists anything odd | `src/live/dhrw.js`, `tools/fetch-dhrw.mjs`, `data/river.json`, `test/fixtures/dhrw/`, `test/kernels/dhrw.test.mjs` (19) |
+| The river remembers tomorrow | Tap the river, the Chaktomuk label or the Water card's river row: the reading on DHRW's surveyed riverbed with the alarm and flood levels; a day slider from 1 Oct to the last forecast day (past the last reading the water line is the forecast, dashed and gold); the forecast beside a straight line and "no change"; how far off each has been; this year against other years; the other six gauges, each on its own zero | `src/touch/river.js`, `src/kernels/river.js`, `test/kernels/river.test.mjs` (13) |
+| What would have been known | Drag to a past day: readings up to that day are bright, the forecast made that day is drawn, later readings are dim, and the scores use only bulletins up to that day. A test rewrites every later bulletin and checks that nothing known on the day changes | `river.js` `asOf()`, `kernels/river.js` `knownAt`, `pairs`, `score` |
+| The sun moves through the city | Building shadows on the ground from the sun's position, turning with the time bar; none at night, faded under the storm. Touch a spot: in the sun or in shade now, the day as a strip from sunrise to sunset, and what share of that shade comes from buildings whose height is estimated. Touch a building: its height, how the height is known, the length of its shadow now | `render/world.js` (opt-in `shadows: true`), `src/kernels/shade.js`, `src/touch/shade.js`, `test/kernels/shade.test.mjs`, `test/touch-shade.mjs` (13) |
+| Evidence words | Measured · Satellite · Calculated · Forecast · What if · No recent data, plus Simulated for the simulated 48 hours. Each is a button: one tap gives who, when, where, unit and the source link; then the record; then the SHA-256 of the stored page | `src/touch/evidence.js`, `src/live/records.js`, `evidenceFor()` in `main.js` |
+| Deep links | The share button on a card makes a link with the minute, the camera, the card, the river day, the language and the hash and date of the river record. A page with a different record says so | `src/touch/link.js`, `test/kernels/link.test.mjs` (5) |
+| Live snapshot endpoint | `GET /river` on the worker: today's bulletin, stored once per day in KV when a namespace is bound; a later, different version of a day goes beside the first; a failed fetch leaves the stored days and reports the failure. Written and tested with a made-up store. Not deployed | `live-worker/worker.js`, `test/kernels/worker-river.test.mjs` (7) |
+| Source register | What is read, what was checked and when, what the terms say | `data/SOURCES.md` |
+
+`node test/touch-reality.mjs` runs 60 checks on the built page: the card against the stored payload, 3.41 m on 3 Dec as a forecast and not a reading, a day with no bulletin, a record five days old (the tag turns to No recent data, the last value and its age stay, no alert appears), the live copy arriving, failing seven ways and malformed, the evidence trail, links round trip and malformed, Khmer and Thai, reduced motion, a wide screen, and what leaves the page.
+
+Run on the final build, 30 Nov (Chrome for Testing on an M2 Mac, not a phone): kernel 168 of 168; `touch-reality` 60 of 60; `touch-shade` 13 of 13; `touch-check` 28 of 28; `touch-next` 65 of 65; `touch-dive` 83 of 83; `touch-real` 22 of 22; `touch-drive` 21 of 21; `touch-light` 17 of 17; `touch-gestures` 9 of 9; the other edition's `run.mjs` 35 of 35.
+
+Shadows, frame rate with them off and on (headless Chrome on the M2's GPU, frame cap off, median of 3): between 2% and 23% lower with shadows on; the lowest figure measured was 168 frames a second (high tier, CPU slowed 4×, opening view, 08:00). The sun's position differs from an independent set of formulas by at most 0.21° over a dozen moments of 2026. The drawn shadow's far edge and the kernel's agree within one pixel (0.25 m) at 08:00, 12:00 and 15:00.
+
+### Found in the data
+
+- 1 Oct – 30 Nov 2026 at Chaktomuk: the river fell from 7.99 m to 3.60 m. DHRW's forecast was off by 4.0 cm on average one day ahead, 6.7 cm at two days, 10.5 cm at three (57, 56 and 55 forecasts). A straight line through the last three readings: 3.6, 6.5, 10.2 cm. "No change": 7.8, 15.1, 22.1 cm. At Kampong Cham the forecast is about twice as close as the line (5.4, 8.6, 12.5 cm against 7.3, 15.3, 23.4).
+- DHRW's bulletin and DHRW's chart give different averages for 30 Nov at Chaktomuk: 5.53 m and 5.68 m. Both are on the card.
+- 5 Nov 2026 has no bulletin in DHRW's archive (the table comes back without station rows); 31 Oct has no Koh Khel reading.
+- MRC's telemetry API answers 401 without credentials.
+
+### Not done from the handoff
+
+- The worker's `/river` route is not deployed, so the published page would show the copy saved at build time ("Saved copy of 30 Nov 2026") and, two days on, "No recent data".
+- B (wind and air model), C (lakes over time), D (street photos through segmentation) and F (walking network) are not started. Nor are FIRMS, IMERG, Sentinel, CAMS or first-party sensors.
+- The main time bar still covers the simulated 48 hours of 27–28 Nov; the river's own days are on the card's slider. Live mode on wall-clock time is not built.
+- Shadows fall on flat ground only: not on walls or roofs, and trees are not in the data. A shade figure for a walking route (`shadeAlongDay` in the kernel) has no screen yet.
+- Share cards with a timestamp per link need a server to draw them; the page's one card is unchanged.
+- No real Android phone, no screen reader, no unbriefed viewer.

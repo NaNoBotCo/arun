@@ -1,0 +1,40 @@
+# Sources
+
+What the Phnom Penh city page reads, what was checked, and what was not. Dates are the day each line was checked. "Not read" means nobody opened the terms; it does not mean there are none.
+
+## In the page
+
+| Source | Used for | How it arrives | Checked | Licence / terms | Stored |
+|---|---|---|---|---|---|
+| DHRW daily bulletin, `dhrw-cam.org/bulletintbl.php` | River level at seven gauges, day change, difference from DHRW's average, rain, alarm level, three-day forecast | `tools/fetch-dhrw.mjs` → `data/river.json`, built into the page; `live-worker` `/river` for later days (written, not deployed) | 30 Nov 2026: fetched, parsed, 7 stations, no parser problems | None stated on the pages read (home, bulletin, about, station) | Parsed bulletins in `data/river.json`; raw pages under `data/raw/dhrw/` (not in git); two raw pages as test fixtures in `test/fixtures/dhrw/` |
+| DHRW bulletin by date, `bulletintable_cond.php` (the page's own date form) | Bulletins of 1 Oct – 29 Nov 2026, for scoring forecasts against the readings that followed | Same tool, `--days 60`, one request every 1.5 s | 30 Nov 2026: 59 days returned, 5 Nov returned a table with no station rows; 31 Oct has no Koh Khel reading | As above | As above, each marked `backfilled: true` |
+| DHRW chart feeds for Chaktomuk: `fetch_trend.php`, `fetch_cs.php`, `fetch_data.php`, `stations.php` | Ten-day readings; surveyed cross-section (42 points, metres above mean sea level, Ha Tien); daily levels for 2000, 2015, 2019, 2020, 2022–2026 and a long-term mean; gauge zero −1.02 m | Same tool | 30 Nov 2026 | As above. The survey date of the cross-section and the years behind the mean are not given | In `data/river.json` under `chaktomuk`; raw copies as fixtures |
+| OpenAQ v3 | PM2.5 from sensors within 25 km that reported in the last 3 hours | `live-worker` `/now`, key stored as a worker secret | 28 Nov 2026 (in use since then) | Per sensor provider, passed through in the reply; the key is private under OpenAQ's terms | Edge cache, 10 minutes |
+| Open-Meteo forecast API | Temperature, rain, humidity, wind for the city centre: a weather model's values, not a thermometer | `live-worker` `/now` | 28 Nov 2026 | Free plan is for non-commercial use | Edge cache, 10 minutes |
+| Mapbox Directions and Isochrone, driving-traffic | Drive time now against usual; ten-minute drive area, asked when a person taps | From the phone, with the public token | 28 Nov 2026 | Product Terms of 20 Oct 2026: traffic data without a paid order is for internal evaluation; results are not stored | Not stored |
+| Mapillary | 360° street photos at the 28 camera corners, 2023 and 2026 | `tools/fetch-panos.mjs`, files in `data/panos/` | 28 Nov 2026 | CC BY-SA 4.0, credited per photo | In the repo |
+| OpenStreetMap | Streets, water, traffic lights, bus lines and stops, schools, hospitals, markets | Build tools | 27–28 Nov 2026 | ODbL | In the repo |
+| Overture Maps buildings 2026-11-18.0 | 81,153 footprints; height measured for 49, from a floor count for 793, from a surface model for 105, estimated for the rest | `tools/make-buildings.py` | 27 Nov 2026 | Per source inside Overture (OSM, Microsoft, Google) | `data/buildings.bin` |
+| Copernicus GLO-30 | Ground heights | `tools/fetch-dem.mjs` | 27 Nov 2026 | Free with attribution | `data/terrain.json` |
+| JRC Global Surface Water | Share of clear satellite views with water, 1984–2021, 30 m squares | `tools/fetch-gsw.mjs` | 27 Nov 2026 | Free with attribution | `data/terrain.json` |
+| Meta high-resolution population 2020 | People per flood cell | `tools/make-pop.py` | 28 Nov 2026 | CC BY 4.0 | `data/pop.json` |
+
+## Checked and not in the page
+
+| Source | Result |
+|---|---|
+| MRC near-real-time monitoring, `monitoring.mrcmekong.org/station/033401` | A JavaScript application. Its data call, `api.mrcmekong.org/api/v1/time-series/telemetry/recent`, answered 401 Unauthorized without credentials (30 Nov 2026). Not used. Station coordinates were not obtained from it. |
+| RiverWatch `riverwatch.onemekong.org` | Not fetched. The handoff reports it showing Chaktomuk 3.82 m with status "No data" on 30 Nov while DHRW published 3.60 m. The two are not merged; only DHRW is shown. |
+| IQAir, Airleaf pages | Not fetched, not shown. |
+
+## Not started
+
+MRC flood forecast bulletin · CAMS / Open-Meteo air-quality model · NASA GPM IMERG · NASA FIRMS · Copernicus Sentinel-1 and -2 through STAC · Geofabrik extract refresh · Open Development Cambodia footprints · Cambodia Urban Database · EWS1294 · METAR.
+
+## Two numbers that differ inside one source
+
+DHRW's bulletin of 30 Nov 2026 puts Chaktomuk 1.93 m under its average, which makes that average 5.53 m. DHRW's hydrograph feed gives 5.68 m as the mean for 30 Nov. The page shows both, each named. `test/kernels/dhrw.test.mjs` has a test for it.
+
+## Positions
+
+The DHRW pages read give no coordinates for the gauges. The Chaktomuk marker on the map sits on the water where the rivers meet (`GAUGE_LL` in `src/touch/river.js`) and the page says it is a marker, not a surveyed position. The other six gauges are outside the mapped area and appear only in the card's list.

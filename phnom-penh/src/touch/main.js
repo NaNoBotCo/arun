@@ -13,17 +13,23 @@ import { createStreets } from './streets.js';
 import { createTraffic, createAir, createJunctions, createSignals, STATE_COL } from './layers.js';
 import { createPano } from './pano.js';
 import { createDrive, CONG } from './drive.js';
-import { createBuses, createSpots, createArea, inRing, fetchLive, fetchIsochrone, PLACE_COL } from './real.js';
+import { createBuses, createSpots, createArea, inRing, fetchLive, fetchRiver, fetchIsochrone, PLACE_COL } from './real.js';
 import { createTimebar, HAZ_COL } from './timebar.js';
 import { createStreetView } from './street.js';
 import { createDive } from './dive.js'; let dive = null;   // dive:
 import { WORDS } from './words.js';
+import { createRiver, GAUGE_LL } from './river.js';
+import { tag, bindEvidence } from './evidence.js';
+import { encodeView, decodeView } from './link.js';
+import { createShade } from './shade.js';
+import { dayInPhnomPenh } from '../kernels/river.js';
 
 const $ = s => document.querySelector(s);
 const needle = document.getElementById('needle');
 const DATA = JSON.parse([...document.querySelectorAll('script.arun-data')].map(e => e.textContent).join(''));
 const BOOT = window.__boot || { set() {}, done() {}, fail() {} };
 const Q = new URLSearchParams(location.search);
+const LINK = decodeView(location.hash, { m0: SIM.M0, m1: SIM.M1 });   // a link to one view (src/touch/link.js)
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('still');
 const toLocal = (lon, lat) => ({ x: (lon - DATA.geo.origin.lon) * DATA.geo.kx, y: (lat - DATA.geo.origin.lat) * DATA.geo.ky });
 
@@ -33,12 +39,12 @@ const num = n => Math.round(n).toLocaleString('en-US');
 const dur = min => { min = Math.round(min); return min >= 60 ? `${Math.floor(min / 60)} h${min % 60 ? ' ' + (min % 60) + ' min' : ''}` : `${min} min`; };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
-const START = +(Q.get('m') ?? -440);                 // Fri 27 Nov 07:40
+const START = LINK && LINK.m !== undefined ? LINK.m : +(Q.get('m') ?? -440);                 // Fri 27 Nov 07:40
 const DC = { x: 0, y: 1800, h: 900 };                 // the shared computing node, drawn in the sky above the city
 const POSE = { x: -1700, y: 300, dist: 11500, az: -0.3, el: 0.78 };
 const LABELS = ['central-market', 'royal-palace', 'wat-phnom', 'independence', 'russian-market', 'koh-pich', 'chroy-changvar', 'olympic'];
 
-export const S = { m: START, playing: false, sel: null, layers: { air: true, traffic: true, cams: true, signals: true, buses: true }, jview: null, orbit: null, story: 0, rise: 0, divider: 0.5, ready: false, tour: false, opening: false, hold: null, touched: false };
+export const S = { m: START, playing: false, sel: null, layers: { air: true, traffic: true, cams: true, signals: true, buses: true, shade: true }, jview: null, orbit: null, story: 0, rise: 0, divider: 0.5, ready: false, tour: false, opening: false, hold: null, touched: false };
 const coarse = matchMedia('(pointer: coarse)').matches;
 // remembered for this visit only: the tour was seen, the panel's width
 const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
@@ -69,7 +75,7 @@ function openArea() {
 layout();
 let pano = null, panoThen = null, signals = null, drive = null, buses = null, spots = null, area = null, popArr = null, placeCells = null; const panoFail = new Set();
 let world, sim, ALERTS = [], FX, grid, airBuf, airLayer, traffic, junc, tbar, prepR, city, reachLayer, scene = null, simMs = 0;
-let lastAirM = 1e9, lastCard = 0;
+let lastAirM = 1e9, lastCard = 0, river = null, shade = null, BLD = null;
 const LMK = {};
 
 // ---------- the city at minute m ----------
@@ -256,15 +262,15 @@ function buildCard() {
     box.addEventListener('pointerdown', e => { if (S.jview === 'photo') return; box.setPointerCapture(e.pointerId); div(e); });
     box.addEventListener('pointermove', e => { if (box.hasPointerCapture(e.pointerId)) div(e); });
   } else if (s.kind === 'air') {
-    el.innerHTML = `<h2>${w('airTitle')}</h2><div class="sub"><span class="tagsim">${w('sim')}</span><span>PM2.5 · US EPA AQI</span></div>
+    el.innerHTML = `<h2>${w('airTitle')}</h2><div class="sub">${tag(w, 'sim', 'sim')}<span>PM2.5 · US EPA AQI</span></div>
       <div class="big"><b id="aqi-v"></b><span class="cat" id="aqi-c"></span></div><div class="fine" id="aqi-s"></div>
       <canvas class="chart" id="achart"></canvas><p class="fine">${w('airNote')}</p>
-      <h3 class="sec">${w('liveTitle')} <span class="tagreal">${w('real')}</span></h3><div id="live-air"><p class="fine">${w('liveWaitAll')}</p></div>`;
+      <h3 class="sec">${w('liveTitle')} ${tag(w, 'measured', 'live-air')}</h3><div id="live-air"><p class="fine">${w('liveWaitAll')}</p></div>`;
     loadLive('air');
   } else if (s.kind === 'rain' || s.kind === 'water') {
     const ra = ALERTS.find(a => a.kind === 'rain'), wa = ALERTS.find(a => a.kind === 'water');
     el.innerHTML = s.kind === 'rain'
-      ? `<h2>${w('rainTitle')}</h2><div class="sub"><span class="tagsim">${w('sim')}</span></div>
+      ? `<h2>${w('rainTitle')}</h2><div class="sub">${tag(w, 'sim', 'sim')}</div>
         <div class="big"><b id="rain-v"></b><span>mm/h</span></div>
         <div class="list">${ra ? `<div><span>${w('wRain')}</span><b>${SIM.label(ra.issue).hhmm} · ${w('nJ', { n: ra.warned })}</b></div>
           <div><span>${w('aRain')}</span><b>${SIM.label(ra.event).hhmm} · ${w('nJ', { n: ra.n })}</b></div>
@@ -272,17 +278,21 @@ function buildCard() {
           <div><span>${w('late', { n: ra.missed })}</span><b>${ra.missed}/${ra.n}</b></div>` : ''}
           ${wa ? `<div><span>${w('aWater')}</span><b>${SIM.label(wa.event).hhmm} · ${w('nJ', { n: wa.n })} · ${w('leadMed', { t: dur(wa.lead) })}</b></div>` : ''}</div>
         <canvas class="chart" id="rchart"></canvas><p class="fine">${w('rainNote')}</p><p class="fine">${w('dialNote')}</p>
-        <h3 class="sec">${w('liveTitle')} <span class="tagreal">${w('real')}</span></h3><div id="live-rain"><p class="fine">${w('liveWaitAll')}</p></div>`
-      : `<h2>${w('waterTitle')}</h2><div class="sub"><span class="tagsim">${w('sim')}</span></div>
-        <div class="list"><div><span>${w('riverNow')}</span><b id="river-v"></b></div><div><span>${w('streetWater')}</span><b id="sw-v"></b></div></div>
+        <h3 class="sec">${w('liveTitle')} ${tag(w, 'calc', 'live-wx')}</h3><div id="live-rain"><p class="fine">${w('liveWaitAll')}</p></div>`
+      : `<h2>${w('waterTitle')}</h2>
+        <div class="list"><div class="evrow${river ? ' tapr' : ''}" id="river-row"${river ? ' role="button" tabindex="0"' : ''}><span>${w('riverNow')} ${river ? tag(w, river.head().kind, 'rv-now') : ''}</span><b id="river-v"></b></div>
+          <div class="evrow"><span>${w('streetWater')} ${tag(w, 'sim', 'sim')}</span><b id="sw-v"></b></div></div>
         <canvas class="chart" id="wchart"></canvas>
-        <h2 style="font-size:15px;margin-top:10px">${w('possible')}</h2>
+        <h2 style="font-size:15px;margin-top:10px">${w('possible')} ${tag(w, 'whatif', 'whatif')}</h2>
         <div class="ruler"><input id="rise" type="range" min="0" max="14" step="0.5" value="${S.rise}" aria-label="${w('possible')}"><output id="rise-o">+${S.rise} m</output></div>
         <div class="fine" id="rise-s"></div><p class="fine">${w('possibleNote')}</p>`;
-    if (s.kind === 'water') $('#rise').addEventListener('input', e => setRise(+e.target.value));
+    if (s.kind === 'water') {
+      $('#rise').addEventListener('input', e => setRise(+e.target.value));
+      if (river) { const row = $('#river-row'), go = e => { if (!e.target.closest('.ev')) openRiver(); }; row.addEventListener('click', go); row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); }
+    }
     if (s.kind === 'rain') loadLive('rain');
   } else if (s.kind === 'dc') {
-    el.innerHTML = `<h2>${w('dcTitle')}</h2><div class="sub"><span class="tagsim">${w('sim')}</span></div>
+    el.innerHTML = `<h2>${w('dcTitle')}</h2><div class="sub">${tag(w, 'sim', 'sim')}</div>
       <div class="flow">
         <div class="st"><i>◉</i><span>${w('dc1')} · ${sim.J.length} + ${FX.gauges.length}</span></div><div class="ar">↓</div>
         <div class="st"><i>⬡</i><span>${w('dc2')}</span></div><div class="ar">↓</div>
@@ -315,16 +325,20 @@ function buildCard() {
       <div class="sub"><span class="tagreal">${w('real')}</span><span>${esc(w(st.r.length === 1 ? 'busLines1' : 'busLines', { n: st.r.length }))}</span></div>
       <div class="list">${st.r.map(ri => { const r = DATA.buses.routes[ri]; return `<div><span><i class="bdot" style="background:${buses ? buses.colOf(ri) : '#4fc3f7'}"></i>${esc([r.ref, r.name].filter(Boolean).join(' · '))}</span></div>`; }).join('')}</div>
       <p class="fine">${w('busNote')}</p>`;
+  } else if (s.kind === 'river') {
+    if (!river) { el.innerHTML = `<h2>${w('rvTitle')}</h2><p class="fine">${w('unavailable')}</p>`; return; }
+    el.innerHTML = river.html(); river.mount(el); loadRiver();
   } else if (s.kind === 'place') {
     const c = prepR ? cellAt(prepR, s.x, s.y) : -1;
     if (c < 0) { el.innerHTML = `<h2>${w('hereTitle')}</h2><p class="fine">${w('unavailable')}</p>`; return; }
     const occ = prepR.t.occ[c], har = prepR.har[c];
     el.innerHTML = `<h2>${w('hereTitle')} <span style="font-weight:400;color:var(--muted)">${esc(nearName(s.x, s.y))}</span></h2>
-      <div class="sub"><span class="tagsim">${w('sim')}</span></div>
+      <div class="sub">${tag(w, 'sim', 'sim')}</div>
       <div class="list"><div><span>AQI</span><b id="p-aqi"></b></div><div><span>${w('rain')}</span><b id="p-rain"></b></div>
         <div><span>${w('water')}</span><b>${Number.isFinite(har) ? w('har', { m: har.toFixed(1) }) : '·'}</b></div></div>
-      <p class="fine">${occ === 255 ? '' : occ > 0 ? w('satWater', { p: occ }) : w('satNone')}</p>
-      ${s.held ? `<p class="verdict" style="color:var(--paper)">${esc(w('holdCard', { t: dur(s.sec / 60), n: num(s.n) }))}</p><p class="fine">${esc(w('holdMore'))}</p>` : ''}
+      <p class="fine">${occ === 255 ? '' : tag(w, 'satellite', 'sat') + ' ' + (occ > 0 ? w('satWater', { p: occ }) : w('satNone'))}</p>
+      ${shadeOf() ? shade.html() : ''}
+      ${s.held ? `<p class="verdict" style="color:var(--paper)">${tag(w, 'calc', 'calc-reach')} ${esc(w('holdCard', { t: dur(s.sec / 60), n: num(s.n) }))}</p><p class="fine">${esc(w('holdMore'))}</p>` : ''}
       <button class="btn" id="reach-b">${w(drive && drive.on ? 'reach10' : 'reach')}</button><div class="fine" id="reach-o"></div>`;
     $('#reach-b').onclick = () => { clearHold(); runReach(s.x, s.y); };
   }
@@ -350,7 +364,8 @@ function updateCard(C) {
     $('#rain-v').textContent = Math.round(C.rainMax);
     drawSeries($('#rchart'), sim.J.slice(0, 6).map((j, i) => ({ a: j.rain, col: ['#7aa7ff', '#9fd0ff', '#5fd4e6', '#a98bff', '#c9d1dc', '#3aa0ff'][i], max: 120 })), { from: -60, to: 300, mark: 25 });
   } else if (s.kind === 'water') {
-    $('#river-v').textContent = SIM.riverStage(m).toFixed(2) + ' m';
+    // the river row is DHRW's reading for the calendar day under the time bar
+    { const rd = dayInPhnomPenh(+scenarioDate(m)), rv = river ? river.reading(rd) : null; $('#river-v').textContent = rv === null ? '·' : w('rvRow', { v: rv.toFixed(2), d: river.dShort(rd) }) + ' ›'; }
     $('#sw-v').textContent = `${w('nJ', { n: C.wet })} · ${C.waterMax.toFixed(0)} cm`;
     drawSeries($('#wchart'), sim.J.slice(0, 6).map((j, i) => ({ a: j.water, col: ['#3aa0ff', '#5fd4e6', '#7aa7ff', '#9fd0ff', '#2f7fd6', '#a0e6ff'][i], max: 60 })), { from: -30, to: 360, mark: SIM.KERB });
   } else if (s.kind === 'traffic') {
@@ -365,6 +380,7 @@ function updateCard(C) {
     if (!prepR || cellAt(prepR, s.x, s.y) < 0 || !$('#p-aqi')) return;
     const pm = sim.air.at(s.x, s.y, m);
     $('#p-aqi').textContent = `${SIM.aqi(pm)} · ${pm.toFixed(0)} µg/m³`; $('#p-rain').textContent = `${SIM.rainAtM(s.x, s.y, m).toFixed(0)} mm/h`;
+    if (shade) shade.update($('#card-body'), s.x, s.y, m);
   }
 }
 
@@ -595,9 +611,13 @@ function makeStory() {
     st.push({ cap: () => w('st6'), go: () => { const b = busiestAt(t); tweenTime(t); world.flyTo(poseNear(sim.J[b]), 1400); S.jview = 'shield'; openCard({ kind: 'j', i: b }); } });
     if (drive && drive.on) st.push({ cap: () => w('stLive'), go: () => { const b = busiestAt(t); if (!(S.sel && S.sel.kind === 'j' && S.sel.i === b)) openCard({ kind: 'j', i: b }); runDrive(b); } });
   }
+  // the river as measured, before the river as a question
+  if (river) st.push({ cap: () => { const h = river.head(); return w('stRiver', { v: h.s.level === null ? '·' : h.s.level.toFixed(2), d: river.dShort(h.date) }); }, go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } tweenTime(START); openRiver(true); } });
   st.push({ cap: () => w('st7', { r: RISE }), go: () => { closeCard(); world.flyTo(RISE_POSE, 1400); if (prepR) setRise(RISE); } });
   const cm = LMK['central-market'] ? toLocal(LMK['central-market'].lng, LMK['central-market'].lat) : { x: POSE.x, y: POSE.y };
   st.push({ cap: () => w(coarse ? 'stHold' : 'stHoldM'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); tweenTime(START); world.flyTo({ x: cm.x, y: cm.y - 900, dist: 6200, az: POSE.az, el: 0.86 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => holdAt(cm.x, cm.y, 600), reduced ? 0 : 1200); } });
+  // shadows from the sun and the building outlines, swung through one day
+  if (world.shadows) st.push({ cap: () => w('stShade'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); clearHold(); world.flyTo({ x: cm.x + 300, y: cm.y - 200, dist: 1500, az: 0.5, el: 0.62 }, 1300); setPlaying(false); setTime(1440 + 7 * 60 - 900, true); if (!reduced) tween = { from: S.m, to: 1440 + 16.5 * 60 - 900, t0: performance.now(), ms: 8500 }; else setTime(1440 + 15 * 60 - 900, true); } });
   st.push({ cap: () => w('st8'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } world.flyTo(POSE, 1400); openCard({ kind: 'dc' }); } });
   st.push({ cap: () => w('st9'), go: () => { closeCard(); world.flyTo(POSE, 1400); tween = null; setPlaying(true); clearTimeout(tourT); tourT = setTimeout(() => { if (S.tour && S.story === STORY.length - 1) tourOff(true); }, 9000); } });
   return st;
@@ -786,6 +806,11 @@ function closeMenu(hold) {
 const labelEls = [];
 function makeLabels() {
   const d = document.createElement('div'); d.className = 'lbl dc'; $('#labels').append(d); labelEls.push({ el: d, p: DC, id: 'dc', h: DC.h, w: 0 });
+  if (river) {
+    const g = document.createElement('div'); g.className = 'lbl tap gauge'; g.setAttribute('role', 'button'); g.tabIndex = 0; $('#labels').append(g);
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openRiver(true); } });
+    labelEls.push({ el: g, p: toLocal(GAUGE_LL.lon, GAUGE_LL.lat), id: 'gauge', h: 16, w: 0 });
+  }
   for (const id of [...LABELS, ...Object.keys(LMK).filter(k => !LABELS.includes(k))]) {
     const l = LMK[id]; if (!l) continue; const d = document.createElement('div'); d.className = 'lbl tap'; d.setAttribute('role', 'button'); d.tabIndex = 0; $('#labels').append(d);
     d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLandmark(id); } });
@@ -793,6 +818,49 @@ function makeLabels() {
   }
   labelText();
 }
+function openRiver(fly) {
+  hideTitle(); openCard({ kind: 'river' });
+  if (fly) { const p = toLocal(GAUGE_LL.lon, GAUGE_LL.lat); world.flyTo({ x: p.x, y: p.y, dist: Math.min(world.ctrl.dist, 5200), az: world.ctrl.az, el: Math.max(world.ctrl.el, 0.7) }, 1100); }
+}
+// newer bulletins, when the live copy can be reached; without it the card stays on the copy saved in the page
+let riverAsked = false;
+async function loadRiver() {
+  if (riverAsked || !river) return; riverAsked = true;
+  try { if (river.merge(await fetchRiver())) labelText(); } catch (e) { if (e && e.why === 'offline') riverAsked = false; }
+}
+// sun and shade at a touched spot: the index over the building outlines is made the first time it is asked for
+function shadeOf() { if (!shade && BLD) { try { shade = createShade(BLD, { w, esc, dur, dateText: d => (river ? river.dShort(d) : d) }); } catch (e) { BLD = null; } } return shade; }
+// what stands behind a tag: the river card answers for its own; the rest are answered here
+function evidenceFor(id) {
+  if (id.startsWith('rv-')) return river ? river.evidence(id) : null;
+  if (id === 'shade') return shade ? shade.evidence() : null;
+  if (id === 'sim') return { kind: 'sim', rows: [[w('evHow'), w('simHow', { ms: Math.round(simMs) })], [w('evWhere'), w('simNote')]] };
+  if (id === 'sat') return { kind: 'satellite', rows: [[w('evHow'), w('satHow')]], link: { href: 'https://global-surface-water.appspot.com/' } };
+  if (id === 'whatif') return { kind: 'whatif', rows: [[w('evHow'), w('whatIfHow')]] };
+  if (id === 'calc-reach') return { kind: 'calc', rows: [[w('evHow'), w('calcReach')]], link: { href: 'https://www.openstreetmap.org/copyright' } };
+  if (id === 'live-air') return { kind: 'measured', rows: [[w('evHow'), w('airHow')]], link: { href: 'https://openaq.org/' } };
+  if (id === 'live-wx') return { kind: 'calc', rows: [[w('evHow'), w('wxHow')]], link: { href: 'https://open-meteo.com/' } };
+  return null;
+}
+// a link to this view: the minute, the camera, the open card, the day on the river card, and which river record the page has
+function viewState() {
+  const c = world.ctrl;
+  return { m: S.m, cam: { x: c.target.x, y: -c.target.z, dist: c.dist, az: c.az, el: c.el }, sel: S.sel, day: river && S.sel && S.sel.kind === 'river' ? river.day : null, lang, hash: river ? river.hash : null, recordDate: river ? river.recordDate : null };
+}
+const viewLink = () => location.href.split('#')[0].split('?')[0] + encodeView(viewState());
+async function shareView() {
+  const url = viewLink();
+  try { history.replaceState(history.state, '', encodeView(viewState())); } catch (e) { /* a sandboxed frame */ }
+  // the link goes on the card first; copying and the phone's own share sheet follow and may be refused
+  const el = $('#card-body'); el.querySelectorAll('.share-o').forEach(x => x.remove());
+  el.insertAdjacentHTML('afterbegin', `<div class="share-o" role="status"><b>${esc(w('share'))}</b><input readonly value="${esc(url)}" aria-label="${esc(w('share'))}"><span>${esc(w('shareHow', { d: river ? river.dLong(river.recordDate) : '' }))}</span></div>`);
+  const box = el.querySelector('.share-o'), inp = box.querySelector('input'); inp.addEventListener('focus', () => inp.select());
+  $('#card').scrollTop = 0;
+  try { await navigator.clipboard.writeText(url); if (box.isConnected) box.querySelector('b').textContent = w('shareDone'); } catch (e) { /* no clipboard here: the link is on the card to copy by hand */ }
+  if (navigator.share && coarse) navigator.share({ title: document.title, url }).catch(() => {});
+}
+let toastT = 0;
+function toast(text, ms = 9000) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms); }
 function openLandmark(id) {
   const l = LMK[id]; if (!l) return; hideTitle(); openCard({ kind: 'lmk', id });
   const p = toLocal(l.lng, l.lat); world.flyTo({ x: p.x, y: p.y, dist: Math.min(world.ctrl.dist, 3200), az: world.ctrl.az, el: Math.max(world.ctrl.el, 0.75) }, 1100);
@@ -806,7 +874,7 @@ function labelAt(cx, cy) {
   }
   return null;
 }
-function labelText() { for (const L of labelEls) { if (L.id === 'sensor') continue; if (L.id === 'dc') { L.el.textContent = w('dc4'); L.w = 0; continue; } const l = LMK[L.id]; L.el.textContent = (l[lang] || l.en).split(' · ')[0]; L.w = 0; } }
+function labelText() { for (const L of labelEls) { if (L.id === 'sensor') continue; if (L.id === 'dc') { L.el.textContent = w('dc4'); L.w = 0; continue; } if (L.id === 'gauge') { const h = river.head(); L.el.textContent = w('rvGauge', { v: h.s.level === null ? '·' : h.s.level.toFixed(2) }) + (h.fresh.state === 'old' ? ' · ' + river.dShort(h.date) : ''); L.el.dataset.kind = h.kind; L.w = 0; continue; } const l = LMK[L.id]; L.el.textContent = (l[lang] || l.en).split(' · ')[0]; L.w = 0; } }
 function placeLabels() {
   const A = openArea(), taken = etaBoxes.slice(), bottom = innerHeight - A.b - 6, top = MODE === 'tall' ? 130 : 58;
   for (const L of labelEls) {
@@ -815,6 +883,7 @@ function placeLabels() {
     let show = q.on && q.y > top && q.y < bottom && q.x > A.l + 12 && q.x < innerWidth - A.r - 12 && !(L.minor && world.ctrl.dist > 7000);
     if (show) for (const t of taken) if (Math.abs(t.x - q.x) < (t.w + wd) / 2 + 4 && Math.abs(t.y - q.y) < 22) { show = false; break; }
     L.el.style.display = show ? '' : 'none';
+    if (show && L.id === 'gauge') { const rr = $('#rail').getBoundingClientRect(), edge = q.y > rr.top - 16 && q.y < rr.bottom + 16 ? rr.left - 8 : innerWidth - A.r - 10; if (q.x + wd / 2 > edge) q.x = edge - wd / 2; }
     if (show) { L.el.style.transform = `translate(${(q.x - wd / 2).toFixed(0)}px, ${(q.y - 10).toFixed(0)}px)`; taken.push({ x: q.x, y: q.y, w: wd }); }
   }
 }
@@ -823,7 +892,7 @@ function applyLang(l) {
   $('#lang').textContent = { en: 'EN', km: 'ខ្មែរ', th: 'ไทย' }[lang];
   document.querySelectorAll('[data-w]').forEach(el => { el.textContent = w(el.dataset.w); });
   $('#world').setAttribute('aria-label', w('simNote'));
-  $('#layers').setAttribute('aria-label', w('layers')); $('#compass').setAttribute('aria-label', w('north')); $('#orbit').setAttribute('aria-label', w('orbit'));
+  $('#layers').setAttribute('aria-label', w('layers')); $('#card-share').setAttribute('aria-label', w('share')); $('#compass').setAttribute('aria-label', w('north')); $('#orbit').setAttribute('aria-label', w('orbit'));
   $('#home').setAttribute('aria-label', w('home')); $('#coach-x').setAttribute('aria-label', w('skipTour')); $('#grip').setAttribute('aria-label', w('panelW')); $('#steps').setAttribute('aria-label', w('tour'));
   for (const E of etaEls) E.txt = '';
   if (STORY.length) renderStory(); labelText(); lastAlertKey = '';
@@ -840,13 +909,14 @@ const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0
 function onTap(cx, cy) {
   if (!S.ready || S.opening) return;
   const r = $('#world').getBoundingClientRect();
-  const lb = labelAt(cx, cy); if (lb) return openLandmark(lb);
+  const lb = labelAt(cx, cy); if (lb) return lb === 'gauge' ? openRiver(true) : openLandmark(lb);
   const hit = junc.pick(world.project, cx - r.left, cy - r.top, 34);
   if (hit === 'dc') return openCard({ kind: 'dc' });
   if (hit >= 0) return openCard({ kind: 'j', i: hit });
   const stp = buses ? buses.pick(world.project, cx - r.left, cy - r.top) : -1;
   if (stp >= 0) return openCard({ kind: 'stop', i: stp });
   const g = world.pickGround(cx, cy); if (!g) { pulseTime(); return; }
+  if (river && prepR) { const c = cellAt(prepR, g.x, g.y); if (c >= 0 && prepR.t.water[c] === 1) return openRiver(); }
   openCard({ kind: 'place', x: g.x, y: g.y });
 }
 function setPlaying(p) {
@@ -858,19 +928,20 @@ async function boot() {
   const t0 = performance.now(), T = {};
   for (const l of DATA.landmarks) LMK[l.id] = l;
   FX = DATA.fixture;
+  if (DATA.river && DATA.river.bulletins) river = createRiver(DATA.river, { w, esc, locale: () => (lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB') });
   tbar = createTimebar($('#timebar'), { onTime: (m, u) => { tween = null; setPlaying(false); setTime(m, u); hideTitle(); }, alerts: () => ALERTS, dayNames: () => w('days') });
-  applyLang(Q.get('lang') || (navigator.language || 'en').slice(0, 2).replace(/^(?!km|th).*/, 'en'));
-  S.tour = !(Q.has('nocoach') || store.get('arun.tour') === 'seen');
+  applyLang((LINK && LINK.lang) || Q.get('lang') || (navigator.language || 'en').slice(0, 2).replace(/^(?!km|th).*/, 'en'));
+  S.tour = !(LINK || Q.has('nocoach') || store.get('arun.tour') === 'seen');
   // day breaks over the city the first time; later in the same visit, and for tests and pictures, straight in
-  const cine = !(reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
+  const cine = !(LINK || reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
   if (cine) document.documentElement.classList.add('opening');   // under the loader, so nothing is seen to leave
   BOOT.set(0.6, 1); await frame();
-  const buildings = await gunzip(DATA.buildings);
+  const buildings = await gunzip(DATA.buildings); BLD = buildings;
   const terrain = decodeTerrain(DATA.terrain);
   const tier = Q.get('tier') || ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ? 'low' : 'mid');
-  world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, reducedMotion: reduced, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
+  world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, shadows: true, reducedMotion: reduced, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
     onHold: holdStart, onHoldEnd: holdEnd, onZoomLimit: zoomLimit });
-  world.setStorm(SIM.storm); world.setRise(1); world.flyTo(POSE, 0);
+  world.setStorm(SIM.storm); world.setRise(1); world.flyTo(LINK && LINK.cam ? LINK.cam : POSE, 0);
   world.onFlash = k => buzz(k > 0.75 ? [24, 40, 70] : [18, 30, 40]);   // lightning, felt in the hand
   window.__world = world; window.__S = S;
   T.world = performance.now() - t0;
@@ -952,10 +1023,18 @@ async function boot() {
   BOOT.done();
   if (cine) playOpening(); else if (S.tour) setTimeout(() => $('#coach-next').classList.add('glow'), 2500);
   if (Q.get('open')) openCard(Q.get('open') === 'j' ? { kind: 'j', i: +(Q.get('i') || 0) } : { kind: Q.get('open') });
+  if (LINK) {
+    const s = LINK.sel;
+    const ok = s && !(s.kind === 'j' && s.i >= sim.J.length) && !(s.kind === 'river' && !river) && !(s.kind === 'lmk' && !LMK[s.id]) && !(s.kind === 'stop' && !(DATA.buses && s.i < DATA.buses.stops.length));
+    if (ok) { openCard(s); if (s.kind === 'river' && LINK.day) river.day = LINK.day; }
+    if (river && LINK.hash && LINK.hash !== river.hash) toast(w('linkOld', { a: LINK.recordDate ? river.dLong(LINK.recordDate) : LINK.hash, b: river.dLong(river.recordDate) }));
+  }
 }
 
 $('#play').addEventListener('click', () => { tween = null; hideTitle(); if (S.m >= SIM.M1) setTime(SIM.M0); setPlaying(!S.playing); });
 $('#card-x').addEventListener('click', closeCard);
+$('#card-share').addEventListener('click', shareView);
+bindEvidence($('#card-body'), { w, esc, lookup: evidenceFor });
 $('#compass').addEventListener('click', () => { hideTitle(); S.orbit = null; const c = world.ctrl; world.flyTo({ x: c.target.x, y: -c.target.z, dist: c.dist, az: Math.round(c.az / (2 * Math.PI)) * 2 * Math.PI, el: c.el }, 700); });
 const goHome = () => { if (!world) return; hideTitle(); S.orbit = null; world.flyTo({ ...POSE, az: POSE.az + Math.round((world.ctrl.az - POSE.az) / (2 * Math.PI)) * 2 * Math.PI }, 900); };
 $('#home').addEventListener('click', goHome);
@@ -970,7 +1049,7 @@ addEventListener('pointerdown', e => {
   if (!e.target.closest('#coach')) hideTitle();
 }, { capture: true });
 $('#lang').addEventListener('click', e => menu(e.currentTarget, [['English', 'en'], ['ខ្មែរ', 'km'], ['ไทย', 'th']].map(([n, l]) => [n, l === lang, () => applyLang(l)])));
-$('#layers').addEventListener('click', e => menu(e.currentTarget, [...[['lAir', 'air'], ['lTraffic', 'traffic'], ['lSignals', 'signals'], ['lBuses', 'buses'], ['lCams', 'cams']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; }]), [w('tour'), false, tourOn, true]], true));
+$('#layers').addEventListener('click', e => menu(e.currentTarget, [...[['lAir', 'air'], ['lTraffic', 'traffic'], ['lSignals', 'signals'], ['lBuses', 'buses'], ['lCams', 'cams'], ['lShade', 'shade']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; if (id === 'shade') world.setShadows(S.layers.shade); }]), [w('tour'), false, tourOn, true]], true));
 document.querySelectorAll('.cchip').forEach(b => b.addEventListener('click', () => {
   if (S.sel && S.sel.kind === b.dataset.k) closeCard(); else openCard({ kind: b.dataset.k });
 }));
@@ -1003,6 +1082,6 @@ addEventListener('keydown', e => {
   else if (e.key === 'n' || e.key === 'N') { if (S.tour) storyNext(); }
 });
 
-window.__touch = { panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
+window.__touch = { shade: () => shadeOf(), river: () => river, isRiver: (x, y) => { const c = prepR ? cellAt(prepR, x, y) : -1; return c >= 0 && prepR.t.water[c] === 1; }, link: () => viewLink(), share: () => shareView(), evidence: id => evidenceFor(id), panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
   mode: () => MODE, panel: () => PW, tourOn, tourOff, hold: (x, y, auto = 600) => holdAt(x, y, auto), holdEnd: () => holdEnd(false), eta: i => etaOf(i, S.m), endOpening: () => endOpening(true), pose: () => POSE };
 boot().catch(e => { console.error(e); window.__error = String(e && e.stack || e); BOOT.fail(w('bootFail')); });

@@ -133,11 +133,15 @@ export function inRing(r, x, y) {
 }
 
 // ---------- live readings through the worker ----------
-export async function fetchLive(ms = 8000) {
+export const RIVER_URL = LIVE_URL.replace(/\/now$/, '/river');
+export const fetchLive = (ms = 8000) => getJson(LIVE_URL, ms);
+// the worker's copy of DHRW's latest bulletins; until that route is deployed this fails and the page stays on its saved copy
+export const fetchRiver = (ms = 8000) => getJson(RIVER_URL, ms);
+async function getJson(url, ms) {
   if (!navigator.onLine) throw { why: 'offline' };
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), ms);
   try {
-    const r = await fetch(LIVE_URL, { signal: ctl.signal, cache: 'no-store' });
+    const r = await fetch(url, { signal: ctl.signal, cache: 'no-store' });
     if (!r.ok) throw { why: 'fail' };
     return await r.json();
   } catch (e) { throw e && e.why ? e : { why: navigator.onLine ? 'fail' : 'offline' }; }

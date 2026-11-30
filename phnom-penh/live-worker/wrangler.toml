@@ -3,3 +3,11 @@ main = "worker.js"
 compatibility_date = "2026-11-01"
 workers_dev = true
 preview_urls = false
+
+# The river route stores one bulletin a day once a KV namespace is bound as RIVER and the times below are on:
+#   wrangler kv namespace create RIVER      then put its id here and uncomment
+# [[kv_namespaces]]
+# binding = "RIVER"
+# id = ""
+# [triggers]
+# crons = ["15 1 * * *", "15 4 * * *", "15 9 * * *"]   # 08:15, 11:15, 16:15 in Phnom Penh

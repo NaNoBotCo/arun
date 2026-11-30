@@ -31,3 +31,9 @@ External: team names and preliminary results left out (an illustrative face-miss
 ## Tests
 
 Kernel tests (node): v10's 24, plus cutoff, missing data, adapter, scenario, experiment and evaluation (7), notebook (12), machine (14), two shores (13). Browser (Chrome for Testing on an M2, not a phone): v10's 35 checks on the ARUN 11 file, ARUN 11's 35 checks (sizes 360×800, 390×844, 412×915, 915×412; Khmer and Thai; build, undo, drag, compare, notebook round trip, replay, reload, storage denied, no requests leaving the page, 2D fallback, 130% page zoom, editions), and the notebook, machine and two-shores sheet checks.
+
+## City page (`src/touch/`), 30 Nov 2026: reality layer
+
+The river card now reads DHRW's bulletins (60 days stored, parser and fetcher added); building shadows follow the sun; each number carries one of seven evidence words with its source a tap away; a card can be shared as a link to one view. The worker has a `/river` route, written and tested, not deployed. The table of what changed and where, the numbers found in the data and the list of what was not done are in `src/touch/README.md` under "Reality layer, 30 Nov"; sources are in `data/SOURCES.md`.
+
+Tests: 168 kernel (57 new: DHRW parser 19, river 13, shade 13, worker route 7, links 5), `test/touch-reality.mjs` 60 browser checks, `test/touch-shade.mjs` 13.

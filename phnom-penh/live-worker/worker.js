@@ -1,9 +1,15 @@
-// ARUN live: real readings for the Phnom Penh page (nanobotco.github.io/arun/city/), cached 10 minutes.
-// GET /now → { at, air: [{ name, lat, lon, pm25, at, by, licence }], weather: { t, rain, rh, wind, at }, sources }
+// ARUN live: real readings for the Phnom Penh page (nanobotco.github.io/arun/city/).
+// GET /now   → { at, air: [{ name, lat, lon, pm25, at, by, licence }], weather: { t, rain, rh, wind, at }, sources }, cached 10 minutes
+// GET /river → { latest, checked_at, ok, bulletins: { 'YYYY-MM-DD': bulletin }, source_url }: DHRW's river bulletins as parsed by src/live/dhrw.js
 // The OpenAQ key stays here as a secret (OPENAQ_KEY); OpenAQ's terms say not to share it.
+// With a KV namespace bound as RIVER, each day's bulletin is stored once under its date and a later, different
+// version of the same day goes beside it; without one, /river serves today's bulletin from the edge cache.
+import { parseBulletin, SOURCE } from '../src/live/dhrw.js';
+
 const OAQ = 'https://api.openaq.org/v3';
 const PP = { lat: 11.5564, lon: 104.9282 };
 const SITE = 'https://nanobotco.github.io';
+const DAYS = 14;
 
 export default {
   async fetch(req, env, ctx) {
@@ -11,6 +17,10 @@ export default {
     const allow = origin === SITE || /^http:\/\/localhost(:\d+)?$/.test(origin) ? origin : SITE;
     const cors = { 'access-control-allow-origin': allow, vary: 'origin' };
     if (req.method === 'OPTIONS') return new Response(null, { headers: { ...cors, 'access-control-allow-methods': 'GET' } });
+    if (url.pathname === '/river') {
+      const body = await river(env, ctx);
+      return new Response(JSON.stringify(body), { status: body.bulletins && Object.keys(body.bulletins).length ? 200 : 503, headers: { ...cors, 'content-type': 'application/json', 'cache-control': 'public, max-age=600' } });
+    }
     if (url.pathname !== '/now') return new Response('not found', { status: 404, headers: cors });
     const cache = caches.default, key = new Request('https://arun-live.cache/now');
     let res = await cache.match(key);
@@ -22,7 +32,58 @@ export default {
     for (const [k, v] of Object.entries(cors)) out.headers.set(k, v);
     return out;
   },
+  // three times a morning and afternoon in Phnom Penh; a run that fails leaves the stored days as they are
+  async scheduled(event, env) { await pull(env); },
 };
+
+const hex = async text => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(b => b.toString(16).padStart(2, '0')).join('');
+
+// fetch and parse today's bulletin; store it under its date unless that date is already stored
+export async function pull(env, now = new Date()) {
+  const at = now.toISOString(), kv = env.RIVER;
+  let b, html;
+  try {
+    const r = await fetch(SOURCE, { headers: { 'user-agent': 'arun-live/1.0 (daily river bulletin)' }, signal: AbortSignal.timeout(20000) });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    html = await r.text(); b = parseBulletin(html);
+  } catch (e) {
+    if (kv) await kv.put('dhrw:fail', JSON.stringify({ at, why: String(e && e.message || e).slice(0, 200) }));
+    return { ok: false, why: String(e && e.message || e) };
+  }
+  const rec = { ...b, via: 'bulletintbl.php', fetched_at: at, raw_hash: await hex(html), backfilled: false };
+  if (kv) {
+    const key = 'dhrw:b:' + b.observedDate, was = await kv.get(key, 'json');
+    if (!was) { await kv.put(key, JSON.stringify(rec)); await kv.put('dhrw:raw:' + b.observedDate, html); }
+    else if (JSON.stringify(was.stations) !== JSON.stringify(rec.stations)) await kv.put(`dhrw:rev:${b.observedDate}:${at}`, JSON.stringify(rec));
+    const latest = await kv.get('dhrw:latest');
+    if (!latest || b.observedDate > latest) await kv.put('dhrw:latest', b.observedDate);
+    await kv.put('dhrw:checked', at); await kv.delete('dhrw:fail');
+  }
+  return { ok: true, bulletin: rec };
+}
+
+async function river(env, ctx) {
+  const kv = env.RIVER;
+  if (!kv) {
+    const cache = caches.default, key = new Request('https://arun-live.cache/river');
+    const hit = await cache.match(key);
+    if (hit) return hit.json();
+    const p = await pull(env);
+    const body = p.ok ? { latest: p.bulletin.observedDate, checked_at: p.bulletin.fetched_at, ok: true, bulletins: { [p.bulletin.observedDate]: p.bulletin }, source_url: SOURCE } : { ok: false, why: p.why, bulletins: {}, source_url: SOURCE };
+    if (p.ok) ctx.waitUntil(cache.put(key, new Response(JSON.stringify(body), { headers: { 'content-type': 'application/json', 'cache-control': 'public, max-age=600' } })));
+    return body;
+  }
+  let latest = await kv.get('dhrw:latest');
+  if (!latest) { const p = await pull(env); if (p.ok) latest = p.bulletin.observedDate; }
+  const out = { latest: latest || null, checked_at: await kv.get('dhrw:checked'), ok: true, bulletins: {}, source_url: SOURCE };
+  const fail = await kv.get('dhrw:fail', 'json');
+  if (fail) { out.ok = false; out.failed_at = fail.at; out.why = fail.why; }       // the stored days still go out, with the failure beside them
+  if (latest) for (let i = 0; i < DAYS; i++) {
+    const d = new Date(Date.parse(latest + 'T00:00:00Z') - i * 864e5).toISOString().slice(0, 10), b = await kv.get('dhrw:b:' + d, 'json');
+    if (b) out.bulletins[d] = b;
+  }
+  return out;
+}
 
 async function build(env) {
   const H = { 'X-API-Key': env.OPENAQ_KEY, 'user-agent': 'arun-live/1.0' };

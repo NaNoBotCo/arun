@@ -36,6 +36,7 @@
     <ol id="steps" aria-label="Tour"></ol>
     <section id="card" hidden aria-live="off">
       <button id="card-x" class="x" aria-label="Close">×</button>
+      <button id="card-share" class="x share" aria-label="Share this view"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 13v6h14v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div id="card-body"></div>
     </section>
     <div id="grip" role="separator" aria-orientation="vertical" aria-label="Panel width" tabindex="0"><i></i></div>
@@ -49,6 +50,7 @@
   </div>
   <div id="title" class="gone" aria-hidden="true"><span data-w="title">A city ready for tomorrow</span></div>
   <div id="holdtag" hidden></div>
+  <div id="toast" role="status" hidden></div>
   <div id="timebar">
     <button id="play" class="round" aria-label="Play"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path id="play-i" d="M7 4v16l13-8z" fill="currentColor"/></svg></button>
     <div class="tb">

@@ -44,6 +44,8 @@ const data = {
   pop: existsSync(R('data/pop.json')) ? JSON.parse(readFileSync(R('data/pop.json'))) : null,
   photos: existsSync(R('data/photos.json')) ? JSON.parse(readFileSync(R('data/photos.json'))) : null,
   wiki: existsSync(R('data/landmarks-wiki.json')) ? JSON.parse(readFileSync(R('data/landmarks-wiki.json'))) : null,
+  // the river as DHRW publishes it: bulletins, the Chaktomuk cross-section and hydrograph (tools/fetch-dhrw.mjs)
+  river: existsSync(R('data/river.json')) ? JSON.parse(readFileSync(R('data/river.json'))) : null,
   panosOld: existsSync(R('data/panos-old.json')) ? JSON.parse(readFileSync(R('data/panos-old.json'))) : null,
   // real: drive times asked of Mapbox when a person taps (public pk. token; ARUN_NO_MAPBOX=1 leaves it out)
   mapbox: MBT ? { token: MBT, logo: readFileSync(R('data/mapbox-logo.svg'), 'utf8') } : null,

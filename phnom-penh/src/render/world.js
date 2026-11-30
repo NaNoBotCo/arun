@@ -106,7 +106,7 @@ function buildingChunks(list, tile = 2200) {
 
 export function createWorld(canvas, data, opts = {}) {
   const tier = opts.tier || 'mid';
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier !== 'low', powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier !== 'low', powerPreference: 'high-performance', preserveDrawingBuffer: !!opts.preserve, stencil: !!opts.shadows });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, tier === 'high' ? 2 : tier === 'mid' ? 1.6 : 1));
   renderer.toneMapping = THREE.NeutralToneMapping; renderer.toneMappingExposure = 1.0;
   const scene = new THREE.Scene();
@@ -352,6 +352,52 @@ export function createWorld(canvas, data, opts = {}) {
   const bGeoms = buildingChunks(bList);
   for (const g of bGeoms) scene.add(new THREE.Mesh(g, bmat));
 
+  // ---------- building shadows (opt-in: createWorld(..., { shadows: true })) ----------
+  // The building meshes are drawn a second time with every vertex slid along the sun ray onto the ground plane
+  // (the ground is flat at y = 0 under the whole map), so walls and roofs sweep out each building's shadow.
+  // A stencil test lets each ground pixel take the shadow once, so overlapping shadows do not darken twice.
+  // The result multiplies the picture by the ratio of ambient light to ambient + sun, which is how the ground
+  // shader lights itself, so shade follows sun colour, golden hour and the storm's cloud shade.
+  const SHADOW = { uShadowK: { value: 0 }, uShadowCap: { value: 700 } };
+  let shadowsOn = !!opts.shadows, shadowK = 0;
+  const shadowGroup = new THREE.Group(); shadowGroup.visible = false; scene.add(shadowGroup);
+  if (opts.shadows) {
+    const smat = new THREE.ShaderMaterial({
+      uniforms: { ...U, ...SHADOW, ...THREE.UniformsLib.fog }, fog: true,
+      transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
+      polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4,
+      blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor,
+      stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp,
+      vertexShader: `uniform float uRise, uShadowCap; uniform vec2 uRiseO; uniform vec3 uSunDir; varying vec2 vGround;
+        #include <fog_pars_vertex>
+        void main(){ vec3 p = position; float d = length(vec2(p.x, -p.z) - uRiseO);
+          float r = clamp(uRise*1.5 - d/14000.0, 0.0, 1.0); r = 1.0 - pow(1.0 - r, 3.0); p.y *= max(r, 0.002);
+          vec2 off = -uSunDir.xz / max(uSunDir.y, 0.02) * p.y; float L = length(off); if (L > uShadowCap) off *= uShadowCap / L;
+          p = vec3(p.x + off.x, 0.0, p.z + off.y);
+          vGround = vec2(p.x, -p.z);
+          vec4 mvPosition = viewMatrix*modelMatrix*vec4(p,1.0); gl_Position = projectionMatrix*mvPosition;
+          #include <fog_vertex>
+        }`,
+      fragmentShader: `uniform sampler2D uRain; uniform vec4 uRainDom; uniform vec3 uAmb, uSunCol, uSunDir; uniform float uTwi, uShadowK; varying vec2 vGround;
+        #include <fog_pars_fragment>
+        void main(){
+          vec2 ru = (vGround - uRainDom.xy) / uRainDom.zw; float cloud = texture2D(uRain, vec2(ru.x, 1.0 - ru.y)).b;
+          vec3 sun = uSunCol * (max(uSunDir.y, 0.0) * 0.95 + 0.10 * uTwi) * (1.0 - cloud * 0.8);
+          vec3 ratio = pow(clamp(uAmb / max(uAmb + sun, vec3(1e-4)), 0.3, 1.0), vec3(0.4545));
+          vec3 f = mix(vec3(1.0), ratio, uShadowK);
+          f = mix(f, vec3(1.0), smoothstep(fogNear, fogFar, vFogDepth));
+          gl_FragColor = vec4(f, 1.0);
+        }`,
+    });
+    // each shadow mesh shares the building mesh's buffers; its bounds grow by the longest shadow
+    for (const g of bGeoms) {
+      const sg = new THREE.BufferGeometry(); sg.setAttribute('position', g.attributes.position); sg.setIndex(g.index);
+      sg.boundingSphere = g.boundingSphere.clone(); sg.boundingSphere.radius += SHADOW.uShadowCap.value;
+      const m = new THREE.Mesh(sg, smat); m.renderOrder = -5; shadowGroup.add(m);
+    }
+  }
+  function applyShadowVisibility() { shadowGroup.visible = shadowsOn && shadowK > 0.002; }
+
   // ---------- the city after dark: lamp and window light on the ground, lamps along the roads ----------
   {
     const lw = +(opts.lightsPx || (tier === 'high' ? 2048 : tier === 'low' ? 1024 : 1536)), lh = Math.round(lw * (innerExt.y1 - innerExt.y0) / (innerExt.x1 - innerExt.x0));
@@ -592,6 +638,8 @@ export function createWorld(canvas, data, opts = {}) {
     U.uAmb.value.copy(U.uSkyTop.value).lerp(U.uSkyHor.value, 0.5 - 0.24 * twi).multiplyScalar(0.62 + 0.3 * twi * (1 - toDay)).lerp(NIGHT_AMB, night * 0.85);
     U.uDusk.value = Math.max(0, Math.min(1, (6 - elD) / 8));
     U.uNight.value = night; U.uTwi.value = twi;
+    // shadows need the sun itself: none under the moon, and they fade in over the first 6 degrees of elevation
+    shadowK = (sunI <= 0 && moonI > 0) ? 0 : ss(0.3, 6, elD); SHADOW.uShadowK.value = shadowK; applyShadowVisibility();
     // the storm clouds' two colours: dark underneath, and where the light reaches, greyer than the sun's own colour
     const sg = (U.uSunCol.value.r + U.uSunCol.value.g + U.uSunCol.value.b) / 3, sc = U.uSunCol.value, am = U.uAmb.value;
     U.uCloudDark.value.setRGB(0.05 * am.r * 1.6 * 0.86, 0.065 * am.g * 1.6 * 0.93, 0.09 * am.b * 1.6 * 1.08);
@@ -880,6 +928,9 @@ export function createWorld(canvas, data, opts = {}) {
     setGhost, clearGhost() { ghost.geometry.dispose(); ghost.geometry = new THREE.BufferGeometry(); },
     setFlood(mask) { if (!mask) { U.uFloodOn.value = 0; return; } for (let i = 0; i < mask.length; i++) floodData[i] = mask[i] ? 255 : 0; floodTex.needsUpdate = true; U.uFloodOn.value = 1; },
     setRise(v) { U.uRise.value = v; },
+    // building shadows exist only when the world was made with { shadows: true } (the context then has a stencil buffer)
+    setShadows(on) { if (!opts.shadows) return false; shadowsOn = !!on; applyShadowVisibility(); return shadowsOn; },
+    get shadows() { return !!opts.shadows && shadowsOn; },
     setSelect(x, y, r) { U.uSel.value.set(x, y, r || -1); },
     addGlyph, finishGlyphs, removeGlyph, moveGlyph, glyph: id => glyphs.get(id), glyphs, setLinks, pulse,
     setTruth(v) { truthOn = !!v; lastT = -1; setTime(simT); }, get truth() { return truthOn; },
