@@ -1,0 +1,67 @@
+{
+  "at": "2026-11-30T06:23:58.656Z",
+  "live": "https://nanobotco.github.io/arun/",
+  "browser": "149.0.7827.55",
+  "results": [
+    {
+      "name": "live files equal docs/ (17 checked)",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "a path that does not exist gets the not-found page",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "front door: the river line is answered by the live feed, and the button into the city is on the first screen",
+      "ok": true,
+      "detail": "{\"state\":\"ok\",\"line\":\"Checked 30 Nov, 11:15 ICT\",\"level\":\"3.60\",\"ev\":\"ev ev-measured\",\"cta\":\"city/?lang=en\",\"ctaBottom\":509.34375,\"vh\":888}"
+    },
+    {
+      "name": "an older address, /arun/#e02, opens the exhibit in the Laboratory",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "/arun/#tour opens the tour",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Observatory: river, air and weather are answered live; NASA’s rain frames load",
+      "ok": true,
+      "detail": "{\"river\":\"ok\",\"air\":\"4.6 µg/m³ · median of 3 sensors · Observed 30 Nov, 13:00 ICT · fetched 30 Nov, 13:23 ICT\",\"wx\":\"33 °C · 0 mm · 10 km/h · Observed 30 Nov, 13:15 ICT · fetched 30 Nov, 13:23 ICT\",\"rain\":\"ok\",\"frames\":6,\"note\":\"Newest frame: 30 Nov, 07:30 ICT.\"}"
+    },
+    {
+      "name": "Observatory: cloud frames load",
+      "ok": true,
+      "detail": "{\"state\":\"ok\",\"frames\":5,\"note\":\"Newest frame: 30 Nov, 12:30 ICT.\"}"
+    },
+    {
+      "name": "Observatory: the river toy plays",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "platform pages asked only the project’s feed and NASA’s map service beyond this site",
+      "ok": true,
+      "detail": "arun-live.nanobotco.workers.dev, gibs.earthdata.nasa.gov"
+    },
+    {
+      "name": "the button on the front door opens the city page, in Khmer",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Back from the city returns to the front door",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "no page errors on the platform pages",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
