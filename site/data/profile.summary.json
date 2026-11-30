@@ -1,7 +1,7 @@
 {
  "schema": "arun.compute.profile.summary.v2",
  "from": {
-  "commit": "846623b8fc172513800fe39ee31235d26ac41df5",
+  "commit": "6958a90a255a27e21f9949a2d7aec830d729c11d",
   "file": "phnom-penh/data/profile.json"
  },
  "date": "2026-11-30",
