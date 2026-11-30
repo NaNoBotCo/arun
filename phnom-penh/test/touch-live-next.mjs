@@ -17,7 +17,6 @@ for (const s of [{ id: 'phone', w: 390, h: 844, touch: true }, { id: 'laptop', w
   const page = await ctx.newPage(); const errs = [], outside = [];
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('request', q => { const h = new URL(q.url()).host; if (h !== new URL(url).host && !q.url().startsWith('data:') && !q.url().startsWith('blob:')) outside.push(h); });
-  await page.route(/api\.mapbox\.com\/directions/, r => r.abort());   // traffic at load is checked in touch-live-things.mjs, once
   const t0 = Date.now(); await page.goto(url + '?lang=en'); await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 90000 });
   const r = await page.evaluate(() => ({ ready: window.__ready && window.__ready.ms, err: window.__error || null, opening: window.__S && __S.opening, mode: __touch.mode() }));
   check(`${s.id}: starts, day breaks`, !r.err && r.opening && r.mode === (s.w >= 900 ? 'wide' : 'tall'), `ready in ${r.ready} ms (page in ${Date.now() - t0} ms), ${r.mode}`);
@@ -25,7 +24,7 @@ for (const s of [{ id: 'phone', w: 390, h: 844, touch: true }, { id: 'laptop', w
   const ok = await page.evaluate(() => __touch.dive(0)); const landed = await page.waitForFunction(() => { const d = __dive.state(); return d.phase === 'open' && d.loaded; }, null, { timeout: 20000 }).then(() => true, () => false);
   check(`${s.id}: the street photo loads from the site`, ok && landed);
   await page.screenshot({ path: `test/results/touch/live-${s.id}.png` });
-  check(`${s.id}: no errors; at start the page asks its own live route and nothing else outside`, errs.length === 0 && outside.every(h => h === 'arun-live.nanobotco.workers.dev'), JSON.stringify({ errs: errs.slice(0, 3), outside: [...new Set(outside)] }));
+  check(`${s.id}: no errors; at start the page asks its own live route and Mapbox for traffic, nothing else outside`, errs.length === 0 && outside.every(h => h === 'arun-live.nanobotco.workers.dev' || h === 'api.mapbox.com'), JSON.stringify({ errs: errs.slice(0, 3), outside: [...new Set(outside)] }));
   await ctx.close();
 }
 await browser.close();
