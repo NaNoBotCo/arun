@@ -145,12 +145,12 @@
     {
       "name": "J. river toy: hidden until asked, the days ahead are covered, keys move the guess a centimetre at a time",
       "ok": true,
-      "detail": "{\"i\":7,\"guess\":6.88,\"level\":6.88,\"pool\":51,\"veil\":true,\"future\":1,\"vb\":\"0 0 328 270\"} 6.71"
+      "detail": "{\"i\":9,\"guess\":6.71,\"level\":6.71,\"pool\":51,\"veil\":true,\"future\":1,\"vb\":\"0 0 328 270\"} 6.54"
     },
     {
       "name": "J. river toy: the reveal draws what happened and lists four misses, closest first, with the person’s own",
       "ok": true,
-      "detail": "{\"rows\":[\"2.3 cm DHRW’s forecast\",\"4.3 cm a straight line through the last three readings\",\"6.3 cm your forecast\",\"17.7 cm no change\"],\"me\":\"6.3 cm\",\"you\":6.333333333333346,\"off\":2.3333333333333135,\"shown\":2,\"showHidden\":true,\"tally\":\"Closer than DHRW on 0 of 1 days.\"}"
+      "detail": "{\"rows\":[\"4.7 cm a straight line through the last three readings\",\"6.0 cm DHRW’s forecast\",\"10.0 cm your forecast\",\"21.3 cm no change\"],\"me\":\"10.0 cm\",\"you\":10.000000000000025,\"off\":6.0000000000000195,\"shown\":2,\"showHidden\":true,\"tally\":\"Closer than DHRW on 0 of 1 days.\"}"
     },
     {
       "name": "K. rain: six half-hour frames ending at the newest the service names, labelled Satellite, with the frame time on Phnom Penh’s clock",
@@ -178,9 +178,9 @@
       "detail": ""
     },
     {
-      "name": "I. the river story link opens the city at its minute with the river card",
+      "name": "I. the river story link opens the city on the real day with the river card",
       "ok": true,
-      "detail": "{\"sel\":\"river\",\"m\":-440,\"card\":true}"
+      "detail": "{\"sel\":\"river\",\"card\":true,\"hash\":true}"
     },
     {
       "name": "I. Back from the city returns to the story page",

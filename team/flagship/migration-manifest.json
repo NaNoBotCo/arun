@@ -88,7 +88,7 @@
     {
       "id": "river",
       "share_page": "/arun/s/river/",
-      "opens": "/arun/city/#v=1&m=-440&c=709,310,5200,-0.3,0.7&k=river",
+      "opens": "/arun/city/#v=1&m=-440&c=709,310,5200,-0.3,0.7&k=river&w=today",
       "label": "measured"
     },
     {

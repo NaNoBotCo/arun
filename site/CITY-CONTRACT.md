@@ -12,7 +12,7 @@ Each item is small and none touches the renderer.
 
 4. **Receipts point at the Evidence page.** In `src/touch/evidence.js`, an evidence box gains one link, “About this source”, to `../evidence/#src-<id>`: `dhrw`, `openaq`, `openmeteo`, `mapbox`, `mapillary`, `osm`, `overture`, `glo30`, `gsw`, `hrsl`, `commons`.
 
-5. **A scenario in the link.** `link.js` gains `w=<metres>` for the Water card's raised river, clamped to the slider's 0–14 in steps of 0.5, and the card reopens with it. The front door's “What if the river rose?” then opens the scenario itself, labelled What if. Today it opens the Water card with the slider at 0.
+5. **A scenario in the link.** `link.js` gains `rise=<metres>` for the Water card's raised river (`w` is taken: it names the world, today or storm), clamped to the slider's 0–14 in steps of 0.5, and the card reopens with it. The front door's “What if the river rose?” then opens the scenario itself, labelled What if. Today it opens the Water card with the slider at 0.
 
 Not asked for: any link from a city card to a Laboratory exhibit as “how this works”. No exhibit runs the city page's model (`src/taxonomy.js`, `same: false` for all 21), so such a link would say more than is true. The Evidence page's Methods section is the place to send people.
 

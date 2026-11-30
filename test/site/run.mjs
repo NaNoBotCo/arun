@@ -402,8 +402,8 @@ if (!skipCity) {
   await page.goto(site.origin + BASE + 'city/?lang=en' + cityHash(s.view) + '&l=en', { waitUntil: 'load' });
   await page.waitForFunction(() => window.__ready && window.__ready.full, null, { timeout: 60000 });
   await page.waitForTimeout(800);
-  const st = await page.evaluate(() => ({ sel: window.__S.sel && window.__S.sel.kind, m: window.__S.m, card: !document.querySelector('#card').hidden }));
-  record('I. the river story link opens the city at its minute with the river card', st.sel === 'river' && st.m === s.view.m && st.card, JSON.stringify(st));
+  const st = await page.evaluate(() => ({ sel: window.__S.sel && window.__S.sel.kind, card: !document.querySelector('#card').hidden, hash: location.hash.includes('w=today') }));
+  record('I. the river story link opens the city on the real day with the river card', st.sel === 'river' && st.card && st.hash, JSON.stringify(st));
   await page.goto(site.origin + BASE + 's/river/', { waitUntil: 'load' });
   await page.click('main a.btn.gold');
   await page.waitForFunction(() => window.__ready && window.__ready.full, null, { timeout: 60000 });
