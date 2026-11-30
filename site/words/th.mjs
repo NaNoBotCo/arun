@@ -321,5 +321,13 @@ export default {
   'inf.scale.prof.th.workers': 'ตัวทำงาน',
   'inf.scale.prof.th.elapsed': 'เวลาที่ใช้ มิลลิวินาที',
   'inf.scale.prof.th.speedup': 'เร็วขึ้น',
+  'inf.scale.prof.busy': 'เครื่องกำลังทำงานอื่นอยู่ด้วยขณะจับเวลา',
+  'inf.scale.calc.h': 'งานหนึ่งคืนสำหรับหนึ่งเมือง',
+  'inf.scale.calc.lede': 'เวลาที่วัดได้ต่อการรันหนึ่งครั้ง คูณกับจำนวนครั้งที่กำหนดไว้ จำนวนครั้งเป็นค่าสมมติ ไม่ใช่คำขอที่มีใครส่งมา',
+  'inf.scale.calc.th.what': 'ชุดงาน',
+  'inf.scale.calc.th.count': 'จำนวนครั้ง',
+  'inf.scale.calc.th.unit': 'หนึ่งครั้ง, ms',
+  'inf.scale.calc.th.cpu': 'หนึ่งคอร์, วินาที',
+  'inf.scale.calc.total': 'รวม: {a} นาทีบนหนึ่งคอร์ของแล็ปท็อปเครื่องนี้ {b} นาทีบนคอร์เร็วทั้งสี่',
   'inf.scale.prof.note': 'หนึ่งเครื่อง หนึ่งวัน ตัวเลขเหล่านี้ไม่บอกอะไรเกี่ยวกับเครื่องอื่น',
 };

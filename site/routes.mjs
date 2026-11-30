@@ -90,7 +90,8 @@ export const STORIES = [
   { id: 'river', kind: 'measured', still: 'story-river.jpg', updated: '2026-11-30', view: { m: -440, cam: [709, 310, 5200, -0.3, 0.7], k: 'river', w: 'today' } },
   { id: 'air', kind: 'simulated', still: 'story-air.jpg', updated: '2026-11-30', view: { m: -460, cam: [-1700, 300, 11500, -0.3, 0.78], k: 'air' } },
   { id: 'movement', kind: 'simulated', still: 'story-movement.jpg', updated: '2026-11-30', view: { m: 130, cam: [-1700, 300, 9000, -0.3, 0.7], k: 'traffic' } },
-  { id: 'futures', kind: 'whatif', still: 'story-futures.jpg', updated: '2026-11-30', view: { m: -440, cam: [-600, 700, 15000, -0.3, 0.9], k: 'water' } },
+  { id: 'futures', kind: 'whatif', still: 'story-futures.jpg', updated: '2026-11-30', view: { m: -440, cam: [-600, 700, 15000, -0.3, 0.9], k: 'water', rise: 9 } },
 ];
 // w is the city page's world: 'today' is the real day; without it a link opens the simulated storm, as older links do
-export const cityHash = (v) => `#v=1&m=${v.m}&c=${v.cam.join(',')}${v.k ? '&k=' + v.k : ''}${v.w ? '&w=' + v.w : ''}`;
+// rise is the Water card's raised river in metres (0–14 in steps of 0.5); a city page from before 30 Nov 2026 ignores it
+export const cityHash = (v) => `#v=1&m=${v.m}&c=${v.cam.join(',')}${v.k ? '&k=' + v.k : ''}${v.rise ? '&rise=' + v.rise : ''}${v.w ? '&w=' + v.w : ''}`;

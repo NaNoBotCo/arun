@@ -131,6 +131,8 @@
     var back = get(sessionStorage, 'arun.return');
     if (back && /^#v=1&[\w=&.,%-]{1,300}$/.test(back)) { R.setAttribute('data-from-city', '1'); D.querySelectorAll('a[data-back]').forEach(function (a) { a.setAttribute('data-city', a.getAttribute('data-back') + back); }); }
     setLang(lang, q.has('lang') && LANGS.indexOf(q.get('lang')) >= 0);
+    // the words have now changed length: a link to a part of the page (evidence/#src-dhrw) is brought back into view
+    if (location.hash.length > 1) { try { var at = D.getElementById(decodeURIComponent(location.hash.slice(1))); if (at) at.scrollIntoView(); } catch (e) { /* an address that is not an id */ } }
     askFeeds();
   }
   if (D.readyState === 'loading') D.addEventListener('DOMContentLoaded', ready); else ready();

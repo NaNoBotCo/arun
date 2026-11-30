@@ -323,5 +323,13 @@ export default {
   'inf.scale.prof.th.workers': 'Workers',
   'inf.scale.prof.th.elapsed': 'Elapsed, ms',
   'inf.scale.prof.th.speedup': 'Speed-up',
+  'inf.scale.prof.busy': 'The machine was in use by other work while it was timed.',
+  'inf.scale.calc.h': 'One night of work for one city',
+  'inf.scale.calc.lede': 'The measured time for one run, times a stated number of runs. The numbers of runs are assumptions, not requests anyone has made.',
+  'inf.scale.calc.th.what': 'Batch',
+  'inf.scale.calc.th.count': 'Runs',
+  'inf.scale.calc.th.unit': 'One run, ms',
+  'inf.scale.calc.th.cpu': 'One core, seconds',
+  'inf.scale.calc.total': 'Together: {a} minutes on one core of this laptop, {b} minutes on its four fast cores.',
   'inf.scale.prof.note': 'One machine, one day. The numbers say nothing about any other machine.',
 };

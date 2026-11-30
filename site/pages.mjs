@@ -387,11 +387,18 @@ ${row('arrived')}${row('done', 'completed')}${row('waiting')}${row('p95')}${row(
     const f = (v, d) => (typeof v === 'number' && Number.isFinite(v) ? v.toFixed(d) : '·');
     const jobs = (profile.jobs || []).map((j) => `<tr><td>${esc(j.name)}</td><td>${esc(j.class)}</td><td class="num">${f(j.median_ms, 1)}</td><td class="num">${esc(j.trials)}</td></tr>`).join('');
     const par = (profile.parallel || []).map((p) => `<tr><td class="num">${esc(p.workers)}</td><td class="num">${f(p.elapsed_ms, 0)}</td><td class="num">${f(p.speedup, 2)}×</td></tr>`).join('');
+    // measured time for one run × a stated number of runs: arithmetic, labelled Calculated; the counts are assumptions
+    const C = profile.calculated, n0 = (v) => Number(v).toLocaleString('en-US');
+    const calc = C && C.rows && C.rows.length ? `<h4>${T('inf.scale.calc.h')} ${ev('calculated')}</h4><p>${T('inf.scale.calc.lede')}</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">${T('inf.scale.calc.th.what')}</th><th scope="col">${T('inf.scale.calc.th.count')}</th><th scope="col">${T('inf.scale.calc.th.unit')}</th><th scope="col">${T('inf.scale.calc.th.cpu')}</th></tr></thead><tbody>${C.rows.map((r) => `<tr><td>${esc(r.what)}<br><span class="small muted">${esc(r.count_basis || '')}</span></td><td class="num">${n0(r.count)}</td><td class="num">${f(r.unit_ms, 1)}</td><td class="num">${f(r.cpu_seconds, 1)}</td></tr>`).join('')}</tbody></table></div>
+<p><strong>${T('inf.scale.calc.total', { a: f(C.one_core_minutes, 1), b: f(C.four_workers_minutes, 1) })}</strong></p>` : '';
     return `<section class="profile" id="profile"><h3>${T('inf.scale.prof.h')} ${ev('measured')}</h3>
 <p>${T('inf.scale.prof.lede')}</p>
 <p class="small">${T('inf.scale.prof.machine', { machine: profile.machine })} · ${T('inf.scale.prof.date', { date: profile.date })}</p>
 <div class="tablewrap"><table><thead><tr><th scope="col">${T('inf.scale.prof.th.job')}</th><th scope="col">${T('inf.scale.prof.th.class')}</th><th scope="col">${T('inf.scale.prof.th.median')}</th><th scope="col">${T('inf.scale.prof.th.trials')}</th></tr></thead><tbody>${jobs}</tbody></table></div>
 ${par ? `<h4>${T('inf.scale.prof.par')}</h4><div class="tablewrap"><table><thead><tr><th scope="col">${T('inf.scale.prof.th.workers')}</th><th scope="col">${T('inf.scale.prof.th.elapsed')}</th><th scope="col">${T('inf.scale.prof.th.speedup')}</th></tr></thead><tbody>${par}</tbody></table></div>` : ''}
+${par && profile.parallel_name ? `<p class="small muted">${esc(profile.parallel_name)}${profile.in_use ? ' · ' + T('inf.scale.prof.busy') : ''}</p>` : ''}
+${calc}
 <p class="small muted">${T('inf.scale.prof.receipt', { hash: String(profile.receipt_sha256 || '').slice(0, 16) })} · ${T('inf.scale.prof.note')}</p></section>`;
   }
 

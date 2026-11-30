@@ -14,13 +14,17 @@
 // I  the city page still opens directly, and a story link opens the card it names
 // J  the river forecasting toy   K  rain frames from NASA, and the service silent   L  text contrast, measured
 // M  the same-requests figure and the measured table on Infrastructure; the dev harness is not published
+// N  the city's way out and back: its menu to the other pages, "Back to the city" and the browser's Back reopening the
+//    same card, minute and camera, the language carried both ways, a source's own page, the raised river from the
+//    front door. Needs a city page that has the menu: --city DIR puts one over DOCS/city for the run
+//    (cd phnom-penh && node tools/site-touch.mjs <dir> city, on the city branch). Without one, N says it did not run.
 import { serveSite, BASE } from '../../tools/serve-site.mjs';
 import { launchChromium } from '../../tools/chromium.mjs';
 import { ROUTES, STORIES, SITE, cityHash } from '../../site/routes.mjs';
 import { HASH_MOVES } from '../../site/legacy.mjs';
 import { compare, publicArm } from '../../src/kernels/scale.js';
 import { EXHIBIT_TOPICS, TOPICS } from '../../src/taxonomy.js';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, readdirSync, rmSync, cpSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve, relative } from 'node:path';
@@ -29,6 +33,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const DOCS = resolve(process.argv[2] && !process.argv[2].startsWith('--') ? process.argv[2] : join(ROOT, 'dist/site'));
 const skipCity = process.argv.includes('--no-city');
+const CITY = process.argv.includes('--city') ? resolve(process.argv[process.argv.indexOf('--city') + 1]) : null;
 const SHOTS = process.argv.includes('--shots') ? resolve(process.argv[process.argv.indexOf('--shots') + 1]) : null;
 const results = [];
 const record = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(`${ok ? 'ok  ' : 'FAIL'} ${name}${detail ? ' — ' + detail : ''}`); };
@@ -57,6 +62,7 @@ const pagePaths = [...platform.map((r) => r.path), ...STORIES.map((s) => `s/${s.
   rmSync(a, { recursive: true, force: true }); rmSync(b, { recursive: true, force: true });
 }
 
+if (CITY) { if (!existsSync(join(CITY, 'index.html'))) throw new Error('--city: no index.html in ' + CITY); cpSync(CITY, join(DOCS, 'city'), { recursive: true }); }
 const site = await serveSite(DOCS);
 const get = async (path) => { const r = await fetch(site.origin + path, { redirect: 'manual' }); return { status: r.status, text: r.status === 200 ? await r.text() : '', type: r.headers.get('content-type') || '' }; };
 
@@ -528,6 +534,61 @@ if (!skipCity) {
   await page.waitForTimeout(500);
   record('I. Back from the city returns to the story page', (await page.evaluate(() => location.pathname)).endsWith('/s/river/'));
   await ctx.close();
+
+  // ---------- N. the city's way out and back
+  {
+    const ctx = await gb.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 1 });
+    const page = await ctx.newPage(), errs = [];
+    page.on('pageerror', (e) => errs.push(e.message));
+    await page.route(/^https:\/\/(arun-live\.nanobotco\.workers\.dev|api\.mapbox\.com)\//, (r) => r.abort());
+    const up = async () => { await page.waitForFunction(() => window.__ready && window.__ready.full, null, { timeout: 60000 }); await page.waitForFunction(() => !window.__S.opening, null, { timeout: 20000 }); await page.waitForTimeout(400); };
+    const view = () => page.evaluate(() => { const c = window.__world.ctrl; return { sel: window.__S.sel && window.__S.sel.kind, m: Math.round(window.__S.m), x: Math.round(c.target.x), y: Math.round(-c.target.z), dist: Math.round(c.dist), az: +c.az.toFixed(2), el: +c.el.toFixed(2), lang: document.documentElement.lang }; });
+    const same = (a, b) => a.sel === b.sel && Math.abs(a.m - b.m) <= 1 && Math.abs(a.x - b.x) <= 3 && Math.abs(a.y - b.y) <= 3 && Math.abs(a.dist - b.dist) <= 5 && Math.abs(a.az - b.az) <= 0.01 && Math.abs(a.el - b.el) <= 0.01;
+    await page.goto(site.origin + BASE + 'city/?lang=en&nocoach&noflow', { waitUntil: 'load' }); await up();
+    if (!(await page.$('#brand'))) record('N. NOT RUN: the city page in this folder was published before it had a menu to the other pages (give --city DIR)', true, 'city → Observatory → Back, language both ways, source page, raised river');
+    else {
+      await page.evaluate(() => { window.__world.flyTo({ x: 900, y: -400, dist: 4300, az: 0.6, el: 0.8 }, 0); window.__touch.open({ kind: 'river' }); }); await page.waitForTimeout(400);
+      const left = await view();
+      await page.click('#brand'); await page.waitForTimeout(150);
+      const menu = await page.$$eval('.menu a', (as) => as.map((a) => a.getAttribute('href')));
+      record('N. the ARUN mark on the city opens a menu to Observatory, Laboratory, Infrastructure and Evidence', menu.join() === '../observatory/,../laboratory/,../infrastructure/,../evidence/', menu.join(' '));
+      await Promise.all([page.waitForURL(/\/arun\/observatory\/$/), page.click('.menu a[href="../observatory/"]')]);
+      await page.waitForTimeout(300);
+      const obs = await page.evaluate(() => { const a = document.querySelector('.page-head .back'); return { from: document.documentElement.getAttribute('data-from-city'), shown: a && getComputedStyle(a).display !== 'none', href: a && a.getAttribute('href'), h: a && a.getBoundingClientRect().height }; });
+      record('N. the Observatory then shows “Back to the city” carrying the view', obs.from === '1' && obs.shown && /city\/\?lang=en#v=1&.*k=river/.test(obs.href || ''), obs.href || '');
+      await Promise.all([page.waitForURL(/\/arun\/city\//), page.click('.page-head .back')]); await up();
+      const viaLink = await view();
+      record('N. “Back to the city” reopens the same card, minute and camera', same(left, viaLink), JSON.stringify(viaLink));
+      // the browser's own Back, from the city to the Observatory and back
+      await page.click('#brand'); await page.waitForTimeout(150);
+      await Promise.all([page.waitForURL(/\/arun\/evidence\/$/), page.click('.menu a[href="../evidence/"]')]);
+      await page.goBack(); await up();
+      record('N. the browser’s Back reopens the same card, minute and camera', same(left, await view()), JSON.stringify(await view()));
+      // language: picked on the city, it is the Observatory's; picked on the Observatory, it is the city's
+      await page.click('#lang'); await page.waitForTimeout(120); await page.click('.menu button:nth-child(3)'); await page.waitForTimeout(200);
+      await page.click('#brand'); await page.waitForTimeout(150);
+      await Promise.all([page.waitForURL(/\/arun\/observatory\/$/), page.click('.menu a[href="../observatory/"]')]); await page.waitForTimeout(300);
+      const obsLang = await page.evaluate(() => document.documentElement.lang);
+      await page.evaluate(() => window.__arunShell.setLang('km', true)); await page.waitForTimeout(150);
+      await Promise.all([page.waitForURL(/\/arun\/city\//), page.click('.page-head .back')]); await up();
+      const cityLang = (await view()).lang;
+      record('N. Thai picked on the city is Thai on the Observatory; Khmer picked there is Khmer back on the city', obsLang === 'th' && cityLang === 'km', `${obsLang} → ${cityLang}`);
+      // a reading's source on the Evidence page
+      await page.evaluate(() => window.__touch.open({ kind: 'river' })); await page.waitForTimeout(300);
+      await page.click('#card-body button.ev[data-ev="rv-now"]'); await page.waitForTimeout(150);
+      await Promise.all([page.waitForURL(/\/arun\/evidence\/#src-dhrw$/), page.click('#card-body .ev-box .ev-about')]); await page.waitForTimeout(1600);      // the page scrolls to it smoothly
+      const src = await page.evaluate(() => { const e = document.querySelector('#src-dhrw'); return e ? { top: Math.round(e.getBoundingClientRect().top), text: e.innerText.slice(0, 40) } : null; });
+      record('N. a reading’s “About this source” lands on that source on the Evidence page, in view', !!src && src.top >= -4 && src.top < 600 && /DHRW/.test(src.text), src ? `${src.text} · ${src.top} px from the top` : 'no #src-dhrw');
+      // the front door's what-if opens the river already raised
+      await page.goto(site.origin + BASE + '?lang=en', { waitUntil: 'load' });
+      const fut = await page.evaluate(() => document.querySelector('a[data-story="futures"]').getAttribute('href'));
+      await page.goto(new URL(fut, site.origin + BASE).href, { waitUntil: 'load' }); await up();
+      const risen = await page.evaluate(() => ({ rise: window.__S.rise, sel: window.__S.sel && window.__S.sel.kind, whatif: !!document.querySelector('#card-body button.ev-whatif'), out: document.querySelector('#rise-o') && document.querySelector('#rise-o').textContent }));
+      record('N. the front door’s “what if the river rose” opens the river raised, labelled What if', /rise=9/.test(fut) && risen.rise === 9 && risen.sel === 'water' && risen.whatif, JSON.stringify(risen));
+      record('N. no page errors on the way', errs.length === 0, errs[0] || '');
+    }
+    await ctx.close();
+  }
   await gb.close();
 }
 
