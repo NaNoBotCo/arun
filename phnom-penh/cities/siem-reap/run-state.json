@@ -1,0 +1,251 @@
+{
+ "city": "siem-reap",
+ "started_at": "2026-11-30T07:47:47.839Z",
+ "steps": {
+  "dem": {
+   "id": "dem",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:47:47.840Z",
+     "seconds": 2.6,
+     "status": "ok",
+     "note": "$ node tools/fetch-dem.mjs | dem 540 x 432 tiles 1 min 3.12 p50 15.29 p95 24.36 max 83.8"
+    }
+   ],
+   "status": "ok",
+   "seconds": 2.6,
+   "note": "$ node tools/fetch-dem.mjs | dem 540 x 432 tiles 1 min 3.12 p50 15.29 p95 24.36 max 83.8"
+  },
+  "gsw": {
+   "id": "gsw",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:47:50.445Z",
+     "seconds": 4.7,
+     "status": "ok",
+     "note": "$ node tools/fetch-gsw.mjs | tile 40000 40000 res 0.00025 -0.00025 tiled true | gsw 600 x 480 seen once 15.5%"
+    }
+   ],
+   "status": "ok",
+   "seconds": 4.7,
+   "note": "tile 40000 40000 res 0.00025 -0.00025 tiled true | gsw 600 x 480 seen once 15.5%"
+  },
+  "buildings": {
+   "id": "buildings",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:47:55.098Z",
+     "seconds": 195.2,
+     "status": "ok",
+     "note": "{\"measured\": 16, \"floors\": 135, \"surface\": 5, \"estimated\": 115804, \"dropped_small\": 26134} 115960 2377924 | /Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/tools/make-buildings.py:56: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-"
+    }
+   ],
+   "status": "ok",
+   "seconds": 195.2,
+   "note": "/Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/tools/make-buildings.py:56: DeprecationWarning: Arrays of 2-dimensional vectors are deprecated. Use arrays of 3-dimensional vectors instead. (deprecated in NumPy 2.0) |   p = np.array(pts[i]); d = abs(np.cross(b - a, p -"
+  },
+  "water": {
+   "id": "water",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:51:10.327Z",
+     "seconds": 20.5,
+     "status": "ok",
+     "note": "$ python3 tools/fetch-water.py | 381 water polygons {\"physical\": 1, \"canal\": 26, \"water\": 194, \"reservoir\": 79, \"lake\": 1, \"pond\": 78, \"river\": 2} licence fields in the data: {\"OpenStreetMap ODbL-1.0\": 381} -> /Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/cities/sie"
+    }
+   ],
+   "status": "ok",
+   "seconds": 20.5,
+   "note": "$ python3 tools/fetch-water.py | 381 water polygons {\"physical\": 1, \"canal\": 26, \"water\": 194, \"reservoir\": 79, \"lake\": 1, \"pond\": 78, \"river\": 2} licence fields in the data: {\"OpenStreetMap ODbL-1.0\": 381} -> /Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/cities/sie"
+  },
+  "streets": {
+   "id": "streets",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:51:30.787Z",
+     "seconds": 62.7,
+     "status": "ok",
+     "note": "from https://overpass-api.de/api/interpreter | 6714 ways {\"pedestrian\":26,\"residential\":6314,\"unclassified\":282,\"worship\":51,\"living_street\":3,\"park\":38} 4.0 MB fetched 2026-11-30T07:52:11.622Z | 421 main and secondary road ways, 222 named"
+    }
+   ],
+   "status": "ok",
+   "seconds": 62.7,
+   "note": "6714 ways {\"pedestrian\":26,\"residential\":6314,\"unclassified\":282,\"worship\":51,\"living_street\":3,\"park\":38} 4.0 MB fetched 2026-11-30T07:52:11.622Z | 421 main and secondary road ways, 222 named"
+  },
+  "geo": {
+   "id": "geo",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:52:33.504Z",
+     "seconds": 1.1,
+     "status": "ok",
+     "note": "  parks: 28, |   wats: 28 | }"
+    }
+   ],
+   "status": "ok",
+   "seconds": 1.1,
+   "note": "  wats: 28 | }"
+  },
+  "terrain": {
+   "id": "terrain",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:52:34.604Z",
+     "seconds": 1,
+     "status": "ok",
+     "note": "$ node tools/make-terrain.mjs | terrain 540 x 432 river cells 988 (0.9 km²) other water 2759 components 331 river components 1 bytes 1245749"
+    }
+   ],
+   "status": "ok",
+   "seconds": 1,
+   "note": "$ node tools/make-terrain.mjs | terrain 540 x 432 river cells 988 (0.9 km²) other water 2759 components 331 river components 1 bytes 1245749"
+  },
+  "signals": {
+   "id": "signals",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T07:52:48.513Z",
+     "seconds": 449,
+     "status": "ok",
+     "note": "overpass: https://overpass-api.de/api/interpreter HTTP 504 | overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout | overpass: https://overpass.private.coffee/api/interpreter The operation was aborted due to timeout"
+    }
+   ],
+   "status": "ok",
+   "seconds": 449,
+   "note": "overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout | overpass: https://overpass.private.coffee/api/interpreter The operation was aborted due to timeout"
+  },
+  "places": {
+   "id": "places",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T08:00:32.549Z",
+     "seconds": 651.1,
+     "status": "ok",
+     "note": "overpass: https://overpass.private.coffee/api/interpreter HTTP 504 | overpass: https://overpass-api.de/api/interpreter HTTP 502 | overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout"
+    }
+   ],
+   "status": "ok",
+   "seconds": 651.1,
+   "note": "overpass: https://overpass-api.de/api/interpreter HTTP 502 | overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout"
+  },
+  "buses": {
+   "id": "buses",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T08:11:38.684Z",
+     "seconds": 818.4,
+     "status": "ok",
+     "note": "overpass: https://overpass-api.de/api/interpreter HTTP 502 | overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout | overpass: https://overpass.private.coffee/api/interpreter The operation was aborted due to timeout"
+    }
+   ],
+   "status": "ok",
+   "seconds": 818.4,
+   "note": "overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout | overpass: https://overpass.private.coffee/api/interpreter The operation was aborted due to timeout"
+  },
+  "landmarks": {
+   "id": "landmarks",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T08:25:32.062Z",
+     "seconds": 752.8,
+     "status": "ok",
+     "note": "overpass: https://overpass-api.de/api/interpreter HTTP 502 | overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout | overpass: https://overpass.private.coffee/api/interpreter The operation was aborted due to timeout"
+    }
+   ],
+   "status": "ok",
+   "seconds": 752.8,
+   "note": "overpass: https://overpass.kumi.systems/api/interpreter The operation was aborted due to timeout | overpass: https://overpass.private.coffee/api/interpreter The operation was aborted due to timeout"
+  },
+  "pop": {
+   "id": "pop",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T08:38:04.871Z",
+     "seconds": 14.7,
+     "status": "ok",
+     "note": "$ python3 tools/make-pop.py /Users/annikapeacock/Developer/claude code projects/arun-ind-factory/phnom-penh/cities/_cache/khm_general_2020_csv.zip | rows 13172894 inside 70837 people in grid 348472 kB 35"
+    }
+   ],
+   "status": "ok",
+   "seconds": 14.7,
+   "note": "reused the stored zip, sha256 5489afe9ae3d"
+  },
+  "things": {
+   "id": "things",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T08:38:19.624Z",
+     "seconds": 0.9,
+     "status": "ok",
+     "note": "$ node tools/make-things.mjs | 43 blocks, 0.1 MB: 0 places of 0, 376 named ways, 5 named parks, 38 named places of worship; 0 kinds"
+    }
+   ],
+   "status": "ok",
+   "seconds": 0.9,
+   "note": "$ node tools/make-things.mjs | 43 blocks, 0.1 MB: 0 places of 0, 376 named ways, 5 named parks, 38 named places of worship; 0 kinds"
+  },
+  "panos": {
+   "id": "panos",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T08:38:20.549Z",
+     "seconds": 175.9,
+     "status": "ok",
+     "note": "J-26 2025-04-03 19 m ThailandCambodia 303 kB | J-27 2024-10-11 1 m ThailandCambodia 219 kB | J-28 2024-12-27 2 m ThailandCambodia 307 kB"
+    }
+   ],
+   "status": "ok",
+   "seconds": 175.9,
+   "note": "J-27 2024-10-11 1 m ThailandCambodia 219 kB | J-28 2024-12-27 2 m ThailandCambodia 307 kB"
+  },
+  "river": {
+   "id": "river",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T08:41:16.484Z",
+     "seconds": 1.1,
+     "status": "ok",
+     "note": "$ node tools/dhrw-find-station.mjs | 7 stations in the bulletin of 2026-11-30: Stung Treng, Kratie, Kampong Cham, Prek Kdam, Chaktomuk, Neak Loeung, Koh Khel; at Siem Reap: none"
+    }
+   ],
+   "status": "ok",
+   "seconds": 1.1,
+   "note": "$ node tools/dhrw-find-station.mjs | 7 stations in the bulletin of 2026-11-30: Stung Treng, Kratie, Kampong Cham, Prek Kdam, Chaktomuk, Neak Loeung, Koh Khel; at Siem Reap: none"
+  },
+  "today": {
+   "id": "today",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T08:41:17.548Z",
+     "seconds": 1.5,
+     "status": "ok",
+     "note": "$ node tools/fetch-today.mjs | data/today.json 2026-11-30T08:41:19.064Z weather hours 96 air hours 96 sensors 0"
+    }
+   ],
+   "status": "ok",
+   "seconds": 1.5,
+   "note": "$ node tools/fetch-today.mjs | data/today.json 2026-11-30T08:41:19.064Z weather hours 96 air hours 96 sensors 0"
+  },
+  "page": {
+   "id": "page",
+   "attempts": [
+    {
+     "started_at": "2026-11-30T08:41:19.071Z",
+     "seconds": 0.9,
+     "status": "ok",
+     "note": "cached world 28 junctions 224 ms | sha256 8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd | dist/arun-siem-reap.html 5.05 MB js 967 kB 513 ms"
+    }
+   ],
+   "status": "ok",
+   "seconds": 0.9,
+   "note": "sha256 8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd | dist/arun-siem-reap.html 5.05 MB js 967 kB 513 ms"
+  }
+ },
+ "log": [],
+ "engine_commit": "89eb968088e4ffdc0920a58f111615b9d0a74d6e",
+ "dirty_at_start": [],
+ "browser": {
+  "seconds": 24.7,
+  "code": 0
+ }
+}

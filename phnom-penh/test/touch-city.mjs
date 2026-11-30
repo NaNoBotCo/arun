@@ -46,9 +46,9 @@ async function one(id) {
   async function open(vp, q, { hash = '' } = {}) {
     const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: true, isMobile: vp.width < 700 });
     const page = await ctx.newPage(), errs = [], outside = [];
-    page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+    page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !(ALLOW && /Failed to load resource/.test(m.text()))) errs.push(m.text()); });   // Phnom Penh: the refused worker and Mapbox requests log this
     if (ALLOW) await ctx.route(ALLOW, r => r.abort());
-    page.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:')) outside.push(u.slice(0, 80)); });
+    page.on('request', r => { const u = r.url(); if (!u.startsWith(base) && !u.startsWith('data:') && !u.startsWith('blob:') && !(ALLOW && ALLOW.test(u))) outside.push(u.slice(0, 80)); });
     await page.goto(base + q + hash);
     await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 120000 });
     await page.waitForFunction(() => window.__error || !window.__S.opening, null, { timeout: 30000 });
