@@ -760,9 +760,9 @@ export function createWorld(canvas, data, opts = {}) {
 
   // ---------- camera control ----------
   const ctrl = { target: new THREE.Vector3(-1500, 0, 200), dist: 10500, az: 0.5, el: 0.52, anim: null };
-  const MIN = opts.minDist || 600, BX = 0.5 * (outerExt.x0 + outerExt.x1), BY = 0.5 * (outerExt.y0 + outerExt.y1), BW = 0.42 * (outerExt.x1 - outerExt.x0), BH = 0.42 * (outerExt.y1 - outerExt.y0);
+  const MIN = opts.minDist || 600, MAXD = opts.maxDist || 60000, BX = 0.5 * (outerExt.x0 + outerExt.x1), BY = 0.5 * (outerExt.y0 + outerExt.y1), BW = 0.42 * (outerExt.x1 - outerExt.x0), BH = 0.42 * (outerExt.y1 - outerExt.y0);
   const clampCtrl = () => {
-    ctrl.dist = Math.max(MIN, Math.min(60000, ctrl.dist)); ctrl.el = Math.max(0.08, Math.min(1.45, ctrl.el));
+    ctrl.dist = Math.max(MIN, Math.min(MAXD, ctrl.dist)); ctrl.el = Math.max(0.08, Math.min(1.45, ctrl.el));
     ctrl.target.x = Math.max(BX - BW, Math.min(BX + BW, ctrl.target.x)); ctrl.target.z = Math.max(-BY - BH, Math.min(-BY + BH, ctrl.target.z));
   };
   function applyCam() {
@@ -807,16 +807,24 @@ export function createWorld(canvas, data, opts = {}) {
     else if (f > 1) { push = 0; pushed = false; }
     return false;
   };
+  // the far limit (opts.maxDist): keep pulling out past it and opts.onZoomOutLimit is told, once per pull
+  let pushOut = 0, pushedOut = false;
+  const atFar = f => {
+    if (f > 1 && ctrl.dist >= MAXD * 0.99) { pushOut += Math.log(f); if (pushOut > 0.45 && !pushedOut) { pushedOut = true; return true; } }
+    else if (f < 1) { pushOut = 0; pushedOut = false; }
+    return false;
+  };
   function zoomAbout(cx, cy, f) {
-    sync(); const g0 = groundAt(cx, cy), lim = atLimit(f);
+    sync(); const g0 = groundAt(cx, cy), lim = atLimit(f), far = atFar(f);
     ctrl.dist *= f; pin(g0, cx, cy);
     if (lim && opts.onZoomLimit) opts.onZoomLimit(cx, cy);
+    if (far && opts.onZoomOutLimit) opts.onZoomOutLimit();
   }
   canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, { x: e.clientX, y: e.clientY, b: e.button });
     ctrl.anim = null; glide = null; zoomV = 0; clearTimeout(holdT);
     if (ptrs.size === 1) {
-      moved = 0; downAt = performance.now(); multi = false; push = 0; pushed = false; vel = [];
+      moved = 0; downAt = performance.now(); multi = false; push = 0; pushed = false; pushOut = 0; pushedOut = false; vel = [];
       const turn = e.button === 2 || (e.pointerType === 'mouse' && e.shiftKey);
       sync(); gest = { kind: turn ? 'turn' : 'pan', g0: groundAt(e.clientX, e.clientY), x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY };
       if (!turn && opts.onHold) holdT = setTimeout(() => { if (gest && gest.kind === 'pan' && ptrs.size === 1 && moved < 8 && opts.onHold(gest.x0, gest.y0) !== false) { gest = { kind: 'hold' }; multi = true; } }, 420);
@@ -847,11 +855,12 @@ export function createWorld(canvas, data, opts = {}) {
       }
       if (gest.mode === 'tilt' || gest.mode === 'all') ctrl.el += (my - gest.my) * (gest.mode === 'tilt' ? 0.006 : 0.004);
       if (gest.mode === 'turn' || gest.mode === 'all') {
-        const f = gest.d / Math.max(10, d), lim = atLimit(f);
+        const f = gest.d / Math.max(10, d), lim = atLimit(f), far = atFar(f);
         let da = ang - gest.ang; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
         ctrl.dist *= f; ctrl.az += da;                       // clockwise fingers turn the map clockwise
         if (gest.mode === 'turn') pin(gest.g0, mx, my);
         if (lim && opts.onZoomLimit) opts.onZoomLimit(mx, my);
+        if (far && opts.onZoomOutLimit) opts.onZoomOutLimit();
       }
       gest.d = d; gest.ang = ang; gest.my = my;
     }
@@ -876,7 +885,7 @@ export function createWorld(canvas, data, opts = {}) {
   canvas.addEventListener('contextmenu', e => e.preventDefault());
   canvas.addEventListener('wheel', e => {
     e.preventDefault(); ctrl.anim = null; glide = null;
-    const now = performance.now(); if (now - lastWheel > 700) { push = 0; pushed = false; } lastWheel = now;
+    const now = performance.now(); if (now - lastWheel > 700) { push = 0; pushed = false; pushOut = 0; pushedOut = false; } lastWheel = now;
     const dy = (e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY) * (e.ctrlKey ? 0.011 : 0.0015);   // a trackpad pinch arrives as ctrl + wheel
     zoomV += Math.max(-0.6, Math.min(0.6, dy)); zoomAt = { x: e.clientX, y: e.clientY };
     if (opts.reducedMotion) stepMove(1);

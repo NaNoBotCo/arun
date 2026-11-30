@@ -555,3 +555,53 @@ Object.assign(WORDS.th, {
   tdEarlier: 'ก่อนหน้านี้',
   tdNowB: 'ตอนนี้', tdNowA: 'กลับสู่เวลาปัจจุบัน',
 });
+// Industrial pass, 30 Nov: a way to the other ARUN pages, a link's own source page, the same place now, and the region:
+// the same engine in other cities, sending requests to a shared service that is proposed and simulated.
+Object.assign(WORDS.en, {
+  navA: 'More of ARUN', navObs: 'Observatory', navLab: 'Laboratory', navInfra: 'Infrastructure', navEv: 'Evidence',
+  evAbout: 'About this source', shareNow: 'This place, now', shareRec: 'Record of this view',
+  rgOpen: 'The region ›', rgA: 'The region', rgTitle: 'Same engine. More cities.', rgBack: 'Back to the city',
+  rgCity1: '1 city', rgCities: '{n} cities', rgMore: 'Add a city', rgFewer: 'Take a city away',
+  rgTemplate: 'Template', rgBuilt: 'Built in {t}',
+  rgNode1: '1 node', rgNodeN: '{n} nodes', rgAssumed: 'assumed',
+  rgWaiting: 'Waiting', rgDone: 'Done', rgLongest: 'Longest wait', rgSlotH: 'Slot-hours used',
+  rgService: 'Shared service', rgProposed: 'proposed',
+  rgStop: 'Stop the service {a}–{b}', rgStopped: 'Stopped {a}–{b}', rgLast: 'last result {t}', rgCleared: 'Caught up at {t}', rgNotCleared: 'Not caught up by midnight',
+  rgHour: 'Hour of the day',
+  rgHow: 'One simulated day. Each city sends {r} requests an hour, of three kinds that take {a}, {b} and {c} hours of work. The service has 4 slots on each node. Both sides get the same requests at the same times. The requests, the nodes and the hours are assumptions, not counts of anything that exists.',
+  rgKinds: ['Forecast ensembles', 'Environmental analysis', 'Geospatial processing'],
+  rgInfoActive: '{c}: the city on this page.', rgInfoBuilt: '{c}: built from its own data in {t}. {a} of {b} features checked. Missing: {g}.', rgInfoTemplate: '{c}: a template. Nothing is built or measured there yet.',
+  stRegion: 'Pull out past the city: the same engine in other cities.',
+});
+Object.assign(WORDS.km, {
+  navA: 'ទំព័រ​ផ្សេង​ទៀត​របស់ ARUN', navObs: 'អង្កេតដ្ឋាន', navLab: 'មន្ទីរពិសោធន៍', navInfra: 'ហេដ្ឋារចនាសម្ព័ន្ធ', navEv: 'ភស្តុតាង',
+  evAbout: 'អំពី​ប្រភព​នេះ', shareNow: 'កន្លែង​នេះ ឥឡូវ​នេះ', shareRec: 'កំណត់ត្រា​នៃ​ទិដ្ឋភាព​នេះ',
+  rgOpen: 'តំបន់ ›', rgA: 'តំបន់', rgTitle: 'ប្រព័ន្ធ​ដដែល។ ទីក្រុង​កាន់​តែ​ច្រើន។', rgBack: 'ត្រឡប់​ទៅ​ទីក្រុង',
+  rgCity1: 'ទីក្រុង 1', rgCities: 'ទីក្រុង {n}', rgMore: 'បន្ថែម​ទីក្រុង​មួយ', rgFewer: 'ដក​ទីក្រុង​មួយ',
+  rgTemplate: 'គំរូ', rgBuilt: 'សង់​ក្នុង {t}',
+  rgNode1: 'ថ្នាំង 1', rgNodeN: 'ថ្នាំង {n}', rgAssumed: 'សន្មត',
+  rgWaiting: 'រង់ចាំ', rgDone: 'រួច', rgLongest: 'រង់ចាំ​យូរ​បំផុត', rgSlotH: 'ស្លត-ម៉ោង​ដែល​បាន​ប្រើ',
+  rgService: 'សេវា​រួម', rgProposed: 'ស្នើ​ឡើង',
+  rgStop: 'បញ្ឈប់​សេវា {a}–{b}', rgStopped: 'ឈប់ {a}–{b}', rgLast: 'លទ្ធផល​ចុង​ក្រោយ {t}', rgCleared: 'ទាន់​វិញ​នៅ {t}', rgNotCleared: 'មិន​ទាន់​វិញ​ត្រឹម​កណ្ដាល​អធ្រាត្រ',
+  rgHour: 'ម៉ោង​នៃ​ថ្ងៃ',
+  rgHow: 'មួយ​ថ្ងៃ​ក្លែង​ធ្វើ។ ទីក្រុង​នីមួយៗ​បញ្ជូន​សំណើ {r} ក្នុង​មួយ​ម៉ោង មាន​បី​ប្រភេទ ដែល​ត្រូវ​ការ​ការងារ {a}, {b} និង {c} ម៉ោង។ សេវា​មាន 4 ស្លត​ក្នុង​មួយ​ថ្នាំង។ ទាំង​សង​ខាង​ទទួល​សំណើ​ដូច​គ្នា នៅ​ពេល​ដូច​គ្នា។ សំណើ ថ្នាំង និង​ម៉ោង​ជា​ការ​សន្មត មិន​មែន​ជា​ការ​រាប់​អ្វី​ដែល​មាន​ស្រាប់​ទេ។',
+  rgKinds: ['ការ​ព្យាករ​ជា​ក្រុម', 'ការ​វិភាគ​បរិស្ថាន', 'ការ​ដំណើរការ​ទិន្នន័យ​ភូមិសាស្ត្រ'],
+  rgInfoActive: '{c}៖ ទីក្រុង​នៅ​លើ​ទំព័រ​នេះ។', rgInfoBuilt: '{c}៖ សង់​ពី​ទិន្នន័យ​របស់​ខ្លួន​ក្នុង {t}។ មុខងារ {a} ក្នុង {b} បាន​ពិនិត្យ។ ខ្វះ៖ {g}។', rgInfoTemplate: '{c}៖ ជា​គំរូ។ មិន​ទាន់​សង់ ឬ​វាស់​អ្វី​នៅ​ទី​នោះ​ទេ។',
+  stRegion: 'បង្រួម​ចេញ​ហួស​ទីក្រុង៖ ប្រព័ន្ធ​ដដែល​នៅ​ទីក្រុង​ផ្សេង។',
+});
+Object.assign(WORDS.th, {
+  navA: 'หน้าอื่นของ ARUN', navObs: 'หอสังเกตการณ์', navLab: 'ห้องทดลอง', navInfra: 'โครงสร้างพื้นฐาน', navEv: 'หลักฐาน',
+  evAbout: 'เกี่ยวกับแหล่งข้อมูลนี้', shareNow: 'ที่นี่ ตอนนี้', shareRec: 'บันทึกของมุมมองนี้',
+  rgOpen: 'ภูมิภาค ›', rgA: 'ภูมิภาค', rgTitle: 'ระบบเดียวกัน เมืองมากขึ้น', rgBack: 'กลับไปที่เมือง',
+  rgCity1: '1 เมือง', rgCities: '{n} เมือง', rgMore: 'เพิ่มหนึ่งเมือง', rgFewer: 'เอาออกหนึ่งเมือง',
+  rgTemplate: 'แม่แบบ', rgBuilt: 'สร้างใน {t}',
+  rgNode1: '1 โหนด', rgNodeN: '{n} โหนด', rgAssumed: 'สมมติ',
+  rgWaiting: 'รออยู่', rgDone: 'เสร็จ', rgLongest: 'รอนานที่สุด', rgSlotH: 'ชั่วโมงสล็อตที่ใช้',
+  rgService: 'บริการร่วม', rgProposed: 'ข้อเสนอ',
+  rgStop: 'หยุดบริการ {a}–{b}', rgStopped: 'หยุด {a}–{b}', rgLast: 'ผลล่าสุด {t}', rgCleared: 'ตามทันเมื่อ {t}', rgNotCleared: 'ตามไม่ทันก่อนเที่ยงคืน',
+  rgHour: 'ชั่วโมงของวัน',
+  rgHow: 'หนึ่งวันจำลอง แต่ละเมืองส่งคำขอ {r} ครั้งต่อชั่วโมง มีสามประเภท ใช้งาน {a}, {b} และ {c} ชั่วโมง บริการมี 4 สล็อตต่อโหนด ทั้งสองฝั่งได้รับคำขอชุดเดียวกันในเวลาเดียวกัน คำขอ โหนด และชั่วโมงเป็นค่าสมมติ ไม่ใช่การนับสิ่งที่มีอยู่จริง',
+  rgKinds: ['พยากรณ์แบบกลุ่ม', 'วิเคราะห์สิ่งแวดล้อม', 'ประมวลผลข้อมูลภูมิสารสนเทศ'],
+  rgInfoActive: '{c}: เมืองในหน้านี้', rgInfoBuilt: '{c}: สร้างจากข้อมูลของเมืองเองใน {t} ตรวจแล้ว {a} จาก {b} ความสามารถ ขาด: {g}', rgInfoTemplate: '{c}: เป็นแม่แบบ ยังไม่ได้สร้างหรือวัดอะไรที่นั่น',
+  stRegion: 'ซูมออกเลยตัวเมือง: ระบบเดียวกันในเมืองอื่น',
+});

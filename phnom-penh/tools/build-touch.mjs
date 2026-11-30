@@ -14,7 +14,7 @@ const t0 = Date.now();
 const stub = arg('--stub-street', null);
 const streetPlugin = { name: 'street', setup(b) { b.onResolve({ filter: /^\.\/street\.js$/ }, a => (!existsSync(fileURLToPath(R('src/touch/street.js'))) && stub ? { path: stub } : undefined)); } };
 const js = (await build({ entryPoints: [fileURLToPath(R('src/touch/main.js'))], bundle: true, minify: true, format: 'iife', target: 'es2020', write: false, legalComments: 'none', plugins: [streetPlugin] })).outputFiles[0].text;
-const css = readFileSync(R('src/touch/touch.css'), 'utf8') + readFileSync(R('src/touch/dive.css'), 'utf8');
+const css = readFileSync(R('src/touch/touch.css'), 'utf8') + readFileSync(R('src/touch/dive.css'), 'utf8') + readFileSync(R('src/touch/region.css'), 'utf8');
 const font = f => readFileSync(R(`data/fonts/${f}.woff2`)).toString('base64');
 const KM = 'U+1780-17FF, U+19E0-19FF, U+200C-200D, U+25CC', TH = 'U+0E01-0E5B, U+200C-200D, U+25CC';
 const fonts = `
@@ -51,6 +51,8 @@ const data = {
   // the river as DHRW publishes it: bulletins, the Chaktomuk cross-section and hydrograph (tools/fetch-dhrw.mjs)
   river: existsSync(R('data/river.json')) ? JSON.parse(readFileSync(R('data/river.json'))) : null,
   panosOld: existsSync(R('data/panos-old.json')) ? JSON.parse(readFileSync(R('data/panos-old.json'))) : null,
+  // the region view: where each city pack is, what was built there and how long it took, and the rivers (tools/city-build.mjs)
+  region: existsSync(R('data/region.json')) ? JSON.parse(readFileSync(R('data/region.json'))) : null,
   // real: drive times asked of Mapbox when a person taps (public pk. token; ARUN_NO_MAPBOX=1 leaves it out)
   mapbox: MBT ? { token: MBT, logo: readFileSync(R('data/mapbox-logo.svg'), 'utf8') } : null,
 };

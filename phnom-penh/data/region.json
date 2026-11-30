@@ -1,0 +1,91 @@
+{
+ "schema": "arun.region.v1",
+ "note": "stand-in: positions only; replaced by the city packs' file",
+ "cities": [
+  {
+   "id": "phnom-penh",
+   "name": {
+    "en": "Phnom Penh",
+    "km": "ភ្នំពេញ",
+    "th": "พนมเปญ"
+   },
+   "lon": 104.92,
+   "lat": 11.56,
+   "status": "active",
+   "features": []
+  },
+  {
+   "id": "kampong-cham",
+   "name": {
+    "en": "Kampong Cham",
+    "km": "កំពង់ចាម",
+    "th": "กำปงจาม"
+   },
+   "lon": 105.46,
+   "lat": 12.0,
+   "status": "template",
+   "features": []
+  },
+  {
+   "id": "siem-reap",
+   "name": {
+    "en": "Siem Reap",
+    "km": "សៀមរាប",
+    "th": "เสียมราฐ"
+   },
+   "lon": 103.86,
+   "lat": 13.36,
+   "status": "template",
+   "features": []
+  },
+  {
+   "id": "battambang",
+   "name": {
+    "en": "Battambang",
+    "km": "បាត់ដំបង",
+    "th": "พระตะบอง"
+   },
+   "lon": 103.2,
+   "lat": 13.1,
+   "status": "template",
+   "features": []
+  },
+  {
+   "id": "pakse",
+   "name": {
+    "en": "Pakse",
+    "km": "ប៉ាក់សេ",
+    "th": "ปากเซ"
+   },
+   "lon": 105.78,
+   "lat": 15.12,
+   "status": "template",
+   "features": []
+  },
+  {
+   "id": "vientiane",
+   "name": {
+    "en": "Vientiane",
+    "km": "វៀងចន្ទន៍",
+    "th": "เวียงจันทน์"
+   },
+   "lon": 102.63,
+   "lat": 17.97,
+   "status": "template",
+   "features": []
+  },
+  {
+   "id": "chiang-mai",
+   "name": {
+    "en": "Chiang Mai",
+    "km": "ឈៀងម៉ៃ",
+    "th": "เชียงใหม่"
+   },
+   "lon": 98.99,
+   "lat": 18.79,
+   "status": "template",
+   "features": []
+  }
+ ],
+ "rivers": []
+}
