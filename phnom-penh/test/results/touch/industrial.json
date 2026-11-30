@@ -1,5 +1,5 @@
 {
- "when": "2026-11-30T08:27:54.644Z",
+ "when": "2026-11-30T09:01:42.872Z",
  "pass": 63,
  "of": 63,
  "results": [
@@ -21,7 +21,7 @@
   {
    "name": "leaving stores the view for the other pages, in the form they accept",
    "ok": true,
-   "detail": "#v=1&m=25&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30"
+   "detail": "#v=1&m=60&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30"
   },
   {
    "name": "Back reopens the same card",
@@ -31,7 +31,7 @@
   {
    "name": "Back reopens the same minute",
    "ok": true,
-   "detail": "25 → 25"
+   "detail": "60 → 60"
   },
   {
    "name": "Back reopens the same camera",
@@ -126,7 +126,7 @@
   {
    "name": "\"This place, now\" is the same card and camera without the moment or the record",
    "ok": true,
-   "detail": "v=1&m=25&c=-1700,300,11500,-0.3,0.78&k=river&w=today&l=en"
+   "detail": "v=1&m=60&c=-1700,300,11500,-0.3,0.78&k=river&w=today&l=en"
   },
   {
    "name": "the record says what the page showed, each value with its label",
@@ -146,7 +146,7 @@
   {
    "name": "seven cities, the city on this page among them and switched on",
    "ok": true,
-   "detail": "phnom-penh:active kampong-cham:built siem-reap:template battambang:template chiang-mai:template vientiane:template pakse:template"
+   "detail": "phnom-penh:active kampong-cham:built siem-reap:built battambang:template chiang-mai:template vientiane:template pakse:template"
   },
   {
    "name": "the map's furniture steps back; the ARUN mark stays",
@@ -256,7 +256,7 @@
   {
    "name": "a link made in the region names it and its cities",
    "ok": true,
-   "detail": "v=1&m=25&c=-105,660,30000,-0.3,0.78&k=region&n=3&w=today&at=2026-11-30T15:25&l=en&s=b4024e5a2dbd&r=2026-11-30"
+   "detail": "v=1&m=60&c=-105,660,30000,-0.3,0.78&k=region&n=3&w=today&at=2026-11-30T16:00&l=en&s=b4024e5a2dbd&r=2026-11-30"
   },
   {
    "name": "the link opens the region with three cities",

@@ -1,0 +1,73 @@
+{
+ "when": "2026-11-30T08:37:33.601Z",
+ "site": "https://nanobotco.github.io/arun/",
+ "pass": 13,
+ "of": 13,
+ "results": [
+  {
+   "name": "/arun/city/ is byte-equal to the build",
+   "ok": true,
+   "detail": "7490630 bytes"
+  },
+  {
+   "name": "/arun/city/kampong-cham/ is byte-equal to the build",
+   "ok": true,
+   "detail": "3828723 bytes"
+  },
+  {
+   "name": "the city's menu leads to the Observatory, which offers the way back with the view",
+   "ok": true,
+   "detail": "../city/?lang=en#v=1&m=35&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30&l=en"
+  },
+  {
+   "name": "\"Back to the city\" reopens the same card, minute and camera distance",
+   "ok": true,
+   "detail": "{\"sel\":\"river\",\"m\":35,\"dist\":4300}"
+  },
+  {
+   "name": "a reading's source opens on the Evidence page, in view",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the region link opens three cities; the numbers are the kernel's",
+   "ok": true,
+   "detail": "phnom-penh:active kampong-cham:built siem-reap:template battambang:template chiang-mai:template vientiane:template pakse:template · [[126,288],[403,0]]"
+  },
+  {
+   "name": "a built city shows its build time, its own ground and a link to its page",
+   "ok": true,
+   "detail": "Kampong Cham: built from its own data in 22 min. 21 of 32 features checked. Missing: traffic lights, bus lines, street photos, landmark photos, landmark texts, place cards, air sensors, live route, live traffic."
+  },
+  {
+   "name": "Kampong Cham's page opens with its own name and its own river gauge",
+   "ok": true,
+   "detail": "{\"title\":\"ARUN · Kampong Cham\",\"place\":\"Kampong Cham\",\"river\":true,\"level\":4.28,\"buildings\":true}"
+  },
+  {
+   "name": "its menu reaches the other pages two folders up",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "name": "the sixty-second film is served",
+   "ok": true,
+   "detail": "200 video/mp4 2050537 bytes"
+  },
+  {
+   "name": "Kampong Cham's card is served",
+   "ok": true,
+   "detail": "200 image/jpeg 142917 bytes"
+  },
+  {
+   "name": "Infrastructure shows the laptop's timings and the night's arithmetic",
+   "ok": true,
+   "detail": "Together: 9.2 minutes on one core of this laptop, 4.4 minutes on its four fast cores."
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "detail": ""
+  }
+ ]
+}

@@ -51,6 +51,9 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 let START = LINK && LINK.m !== undefined ? LINK.m : +(Q.get('m') ?? -440);                 // Fri 27 Nov 07:40
 const DC = CITY.dc;                 // the shared computing node, drawn in the sky above the city
 const POSE = CITY.camera.pose;
+// "What if the river rises" needs a river level to rise from. A city whose data has no river gauge does not offer it:
+// low ground filled from a small stream's height says nothing about that city (Siem Reap, 30 Nov).
+const RISES = !!CITY.gauge;
 const FAR = 30000;                                    // as far out as the city map goes; pull out past it for the region
 const LABELS = CITY.labels;
 
@@ -338,11 +341,11 @@ function buildCard() {
         <div class="list"><div class="evrow${river ? ' tapr' : ''}" id="river-row"${river ? ' role="button" tabindex="0"' : ''}><span>${w('riverNow')} ${river ? tag(w, river.head().kind, 'rv-now') : ''}</span><b id="river-v"></b></div>
           <div class="evrow"><span>${w('streetWater')} ${tag(w, 'sim', 'sim')}</span><b id="sw-v"></b></div></div>
         <canvas class="chart" id="wchart"></canvas>
-        <h2 style="font-size:15px;margin-top:10px">${w('possible')} ${tag(w, 'whatif', 'whatif')}</h2>
+        ${RISES ? `<h2 style="font-size:15px;margin-top:10px">${w('possible')} ${tag(w, 'whatif', 'whatif')}</h2>
         <div class="ruler"><input id="rise" type="range" min="0" max="14" step="0.5" value="${S.rise}" aria-label="${w('possible')}"><output id="rise-o">+${S.rise} m</output></div>
-        <div class="fine" id="rise-s"></div><p class="fine">${w('possibleNote')}</p>`;
+        <div class="fine" id="rise-s"></div><p class="fine">${w('possibleNote')}</p>` : `<p class="fine" id="rise-none">${esc(w('riseNone'))}</p>`}`;
     if (s.kind === 'water') {
-      $('#rise').addEventListener('input', e => setRise(+e.target.value));
+      if ($('#rise')) $('#rise').addEventListener('input', e => setRise(+e.target.value));
       if (river) { const row = $('#river-row'), go = e => { if (!e.target.closest('.ev')) openRiver(); }; row.addEventListener('click', go); row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); }
     }
     if (s.kind === 'rain') loadLive('rain');
@@ -690,7 +693,7 @@ function makeStory() {
   }
   // the river as measured, before the river as a question
   if (river) st.push({ cap: () => { const h = river.head(); return w('stRiver', { v: h.s.level === null ? '·' : h.s.level.toFixed(2), d: river.dShort(h.date) }); }, go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } tweenTime(START); openRiver(true); } });
-  st.push({ cap: () => w('st7', { r: RISE }), go: () => { closeCard(); world.flyTo(RISE_POSE, 1400); if (prepR) setRise(RISE); } });
+  if (RISES) st.push({ cap: () => w('st7', { r: RISE }), go: () => { closeCard(); world.flyTo(RISE_POSE, 1400); if (prepR) setRise(RISE); } });
   const cm = LMK[CITY.anchor] ? toLocal(LMK[CITY.anchor].lng, LMK[CITY.anchor].lat) : { x: POSE.x, y: POSE.y };
   st.push({ cap: () => w(coarse ? 'stHold' : 'stHoldM'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); tweenTime(START); world.flyTo({ x: cm.x, y: cm.y - 900, dist: 6200, az: POSE.az, el: 0.86 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => holdAt(cm.x, cm.y, 600), reduced ? 0 : 1200); } });
   // shadows from the sun and the building outlines, swung through one day
@@ -1303,7 +1306,7 @@ async function boot() {
     if (s && !things && THINGS.includes(s.kind)) Object.assign(s, { kind: 'place', x: s.x || 0, y: s.y || 0 });
     const ok = s && !(s.kind === 'bus' && !(DATA.buses && s.i < DATA.buses.routes.length)) && !(s.kind === 'j' && s.i >= sim.J.length) && !(s.kind === 'river' && !river) && !(s.kind === 'lmk' && !LMK[s.id]) && !(s.kind === 'stop' && !(DATA.buses && s.i < DATA.buses.stops.length));
     if (s && s.kind === 'region') { if (region) region.enter({ n: s.n, from: 'link' }); }
-    else if (ok) { openCard(s); if (s.kind === 'river' && LINK.day) river.day = LINK.day; if (s.kind === 'water' && LINK.rise && prepR) { const r = $('#rise'); if (r) r.value = LINK.rise; setRise(LINK.rise); } }
+    else if (ok) { openCard(s); if (s.kind === 'river' && LINK.day) river.day = LINK.day; if (s.kind === 'water' && LINK.rise && prepR && RISES) { const r = $('#rise'); if (r) r.value = LINK.rise; setRise(LINK.rise); } }
     if (river && LINK.hash && LINK.hash !== river.hash) toast(w('linkOld', { a: LINK.recordDate ? river.dLong(LINK.recordDate) : LINK.hash, b: river.dLong(river.recordDate) }));
   }
 }
