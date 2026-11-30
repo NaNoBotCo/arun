@@ -42,6 +42,13 @@ export const ROUTES = [
     description: 'Kampong Cham on the Mekong, made by the engine behind the Phnom Penh page from Kampong Cham’s own data in a timed build of 22 minutes: buildings, streets, ground heights, the satellite water record and the river gauge as DHRW publishes it. No street photos, bus lines or traffic lights were found for it; the page’s build record lists what is missing.',
   },
   {
+    id: 'siem-reap', path: 'city/siem-reap/', built: 'sibling', nav: false, category: 'city', updated: '2026-11-30', card: 'city/siem-reap/card.jpg',
+    source: 'branch touch-draft · phnom-penh/tools/site-touch.mjs <docs> city/siem-reap --city siem-reap',
+    label: { en: 'Siem Reap', km: 'សៀមរាប', th: 'เสียมราฐ' },
+    title: 'ARUN · Siem Reap, ready for tomorrow',
+    description: 'Siem Reap, made by the engine behind the Phnom Penh page from Siem Reap’s own data in a timed build of 54 minutes with no step by hand: buildings, streets, ground heights, the satellite water record, traffic lights and 360° street photos at 23 corners. DHRW publishes no river gauge for Siem Reap, so the page has no river reading and no river-rise what-if.',
+  },
+  {
     id: 'observatory', path: 'observatory/', built: 'platform', nav: true, category: 'platform', updated: '2026-11-30', card: 'observatory/card.jpg',
     label: { en: 'Observatory', km: 'អង្កេតដ្ឋាន', th: 'หอสังเกตการณ์' },
     title: 'ARUN Observatory · Phnom Penh by the numbers that have a source',
