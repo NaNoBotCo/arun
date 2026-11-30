@@ -624,9 +624,16 @@ function storyGo(i) {
   hideTitle(); endOpening(); clearTimeout(tourT); clearTimeout(demoT);
   if (!STORY.length) return;
   if (S.hold && S.hold.auto) clearHold();
-  if (dive && dive.active >= 0) dive.exit();
-  S.story = Math.max(0, Math.min(STORY.length - 1, i)); S.stepped = true;
-  STORY[S.story].go(); renderStory(true);
+  const k = S.story = Math.max(0, Math.min(STORY.length - 1, i)); S.stepped = true;
+  const run = () => { if (S.story === k) STORY[k].go(); };
+  if (dive && dive.active >= 0) {
+    // leaving the street steps back in the browser's history; the next step waits for that to land
+    const waits = !!(history.state && history.state.dive); let done = false;
+    const once = () => { if (done) return; done = true; removeEventListener('popstate', once); run(); };
+    dive.exit();
+    if (waits) { addEventListener('popstate', once); setTimeout(once, 400); } else run();
+  } else run();
+  renderStory(true);
   $('#coach-next').classList.remove('glow');
   $('#live').textContent = STORY[S.story].cap();
 }

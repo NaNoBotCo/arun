@@ -590,9 +590,9 @@ export function createWorld(canvas, data, opts = {}) {
     else if (!cancelled && !multi && ptrs.size === 0 && g && g.kind === 'pan') {
       if (moved < 10 && performance.now() - downAt < 450) { if (opts.onTap) opts.onTap(e.clientX, e.clientY); }
       else if (!opts.reducedMotion && vel.length > 2) {
-        const now = performance.now(), a = vel.find(v => now - v.t < 110) || vel[vel.length - 1], z = vel[vel.length - 1], dt = Math.max(16, z.t - a.t) / 1000;
+        const now = performance.now(), a = vel.find(v => now - v.t < 160) || vel[vel.length - 1], z = vel[vel.length - 1], dt = Math.max(16, z.t - a.t) / 1000;
         const vx = (z.x - a.x) / dt, vz = (z.z - a.z) / dt;
-        if (now - z.t < 60 && Math.hypot(vx, vz) > ctrl.dist * 0.12) glide = { vx, vz };
+        if (now - z.t < 110 && Math.hypot(vx, vz) > ctrl.dist * 0.12) glide = { vx, vz };   // a finger that stopped before lifting leaves the map where it is
       }
     }
     if (ptrs.size === 1) { const [q] = [...ptrs.values()]; sync(); gest = { kind: 'pan', g0: groundAt(q.x, q.y), x: q.x, y: q.y, x0: q.x, y0: q.y }; vel = []; }

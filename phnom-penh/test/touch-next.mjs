@@ -5,7 +5,7 @@
 import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
-const out = process.argv[2] || 'test/results/touch/next'; mkdirSync(out, { recursive: true });
+const out = process.argv[2] || 'test/results/touch/next'; mkdirSync(out, { recursive: true }); const out_ = out;
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
 const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const R = []; const errs = [];
@@ -259,6 +259,46 @@ for (const vp of [{ width: 1024, height: 768, touch: true }, { width: 1920, heig
   await page.screenshot({ path: `${out}/size-${vp.width}.png` });
   const wide = vp.width >= 900;
   check(`${vp.width}×${vp.height}: ${wide ? 'panel at the side' : 'phone layout'}, card and time bar on screen`, o.mode === (wide ? 'wide' : 'tall') && !o.over && o.tb.bottom <= vp.height + 1 && o.card.bottom <= vp.height + 1 && (wide ? o.card.right <= o.pw + 1 : true), `${o.mode}, panel ${o.pw}`);
+  await ctx.close();
+}
+// ---------- the street: keep zooming in on a camera, the card's button, the tour ----------
+{
+  const { ctx, page, cdp } = await open({ width: 390, height: 844 }, '?lang=en&nocoach');
+  const j = await page.evaluate(() => { const J = __touch.sim().J[4]; return { x: J.x, y: J.y }; });
+  const inStreet = () => page.waitForFunction(() => { const s = __dive.state(); return s.phase === 'open' && s.loaded; }, null, { timeout: 8000 }).then(() => true, () => false);
+  const out = () => page.waitForFunction(() => __dive.active === -1 && document.querySelector('#dive').hidden, null, { timeout: 6000 }).then(() => true, () => false);
+  await page.evaluate(j => __world.flyTo({ x: j.x, y: j.y, dist: 1400, az: 0.4, el: 0.8 }, 0), j); await page.waitForTimeout(300);
+  const q = await page.evaluate(j => __touch.project(j.x, j.y, 0), j);
+  for (let k = 0; k < 4 && await page.evaluate(() => __dive.active) < 0; k++) { await two(cdp, page, [[q.x - 30, q.y], [q.x + 30, q.y]], [[q.x - 150, q.y], [q.x + 150, q.y]], 10); }
+  const landed = await inStreet(), where = await page.evaluate(() => __dive.active);
+  await page.waitForTimeout(600); await page.screenshot({ path: `${out_}/street-zoom.png` });
+  check('street: keep pinching in on a camera and you land in its photo', landed && where === 4, `corner ${where}`);
+  await page.evaluate(() => __touch.diveOut()); const up = await out(); await page.waitForTimeout(900); const c = await cam(page);
+  check('street: back up to a view of the corner, not the trigger again', up && c.dist >= 1400 && await page.evaluate(() => __dive.active) === -1, `dist ${Math.round(c.dist)}`);
+  await page.evaluate(() => __touch.open({ kind: 'j', i: 0 })); await page.waitForTimeout(900);
+  const hasB = await page.evaluate(() => !!document.querySelector('#dive-b')); if (hasB) await page.tap('#dive-b');
+  const in2 = await inStreet(); await page.evaluate(() => __touch.diveOut()); await out(); await page.waitForTimeout(700);
+  const back = await page.evaluate(() => ({ card: __S.sel && __S.sel.kind, photo: !!document.querySelector('#street .pano-cv') }));
+  check('street: "Stand here" on a camera card; coming back, the card and its photo are there', hasB && in2 && back.card === 'j' && back.photo, JSON.stringify(back));
+  await page.evaluate(() => { __touch.close(); __touch.tourOn(); __touch.go(2); });
+  const in3 = await inStreet(); await page.waitForTimeout(500);
+  const coach = await page.evaluate(() => { const r = document.querySelector('#coach').getBoundingClientRect(), d = document.querySelector('#dive').getBoundingClientRect(), e = document.elementFromPoint(r.left + 30, r.top + r.height / 2); return { text: document.querySelector('#coach-t').textContent, onTop: !!e && !!e.closest('#coach'), inside: r.top >= d.top && r.bottom <= d.bottom }; });
+  await page.screenshot({ path: `${out_}/street-tour.png` });
+  check('street: the tour lands in it, and its line stays readable on top', in3 && coach.onTop && /street is real/.test(coach.text), coach.text);
+  await page.tap('#coach-next'); const up3 = await out(); await page.waitForTimeout(1200);
+  check('street: Next leaves it for the camera card', up3 && await page.evaluate(() => __S.story === 3 && __S.sel && __S.sel.kind === 'j'));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open({ width: 1366, height: 768 }, '?lang=en&nocoach', { touch: false });
+  const j = await page.evaluate(() => { const J = __touch.sim().J[6]; return { x: J.x, y: J.y }; });
+  await page.evaluate(j => __world.flyTo({ x: j.x, y: j.y, dist: 900, az: 0, el: 0.8 }, 0), j); await page.waitForTimeout(300);
+  const q = await page.evaluate(j => __touch.project(j.x, j.y, 0), j);
+  await page.mouse.move(q.x, q.y); for (let k = 0; k < 40 && await page.evaluate(() => __dive.active) < 0; k++) { await page.mouse.wheel(0, -160); await page.waitForTimeout(50); }
+  const ok = await page.waitForFunction(() => { const s = __dive.state(); return s.phase === 'open' && s.loaded; }, null, { timeout: 8000 }).then(() => true, () => false);
+  const box = await page.evaluate(() => { const r = document.querySelector('#dive').getBoundingClientRect(); return { l: Math.round(r.left), pw: __touch.panel() }; });
+  await page.waitForTimeout(500); await page.screenshot({ path: `${out_}/street-wide.png` });
+  check('street (wide): the wheel, held on a camera, lands in its photo beside the panel', ok && await page.evaluate(() => __dive.active) === 6 && near(box.l, box.pw, 2), JSON.stringify(box));
   await ctx.close();
 }
 check('no page errors', errs.length === 0, JSON.stringify(errs.slice(0, 4)));
