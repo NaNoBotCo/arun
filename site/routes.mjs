@@ -23,8 +23,8 @@ export const ROUTES = [
   {
     id: 'home', path: '', built: 'platform', nav: false, category: 'platform', updated: '2026-11-30', card: 'card.jpg',
     label: { en: 'ARUN', km: 'អរុណ', th: 'อรุณ' },
-    title: 'ARUN · Phnom Penh: see your city, see what could happen next',
-    description: 'Phnom Penh on its mapped streets and rivers, with the river level Cambodia’s river office publishes each day, and tools for asking what could happen next. English, Khmer, Thai.',
+    title: 'ARUN · A laboratory for possible worlds',
+    description: 'Explore three Cambodian cities, run 21 experiments and discover how shared computing could support better decisions. A laboratory for possible worlds. English, Khmer, Thai.',
     cardAlt: 'Phnom Penh from above at first light, where the Tonle Sap, the Mekong and the Bassac meet, with the words See your city. See what could happen next.',
   },
   {
