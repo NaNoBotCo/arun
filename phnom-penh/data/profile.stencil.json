@@ -1,0 +1,646 @@
+{
+  "schema": "arun.benchmark.v1",
+  "status": "Calculated",
+  "created_at": "2026-11-30T07:20:07.725Z",
+  "machine": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "cpu": "Apple M2",
+    "available_parallelism": 8,
+    "node": "v24.7.0"
+  },
+  "kernel_sha256": "618dd0a16946ea23ef176630ccd2b48057382a93ceaf463fdb76cad4c39b968e",
+  "kernel_matches_handoff": true,
+  "note": "Actual execution on this machine only. Includes worker startup; no network, no GPU, no city model, no data-center performance claim. Repeated identical stencil tasks, not a representative production workload. The stencil is not a city model: it is the laboratory's numeric benchmark (E19 benchmarkStencil, 256 x 256 cells, 400 steps, 12 jobs), run unchanged so the handoff's container figures and this laptop's are for the same job. The machine was in use by other work while it ran.",
+  "load_1min_before": 18.83,
+  "derived_from": {
+    "tools/benchmark.mjs": "f688e7015116a64e5b7d28edb7c4a30f072ad3067f4e0149b8995d9d852ba86d",
+    "tools/bench-worker.mjs": "aa153465db2f9246c1d34288c46e096c7f0012b7608b5b6382e0f2473388d5f7"
+  },
+  "runs": [
+    {
+      "trial": 0,
+      "workers": 1,
+      "elapsed_ms": 733.3718329999999,
+      "cell_updates": 309676800,
+      "results": [
+        {
+          "job": 0,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 67.19937500000003
+        },
+        {
+          "job": 1,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 57.09945800000003
+        },
+        {
+          "job": 2,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 53.73712499999999
+        },
+        {
+          "job": 3,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 53.37262499999997
+        },
+        {
+          "job": 4,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.73354199999994
+        },
+        {
+          "job": 5,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.798791000000165
+        },
+        {
+          "job": 6,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 53.501625000000104
+        },
+        {
+          "job": 7,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 53.34420900000009
+        },
+        {
+          "job": 8,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.00041699999997
+        },
+        {
+          "job": 9,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.181749999999965
+        },
+        {
+          "job": 10,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 79.556333
+        },
+        {
+          "job": 11,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 79.65104199999996
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "workers": 1,
+      "elapsed_ms": 758.1087089999999,
+      "cell_updates": 309676800,
+      "results": [
+        {
+          "job": 0,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 63.430875000000015
+        },
+        {
+          "job": 1,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 57.676291999999876
+        },
+        {
+          "job": 2,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.22845799999982
+        },
+        {
+          "job": 3,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 56.53575000000001
+        },
+        {
+          "job": 4,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 56.18229200000019
+        },
+        {
+          "job": 5,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.60758299999998
+        },
+        {
+          "job": 6,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 55.681583000000046
+        },
+        {
+          "job": 7,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 56.73254199999997
+        },
+        {
+          "job": 8,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 58.381167000000005
+        },
+        {
+          "job": 9,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 60.12566700000025
+        },
+        {
+          "job": 10,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 82.58616699999993
+        },
+        {
+          "job": 11,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 84.44725000000017
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "workers": 1,
+      "elapsed_ms": 753.1382080000003,
+      "cell_updates": 309676800,
+      "results": [
+        {
+          "job": 0,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 68.05125000000044
+        },
+        {
+          "job": 1,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 59.010625000000346
+        },
+        {
+          "job": 2,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 55.039374999999836
+        },
+        {
+          "job": 3,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.792291000000205
+        },
+        {
+          "job": 4,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.54183400000011
+        },
+        {
+          "job": 5,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 55.42124999999987
+        },
+        {
+          "job": 6,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 55.241833999999926
+        },
+        {
+          "job": 7,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.35891700000002
+        },
+        {
+          "job": 8,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.82112499999994
+        },
+        {
+          "job": 9,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 54.06541700000025
+        },
+        {
+          "job": 10,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 83.78191700000025
+        },
+        {
+          "job": 11,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 85.76849999999968
+        }
+      ]
+    },
+    {
+      "trial": 0,
+      "workers": 4,
+      "elapsed_ms": 360.2365,
+      "cell_updates": 309676800,
+      "results": [
+        {
+          "job": 0,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 104.28408300000001
+        },
+        {
+          "job": 1,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 94.44374999999991
+        },
+        {
+          "job": 2,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 104.63858300000038
+        },
+        {
+          "job": 3,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 108.9571249999999
+        },
+        {
+          "job": 4,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 113.71424999999999
+        },
+        {
+          "job": 5,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 107.5185419999998
+        },
+        {
+          "job": 6,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 133.96437500000002
+        },
+        {
+          "job": 7,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 150.36637500000006
+        },
+        {
+          "job": 8,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 95.57025000000021
+        },
+        {
+          "job": 9,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 108.1337080000003
+        },
+        {
+          "job": 10,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 77.87387500000023
+        },
+        {
+          "job": 11,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 73.8972090000002
+        }
+      ]
+    },
+    {
+      "trial": 1,
+      "workers": 4,
+      "elapsed_ms": 313.12816599999996,
+      "cell_updates": 309676800,
+      "results": [
+        {
+          "job": 0,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 86.73333299999967
+        },
+        {
+          "job": 1,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 86.78012499999977
+        },
+        {
+          "job": 2,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 92.19829200000004
+        },
+        {
+          "job": 3,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 88.65304199999991
+        },
+        {
+          "job": 4,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 77.79366600000003
+        },
+        {
+          "job": 5,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 68.85962500000005
+        },
+        {
+          "job": 6,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 72.30920900000001
+        },
+        {
+          "job": 7,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 116.28033300000016
+        },
+        {
+          "job": 8,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 80.857708
+        },
+        {
+          "job": 9,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 81.92929200000026
+        },
+        {
+          "job": 10,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 83.8268750000002
+        },
+        {
+          "job": 11,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 82.75012500000003
+        }
+      ]
+    },
+    {
+      "trial": 2,
+      "workers": 4,
+      "elapsed_ms": 362.0325409999996,
+      "cell_updates": 309676800,
+      "results": [
+        {
+          "job": 0,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 115.88633300000038
+        },
+        {
+          "job": 1,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 127.82604199999969
+        },
+        {
+          "job": 2,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 113.29808299999968
+        },
+        {
+          "job": 3,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 131.96450000000004
+        },
+        {
+          "job": 4,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 101.34241699999984
+        },
+        {
+          "job": 5,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 99.57012500000019
+        },
+        {
+          "job": 6,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 99.53429200000028
+        },
+        {
+          "job": 7,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 103.67204099999981
+        },
+        {
+          "job": 8,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 95.4222920000002
+        },
+        {
+          "job": 9,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 99.04125000000022
+        },
+        {
+          "job": 10,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 102.51537499999995
+        },
+        {
+          "job": 11,
+          "size": 256,
+          "steps": 400,
+          "cell_updates": 25806400,
+          "checksum": 30086.176045174565,
+          "elapsed_ms": 91.20299999999952
+        }
+      ]
+    }
+  ]
+}
