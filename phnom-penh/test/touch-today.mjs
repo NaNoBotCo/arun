@@ -17,16 +17,18 @@ const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
 const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const R = [], errs = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
-async function open(q = '?lang=en&nocoach&what=today', { live = reply(), now = NOW, vp = { width: 390, height: 844 }, touch = true } = {}) {
+async function open(q = '?lang=en&nocoach&what=today', { live = reply(), now = NOW, vp = { width: 390, height: 844 }, touch = true, mapbox = null, init = null } = {}) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: touch, isMobile: touch && vp.width < 900 });
   const page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/net::ERR|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.addInitScript(t => { const real = Date.now.bind(Date), d = t - real(); Date.now = () => real() + d; }, now);
   await page.route('**/arun-live.nanobotco.workers.dev/**', r => (r.request().url().endsWith('/today') && live ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(live) }) : r.fulfill({ status: 404, body: 'x' })));
-  await page.route(/api\.mapbox\.com|events\.mapbox/, r => r.abort());
+  await page.route(/api\.mapbox\.com|events\.mapbox/, mapbox || (r => r.abort()));
+  if (init) await page.addInitScript(init);
   await page.goto(base + q);
   await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 });
   await page.waitForFunction(() => window.__error || !window.__S.opening, null, { timeout: 20000 });
   await page.waitForTimeout(700);
+  await page.waitForFunction(() => !__touch.flow() || !__touch.flow().busy, null, { timeout: 25000 }).catch(() => {});   // the ask made at load has ended, one way or the other
   return { ctx, page };
 }
 const txt = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.trim() : null; }, sel);
@@ -138,7 +140,7 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
   await ctx.close();
 }
 
-// ---------- traffic: asked of Mapbox by a tap, drawn from the answer ----------
+// ---------- traffic: asked of Mapbox once when the page is first seen, and again by a tap; drawn from the answer ----------
 {
   // a stand-in for Mapbox: straight lines between the points asked for, 5 stretches each, every third stretch slow
   const asked = [];
@@ -157,37 +159,61 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
     }
     return r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ code: 'Ok', routes: [{ geometry: { coordinates: coords }, legs }] }) });
   };
-  const start = async mode => { const o = await open(); await o.page.unroute(/api\.mapbox\.com|events\.mapbox/); await o.page.route(/api\.mapbox\.com/, standIn(mode)); asked.length = 0; return o; };
+  const start = async (mode, q, init) => { asked.length = 0; return open(q, { mapbox: standIn(mode), init }); };
   {
     const { ctx, page } = await start('ok');
-    await page.waitForTimeout(600);
-    check('no traffic request before a tap', asked.length === 0 && (await front(page)).chips.traffic === 'Tap' && !(await page.evaluate(() => __touch.flow().shown)));
-    await page.locator('.cchip[data-k="traffic"]').tap();
-    await page.waitForFunction(() => __touch.flowSum() && !__touch.flow().busy, null, { timeout: 20000 });
+    await page.waitForFunction(() => __touch.flowSum() && !__touch.flow().busy, null, { timeout: 20000 }).catch(() => {});
     await page.waitForTimeout(300);
-    check('the tap asks four times: two runs of corners each way, at most 25 points, with speeds and congestion', asked.length === 4 && asked.every(a => a.n <= 25 && /speed/.test(a.ann) && /congestion/.test(a.ann) && a.overview === 'full') && asked.map(a => a.n).join() === '25,4,25,4', asked.map(a => a.n).join());
+    check('traffic is asked for when the page opens, with no tap: two runs of corners each way, at most 25 points, with speeds and congestion', asked.length === 4 && asked.every(a => a.n <= 25 && /speed/.test(a.ann) && /congestion/.test(a.ann) && a.overview === 'full') && asked.map(a => a.n).join() === '25,4,25,4', asked.map(a => a.n).join());
     // every stand-in leg: 1 km in 2×100 s + 3×20 s = 260 s → 13.8 km/h, usual 100 s → 160% slower
-    const f = await front(page), card = await txt(page, '#flow-o');
-    check('the reading is the mean speed of the answer (13.8 → 14 km/h)', f.chips.traffic === '14 km/h', f.chips.traffic);
-    check('the card: speed, against usual, share by congestion, slowest stretches, Mapbox credit, the time lapse stated', /14\s*km\/h/.test(card) && /160% slower than usual/.test(card) && /Heavy 40%/.test(card) && /Light 60%/.test(card) && /J-\d\d → J-\d\d/.test(card) && /12 times faster than life/.test(card) && await page.evaluate(() => !!document.querySelector('#flow-o .mb-logo') && /Mapbox/.test(document.querySelector('#flow-o .credit').textContent)), card.slice(0, 80));
-    check('the card is tagged Measured and the tag says where the speeds come from', await txt(page, '#card-body .sub .ev') === 'Measured' && /Mapbox/.test(JSON.stringify(await page.evaluate(() => __touch.evidence('flow')))));
+    const f0 = await front(page);
+    check('the reading on the first screen is the mean speed of the answer (13.8 → 14 km/h)', f0.chips.traffic === '14 km/h', f0.chips.traffic);
     check('dots and lines are on the map, and the modelled cars are not', await page.evaluate(() => __touch.flow().shown && __S.layers.traffic === false && __touch.flow().routes.length === 4));
+    await page.screenshot({ path: `${out}/front-traffic.png` });
+    await page.locator('.cchip[data-k="traffic"]').tap(); await page.waitForTimeout(700);
+    const card = await txt(page, '#flow-o');
+    check('opening the card soon after does not ask again', asked.length === 4, asked.length);
+    check('the card: speed, against usual, share by congestion, slowest stretches, Mapbox credit, the time lapse stated', /14\s*km\/h/.test(card) && /160% slower than usual/.test(card) && /Heavy 40%/.test(card) && /Light 60%/.test(card) && /J-\d\d → J-\d\d/.test(card) && /12 times faster than life/.test(card) && await page.evaluate(() => !!document.querySelector('#flow-o .mb-logo') && /Mapbox/.test(document.querySelector('#flow-o .credit').textContent)), card.slice(0, 80));
+    check('the card is tagged Measured and the tag says where the speeds come from, and when they were asked for', await txt(page, '#card-body .sub .ev') === 'Measured' && /Mapbox/.test(JSON.stringify(await page.evaluate(() => __touch.evidence('flow')))) && /when this page opened/.test(JSON.stringify(await page.evaluate(() => __touch.evidence('flow')))));
     await page.screenshot({ path: `${out}/traffic.png` });
-    await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 16 * 60000; __touch.setTime(__S.m + 5); }); await page.waitForTimeout(200);
-    check('sixteen minutes on, the reading is taken off the map and the chip asks for a tap again', (await front(page)).chips.traffic === 'Tap' && !(await page.evaluate(() => __touch.flow().shown)));
+    await page.locator('#flow-b').tap(); await page.waitForFunction(() => !__touch.flow().busy, null, { timeout: 20000 }); await page.waitForTimeout(200);
+    check('“Check again” asks again', asked.length === 8, asked.length);
+    await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 16 * 60000; __touch.setTime(__S.m + 5); }); await page.waitForTimeout(900);
+    check('sixteen minutes on, the reading is taken off the map, the chip asks for a tap, and nothing is asked unbidden', (await front(page)).chips.traffic === 'Tap' && !(await page.evaluate(() => __touch.flow().shown)) && asked.length === 8, asked.length);
     await ctx.close();
   }
   for (const [mode, words] of [['limit', /limit|later|many/i], ['junk', /could not|no answer|not/i]]) {
-    const n0 = errs.length, { ctx, page } = await start(mode);
+    const n0 = errs.length, { ctx, page } = await start(mode), f0 = await front(page);
+    check(`at load Mapbox ${mode === 'limit' ? 'refuses (429)' : 'answers with something that is not a route'}: the first screen shows no number, no dots and no error; the chip asks for a tap`, asked.length >= 1 && f0.chips.traffic === 'Tap' && f0.alerts.length === 0 && !(await page.evaluate(() => __touch.flow().shown)) && errs.length === n0, f0.chips.traffic);
     await page.locator('.cchip[data-k="traffic"]').tap(); await page.waitForFunction(() => !__touch.flow().busy && document.querySelector('#flow-o').textContent.length > 5, null, { timeout: 20000 }).catch(() => {});
     const t = await txt(page, '#flow-o'), f = await front(page);
-    check(`Mapbox ${mode === 'limit' ? 'refuses (429)' : 'answers with something that is not a route'}: no number, a plain line, no dots, no error`, f.chips.traffic === 'Tap' && !/km\/h/.test(t) && t.length > 5 && !(await page.evaluate(() => __touch.flow().shown)) && errs.length === n0, t.slice(0, 70));
+    check(`then a tap, and Mapbox ${mode === 'limit' ? 'refuses' : 'answers the same'} again: no number, a plain line, no dots, no error`, f.chips.traffic === 'Tap' && !/km\/h/.test(t) && t.length > 5 && !(await page.evaluate(() => __touch.flow().shown)) && errs.length === n0, t.slice(0, 70));
     await ctx.close();
   }
   {
     const { ctx, page } = await start('second-fails');
-    await page.locator('.cchip[data-k="traffic"]').tap(); await page.waitForFunction(() => !__touch.flow().busy && document.querySelector('#flow-o').textContent.length > 5, null, { timeout: 20000 }).catch(() => {});
-    check('the first answer arrives and the second fails: nothing is shown from part of the roads', (await front(page)).chips.traffic === 'Tap' && !/Mean speed/.test(await txt(page, '#flow-o')) && !(await page.evaluate(() => __touch.flow().shown)), await txt(page, '#flow-o'));
+    check('the first answer arrives and the second fails: nothing is shown from part of the roads', (await front(page)).chips.traffic === 'Tap' && asked.length === 2 && !(await page.evaluate(() => __touch.flow().shown)), asked.length);
+    await ctx.close();
+  }
+  {
+    // a tab nobody is looking at
+    const { ctx, page } = await start('ok', undefined, () => { let v = 'hidden'; Object.defineProperty(document, 'visibilityState', { get: () => v, configurable: true }); window.__see = () => { v = 'visible'; document.dispatchEvent(new Event('visibilitychange')); }; });
+    await page.waitForTimeout(1500);
+    const n = asked.length; await page.evaluate(() => window.__see());
+    await page.waitForFunction(() => __touch.flowSum() && !__touch.flow().busy, null, { timeout: 20000 }).catch(() => {});
+    check('a page opened in a hidden tab asks nothing until it is seen', n === 0 && asked.length === 4, `${n} then ${asked.length}`);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await start('ok', '?lang=en&nocoach&what=today&shot');
+    await page.waitForTimeout(1800);
+    check('the share-card picture asks nothing of Mapbox', asked.length === 0, asked.length);
+    await ctx.close();
+  }
+  {
+    const { ctx, page } = await start('ok', '?lang=en&nocoach&what=storm');
+    await page.waitForTimeout(1500);
+    check('the simulated storm asks nothing of Mapbox on load', asked.length === 0, asked.length);
     await ctx.close();
   }
 }

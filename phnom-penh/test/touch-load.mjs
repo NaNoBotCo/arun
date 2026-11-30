@@ -13,6 +13,7 @@ for (const tier of ['mid', 'low']) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: tier === 'low' ? 1 : 2, hasTouch: true, isMobile: true });
     const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page);
     await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+    await page.route(/api\.mapbox\.com/, r => r.abort());   // start-up is timed without the traffic the page asks for at load
     await page.goto(base + `?nocoach&lang=en&tier=${tier}`);
     await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 120000 });
     ready.push(await page.evaluate(() => window.__ready.full));

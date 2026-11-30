@@ -15,6 +15,11 @@ await page.waitForFunction(() => window.__error || (!window.__S.opening && __tou
 const f = await page.evaluate(() => ({ what: __touch.what, day: document.getElementById('t-day').textContent, icons: [...document.querySelectorAll('.cchip .ci')].filter(e => e.getBoundingClientRect().width > 8).length, cut: [...document.querySelectorAll('.cchip b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent) }));
 check('live: the page opens on the real day, and its date line says Now', f.what === 'today' && /^Now · /.test(f.day), f.day);
 check('live: a picture on each of the four readings, no value cut short', f.icons === 4 && f.cut.length === 0, `${f.icons} pictures; cut: ${f.cut.join(' ') || 'none'}`);
+// traffic, asked of Mapbox by the page itself as it opened (four real requests)
+await page.waitForFunction(() => __touch.flowSum() && !__touch.flow().busy, null, { timeout: 30000 }).catch(() => {});
+const tr = await page.evaluate(() => ({ chip: document.querySelector('.cchip[data-k="traffic"] b').textContent, shown: __touch.flow().shown, sum: __touch.flowSum() && __touch.flowSum().sum }));
+check('live: traffic arrives with the page, no tap', /^\d+ km\/h$/.test(tr.chip) && tr.shown && tr.sum && tr.sum.km > 50, `${tr.chip} on ${tr.sum ? Math.round(tr.sum.km) : 0} km`);
+await page.screenshot({ path: `${out}/live-front-traffic.png` });
 // a building with a place in it, found from the live block file
 const b = await page.evaluate(async () => { const t = await (await fetch('things/0_0.json')).json(), th = __touch.things(); for (const p of t.p.slice(0, 300)) { const s = th.at(p[0], p[1]); if (s.kind === 'bld') return { s, p }; } return null; });
 check('live: the block file is served beside the page', !!b, b ? b.p[2] : '');

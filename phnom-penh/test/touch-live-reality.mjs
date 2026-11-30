@@ -11,6 +11,7 @@ async function open(q, vp = { width: 390, height: 844 }, touch = true) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: touch, isMobile: touch && vp.width < 900 });
   const page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/net::ERR|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   page.on('request', r => { const h = new URL(r.url()).host; if (h && h !== new URL(url).host) hosts.add(h); });
+  await page.route(/api\.mapbox\.com\/directions/, r => r.abort());   // traffic at load is checked in touch-live-things.mjs, once
   await page.goto(url + q);
   await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 90000 });
   await page.waitForFunction(() => window.__error || !window.__S.opening, null, { timeout: 30000 });

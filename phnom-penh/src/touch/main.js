@@ -197,7 +197,7 @@ function chips(C) {
     put('water', L && L.level !== null ? L.level.toFixed(2) + ' m' : '·', L && L.level !== null ? (L.kind === 'fc' ? '#f5c451' : '#3aa0ff') : GREY);
     if (flow && flowSum && Date.now() - flowSum.at > 15 * 60000) { flow.clear(); flowSum = null; }      // a reading a quarter of an hour old is taken off the map
     const gap = flowSum && flowSum.sum.usualMin ? flowSum.sum.min / flowSum.sum.usualMin - 1 : null;
-    put('traffic', flowSum ? w('flowSpeed', { v: Math.round(flowSum.sum.kmh) }) : w(flow && flow.on ? 'tdTap' : 'vNone'), !flowSum ? GREY : gap === null ? '#3aa0ff' : gap > 0.25 ? CONG.heavy : gap > 0.05 ? CONG.moderate : CONG.low);
+    put('traffic', flowSum ? w('flowSpeed', { v: Math.round(flowSum.sum.kmh) }) : flow && flow.busy ? '…' : w(flow && flow.on ? 'tdTap' : 'vNone'), !flowSum ? GREY : gap === null ? '#3aa0ff' : gap > 0.25 ? CONG.heavy : gap > 0.05 ? CONG.moderate : CONG.low);
     return;
   }
   const cat = SIM.catOf(C.aqiMax);
@@ -707,11 +707,20 @@ function makeStoryToday() {
   st.push({ cap: () => w('st9'), go: () => { closeCard(); world.flyTo(POSE, 1400); clearTimeout(tourT); tourT = setTimeout(() => { if (S.tour && S.story === STORY.length - 1) tourOff(true); }, 9000); } });
   return st;
 }
-// traffic as Mapbox measures it now on the roads between the corners (src/touch/flow.js), asked by a tap
+// traffic as Mapbox measures it now on the roads between the corners (src/touch/flow.js): asked once when the page is first
+// seen (her word, 30 Nov: "Load with page"), and again by a tap. A page opened in a tab nobody is looking at waits until it is seen.
+function flowAtLoad() {
+  if (!REAL || !flow || !flow.on || Q.has('shot') || Q.has('noflow')) return;
+  const go = () => { if (!flowSum && !flow.busy) runFlow(); };
+  if (document.visibilityState === 'visible') return go();
+  const seen = () => { if (document.visibilityState !== 'visible') return; document.removeEventListener('visibilitychange', seen); go(); };
+  document.addEventListener('visibilitychange', seen);
+}
 async function runFlow() {
   if (!flow || !flow.on || flow.busy) return;
   flowErr = null; const b = $('#flow-b'), o = $('#flow-o'); if (b) b.disabled = true; if (o && !flowSum) o.innerHTML = `<p class="fine">${esc(w('liveWait'))}</p>`;
-  try { flowSum = await flow.ask(sim.J.map(j => ({ x: j.x, y: j.y }))); }
+  const ask = flow.ask(sim.J.map(j => ({ x: j.x, y: j.y }))); chips(cityNow(S.m));      // the reading shows that an answer is on its way
+  try { flowSum = await ask; }
   catch (e) { flowErr = (e && e.why) || 'fail'; flow.clear(); flowSum = null; }      // part of an answer is not shown as the city's traffic
   chips(cityNow(S.m)); fillFlow();
 }
@@ -1202,6 +1211,7 @@ async function boot() {
   // two frames under the loader, so the first thing seen is a drawn city
   await frame(); await frame();
   BOOT.done();
+  setTimeout(flowAtLoad, 600);
   if (cine) playOpening(); else if (S.tour) setTimeout(() => $('#coach-next').classList.add('glow'), 2500);
   if (Q.get('open')) openCard(Q.get('open') === 'j' ? { kind: 'j', i: +(Q.get('i') || 0) } : { kind: Q.get('open') });
   if (LINK) {

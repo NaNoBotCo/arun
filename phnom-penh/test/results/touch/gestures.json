@@ -22,7 +22,7 @@
  {
   "name": "one finger pans, no card opens",
   "ok": true,
-  "note": "moved 425 m"
+  "note": "moved 449 m"
  },
  {
   "name": "compass turns north up",
@@ -32,7 +32,7 @@
  {
   "name": "360° spins the city",
   "ok": true,
-  "note": "az 0.00 → 0.52"
+  "note": "az 0.00 → 0.53"
  },
  {
   "name": "a touch stops the spin",

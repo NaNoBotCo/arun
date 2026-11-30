@@ -42,7 +42,7 @@ Tests: 168 kernel (57 new: DHRW parser 19, river 13, shade 13, worker route 7, l
 
 - Buildings: all 189,258 on the drawn ground (the file had been cut to an 8 km square). Far blocks draw roofs first and load after the first frame.
 - Streets: small streets across the whole drawn ground, 759 → 1,568 km.
-- The real day opens first: air from sensors and a model, rain from a weather model, the river from DHRW, traffic from Mapbox on a tap. The simulated storm is behind "What if".
+- The real day opens first: air from sensors and a model, rain from a weather model, the river from DHRW, traffic from Mapbox, asked once as the page opens (her word, 30 Nov) and again on a tap. The simulated storm is behind "What if".
 - A tap opens a card for the kind of thing under it: building, street, park, place of worship, pond, traffic light, bus line, sky (`src/touch/things.js`, `tools/make-things.mjs`).
 - Ground redrawn with edged roads; pictures on the four readings; "Now", "Earlier", "Forecast" on the date line; a "Now" button.
 - Checks: `test/touch-today.mjs` (46), `test/touch-things.mjs` (48), `test/kernels/flow.test.mjs`, `worker-today.test.mjs`.

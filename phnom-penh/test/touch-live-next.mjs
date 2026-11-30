@@ -17,6 +17,7 @@ for (const s of [{ id: 'phone', w: 390, h: 844, touch: true }, { id: 'laptop', w
   const page = await ctx.newPage(); const errs = [], outside = [];
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('request', q => { const h = new URL(q.url()).host; if (h !== new URL(url).host && !q.url().startsWith('data:') && !q.url().startsWith('blob:')) outside.push(h); });
+  await page.route(/api\.mapbox\.com\/directions/, r => r.abort());   // traffic at load is checked in touch-live-things.mjs, once
   const t0 = Date.now(); await page.goto(url + '?lang=en'); await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 90000 });
   const r = await page.evaluate(() => ({ ready: window.__ready && window.__ready.ms, err: window.__error || null, opening: window.__S && __S.opening, mode: __touch.mode() }));
   check(`${s.id}: starts, day breaks`, !r.err && r.opening && r.mode === (s.w >= 900 ? 'wide' : 'tall'), `ready in ${r.ready} ms (page in ${Date.now() - t0} ms), ${r.mode}`);

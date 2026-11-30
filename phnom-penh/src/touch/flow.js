@@ -1,4 +1,4 @@
-// Traffic as Mapbox measures it now, on the roads between the street corners: asked when a person taps, two requests each way
+// Traffic as Mapbox measures it now, on the roads between the street corners: asked once when the page is first seen and again when a person taps, two requests each way
 // (Mapbox Directions, driving-traffic, up to 25 points a request), each stretch with its speed and congestion level.
 // Drawn as a thin line coloured by congestion and as dots that travel at the measured speed, LAPSE times faster than life.
 // A dot is one slice of travel time, so dots sit close together where traffic is slow and far apart where it is fast.

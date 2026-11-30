@@ -1,12 +1,12 @@
 {
- "when": "2026-11-30T05:54:23.971Z",
+ "when": "2026-11-30T06:18:42.300Z",
  "browser": "Chrome for Testing 1228 (playwright-core), macOS, Apple M2, GPU on",
  "note": "not an Android phone",
  "results": [
   {
    "name": "opens on the simulated city with the cached world",
    "ok": true,
-   "detail": "ready 660 ms, full 660 ms, alerts air rain water traffic"
+   "detail": "ready 1201 ms, full 1201 ms, alerts air rain water traffic"
   },
   {
    "name": "07:40 Friday: an air alert is on screen, with its warning time",
@@ -131,7 +131,7 @@
   {
    "name": "CPU slowed 4×: ready, one time step, frame rate with a street view open",
    "ok": true,
-   "detail": "first frame 2673 ms ({\"unzip\":642,\"world\":1891,\"sim\":263,\"layers\":2409,\"ground\":2583,\"city\":2601,\"ready\":2673}), all ready 2673 ms; one time step 85 ms; 17 fps"
+   "detail": "first frame 2641 ms ({\"unzip\":665,\"world\":1877,\"sim\":263,\"layers\":2368,\"ground\":2545,\"city\":2561,\"ready\":2641}), all ready 2641 ms; one time step 104 ms; 32 fps"
   },
   {
    "name": "no outside requests (live worker and Mapbox only on a tap, refused here)",
