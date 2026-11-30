@@ -142,6 +142,7 @@ h2 { font-size: var(--step-2); margin-top: 1.6em; }
 h3 { font-size: var(--step-1); }
 p { margin: 0.6em 0; max-width: 68ch; }
 :focus-visible { outline: 3px solid var(--dawn); outline-offset: 3px; border-radius: 6px; }
+[hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .muted { color: var(--muted); }
@@ -194,11 +195,11 @@ html[data-lang='en'] .l[data-l='en'], html[data-lang='km'] .l[data-l='km'], html
 /* evidence words */
 .ev { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; border: 1px solid currentColor; white-space: nowrap; vertical-align: middle; }
 .ev::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.ev-measured { color: var(--jade); }
-.ev-satellite { color: var(--water); }
-.ev-calculated { color: var(--violet); }
-.ev-forecast { color: var(--dawn-text); }
-.ev-whatif { color: var(--rose); }
+.ev-measured { color: color-mix(in srgb, var(--jade) 74%, var(--fg)); }
+.ev-satellite { color: color-mix(in srgb, var(--water) 74%, var(--fg)); }
+.ev-calculated { color: color-mix(in srgb, var(--violet) 74%, var(--fg)); }
+.ev-forecast { color: color-mix(in srgb, var(--dawn-text) 74%, var(--fg)); }
+.ev-whatif { color: color-mix(in srgb, var(--rose) 74%, var(--fg)); }
 .ev-whatif::before, .ev-simulated::before { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
 .ev-simulated { color: var(--muted); border-style: dashed; }
 .ev-none { color: var(--muted); }
@@ -208,21 +209,22 @@ html[data-lang='en'] .l[data-l='en'], html[data-lang='km'] .l[data-l='km'], html
 /* front door: the picture stays still and the page scrolls over it */
 .hero-pic { position: fixed; inset: 0; z-index: 0; background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low)); }
 .hero-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 60%; }
-.hero-pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 9, 30, 0.82) 0, rgba(8, 9, 30, 0.38) 34%, rgba(8, 9, 30, 0.12) 58%, rgba(8, 9, 30, 0.7) 100%); }
+.hero-pic::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 55% at 78% 0, rgba(255, 184, 77, 0.3), rgba(255, 107, 139, 0.12) 45%, transparent 70%), linear-gradient(180deg, rgba(8, 9, 30, 0.74) 0, rgba(8, 9, 30, 0.3) 30%, rgba(8, 9, 30, 0.02) 62%, rgba(8, 9, 30, 0.42) 100%); }
 @media (min-width: 901px) and (orientation: landscape) {
-  .hero-pic::after { background: linear-gradient(90deg, rgba(8, 9, 30, 0.88) 0, rgba(8, 9, 30, 0.62) 36%, rgba(8, 9, 30, 0.08) 68%), linear-gradient(180deg, rgba(8, 9, 30, 0.5) 0, transparent 22%, transparent 78%, rgba(8, 9, 30, 0.6) 100%); }
+  .hero-pic::after { background: radial-gradient(70% 60% at 92% 0, rgba(255, 184, 77, 0.32), rgba(255, 107, 139, 0.12) 50%, transparent 72%), linear-gradient(90deg, rgba(8, 9, 30, 0.8) 0, rgba(8, 9, 30, 0.46) 34%, rgba(8, 9, 30, 0) 64%), linear-gradient(180deg, rgba(8, 9, 30, 0.45) 0, transparent 20%, transparent 80%, rgba(8, 9, 30, 0.45) 100%); }
 }
 .front { position: relative; z-index: 1; color: #f1f2ff; }
 .front .top { color-scheme: dark; --fg: #f1f2ff; --bg: #0b0d26; --line: rgba(166, 176, 255, 0.34); --panel-solid: #161a46; }
 .hero { min-height: calc(100vh - 56px); min-height: calc(100svh - 56px); display: flex; flex-direction: column; justify-content: flex-start; padding: clamp(10px, 4vh, 56px) 0 clamp(20px, 6vh, 64px); --fg: #f1f2ff; --muted: #c9cdf2; --line: rgba(166, 176, 255, 0.4); --bg: #0b0d26; --dawn-text: #ffc670; --jade: #5cf0b0; }
 .hero > .wrap { width: 100%; }
-.hero-in { display: flex; flex-direction: column; gap: clamp(10px, 2.2vh, 20px); max-width: 640px; }
+.hero-in { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: clamp(10px, 2.2vh, 20px); max-width: 640px; }
 .place { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--font-display); letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.95rem; color: var(--dawn-text); margin: 0; }
 .place .alt { letter-spacing: 0.04em; color: var(--muted); }
 .hero h1 { font-size: clamp(1.9rem, 1.2rem + 3.6vw, 3.6rem); letter-spacing: -0.01em; text-shadow: 0 2px 22px rgba(4, 5, 24, 0.7); }
-.river-line { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--line); background: rgba(11, 13, 38, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: 30em; text-decoration: none; color: var(--fg); }
+.river-line { position: relative; display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--line); background: linear-gradient(135deg, rgba(22, 26, 70, 0.88), rgba(11, 13, 38, 0.84)); box-shadow: 0 18px 40px rgba(3, 4, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: 30em; text-decoration: none; color: var(--fg); }
 .river-line:hover { color: var(--fg); border-color: var(--dawn); }
-.river-line .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.river-line .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding-right: 124px; }
+@media (max-width: 420px) { .river-line .big { padding-right: 92px; } }
 .river-line .v { font-family: var(--font-data); font-size: 1.7rem; font-weight: 700; line-height: 1; }
 .river-line .lab { font-weight: 700; }
 .river-line .sub { color: var(--muted); font-size: var(--step--1); }
@@ -348,6 +350,91 @@ html[data-card] .cardface { display: flex; }
 .cardface .chips .l { display: none; }
 .cardface .chips .l[data-l='en'] { display: inline; }
 
+/* ---------- look: first light. Every moving thing stops under calm motion. ---------- */
+body { background: radial-gradient(1100px 520px at 88% -8%, color-mix(in srgb, var(--dawn) 13%, transparent), transparent 70%), radial-gradient(900px 480px at -10% 30%, color-mix(in srgb, var(--violet) 9%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
+.hero-in::before { content: ''; position: absolute; z-index: -1; inset: -30px -36px -18px; border-radius: 48px; background: rgba(8, 9, 30, 0.6); filter: blur(30px); }
+.hero h1 { text-shadow: 0 1px 2px rgba(4, 5, 24, 0.9), 0 4px 26px rgba(4, 5, 24, 0.8); }
+.place { text-shadow: 0 1px 2px rgba(4, 5, 24, 0.9); }
+.cap { text-shadow: 0 1px 3px rgba(4, 5, 24, 0.95); background: linear-gradient(0deg, rgba(8, 9, 30, 0.6), transparent); padding-top: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) .hero-pic img { animation: drift 48s ease-in-out infinite alternate; transform-origin: 62% 60%; }
+  :root:not([data-motion='reduced']) .dawnline { animation: shimmer 9s linear infinite; }
+  :root:not([data-motion='reduced']) .spark .now { animation: pulse 2.6s ease-in-out infinite; }
+}
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.07) translate(-0.6%, -0.6%); } }
+@keyframes shimmer { to { background-position: 200% 0; } }
+@keyframes pulse { 50% { r: 5.5; opacity: 0.55; } }
+/* the dawn line: under the bar on inner pages, and above each sheet */
+.dawnline { display: block; height: 2px; border: 0; margin: 0; background: linear-gradient(90deg, transparent, var(--violet) 18%, var(--rose) 40%, var(--dawn) 55%, var(--rose) 70%, transparent) 0 0 / 200% 100%; opacity: 0.85; }
+.sheet { border-top: 1px solid var(--line); }
+.sheet h2, main > section > h2 { display: flex; align-items: center; gap: 12px; }
+.sheet h2::before, main > section > h2::before { content: ''; flex: none; width: 0.62em; height: 0.62em; border-radius: 50%; background: radial-gradient(circle at 50% 115%, var(--gold-fill) 0 45%, var(--rose) 46% 58%, transparent 60%), radial-gradient(circle, color-mix(in srgb, var(--violet) 55%, transparent), transparent 70%); }
+main > section { padding-bottom: 6px; }
+.page-head h1 { background: linear-gradient(92deg, var(--fg) 30%, var(--dawn-text)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (forced-colors: active) { .page-head h1 { color: CanvasText; background: none; } }
+/* cards */
+.card { box-shadow: 0 10px 30px rgba(3, 4, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.card img { transition: transform 0.6s cubic-bezier(.2, .7, .2, 1); }
+a.card:hover img, a.card:focus-visible img { transform: scale(1.05); }
+a.card:hover, a.card:focus-visible { box-shadow: 0 18px 44px rgba(3, 4, 20, 0.35), 0 0 0 1px var(--dawn), 0 0 34px color-mix(in srgb, var(--dawn) 22%, transparent); }
+.card .go { transition: letter-spacing 0.2s; }
+a.card:hover .go { letter-spacing: 0.03em; }
+.door { background: linear-gradient(160deg, color-mix(in srgb, var(--tint, var(--violet)) 16%, var(--panel-solid)), var(--panel-solid) 62%); }
+.door:nth-child(1) { --tint: var(--water); } .door:nth-child(2) { --tint: var(--violet); } .door:nth-child(3) { --tint: var(--jade); } .door:nth-child(4) { --tint: var(--dawn); }
+.door .mark { transition: transform 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+a.door:hover .mark, a.door:active .mark { transform: rotate(-12deg) scale(1.12); }
+.steps li { border-top: 2px solid transparent; border-image: linear-gradient(90deg, var(--dawn), transparent 80%) 1; }
+.tile { background: linear-gradient(170deg, color-mix(in srgb, var(--water) 9%, var(--panel-solid)), var(--panel-solid) 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); transition: transform 0.18s, border-color 0.18s; }
+a.tile:hover { transform: translateY(-2px); }
+.tile .v { font-family: var(--font-display); letter-spacing: -0.01em; }
+.two { box-shadow: 0 10px 30px rgba(3, 4, 20, 0.18); }
+.two > header { background: linear-gradient(90deg, color-mix(in srgb, var(--violet) 18%, var(--bg-2)), var(--bg-2)); }
+.note { background: color-mix(in srgb, var(--dawn) 8%, transparent); }
+.words li, .src article { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.live { border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--fg) 4%, transparent); padding-top: 6px; padding-bottom: 6px; }
+.foot { background: linear-gradient(180deg, color-mix(in srgb, var(--rose) 14%, var(--sky-top)) 0, var(--sky-top) 120px); border-top: 0; }
+.chart { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(3, 4, 20, 0.18); }
+/* the river's last three weeks, drawn small beside the reading */
+.spark { position: absolute; right: 12px; top: 10px; width: 112px; height: 40px; overflow: visible; }
+.spark path { fill: none; stroke: #5cc8ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark .fc { stroke: #ffc670; stroke-dasharray: 3 3; }
+.spark .now { fill: #5cc8ee; }
+@media (max-width: 420px) { .spark { width: 84px; } }
+/* forecast the river */
+.rt-start { margin: 4px 0 10px; }
+.rt { border: 1px solid var(--line); border-radius: var(--r-l); padding: 14px; margin: 8px 0 16px; background: linear-gradient(170deg, color-mix(in srgb, var(--dawn) 7%, var(--panel-solid)), var(--panel-solid) 60%); }
+.rt-ask { font-size: var(--step-1); margin: 0 0 8px; max-width: none; }
+.rt svg { width: 100%; height: auto; touch-action: none; cursor: ns-resize; border-radius: var(--r-m); background: var(--panel); }
+.rt .g { stroke: var(--grid); stroke-width: 1; } .rt .ax { fill: var(--muted); font: 12px var(--font-data); } .rt .lb { fill: var(--fg); font: 700 14px var(--font-data); }
+.rt .m { fill: none; stroke: var(--c-meas); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.rt .f { fill: none; stroke: var(--c-fc); stroke-width: 2; stroke-dasharray: 5 4; }
+.rt .you { stroke: var(--fg); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.rt .veil { fill: color-mix(in srgb, var(--fg) 6%, transparent); }
+.rt .dot { stroke: var(--panel-solid); stroke-width: 2; }
+.rt .handle { fill: var(--gold-fill); stroke: var(--on-gold); stroke-width: 2; cursor: grab; }
+.rt .handle:focus-visible { outline: none; stroke: var(--fg); stroke-width: 4; }
+.rt-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 10px; }
+.rt .btn { min-height: 46px; padding: 8px 20px; font-size: 1rem; }
+.rt-out { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.rt-out li { padding: 6px 10px; border-radius: 10px; }
+.rt-out li.me { background: color-mix(in srgb, var(--dawn) 16%, transparent); box-shadow: inset 3px 0 0 var(--dawn); }
+.rt-out b { font-family: var(--font-data); display: inline-block; min-width: 5.2em; }
+.rt-tally { color: var(--muted); margin: 6px 0 0; }
+/* rain seen from orbit */
+.rain { margin: 14px 0; max-width: 760px; }
+.rain-stage { position: relative; aspect-ratio: 660 / 480; border-radius: var(--r-l); overflow: hidden; border: 1px solid var(--line); background: linear-gradient(160deg, #0d2a4a, #0b1730); box-shadow: 0 14px 40px rgba(3, 4, 20, 0.3); }
+.rain-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.35s; }
+.rain-pp { position: absolute; left: 49.3%; top: 49.25%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(8, 9, 30, 0.75), 0 0 14px #fff; z-index: 2; }
+.rain-pp span { position: absolute; left: 16px; top: -6px; white-space: nowrap; font-weight: 700; font-size: 0.85rem; color: #fff; text-shadow: 0 1px 2px #000, 0 0 8px #000; }
+.rain-time { position: absolute; left: 10px; bottom: 10px; z-index: 2; background: rgba(8, 9, 30, 0.8); color: #f1f2ff; border-radius: 999px; padding: 4px 12px; font-family: var(--font-data); font-size: 0.85rem; }
+.rain-ctl { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.rain-ctl input { flex: 1; min-width: 0; accent-color: var(--dawn); height: 32px; }
+.rain-play { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-solid); color: var(--fg); font-size: 1rem; cursor: pointer; }
+.rain-play[aria-pressed='true'] .p1, .rain-play[aria-pressed='false'] .p2 { display: none; }
+.rain-play:disabled, .rain-ctl input:disabled { opacity: 0.4; }
+.rain[data-state='fail'] .rain-ctl, .rain[data-state='fail'] .rain-pp, .rain[data-state='fail'] .rain-time { display: none; }
+.rain[data-state='fail'] .rain-stage { aspect-ratio: auto; min-height: 0; border-style: dashed; background: none; box-shadow: none; }
+
 </style>
 </head>
 <body>
@@ -362,6 +449,7 @@ html[data-card] .cardface { display: flex; }
 <button class="motion" type="button" aria-pressed="false"><span data-m="on"><span class="l" data-l="en">Motion on</span><span class="l" data-l="km" lang="km">ចលនា​បើក</span><span class="l" data-l="th" lang="th">เปิดการเคลื่อนไหว</span></span><span data-m="off" hidden><span class="l" data-l="en">Motion calm</span><span class="l" data-l="km" lang="km">ចលនា​ស្ងប់</span><span class="l" data-l="th" lang="th">ลดการเคลื่อนไหว</span></span></button></div>
 </div>
 </div></header>
+<hr class="dawnline" aria-hidden="true">
 <main id="main">
 <div class="page-head wrap"><a class="btn quiet back" href="../city/" data-back="../city/" data-city="../city/">← <span class="l" data-l="en">Back to the city</span><span class="l" data-l="km" lang="km">ត្រឡប់​ទៅ​ទីក្រុង</span><span class="l" data-l="th" lang="th">กลับไปที่เมือง</span></a><h1><span class="l" data-l="en">Evidence</span><span class="l" data-l="km" lang="km">ភស្តុតាង</span><span class="l" data-l="th" lang="th">หลักฐาน</span></h1><p class="lede"><span class="l" data-l="en">Where each number on these pages comes from, how it is labelled, and what it cannot tell you.</span><span class="l" data-l="km" lang="km">លេខ​នីមួយៗ​នៅ​ទំព័រ​ទាំង​នេះ​មក​ពី​ណា ដាក់​ស្លាក​យ៉ាង​ណា និង​វា​មិន​អាច​ប្រាប់​អ្នក​អ្វី។</span><span class="l" data-l="th" lang="th">ตัวเลขแต่ละตัวในหน้าเหล่านี้มาจากไหน ติดป้ายอย่างไร และบอกอะไรคุณไม่ได้</span></p></div>
 <section class="wrap" id="words"><h2><span class="l" data-l="en">Eight words</span><span class="l" data-l="km" lang="km">ពាក្យ​ប្រាំបី</span><span class="l" data-l="th" lang="th">แปดคำ</span></h2><p><span class="l" data-l="en">A number on the city page or the Observatory carries one of these words. Tap the word there to see its source.</span><span class="l" data-l="km" lang="km">លេខ​នៅ​ទំព័រ​ទីក្រុង ឬ​អង្កេតដ្ឋាន​មាន​ពាក្យ​មួយ​ក្នុង​ចំណោម​ពាក្យ​ទាំង​នេះ។ ប៉ះ​ពាក្យ​នៅ​ទី​នោះ​ដើម្បី​ឃើញ​ប្រភព​របស់​វា។</span><span class="l" data-l="th" lang="th">ตัวเลขในหน้าเมืองหรือหอสังเกตการณ์จะมีคำใดคำหนึ่งในนี้ แตะที่คำนั้นเพื่อดูแหล่งที่มา</span></p>
@@ -424,6 +512,12 @@ html[data-card] .cardface { display: flex; }
 <p><span class="k"><span class="l" data-l="en">Used for</span><span class="l" data-l="km" lang="km">ប្រើ​សម្រាប់</span><span class="l" data-l="th" lang="th">ใช้ทำอะไร</span></span><span class="l" data-l="en">Where satellites have seen water, to draw rivers, lakes and land that floods.</span><span class="l" data-l="km" lang="km">កន្លែង​ដែល​ផ្កាយរណប​បាន​ឃើញ​ទឹក ដើម្បី​គូរ​ទន្លេ បឹង និង​ដី​ដែល​លិច​ទឹក។</span><span class="l" data-l="th" lang="th">ที่ที่ดาวเทียมเคยเห็นน้ำ ใช้วาดแม่น้ำ ทะเลสาบ และที่ดินที่น้ำท่วมถึง</span></p>
 <p><span class="k"><span class="l" data-l="en">Limit</span><span class="l" data-l="km" lang="km">ដែនកំណត់</span><span class="l" data-l="th" lang="th">ข้อจำกัด</span></span><span class="l" data-l="en">Views from 1984 to 2021. It does not show this year.</span><span class="l" data-l="km" lang="km">ទិដ្ឋភាព​ពី​ឆ្នាំ 1984 ដល់ 2021។ វា​មិន​បង្ហាញ​ឆ្នាំ​នេះ​ទេ។</span><span class="l" data-l="th" lang="th">ภาพตั้งแต่ปี 1984 ถึง 2021 ไม่แสดงปีนี้</span></p>
 <p><span class="k"><span class="l" data-l="en">Licence or terms</span><span class="l" data-l="km" lang="km">អាជ្ញាបណ្ណ​ឬ​លក្ខខណ្ឌ</span><span class="l" data-l="th" lang="th">สัญญาอนุญาตหรือเงื่อนไข</span></span>Free with attribution</p></article>
+<article id="src-imerg"><h3><a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener">NASA GPM IMERG rain estimate, through GIBS</a></h3>
+<div class="meta"><span class="ev ev-satellite"><span class="l" data-l="en">Satellite</span><span class="l" data-l="km" lang="km">ផ្កាយរណប</span><span class="l" data-l="th" lang="th">ดาวเทียม</span></span><span><span class="l" data-l="en">Checked</span><span class="l" data-l="km" lang="km">ពិនិត្យ</span><span class="l" data-l="th" lang="th">ตรวจเมื่อ</span>: <span class="l" data-l="en">30 Nov 2026</span><span class="l" data-l="km" lang="km">30 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">30 พ.ย. 2569</span></span></div>
+<p class="small muted">NASA Global Imagery Browse Services · Cambodia and its neighbours, 7.5–15.5° N, 99.5–110.5° E · rain rate as a colour scale</p>
+<p><span class="k"><span class="l" data-l="en">Used for</span><span class="l" data-l="km" lang="km">ប្រើ​សម្រាប់</span><span class="l" data-l="th" lang="th">ใช้ทำอะไร</span></span><span class="l" data-l="en">A picture of estimated rain over the region on the Observatory, a frame each half hour.</span><span class="l" data-l="km" lang="km">រូបភាព​នៃ​ភ្លៀង​ដែល​ប៉ាន់​ស្មាន​លើ​តំបន់​នៅ​អង្កេតដ្ឋាន មួយ​ស៊ុម​រាល់​ពាក់​កណ្តាល​ម៉ោង។</span><span class="l" data-l="th" lang="th">ภาพค่าประมาณฝนเหนือภูมิภาคบนหอสังเกตการณ์ หนึ่งภาพทุกครึ่งชั่วโมง</span></p>
+<p><span class="k"><span class="l" data-l="en">Limit</span><span class="l" data-l="km" lang="km">ដែនកំណត់</span><span class="l" data-l="th" lang="th">ข้อจำกัด</span></span><span class="l" data-l="en">An estimate from satellites in squares about 10 km across, hours behind. It is not ground radar.</span><span class="l" data-l="km" lang="km">ការ​ប៉ាន់​ស្មាន​ពី​ផ្កាយរណប​ក្នុង​ក្រឡា​ទទឹង​ប្រហែល 10 km យឺត​ជា​ច្រើន​ម៉ោង។ វា​មិនមែន​រ៉ាដា​នៅ​ដី​ទេ។</span><span class="l" data-l="th" lang="th">ค่าประมาณจากดาวเทียม ในช่องกว้างราว 10 กม. ช้ากว่าความจริงหลายชั่วโมง ไม่ใช่เรดาร์ภาคพื้นดิน</span></p>
+<p><span class="k"><span class="l" data-l="en">Licence or terms</span><span class="l" data-l="km" lang="km">អាជ្ញាបណ្ណ​ឬ​លក្ខខណ្ឌ</span><span class="l" data-l="th" lang="th">สัญญาอนุญาตหรือเงื่อนไข</span></span>NASA asks for the credit shown under the picture; the service lists no fee or access limit</p></article>
 <article id="src-hrsl"><h3><a href="https://dataforgood.facebook.com/dfg/docs/methodology-high-resolution-population-density-maps" rel="noopener">High Resolution Population Density Maps, Cambodia 2020</a></h3>
 <div class="meta"><span class="ev ev-calculated"><span class="l" data-l="en">Calculated</span><span class="l" data-l="km" lang="km">គណនា</span><span class="l" data-l="th" lang="th">คำนวณ</span></span><span><span class="l" data-l="en">Checked</span><span class="l" data-l="km" lang="km">ពិនិត្យ</span><span class="l" data-l="th" lang="th">ตรวจเมื่อ</span>: <span class="l" data-l="en">28 Nov 2026</span><span class="l" data-l="km" lang="km">28 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">28 พ.ย. 2569</span></span></div>
 <p class="small muted">Meta (Facebook Connectivity Lab) and CIESIN · The mapped area · people per grid cell</p>
@@ -441,12 +535,12 @@ html[data-card] .cardface { display: flex; }
 <ul class="gaps"><li><span class="l" data-l="en">River scores: each DHRW forecast is paired with the reading published for its day. Two baselines are computed from readings up to the issue day only. The score is the average absolute miss, by days ahead.</span><span class="l" data-l="km" lang="km">ពិន្ទុ​ទន្លេ៖ ការ​ព្យាករណ៍​របស់ DHRW នីមួយៗ​ត្រូវ​បាន​ផ្គូផ្គង​នឹង​ការ​វាស់​ដែល​ផ្សាយ​សម្រាប់​ថ្ងៃ​របស់​វា។ ការ​ស្មាន​សាមញ្ញ​ពីរ​ត្រូវ​បាន​គណនា​ពី​ការ​វាស់​រហូត​ដល់​ថ្ងៃ​ចេញ​ព្យាករណ៍​តែ​ប៉ុណ្ណោះ។ ពិន្ទុ​គឺ​ការ​ខុស​ដាច់​ខាត​មធ្យម តាម​ចំនួន​ថ្ងៃ​មុន។</span><span class="l" data-l="th" lang="th">คะแนนแม่น้ำ: พยากรณ์ของ DHRW แต่ละครั้งนำไปจับคู่กับค่าที่ประกาศสำหรับวันนั้น เส้นเทียบสองแบบคำนวณจากค่าที่อ่านได้ถึงวันที่ออกพยากรณ์เท่านั้น คะแนนคือค่าคลาดเคลื่อนสัมบูรณ์เฉลี่ย แยกตามจำนวนวันล่วงหน้า</span></li><li><span class="l" data-l="en">Shadows: the sun’s direction from date, time and latitude; a building’s shadow from its outline and height. Most heights are estimates, so a shadow’s length is too.</span><span class="l" data-l="km" lang="km">ស្រមោល៖ ទិស​ព្រះអាទិត្យ​ពី​ថ្ងៃ ម៉ោង និង​រយៈ​ទទឹង ស្រមោល​អគារ​ពី​គ្រោង និង​កម្ពស់​របស់​វា។ កម្ពស់​ភាគ​ច្រើន​ជា​ការ​ប៉ាន់​ស្មាន ដូច្នេះ​ប្រវែង​ស្រមោល​ក៏​ដូច្នោះ​ដែរ។</span><span class="l" data-l="th" lang="th">เงา: ทิศของดวงอาทิตย์จากวันที่ เวลา และละติจูด เงาของอาคารจากโครงอาคารและความสูง ความสูงส่วนใหญ่เป็นค่าประมาณ ความยาวของเงาจึงเป็นค่าประมาณด้วย</span></li><li><span class="l" data-l="en">The simulated 48 hours: a seeded storm, a street-water bucket, a PM2.5 model and a traffic profile. Invented inputs, fixed seed, the same run each time.</span><span class="l" data-l="km" lang="km">48 ម៉ោង​ក្លែង​ធ្វើ៖ ព្យុះ​ដែល​កំណត់​ដោយ​លេខ​គ្រាប់​ពូជ ធុង​ទឹក​លើ​ផ្លូវ គំរូ PM2.5 និង​ទម្រង់​ចរាចរណ៍។ ទិន្នន័យ​បញ្ចូល​ប្រឌិត លេខ​គ្រាប់​ពូជ​ថេរ ហើយ​ដំណើរការ​ដូច​គ្នា​រាល់​ដង។</span><span class="l" data-l="th" lang="th">48 ชั่วโมงจำลอง: พายุที่สร้างจากค่าเริ่มต้นคงที่ ถังน้ำบนถนน แบบจำลอง PM2.5 และรูปแบบการจราจร ข้อมูลนำเข้าที่แต่งขึ้น ค่าเริ่มต้นคงที่ ได้ผลเดิมทุกครั้ง</span></li><li><span class="l" data-l="en">Drive area: asked of Mapbox when a person taps, or a simple tuk-tuk model when that does not answer.</span><span class="l" data-l="km" lang="km">តំបន់​ដែល​ទៅ​បាន​ដោយ​ឡាន៖ សួរ​ពី Mapbox ពេល​មនុស្ស​ម្នាក់​ប៉ះ ឬ​ប្រើ​គំរូ​តុកតុក​សាមញ្ញ​ពេល Mapbox មិន​ឆ្លើយ។</span><span class="l" data-l="th" lang="th">พื้นที่ที่ขับไปถึง: ถาม Mapbox เมื่อมีคนแตะ หรือใช้แบบจำลองตุ๊กตุ๊กอย่างง่ายเมื่อ Mapbox ไม่ตอบ</span></li></ul>
 <p><a href="../laboratory/"><span class="l" data-l="en">Laboratory</span><span class="l" data-l="km" lang="km">មន្ទីរពិសោធន៍</span><span class="l" data-l="th" lang="th">ห้องทดลอง</span> →</a></p></section>
 <section class="wrap" id="privacy"><h2><span class="l" data-l="en">Privacy</span><span class="l" data-l="km" lang="km">ឯកជនភាព</span><span class="l" data-l="th" lang="th">ความเป็นส่วนตัว</span></h2><p><span class="l" data-l="en">What each page asks of the network, as built today.</span><span class="l" data-l="km" lang="km">អ្វី​ដែល​ទំព័រ​នីមួយៗ​សុំ​ពី​បណ្តាញ​ដូច​ដែល​បាន​សាងសង់​ថ្ងៃ​នេះ។</span><span class="l" data-l="th" lang="th">แต่ละหน้าขออะไรจากเครือข่าย ตามที่สร้างไว้ในปัจจุบัน</span></p>
-<ul class="gaps"><li><span class="l" data-l="en">This page, the front door, the Observatory and the Infrastructure page ask one address for readings: the project’s own feed for the river, air and weather. Two settings are stored in your browser: language and motion.</span><span class="l" data-l="km" lang="km">ទំព័រ​នេះ ទំព័រ​មុខ អង្កេតដ្ឋាន និង​ទំព័រ​ហេដ្ឋារចនាសម្ព័ន្ធ​សុំ​ទិន្នន័យ​ពី​អាសយដ្ឋាន​តែ​មួយ​គឺ​ប្រភព​ទិន្នន័យ​ផ្ទាល់​របស់​គម្រោង សម្រាប់​ទន្លេ ខ្យល់ និង​អាកាសធាតុ។ ការ​កំណត់​ពីរ​ត្រូវ​បាន​រក្សា​ទុក​ក្នុង​កម្មវិធី​រុករក​របស់​អ្នក គឺ​ភាសា និង​ចលនា។</span><span class="l" data-l="th" lang="th">หน้านี้ หน้าแรก หอสังเกตการณ์ และหน้าโครงสร้างพื้นฐาน ขอค่าจากที่อยู่เดียว คือฟีดของโครงการเองสำหรับแม่น้ำ อากาศ และสภาพอากาศ มีสองค่าที่เก็บไว้ในเบราว์เซอร์ของคุณ คือภาษาและการเคลื่อนไหว</span></li><li><span class="l" data-l="en">The Laboratory page is one file. Its own page settings block network requests, so it opens offline. Saved runs are stored in your browser.</span><span class="l" data-l="km" lang="km">ទំព័រ​មន្ទីរពិសោធន៍​ជា​ឯកសារ​តែ​មួយ។ ការ​កំណត់​ក្នុង​ទំព័រ​ខ្លួន​ឯង​ទប់​សំណើ​បណ្តាញ ដូច្នេះ​វា​បើក​បាន​ពេល​គ្មាន​អ៊ីនធឺណិត។ ការ​ដំណើរការ​ដែល​បាន​រក្សា​ទុក​នៅ​ក្នុង​កម្មវិធី​រុករក​របស់​អ្នក។</span><span class="l" data-l="th" lang="th">หน้าห้องทดลองเป็นไฟล์เดียว การตั้งค่าของหน้าเองบล็อกคำขอทางเครือข่าย จึงเปิดได้โดยไม่ต่ออินเทอร์เน็ต การรันที่บันทึกไว้เก็บอยู่ในเบราว์เซอร์ของคุณ</span></li><li><span class="l" data-l="en">The city page loads street photos from this site, asks the project’s feed for river, air and weather, and asks Mapbox for a drive time or drive area when a person taps for one. Mapbox then sees that request.</span><span class="l" data-l="km" lang="km">ទំព័រ​ទីក្រុង​ទាញ​រូបថត​ផ្លូវ​ពី​គេហទំព័រ​នេះ សុំ​ទន្លេ ខ្យល់ និង​អាកាសធាតុ​ពី​ប្រភព​ទិន្នន័យ​របស់​គម្រោង ហើយ​សុំ​ពេល​បើក​ឡាន ឬ​តំបន់​ដែល​ទៅ​បាន​ពី Mapbox ពេល​មនុស្ស​ម្នាក់​ប៉ះ។ ពេល​នោះ Mapbox ឃើញ​សំណើ​នោះ។</span><span class="l" data-l="th" lang="th">หน้าเมืองโหลดภาพถนนจากเว็บนี้ ขอฟีดของโครงการสำหรับแม่น้ำ อากาศ และสภาพอากาศ และขอเวลาขับรถหรือพื้นที่ที่ขับไปถึงจาก Mapbox เมื่อมีคนแตะ Mapbox จะเห็นคำขอนั้น</span></li><li><span class="l" data-l="en">The cameras on the city page are drawn, and what they “send” is simulated. No camera feed is connected.</span><span class="l" data-l="km" lang="km">កាមេរ៉ា​នៅ​ទំព័រ​ទីក្រុង​ត្រូវ​បាន​គូរ ហើយ​អ្វី​ដែល​វា «ផ្ញើ» គឺ​ក្លែង​ធ្វើ។ គ្មាន​ប្រភព​កាមេរ៉ា​ត្រូវ​បាន​តភ្ជាប់​ទេ។</span><span class="l" data-l="th" lang="th">กล้องในหน้าเมืองเป็นภาพที่วาดขึ้น และสิ่งที่กล้อง “ส่ง” เป็นการจำลอง ไม่ได้เชื่อมกับฟีดกล้องใดๆ</span></li></ul>
+<ul class="gaps"><li><span class="l" data-l="en">This page, the front door, the Observatory and the Infrastructure page ask one address for readings: the project’s own feed for the river, air and weather. Two settings are stored in your browser: language and motion. The Observatory also loads rain pictures from NASA’s map service, which then sees that request.</span><span class="l" data-l="km" lang="km">ទំព័រ​នេះ ទំព័រ​មុខ អង្កេតដ្ឋាន និង​ទំព័រ​ហេដ្ឋារចនាសម្ព័ន្ធ​សុំ​ទិន្នន័យ​ពី​អាសយដ្ឋាន​តែ​មួយ​គឺ​ប្រភព​ទិន្នន័យ​ផ្ទាល់​របស់​គម្រោង សម្រាប់​ទន្លេ ខ្យល់ និង​អាកាសធាតុ។ ការ​កំណត់​ពីរ​ត្រូវ​បាន​រក្សា​ទុក​ក្នុង​កម្មវិធី​រុករក​របស់​អ្នក គឺ​ភាសា និង​ចលនា។ ទំព័រ​អង្កេតដ្ឋាន​ក៏​ទាញ​រូប​ភ្លៀង​ពី​សេវា​ផែនទី​របស់ NASA ដែល​ពេល​នោះ​ឃើញ​សំណើ​នោះ។</span><span class="l" data-l="th" lang="th">หน้านี้ หน้าแรก หอสังเกตการณ์ และหน้าโครงสร้างพื้นฐาน ขอค่าจากที่อยู่เดียว คือฟีดของโครงการเองสำหรับแม่น้ำ อากาศ และสภาพอากาศ มีสองค่าที่เก็บไว้ในเบราว์เซอร์ของคุณ คือภาษาและการเคลื่อนไหว หอสังเกตการณ์ยังโหลดภาพฝนจากบริการแผนที่ของ NASA ซึ่งจะเห็นคำขอนั้นด้วย</span></li><li><span class="l" data-l="en">The Laboratory page is one file. Its own page settings block network requests, so it opens offline. Saved runs are stored in your browser.</span><span class="l" data-l="km" lang="km">ទំព័រ​មន្ទីរពិសោធន៍​ជា​ឯកសារ​តែ​មួយ។ ការ​កំណត់​ក្នុង​ទំព័រ​ខ្លួន​ឯង​ទប់​សំណើ​បណ្តាញ ដូច្នេះ​វា​បើក​បាន​ពេល​គ្មាន​អ៊ីនធឺណិត។ ការ​ដំណើរការ​ដែល​បាន​រក្សា​ទុក​នៅ​ក្នុង​កម្មវិធី​រុករក​របស់​អ្នក។</span><span class="l" data-l="th" lang="th">หน้าห้องทดลองเป็นไฟล์เดียว การตั้งค่าของหน้าเองบล็อกคำขอทางเครือข่าย จึงเปิดได้โดยไม่ต่ออินเทอร์เน็ต การรันที่บันทึกไว้เก็บอยู่ในเบราว์เซอร์ของคุณ</span></li><li><span class="l" data-l="en">The city page loads street photos from this site, asks the project’s feed for river, air and weather, and asks Mapbox for a drive time or drive area when a person taps for one. Mapbox then sees that request.</span><span class="l" data-l="km" lang="km">ទំព័រ​ទីក្រុង​ទាញ​រូបថត​ផ្លូវ​ពី​គេហទំព័រ​នេះ សុំ​ទន្លេ ខ្យល់ និង​អាកាសធាតុ​ពី​ប្រភព​ទិន្នន័យ​របស់​គម្រោង ហើយ​សុំ​ពេល​បើក​ឡាន ឬ​តំបន់​ដែល​ទៅ​បាន​ពី Mapbox ពេល​មនុស្ស​ម្នាក់​ប៉ះ។ ពេល​នោះ Mapbox ឃើញ​សំណើ​នោះ។</span><span class="l" data-l="th" lang="th">หน้าเมืองโหลดภาพถนนจากเว็บนี้ ขอฟีดของโครงการสำหรับแม่น้ำ อากาศ และสภาพอากาศ และขอเวลาขับรถหรือพื้นที่ที่ขับไปถึงจาก Mapbox เมื่อมีคนแตะ Mapbox จะเห็นคำขอนั้น</span></li><li><span class="l" data-l="en">The cameras on the city page are drawn, and what they “send” is simulated. No camera feed is connected.</span><span class="l" data-l="km" lang="km">កាមេរ៉ា​នៅ​ទំព័រ​ទីក្រុង​ត្រូវ​បាន​គូរ ហើយ​អ្វី​ដែល​វា «ផ្ញើ» គឺ​ក្លែង​ធ្វើ។ គ្មាន​ប្រភព​កាមេរ៉ា​ត្រូវ​បាន​តភ្ជាប់​ទេ។</span><span class="l" data-l="th" lang="th">กล้องในหน้าเมืองเป็นภาพที่วาดขึ้น และสิ่งที่กล้อง “ส่ง” เป็นการจำลอง ไม่ได้เชื่อมกับฟีดกล้องใดๆ</span></li></ul>
 <p><a href="../laboratory/#trust"><span class="l" data-l="en">How the Laboratory handles private records</span><span class="l" data-l="km" lang="km">របៀប​ដែល​មន្ទីរពិសោធន៍​ដោះស្រាយ​កំណត់ត្រា​ឯកជន</span><span class="l" data-l="th" lang="th">ห้องทดลองดูแลข้อมูลส่วนตัวอย่างไร</span> →</a></p></section>
 <section class="wrap" id="tests"><h2><span class="l" data-l="en">Tests</span><span class="l" data-l="km" lang="km">ការ​តេស្ត</span><span class="l" data-l="th" lang="th">การทดสอบ</span></h2><p><span class="l" data-l="en">Counted from the result files in the repository.</span><span class="l" data-l="km" lang="km">រាប់​ពី​ឯកសារ​លទ្ធផល​ក្នុង​ឃ្លាំង​កូដ។</span><span class="l" data-l="th" lang="th">นับจากไฟล์ผลลัพธ์ในที่เก็บโค้ด</span></p>
 <ul class="gaps"><li><span class="l" data-l="en">Laboratory: 293 kernel tests in 21 files; 14 browser checks.</span><span class="l" data-l="km" lang="km">មន្ទីរពិសោធន៍៖ ការ​តេស្ត​ខឺណែល 293 ក្នុង​ឯកសារ 21 និង​ការ​ពិនិត្យ​កម្មវិធី​រុករក 14។</span><span class="l" data-l="th" lang="th">ห้องทดลอง: การทดสอบแกนคำนวณ 293 รายการใน 21 ไฟล์ และการตรวจในเบราว์เซอร์ 14 รายการ</span> <a href="../laboratory/#status"><span class="l" data-l="en">The Laboratory’s test page</span><span class="l" data-l="km" lang="km">ទំព័រ​តេស្ត​របស់​មន្ទីរពិសោធន៍</span><span class="l" data-l="th" lang="th">หน้าทดสอบของห้องทดลอง</span> →</a></li>
 <li><span class="l" data-l="en">City page at commit bc33bbe: 28 of 28 browser checks in the stored result file.</span><span class="l" data-l="km" lang="km">ទំព័រ​ទីក្រុង​នៅ commit bc33bbe៖ ការ​ពិនិត្យ​កម្មវិធី​រុករក 28 ក្នុង​ចំនួន 28 នៅ​ក្នុង​ឯកសារ​លទ្ធផល​ដែល​រក្សា​ទុក។</span><span class="l" data-l="th" lang="th">หน้าเมือง ณ commit bc33bbe: ผ่าน 28 จาก 28 รายการตรวจในเบราว์เซอร์ ตามไฟล์ผลลัพธ์ที่เก็บไว้</span></li>
-<li><span class="l" data-l="en">These platform pages: 31 checks of links, older addresses, metadata and first-screen layout.</span><span class="l" data-l="km" lang="km">ទំព័រ​វេទិកា​ទាំង​នេះ៖ ការ​ពិនិត្យ 31 លើ​តំណ អាសយដ្ឋាន​ចាស់ ទិន្នន័យ​ពណ៌នា​ទំព័រ និង​ប្លង់​អេក្រង់​ដំបូង។</span><span class="l" data-l="th" lang="th">หน้าแพลตฟอร์มเหล่านี้: 31 รายการตรวจลิงก์ ที่อยู่เก่า ข้อมูลกำกับหน้า และการจัดวางหน้าจอแรก</span></li>
+<li><span class="l" data-l="en">These platform pages: 36 checks of links, older addresses, metadata and first-screen layout.</span><span class="l" data-l="km" lang="km">ទំព័រ​វេទិកា​ទាំង​នេះ៖ ការ​ពិនិត្យ 36 លើ​តំណ អាសយដ្ឋាន​ចាស់ ទិន្នន័យ​ពណ៌នា​ទំព័រ និង​ប្លង់​អេក្រង់​ដំបូង។</span><span class="l" data-l="th" lang="th">หน้าแพลตฟอร์มเหล่านี้: 36 รายการตรวจลิงก์ ที่อยู่เก่า ข้อมูลกำกับหน้า และการจัดวางหน้าจอแรก</span></li>
 <li><span class="l" data-l="en">Not tested: a low-cost Android phone in the hand; people who were not briefed.</span><span class="l" data-l="km" lang="km">មិន​ទាន់​បាន​សាកល្បង៖ ទូរស័ព្ទ Android ថ្លៃ​ទាប​ក្នុង​ដៃ មនុស្ស​ដែល​មិន​ទាន់​បាន​ពន្យល់​ជា​មុន។</span><span class="l" data-l="th" lang="th">ยังไม่ได้ทดสอบ: โทรศัพท์ Android ราคาถูกในมือจริง และคนที่ไม่ได้รับการอธิบายมาก่อน</span></li></ul></section>
 <section class="wrap" id="feeds"><h2><span class="l" data-l="en">Feed status</span><span class="l" data-l="km" lang="km">ស្ថានភាព​ប្រភព​ទិន្នន័យ</span><span class="l" data-l="th" lang="th">สถานะฟีด</span></h2><p><span class="l" data-l="en">Asked from your browser when this page opens.</span><span class="l" data-l="km" lang="km">សួរ​ពី​កម្មវិធី​រុករក​របស់​អ្នក​ពេល​ទំព័រ​នេះ​បើក។</span><span class="l" data-l="th" lang="th">ถามจากเบราว์เซอร์ของคุณเมื่อเปิดหน้านี้</span></p>
 <p><b><span class="l" data-l="en">River feed</span><span class="l" data-l="km" lang="km">ប្រភព​ទិន្នន័យ​ទន្លេ</span><span class="l" data-l="th" lang="th">ฟีดแม่น้ำ</span></b></p><p class="live" data-live="river" data-mode="feed" role="status"><span class="l" data-l="en">Asking…</span><span class="l" data-l="km" lang="km">កំពុង​សួរ…</span><span class="l" data-l="th" lang="th">กำลังถาม…</span></p>

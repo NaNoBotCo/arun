@@ -12,6 +12,7 @@
 // G  the river line: with the feed answering, stale, silent, or sending something malformed
 // H  the Laboratory at its new address: all 21 exhibits open from the catalogue's 21 cards, each under one topic
 // I  the city page still opens directly, and a story link opens the card it names
+// J  the river forecasting toy   K  rain frames from NASA, and the service silent   L  text contrast, measured
 import { serveSite, BASE } from '../../tools/serve-site.mjs';
 import { launchChromium } from '../../tools/chromium.mjs';
 import { ROUTES, STORIES, SITE, cityHash } from '../../site/routes.mjs';
@@ -281,6 +282,99 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
   const nav = await page.evaluate(() => [...document.querySelectorAll('.nav-list a')].map((a) => a.getAttribute('href')));
   record('H. the Laboratory page asks no other host for anything and links to the platform with relative addresses', req.length === 0 && nav.includes('../city/?lang=en') && nav.includes('../observatory/') && nav.includes('#home'), nav.join(' ') + req.slice(0, 2).join(' '));
   await ctx.close();
+}
+
+// ---------- J. forecast the river: the toy on the Observatory
+{
+  const { page, ctx, errors } = await open('observatory/', { width: 390, height: 844, mobile: true });
+  const before = await page.evaluate(() => ({ btn: getComputedStyle(document.querySelector('#rt-start')).display !== 'none', box: getComputedStyle(document.querySelector('#rt')).display }));
+  await page.click('#rt-start');
+  const st = await page.evaluate(() => { const t = window.__riverToy, s = t.state(); return { i: s.i, guess: s.guess, level: t.math.forecasts(s.i, 1).persistence, pool: t.pool.length, veil: !!document.querySelector('#rt .veil'), future: document.querySelectorAll('#rt path.m').length, vb: document.querySelector('#rt svg').getAttribute('viewBox') }; });
+  // the days after the chosen day are not drawn until the person asks
+  await page.focus('#rt-handle');
+  for (let k = 0; k < 7; k++) await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('Shift+ArrowDown');
+  const g = await page.evaluate(() => window.__riverToy.state().guess);
+  await page.click('.rt-show');
+  const out = await page.evaluate(() => { const t = window.__riverToy, s = t.state(), j = t.math.judge(s.i, s.guess); return { rows: [...document.querySelectorAll('.rt-out li')].map((li) => li.innerText.trim()), me: document.querySelector('.rt-out li.me b').innerText, you: j.you, off: j.official, shown: document.querySelectorAll('#rt path.m').length, showHidden: getComputedStyle(document.querySelector('.rt-show')).display === 'none', tally: document.querySelector('.rt-tally').innerText }; });
+  const sorted = out.rows.map((r) => parseFloat(r)).every((v, i, a) => !i || a[i - 1] <= v);
+  record('J. river toy: hidden until asked, the days ahead are covered, keys move the guess a centimetre at a time', before.btn && before.box === 'none' && st.pool > 20 && st.veil && st.future === 1 && Math.abs(st.guess - st.level) < 1e-9 && Math.abs(g - (st.guess - 0.17)) < 1e-9 && /^0 0 3\d\d 270$/.test(st.vb), JSON.stringify(st) + ' ' + g);
+  record('J. river toy: the reveal draws what happened and lists four misses, closest first, with the person’s own', out.shown === 2 && out.rows.length === 4 && sorted && out.me === (Math.round(out.you * 10) / 10).toFixed(1) + ' cm' && out.showHidden && /of 1 days/.test(out.tally) && errors.length === 0, JSON.stringify(out) + (errors[0] || ''));
+  await ctx.close();
+}
+
+// ---------- K. rain seen from orbit
+{
+  const JPG = Buffer.from('/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=', 'base64');
+  const run = async (mode) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+    const page = await ctx.newPage(); const asked = [];
+    await page.route('https://arun-live.nanobotco.workers.dev/**', (r) => r.abort());
+    await page.route('https://gibs.earthdata.nasa.gov/**', (r) => { const u = r.request().url(); asked.push(u); if (mode === 'down') return r.abort(); if (u.includes('/wmts/')) return r.fulfill({ status: 200, contentType: 'text/xml', headers: { 'access-control-allow-origin': '*' }, body: '<Domains><DimensionDomain><Domain>2026-11-29/2026-11-29T23:30:00Z/PT30M</Domain></DimensionDomain></Domains>' }); return r.fulfill({ status: 200, contentType: 'image/jpeg', body: JPG }); });
+    await page.goto(site.origin + BASE + 'observatory/', { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('#rain').dataset.state !== 'wait', null, { timeout: 15000 }).catch(() => {});
+    const got = await page.evaluate(() => ({ state: document.querySelector('#rain').dataset.state, frames: window.__rain.frames(), note: document.querySelector('.rain-note').innerText, time: document.querySelector('.rain-time').innerText, ctl: getComputedStyle(document.querySelector('.rain-ctl')).display, chip: !!document.querySelector('#rain-h .ev-satellite') }));
+    await ctx.close();
+    return { got, asked };
+  };
+  const ok = await run('up'), down = await run('down');
+  const times = ok.asked.filter((u) => u.includes('/wms/')).map((u) => decodeURIComponent(u.split('TIME=')[1]));
+  record('K. rain: six half-hour frames ending at the newest the service names, labelled Satellite, with the frame time on Phnom Penh’s clock', ok.got.state === 'ok' && ok.got.frames.length === 6 && ok.got.frames[5] === '2026-11-29T23:30:00Z' && ok.got.frames[0] === '2026-11-29T21:00:00Z' && times.length === 6 && /06:30 ICT/.test(ok.got.note) && /06:30 ICT/.test(ok.got.time) && ok.got.chip, JSON.stringify(ok.got));
+  record('K. rain: when the image service is silent the page says so and shows no controls', down.got.state === 'fail' && down.got.frames.length === 0 && /did not answer/.test(down.got.note) && down.got.ctl === 'none', JSON.stringify(down.got));
+}
+
+// ---------- L. contrast, measured from the pixels behind each piece of text, in dark and in light
+{
+  const lum = (r, g, b) => { const f = (c) => { c /= 255; return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  const helper = await (await browser.newContext()).newPage();
+  const worst = [];
+  let checked = 0;
+  for (const scheme of ['dark', 'light']) for (const path of ['', 'observatory/', 'infrastructure/', 'evidence/', 's/river/']) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, colorScheme: scheme, reducedMotion: 'reduce' });
+    const page = await ctx.newPage();
+    await page.route('https://arun-live.nanobotco.workers.dev/**', (r) => r.abort());
+    await page.route('https://gibs.earthdata.nasa.gov/**', (r) => r.abort());
+    await page.goto(site.origin + BASE + path, { waitUntil: 'load' });
+    await page.waitForTimeout(700);
+    const full = path !== '';   // the front door's picture is fixed to the screen, so only its first screen is measured
+    const items = await page.evaluate((full) => {
+      const out = [], H = full ? document.documentElement.scrollHeight : innerHeight;
+      for (const el of document.querySelectorAll('main *, header.top *, .front *, footer *')) {
+        if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 1)) continue;
+        const cs = getComputedStyle(el), r = el.getBoundingClientRect();
+        if (cs.visibility === 'hidden' || cs.display === 'none' || r.width < 4 || r.height < 4 || el.closest('.cardface, .sr, [hidden], svg')) continue;
+        const top = r.top + scrollY;
+        if (top < 0 || top + r.height > H || r.left < 0 || r.right > innerWidth + 1) continue;
+        const clip = cs.webkitBackgroundClip === 'text' || cs.backgroundClip === 'text' || /rgba\(\s*\d+,\s*\d+,\s*\d+,\s*0\s*\)/.test(cs.color);   // gradient text: judged by its dimmer end
+        const m = (clip ? getComputedStyle(document.documentElement).getPropertyValue('--dawn-text') : cs.color).trim();
+        out.push({ x: Math.round(r.left), y: Math.round(top), w: Math.round(r.width), h: Math.round(r.height), color: clip ? m : cs.color, px: parseFloat(cs.fontSize), bold: parseInt(cs.fontWeight, 10) >= 700, text: el.innerText.trim().slice(0, 28), clip });
+      }
+      return out;
+    }, full);
+    await page.addStyleTag({ content: '*, *::before, *::after { color: transparent !important; -webkit-text-fill-color: transparent !important; text-shadow: none !important; caret-color: transparent !important; } .page-head h1 { background: none !important; } .ev, .ev::before { border-color: transparent !important; background: transparent !important; box-shadow: none !important; } a { text-decoration-color: transparent !important; } .sun, .steps li::before, .sheet h2::before, main > section > h2::before, .spark, .mark { visibility: hidden !important; }' });
+    const shot = (await page.screenshot({ fullPage: full, type: 'png' })).toString('base64');
+    const res = await helper.evaluate(async ({ shot, items }) => {
+      const bmp = await createImageBitmap(await (await fetch('data:image/png;base64,' + shot)).blob());
+      const c = new OffscreenCanvas(bmp.width, bmp.height), g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
+      const parse = (s) => { const m = s.match(/[\d.]+/g) || []; if (s.startsWith('#')) { const h = s.slice(1); return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); } if (s.startsWith('color(')) return m.slice(0, 3).map((v) => Math.round(Number(v) * 255)); return m.slice(0, 3).map(Number); };
+      return items.map((it) => {
+        const w = Math.min(it.w, bmp.width - it.x), h = Math.min(it.h, bmp.height - it.y);
+        if (w < 2 || h < 2) return null;
+        const d = g.getImageData(it.x, it.y, w, h).data, pix = [];
+        for (let i = 0; i < d.length; i += 4 * 3) pix.push([d[i], d[i + 1], d[i + 2]]);
+        return { ...it, fg: parse(it.color), pix };
+      });
+    }, { shot, items });
+    for (const it of res) {
+      if (!it) continue;
+      const lf = lum(...it.fg), ratios = it.pix.map((p) => { const lb = lum(...p); return (Math.max(lf, lb) + 0.05) / (Math.min(lf, lb) + 0.05); }).sort((a, b) => a - b);
+      const r = ratios[Math.floor(ratios.length * 0.03)], need = it.px >= 24 || (it.px >= 18.66 && it.bold) ? 3 : 4.5;
+      checked++;
+      if (r < need) worst.push(`${scheme} /${path} “${it.text}” ${r.toFixed(2)}:1 (needs ${need})`);
+    }
+    await ctx.close();
+  }
+  record(`L. contrast: ${checked} pieces of text measured against the pixels behind them, dark and light, at phone width`, worst.length === 0, worst.slice(0, 8).join(' | ') + (worst.length > 8 ? ` … ${worst.length} in all` : ''));
 }
 
 // ---------- I. the city page, untouched, still opens; a story link opens what it names

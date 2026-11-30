@@ -5,6 +5,7 @@
 import { SITE, ROUTES, BY_ID, NAV, STORIES, cityHash } from './routes.mjs';
 import { legacyScript, HASH_MOVES } from './legacy.mjs';
 import { SOURCES, NOT_USED, CORRECTIONS } from './data/sources.mjs';
+import { riverMath } from './river-math.mjs';
 
 const LANGS = SITE.locales;
 const LOC = { en: 'en-GB', km: 'km', th: 'th' };
@@ -18,9 +19,11 @@ const signed = (v) => (v === null || v === undefined ? '·' : (v > 0 ? '+' : v <
 const D = (iso) => ({ __f: (l) => day(iso, l) });
 const N = (n) => ({ __f: (l) => num(n, l) });
 const FEED = 'https://arun-live.nanobotco.workers.dev/';
+const GIBS = 'https://gibs.earthdata.nasa.gov';
+const OBS_KEYS = ['rt.ask', 'rt.handle', 'rt.you', 'rt.dhrw', 'rt.line', 'rt.same', 'rt.tally', 'rain.note', 'rain.fail'];
 const RUNTIME_KEYS = ['home.river.snap', 'home.river.checked', 'home.river.failed', 'home.river.old', 'home.river.on', 'home.river.next', 'obs.river.live.wait', 'obs.river.live.same', 'obs.river.live.newer', 'obs.river.live.fail', 'obs.now.wait', 'obs.now.fail', 'obs.now.air.none', 'obs.now.air.n', 'obs.now.at', 'evi.feed.ok', 'evi.feed.old', 'evi.feed.fail', 'evi.feed.wait', 'ev.none'];
 
-export function makePages({ words, city, labTests, siteTests, css, tokens, client, missing, explicitIndex = false }) {
+export function makePages({ words, city, labTests, siteTests, css, tokens, client, riverMathSrc, obsClient, missing, explicitIndex = false }) {
   const idx = explicitIndex ? 'index.html' : '';
   const fill = (s, vars, l) => s.replace(/\{(\w+)\}/g, (_, k) => {
     const v = vars ? vars[k] : undefined;
@@ -58,7 +61,7 @@ export function makePages({ words, city, labTests, siteTests, css, tokens, clien
   const R = city.river;
   const cfg = { feed: FEED, river: { observed: R.latest.observed, level: R.latest.level_m }, words: runtime };
 
-  function head({ route, depth, title, desc, card, cardAlt, canonical, extra = '', front = false, noindex = false }) {
+  function head({ route, depth, title, desc, card, cardAlt, canonical, extra = '', front = false, noindex = false, hosts = '' }) {
     const canon = canonical || SITE.origin + SITE.base + route.path;
     const img = SITE.origin + SITE.base + card;
     const titles = LANGS.filter((l) => l !== 'en').map((l) => `<meta name="arun-title-${l}" content="${esc(route.label ? `${SITE.name} · ${route.label[l]}` : title)}">`).join('');
@@ -67,7 +70,7 @@ export function makePages({ words, city, labTests, siteTests, css, tokens, clien
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src ${FEED.slice(0, -1)}; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:${hosts}; font-src 'self'; connect-src ${FEED.slice(0, -1)}${hosts}; base-uri 'none'; form-action 'none'">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="arun-title-en" content="${esc(title)}">${titles}
@@ -106,7 +109,8 @@ ${extra}</head>`;
 <div class="tools"><div class="langs" role="group" aria-label="Language"><button type="button" data-code="en" aria-pressed="true">EN</button><button type="button" data-code="km" lang="km" aria-pressed="false">ខ្មែរ</button><button type="button" data-code="th" lang="th" aria-pressed="false">ไทย</button></div>
 <button class="motion" type="button" aria-pressed="false"><span data-m="on">${T('motion.on')}</span><span data-m="off" hidden>${T('motion.off')}</span></button></div>
 </div>
-</div></header>`;
+</div></header>
+<hr class="dawnline" aria-hidden="true">`;
   }
 
   function footer(depth, route) {
@@ -123,6 +127,16 @@ ${extra}</head>`;
 
   const cardFace = (pic, title, sub, depth, top = '') => `<div class="cardface" aria-hidden="true"${pic ? ` style="--cardpic:url(${rel(depth)}assets/${pic})"` : ''}>${top}<b><span class="sun"></span>ARUN</b><strong>${title}</strong><em>${sub}</em></div>`;
   const pageHead = (h1, lede, depth) => `<div class="page-head wrap"><a class="btn quiet back" href="${cityLink(depth)}" data-back="${cityLink(depth)}" data-city="${cityLink(depth)}">← ${T('back.city')}</a><h1>${h1}</h1><p class="lede">${lede}</p></div>`;
+
+  // the last three weeks at Chaktomuk and DHRW's forecast, drawn small: a picture of the same stored numbers
+  function spark() {
+    const S = R.series.slice(-21).filter((p) => p.level !== null), fc = R.latest.forecast.filter((f) => f.level !== null);
+    const all = [...S.map((p) => p.level), ...fc.map((f) => f.level)], lo = Math.min(...all), hi = Math.max(...all), n = S.length + fc.length - 1;
+    const X = (i) => (4 + i / n * 104).toFixed(1), Y = (v) => (36 - (v - lo) / (hi - lo || 1) * 32).toFixed(1);
+    const a = S.map((p, i) => `${i ? 'L' : 'M'}${X(i)},${Y(p.level)}`).join(''), last = S.length - 1;
+    const b = `M${X(last)},${Y(S[last].level)}` + fc.map((f, i) => `L${X(last + 1 + i)},${Y(f.level)}`).join('');
+    return `<svg class="spark" viewBox="0 0 112 40" aria-hidden="true"><path d="${a}"/><path class="fc" d="${b}"/><circle class="now" cx="${X(last)}" cy="${Y(S[last].level)}" r="3.5"/></svg>`;
+  }
 
   // ---------- front door ----------
   function frontDoor() {
@@ -144,7 +158,7 @@ ${header(0, 'home')}
 <h1>${T('home.h1')}</h1>
 <div class="unknown" role="status"><b>${T('home.unknown.t', { name: '\u0001' }).replace(/\u0001/g, '<span data-unknown-name></span>')}</b><span> ${T('home.unknown.d')}</span><ul>${all}</ul></div>
 <a class="river-line" href="${cityLink(0, riverView)}" data-city="${cityLink(0, riverView)}">
-<span class="big"><span class="lab">${T('home.river.label')}</span><span class="v"><span data-river="level">${m2(R.latest.level_m)}</span> m</span><span data-river="ev" class="ev ev-measured">${T('ev.measured')}</span></span>
+${spark()}<span class="big"><span class="lab">${T('home.river.label')}</span><span class="v"><span data-river="level">${m2(R.latest.level_m)}</span> m</span><span data-river="ev" class="ev ev-measured">${T('ev.measured')}</span></span>
 <span class="sub"><span data-river="date">${T('home.river.on', { date: D(R.latest.observed) })}</span> · ${T('home.river.src')}</span>
 ${f1 ? `<span class="sub more"><span class="ev ev-forecast">${T('ev.forecast')}</span> <span data-river="next">${T('home.river.next', { date: D(f1.valid), v: m2(f1.level) })}</span></span>` : ''}
 <span class="sub more" data-live="river" data-mode="line" role="status">${T('home.river.snap')}</span>
@@ -184,6 +198,8 @@ ${footer(0, r)}
     const X = (i) => L + (i / nDays) * (W - L - Rr), Y = (v) => Tp + (1 - (v - lo) / (hi - lo)) * (H - Tp - B);
     let d = '', pen = false;
     days.forEach((iso, i) => { const v = byDate.get(iso); if (v === null || v === undefined) { pen = false; return; } d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)},${Y(v).toFixed(1)}`; pen = true; });
+    const known = days.map((iso, i) => [i, byDate.get(iso)]).filter(([, v]) => v !== null && v !== undefined);
+    const area = `M${X(known[0][0]).toFixed(1)},${(H - B).toFixed(1)}` + known.map(([i, v]) => `L${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join('') + `L${X(known[known.length - 1][0]).toFixed(1)},${(H - B).toFixed(1)}Z`;
     const li = days.indexOf(last.date);
     const fd = `M${X(li).toFixed(1)},${Y(last.level).toFixed(1)}` + fc.map((f) => `L${X(days.indexOf(f.valid)).toFixed(1)},${Y(f.level).toFixed(1)}`).join('');
     const yt = []; for (let v = lo; v <= hi; v++) yt.push(v);
@@ -196,7 +212,8 @@ ${footer(0, r)}
 <style>.g{stroke:var(--grid);stroke-width:1}.ax{fill:var(--muted);font:12px var(--font-data)}.lb{fill:var(--fg);font:700 13px var(--font-text)}.m{fill:none;stroke:var(--c-meas);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.f{fill:none;stroke:var(--c-fc);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round}.dot{stroke:var(--panel-solid);stroke-width:2}.x{stroke:var(--fg);stroke-width:1;opacity:.5}</style>
 ${yt.map((v) => `<line class="g" x1="${L}" x2="${W - Rr}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${L - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`).join('')}
 ${xt.map(({ iso, i }) => `<text class="ax" x="${X(i).toFixed(1)}" y="${H - 12}" text-anchor="middle">${LANGS.map((l) => `<tspan class="l" data-l="${l}">${esc(dayShort(iso, l))}</tspan>`).join('')}</text>`).join('')}
-<path class="m" d="${d}"/><path class="f" d="${fd}"/>
+<defs><linearGradient id="rc-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c-meas)" stop-opacity="0.3"/><stop offset="1" stop-color="var(--c-meas)" stop-opacity="0"/></linearGradient></defs>
+<path fill="url(#rc-g)" d="${area}"/><path class="m" d="${d}"/><path class="f" d="${fd}"/>
 <circle class="dot" cx="${X(li).toFixed(1)}" cy="${Y(last.level).toFixed(1)}" r="5" fill="var(--c-meas)"/>
 ${fc.length ? `<circle class="dot" cx="${lx.toFixed(1)}" cy="${Y(fc[fc.length - 1].level).toFixed(1)}" r="5" fill="var(--c-fc)"/>` : ''}
 ${svgText(X(Math.round(li * 0.42)), Y(byDate.get(days[Math.round(li * 0.42)]) ?? last.level) - 14, 'ev.measured', 'lb')}
@@ -224,8 +241,18 @@ s.addEventListener('pointermove',at);s.addEventListener('pointerdown',at);s.addE
     const riverLink = view(STORIES[0].view);
     const rows = [...R.series].reverse().map((p) => `<tr><td>${TD(p.date)}</td><td class="num">${p.level === null ? T('obs.river.gap') : m2(p.level)}</td><td class="num">${p.forecast.filter((f) => f.level !== null).map((f) => m2(f.level)).join(' · ') || '·'}</td></tr>`).join('');
     const firstMissing = R.gaps.filter((g) => !g.station);
+    // the calendar the forecasting toy plays on: one entry per day, a missing bulletin is a day with no reading
+    const cal = [], by = new Map(R.series.map((p) => [p.date, p]));
+    for (let t = Date.parse(R.first_day + 'T00:00:00Z'); t <= Date.parse(R.latest_day + 'T00:00:00Z'); t += 864e5) {
+      const d = new Date(t).toISOString().slice(0, 10), p = by.get(d);
+      cal.push({ d, v: p ? p.level : null, f: [1, 2, 3].map((l) => { const f = p && p.forecast.find((x) => x.lead === l); return f && f.level !== null ? f.level : null; }) });
+    }
+    const mine = riverMath(cal).scores();
+    for (const k of R.scores) { const m = mine.find((x) => x.lead === k.lead); for (const f of ['official_cm', 'trend_cm', 'persistence_cm']) if (!m || m.n !== k.n || Math.abs(m[f] - k[f]) > 0.06) throw new Error(`pages: the toy's arithmetic gives ${m && m[f]} for ${f} at ${k.lead} days, the city's kernel gives ${k[f]}`); }
+    const obsWords = Object.fromEntries(LANGS.map((l) => [l, Object.fromEntries(OBS_KEYS.map((k) => [k, text(k, l)]))]));
+    const obsCfg = { days: cal, words: obsWords, rain: { frames: 6, times: `${GIBS}/wmts/epsg4326/best/1.0.0/IMERG_Precipitation_Rate_30min/default/2km/all/{a}--{b}.xml`, image: `${GIBS}/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&STYLES=&CRS=EPSG:4326&BBOX=7.5,99.5,15.5,110.5&WIDTH=660&HEIGHT=480&FORMAT=image/jpeg&LAYERS=BlueMarble_ShadedRelief_Bathymetry,IMERG_Precipitation_Rate_30min,Reference_Features_15m&TIME={t}` } };
     const stationGaps = R.gaps.filter((g) => g.station);
-    return head({ route: r, depth: 1, title: r.title, desc: r.description, card: r.card, cardAlt: r.cardAlt }) + `
+    return head({ route: r, depth: 1, title: r.title, desc: r.description, card: r.card, cardAlt: r.cardAlt, hosts: ' ' + GIBS }) + `
 <body>
 ${header(1, 'observatory')}
 <main id="main">
@@ -242,6 +269,11 @@ ${pageHead(T('obs.h1'), T('obs.lede'), 1)}
 </div>
 <p class="live" data-live="river" data-mode="obs" role="status"><b>${T('obs.river.live')}</b></p>
 ${riverChart()}
+<button class="btn quiet rt-start" id="rt-start" type="button">${T('rt.start')} →</button>
+<div class="rt" id="rt" hidden><p class="rt-ask" aria-live="polite"></p>
+<svg viewBox="0 0 640 300" role="group" aria-label="${esc(plain('rt.start'))}"></svg>
+<div class="rt-row"><button class="btn gold rt-show" type="button">${T('rt.show')}</button><button class="btn rt-next" type="button" hidden>${T('rt.next')}</button></div>
+<p class="small muted">${T('rt.miss')}</p><ul class="rt-out" tabindex="-1" aria-live="polite" hidden></ul><p class="rt-tally small" aria-live="polite"></p></div>
 <details><summary>${T('obs.river.table')}</summary><div class="tablewrap"><table><thead><tr><th>${T('obs.river.th.date')}</th><th class="num">${T('obs.river.th.level')}</th><th class="num">${T('obs.river.th.fc')}</th></tr></thead><tbody>${rows}</tbody></table></div></details>
 <p class="small muted"><a href="${R.source_url}" rel="noopener">${esc(R.provider)}</a> · ${esc(R.parser)} · sha256 ${R.file_sha256.slice(0, 12)}…</p>
 </section>
@@ -266,7 +298,11 @@ ${tile(num(c.landmarks.n, 'en'), 'obs.fact.landmarks', 'obs.fact.landmarks.d', {
 </div></section>
 <section class="wrap" id="now"><h2>${T('obs.now')}</h2><p>${T('obs.now.lede')}</p>
 <p><b>${T('obs.now.air')}</b> ${ev('measured')}</p><p class="live" data-live="now" data-part="air" role="status">${T('obs.now.wait')}</p>
-<p><b>${T('obs.now.wx')}</b> ${ev('calculated')} <span class="small muted">${T('obs.now.wx.note')}</span></p><p class="live" data-live="now" data-part="wx" role="status">${T('obs.now.wait')}</p></section>
+<p><b>${T('obs.now.wx')}</b> ${ev('calculated')} <span class="small muted">${T('obs.now.wx.note')}</span></p><p class="live" data-live="now" data-part="wx" role="status">${T('obs.now.wait')}</p>
+<h3 id="rain-h">${T('rain.h')} ${ev('satellite')}</h3><p>${T('rain.lede')}</p>
+<figure class="rain" id="rain" data-state="wait"><div class="rain-stage" role="img" aria-label="${esc(plain('rain.alt'))}"><span class="rain-pp" aria-hidden="true"><span>${T('rain.pp')}</span></span><span class="rain-time" aria-hidden="true"></span></div>
+<div class="rain-ctl"><button class="rain-play" type="button" aria-pressed="false" disabled aria-label="${esc(plain('rain.play'))}"><span class="p1" aria-hidden="true">▶</span><span class="p2" aria-hidden="true">❚❚</span></button><input type="range" min="0" max="5" step="1" value="5" disabled aria-label="${esc(plain('rain.scrub'))}"></div>
+<figcaption><span class="rain-note" role="status">${T('obs.now.wait')}</span> ${T('rain.legend')} <a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener">${T('rain.credit')}</a></figcaption></figure></section>
 <section class="wrap" id="gaps"><h2>${T('obs.gaps')}</h2><p>${T('obs.gaps.lede')}</p><ul class="gaps">
 ${firstMissing.map((g) => `<li>${ev('none')} ${T('obs.gap.day', { date: D(g.date) })}</li>`).join('')}
 ${stationGaps.map((g) => `<li>${ev('none')} ${TD(g.date)} · ${esc(g.station)}</li>`).join('')}
@@ -276,6 +312,9 @@ ${['coords', 'mean', 'mrc', 'traffic', 'rain', 'licence'].map((k) => `<li>${T('o
 ${CORRECTIONS.slice(0, 3).map((x) => `<li><b>${TD(x.date)}</b> · ${T(`corr.${x.id}.was`)} ${T(`corr.${x.id}.now`)}</li>`).join('')}
 </ul><p><a href="${href(1, 'evidence', '#corrections')}">${T('obs.corr.more')} →</a></p></section>
 </main>
+<script>${riverMathSrc}</script>
+<script>window.ARUN_OBS=${JSON.stringify(obsCfg).replace(/</g, '\\u003c')};</script>
+<script>${obsClient}</script>
 ${cardFace('story-river.jpg', 'Observatory', esc(`Chaktomuk ${m2(lt.level_m)} m on ${day(lt.observed, 'en')} · DHRW`), 1)}
 ${footer(1, r)}
 </body></html>

@@ -142,6 +142,7 @@ h2 { font-size: var(--step-2); margin-top: 1.6em; }
 h3 { font-size: var(--step-1); }
 p { margin: 0.6em 0; max-width: 68ch; }
 :focus-visible { outline: 3px solid var(--dawn); outline-offset: 3px; border-radius: 6px; }
+[hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .muted { color: var(--muted); }
@@ -194,11 +195,11 @@ html[data-lang='en'] .l[data-l='en'], html[data-lang='km'] .l[data-l='km'], html
 /* evidence words */
 .ev { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; border: 1px solid currentColor; white-space: nowrap; vertical-align: middle; }
 .ev::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.ev-measured { color: var(--jade); }
-.ev-satellite { color: var(--water); }
-.ev-calculated { color: var(--violet); }
-.ev-forecast { color: var(--dawn-text); }
-.ev-whatif { color: var(--rose); }
+.ev-measured { color: color-mix(in srgb, var(--jade) 74%, var(--fg)); }
+.ev-satellite { color: color-mix(in srgb, var(--water) 74%, var(--fg)); }
+.ev-calculated { color: color-mix(in srgb, var(--violet) 74%, var(--fg)); }
+.ev-forecast { color: color-mix(in srgb, var(--dawn-text) 74%, var(--fg)); }
+.ev-whatif { color: color-mix(in srgb, var(--rose) 74%, var(--fg)); }
 .ev-whatif::before, .ev-simulated::before { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
 .ev-simulated { color: var(--muted); border-style: dashed; }
 .ev-none { color: var(--muted); }
@@ -208,21 +209,22 @@ html[data-lang='en'] .l[data-l='en'], html[data-lang='km'] .l[data-l='km'], html
 /* front door: the picture stays still and the page scrolls over it */
 .hero-pic { position: fixed; inset: 0; z-index: 0; background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low)); }
 .hero-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 60%; }
-.hero-pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 9, 30, 0.82) 0, rgba(8, 9, 30, 0.38) 34%, rgba(8, 9, 30, 0.12) 58%, rgba(8, 9, 30, 0.7) 100%); }
+.hero-pic::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 55% at 78% 0, rgba(255, 184, 77, 0.3), rgba(255, 107, 139, 0.12) 45%, transparent 70%), linear-gradient(180deg, rgba(8, 9, 30, 0.74) 0, rgba(8, 9, 30, 0.3) 30%, rgba(8, 9, 30, 0.02) 62%, rgba(8, 9, 30, 0.42) 100%); }
 @media (min-width: 901px) and (orientation: landscape) {
-  .hero-pic::after { background: linear-gradient(90deg, rgba(8, 9, 30, 0.88) 0, rgba(8, 9, 30, 0.62) 36%, rgba(8, 9, 30, 0.08) 68%), linear-gradient(180deg, rgba(8, 9, 30, 0.5) 0, transparent 22%, transparent 78%, rgba(8, 9, 30, 0.6) 100%); }
+  .hero-pic::after { background: radial-gradient(70% 60% at 92% 0, rgba(255, 184, 77, 0.32), rgba(255, 107, 139, 0.12) 50%, transparent 72%), linear-gradient(90deg, rgba(8, 9, 30, 0.8) 0, rgba(8, 9, 30, 0.46) 34%, rgba(8, 9, 30, 0) 64%), linear-gradient(180deg, rgba(8, 9, 30, 0.45) 0, transparent 20%, transparent 80%, rgba(8, 9, 30, 0.45) 100%); }
 }
 .front { position: relative; z-index: 1; color: #f1f2ff; }
 .front .top { color-scheme: dark; --fg: #f1f2ff; --bg: #0b0d26; --line: rgba(166, 176, 255, 0.34); --panel-solid: #161a46; }
 .hero { min-height: calc(100vh - 56px); min-height: calc(100svh - 56px); display: flex; flex-direction: column; justify-content: flex-start; padding: clamp(10px, 4vh, 56px) 0 clamp(20px, 6vh, 64px); --fg: #f1f2ff; --muted: #c9cdf2; --line: rgba(166, 176, 255, 0.4); --bg: #0b0d26; --dawn-text: #ffc670; --jade: #5cf0b0; }
 .hero > .wrap { width: 100%; }
-.hero-in { display: flex; flex-direction: column; gap: clamp(10px, 2.2vh, 20px); max-width: 640px; }
+.hero-in { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: clamp(10px, 2.2vh, 20px); max-width: 640px; }
 .place { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--font-display); letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.95rem; color: var(--dawn-text); margin: 0; }
 .place .alt { letter-spacing: 0.04em; color: var(--muted); }
 .hero h1 { font-size: clamp(1.9rem, 1.2rem + 3.6vw, 3.6rem); letter-spacing: -0.01em; text-shadow: 0 2px 22px rgba(4, 5, 24, 0.7); }
-.river-line { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--line); background: rgba(11, 13, 38, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: 30em; text-decoration: none; color: var(--fg); }
+.river-line { position: relative; display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--line); background: linear-gradient(135deg, rgba(22, 26, 70, 0.88), rgba(11, 13, 38, 0.84)); box-shadow: 0 18px 40px rgba(3, 4, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: 30em; text-decoration: none; color: var(--fg); }
 .river-line:hover { color: var(--fg); border-color: var(--dawn); }
-.river-line .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.river-line .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding-right: 124px; }
+@media (max-width: 420px) { .river-line .big { padding-right: 92px; } }
 .river-line .v { font-family: var(--font-data); font-size: 1.7rem; font-weight: 700; line-height: 1; }
 .river-line .lab { font-weight: 700; }
 .river-line .sub { color: var(--muted); font-size: var(--step--1); }
@@ -348,6 +350,91 @@ html[data-card] .cardface { display: flex; }
 .cardface .chips .l { display: none; }
 .cardface .chips .l[data-l='en'] { display: inline; }
 
+/* ---------- look: first light. Every moving thing stops under calm motion. ---------- */
+body { background: radial-gradient(1100px 520px at 88% -8%, color-mix(in srgb, var(--dawn) 13%, transparent), transparent 70%), radial-gradient(900px 480px at -10% 30%, color-mix(in srgb, var(--violet) 9%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
+.hero-in::before { content: ''; position: absolute; z-index: -1; inset: -30px -36px -18px; border-radius: 48px; background: rgba(8, 9, 30, 0.6); filter: blur(30px); }
+.hero h1 { text-shadow: 0 1px 2px rgba(4, 5, 24, 0.9), 0 4px 26px rgba(4, 5, 24, 0.8); }
+.place { text-shadow: 0 1px 2px rgba(4, 5, 24, 0.9); }
+.cap { text-shadow: 0 1px 3px rgba(4, 5, 24, 0.95); background: linear-gradient(0deg, rgba(8, 9, 30, 0.6), transparent); padding-top: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) .hero-pic img { animation: drift 48s ease-in-out infinite alternate; transform-origin: 62% 60%; }
+  :root:not([data-motion='reduced']) .dawnline { animation: shimmer 9s linear infinite; }
+  :root:not([data-motion='reduced']) .spark .now { animation: pulse 2.6s ease-in-out infinite; }
+}
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.07) translate(-0.6%, -0.6%); } }
+@keyframes shimmer { to { background-position: 200% 0; } }
+@keyframes pulse { 50% { r: 5.5; opacity: 0.55; } }
+/* the dawn line: under the bar on inner pages, and above each sheet */
+.dawnline { display: block; height: 2px; border: 0; margin: 0; background: linear-gradient(90deg, transparent, var(--violet) 18%, var(--rose) 40%, var(--dawn) 55%, var(--rose) 70%, transparent) 0 0 / 200% 100%; opacity: 0.85; }
+.sheet { border-top: 1px solid var(--line); }
+.sheet h2, main > section > h2 { display: flex; align-items: center; gap: 12px; }
+.sheet h2::before, main > section > h2::before { content: ''; flex: none; width: 0.62em; height: 0.62em; border-radius: 50%; background: radial-gradient(circle at 50% 115%, var(--gold-fill) 0 45%, var(--rose) 46% 58%, transparent 60%), radial-gradient(circle, color-mix(in srgb, var(--violet) 55%, transparent), transparent 70%); }
+main > section { padding-bottom: 6px; }
+.page-head h1 { background: linear-gradient(92deg, var(--fg) 30%, var(--dawn-text)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (forced-colors: active) { .page-head h1 { color: CanvasText; background: none; } }
+/* cards */
+.card { box-shadow: 0 10px 30px rgba(3, 4, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.card img { transition: transform 0.6s cubic-bezier(.2, .7, .2, 1); }
+a.card:hover img, a.card:focus-visible img { transform: scale(1.05); }
+a.card:hover, a.card:focus-visible { box-shadow: 0 18px 44px rgba(3, 4, 20, 0.35), 0 0 0 1px var(--dawn), 0 0 34px color-mix(in srgb, var(--dawn) 22%, transparent); }
+.card .go { transition: letter-spacing 0.2s; }
+a.card:hover .go { letter-spacing: 0.03em; }
+.door { background: linear-gradient(160deg, color-mix(in srgb, var(--tint, var(--violet)) 16%, var(--panel-solid)), var(--panel-solid) 62%); }
+.door:nth-child(1) { --tint: var(--water); } .door:nth-child(2) { --tint: var(--violet); } .door:nth-child(3) { --tint: var(--jade); } .door:nth-child(4) { --tint: var(--dawn); }
+.door .mark { transition: transform 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+a.door:hover .mark, a.door:active .mark { transform: rotate(-12deg) scale(1.12); }
+.steps li { border-top: 2px solid transparent; border-image: linear-gradient(90deg, var(--dawn), transparent 80%) 1; }
+.tile { background: linear-gradient(170deg, color-mix(in srgb, var(--water) 9%, var(--panel-solid)), var(--panel-solid) 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); transition: transform 0.18s, border-color 0.18s; }
+a.tile:hover { transform: translateY(-2px); }
+.tile .v { font-family: var(--font-display); letter-spacing: -0.01em; }
+.two { box-shadow: 0 10px 30px rgba(3, 4, 20, 0.18); }
+.two > header { background: linear-gradient(90deg, color-mix(in srgb, var(--violet) 18%, var(--bg-2)), var(--bg-2)); }
+.note { background: color-mix(in srgb, var(--dawn) 8%, transparent); }
+.words li, .src article { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.live { border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--fg) 4%, transparent); padding-top: 6px; padding-bottom: 6px; }
+.foot { background: linear-gradient(180deg, color-mix(in srgb, var(--rose) 14%, var(--sky-top)) 0, var(--sky-top) 120px); border-top: 0; }
+.chart { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(3, 4, 20, 0.18); }
+/* the river's last three weeks, drawn small beside the reading */
+.spark { position: absolute; right: 12px; top: 10px; width: 112px; height: 40px; overflow: visible; }
+.spark path { fill: none; stroke: #5cc8ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark .fc { stroke: #ffc670; stroke-dasharray: 3 3; }
+.spark .now { fill: #5cc8ee; }
+@media (max-width: 420px) { .spark { width: 84px; } }
+/* forecast the river */
+.rt-start { margin: 4px 0 10px; }
+.rt { border: 1px solid var(--line); border-radius: var(--r-l); padding: 14px; margin: 8px 0 16px; background: linear-gradient(170deg, color-mix(in srgb, var(--dawn) 7%, var(--panel-solid)), var(--panel-solid) 60%); }
+.rt-ask { font-size: var(--step-1); margin: 0 0 8px; max-width: none; }
+.rt svg { width: 100%; height: auto; touch-action: none; cursor: ns-resize; border-radius: var(--r-m); background: var(--panel); }
+.rt .g { stroke: var(--grid); stroke-width: 1; } .rt .ax { fill: var(--muted); font: 12px var(--font-data); } .rt .lb { fill: var(--fg); font: 700 14px var(--font-data); }
+.rt .m { fill: none; stroke: var(--c-meas); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.rt .f { fill: none; stroke: var(--c-fc); stroke-width: 2; stroke-dasharray: 5 4; }
+.rt .you { stroke: var(--fg); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.rt .veil { fill: color-mix(in srgb, var(--fg) 6%, transparent); }
+.rt .dot { stroke: var(--panel-solid); stroke-width: 2; }
+.rt .handle { fill: var(--gold-fill); stroke: var(--on-gold); stroke-width: 2; cursor: grab; }
+.rt .handle:focus-visible { outline: none; stroke: var(--fg); stroke-width: 4; }
+.rt-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 10px; }
+.rt .btn { min-height: 46px; padding: 8px 20px; font-size: 1rem; }
+.rt-out { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.rt-out li { padding: 6px 10px; border-radius: 10px; }
+.rt-out li.me { background: color-mix(in srgb, var(--dawn) 16%, transparent); box-shadow: inset 3px 0 0 var(--dawn); }
+.rt-out b { font-family: var(--font-data); display: inline-block; min-width: 5.2em; }
+.rt-tally { color: var(--muted); margin: 6px 0 0; }
+/* rain seen from orbit */
+.rain { margin: 14px 0; max-width: 760px; }
+.rain-stage { position: relative; aspect-ratio: 660 / 480; border-radius: var(--r-l); overflow: hidden; border: 1px solid var(--line); background: linear-gradient(160deg, #0d2a4a, #0b1730); box-shadow: 0 14px 40px rgba(3, 4, 20, 0.3); }
+.rain-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.35s; }
+.rain-pp { position: absolute; left: 49.3%; top: 49.25%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(8, 9, 30, 0.75), 0 0 14px #fff; z-index: 2; }
+.rain-pp span { position: absolute; left: 16px; top: -6px; white-space: nowrap; font-weight: 700; font-size: 0.85rem; color: #fff; text-shadow: 0 1px 2px #000, 0 0 8px #000; }
+.rain-time { position: absolute; left: 10px; bottom: 10px; z-index: 2; background: rgba(8, 9, 30, 0.8); color: #f1f2ff; border-radius: 999px; padding: 4px 12px; font-family: var(--font-data); font-size: 0.85rem; }
+.rain-ctl { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.rain-ctl input { flex: 1; min-width: 0; accent-color: var(--dawn); height: 32px; }
+.rain-play { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-solid); color: var(--fg); font-size: 1rem; cursor: pointer; }
+.rain-play[aria-pressed='true'] .p1, .rain-play[aria-pressed='false'] .p2 { display: none; }
+.rain-play:disabled, .rain-ctl input:disabled { opacity: 0.4; }
+.rain[data-state='fail'] .rain-ctl, .rain[data-state='fail'] .rain-pp, .rain[data-state='fail'] .rain-time { display: none; }
+.rain[data-state='fail'] .rain-stage { aspect-ratio: auto; min-height: 0; border-style: dashed; background: none; box-shadow: none; }
+
 </style>
 </head>
 <body>
@@ -362,6 +449,7 @@ html[data-card] .cardface { display: flex; }
 <button class="motion" type="button" aria-pressed="false"><span data-m="on"><span class="l" data-l="en">Motion on</span><span class="l" data-l="km" lang="km">ចលនា​បើក</span><span class="l" data-l="th" lang="th">เปิดการเคลื่อนไหว</span></span><span data-m="off" hidden><span class="l" data-l="en">Motion calm</span><span class="l" data-l="km" lang="km">ចលនា​ស្ងប់</span><span class="l" data-l="th" lang="th">ลดการเคลื่อนไหว</span></span></button></div>
 </div>
 </div></header>
+<hr class="dawnline" aria-hidden="true">
 <main id="main"><div class="wrap story">
 <div class="page-head"><p><span class="ev ev-simulated"><span class="l" data-l="en">Simulated</span><span class="l" data-l="km" lang="km">ក្លែង​ធ្វើ</span><span class="l" data-l="th" lang="th">จำลอง</span></span></p><h1><span class="l" data-l="en">When does the air turn bad?</span><span class="l" data-l="km" lang="km">តើ​ពេល​ណា​ខ្យល់​ក្លាយ​ជា​មិន​ល្អ?</span><span class="l" data-l="th" lang="th">อากาศจะแย่ตอนไหน</span></h1><p class="lede"><span class="l" data-l="en">Forty-eight simulated hours of PM2.5 over the mapped streets, with an alert hours before the worst of it.</span><span class="l" data-l="km" lang="km">48 ម៉ោង​ក្លែង​ធ្វើ​នៃ PM2.5 លើ​ផ្លូវ​ក្នុង​ផែនទី ជាមួយ​ការ​ជូន​ដំណឹង​ច្រើន​ម៉ោង​មុន​ពេល​ខ្យល់​អាក្រក់​ជាង​គេ។</span><span class="l" data-l="th" lang="th">PM2.5 จำลอง 48 ชั่วโมงเหนือถนนบนแผนที่ พร้อมการแจ้งเตือนก่อนช่วงที่แย่ที่สุดหลายชั่วโมง</span></p></div>
 <p><a class="btn gold" href="../../city/#v=1&m=-460&c=-1700,300,11500,-0.3,0.78&k=air" data-city="../../city/#v=1&m=-460&c=-1700,300,11500,-0.3,0.78&k=air"><span class="l" data-l="en">Open this view of the city</span><span class="l" data-l="km" lang="km">បើក​ទិដ្ឋភាព​នេះ​នៃ​ទីក្រុង</span><span class="l" data-l="th" lang="th">เปิดมุมมองนี้ของเมือง</span></a></p>

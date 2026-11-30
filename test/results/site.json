@@ -143,6 +143,31 @@
       "detail": "../city/?lang=en ../observatory/ #home ../infrastructure/ ../evidence/"
     },
     {
+      "name": "J. river toy: hidden until asked, the days ahead are covered, keys move the guess a centimetre at a time",
+      "ok": true,
+      "detail": "{\"i\":21,\"guess\":5.29,\"level\":5.29,\"pool\":51,\"veil\":true,\"future\":1,\"vb\":\"0 0 328 270\"} 5.12"
+    },
+    {
+      "name": "J. river toy: the reveal draws what happened and lists four misses, closest first, with the person’s own",
+      "ok": true,
+      "detail": "{\"rows\":[\"6.0 cm your forecast\",\"6.7 cm a straight line through the last three readings\",\"11.3 cm DHRW’s forecast\",\"17.3 cm no change\"],\"me\":\"6.0 cm\",\"you\":6.0000000000000195,\"off\":11.333333333333357,\"shown\":2,\"showHidden\":true,\"tally\":\"Closer than DHRW on 1 of 1 days.\"}"
+    },
+    {
+      "name": "K. rain: six half-hour frames ending at the newest the service names, labelled Satellite, with the frame time on Phnom Penh’s clock",
+      "ok": true,
+      "detail": "{\"state\":\"ok\",\"frames\":[\"2026-11-29T21:00:00Z\",\"2026-11-29T21:30:00Z\",\"2026-11-29T22:00:00Z\",\"2026-11-29T22:30:00Z\",\"2026-11-29T23:00:00Z\",\"2026-11-29T23:30:00Z\"],\"note\":\"Newest frame: 30 Nov, 06:30 ICT.\",\"time\":\"30 Nov, 06:30 ICT\",\"ctl\":\"flex\",\"chip\":true}"
+    },
+    {
+      "name": "K. rain: when the image service is silent the page says so and shows no controls",
+      "ok": true,
+      "detail": "{\"state\":\"fail\",\"frames\":[],\"note\":\"NASA’s image service did not answer.\",\"time\":\"\",\"ctl\":\"none\",\"chip\":true}"
+    },
+    {
+      "name": "L. contrast: 1296 pieces of text measured against the pixels behind them, dark and light, at phone width",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "I. /arun/city/ opens directly, in the language the link carries",
       "ok": true,
       "detail": ""

@@ -32,3 +32,11 @@
 .nf-list { list-style: none; padding: 0; margin: 10px 0 24px; display: flex; flex-wrap: wrap; gap: 6px 10px; }
 .nf-list a { display: inline-block; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-weight: 700; }
 @media (max-width: 899px) { .lab-strap { font-size: var(--step-3); } }
+
+/* each topic has its own light: a thin line along the top of its cards and a glow behind the glyph */
+.ex-card[data-topic='earth'] { --tc: var(--water); } .ex-card[data-topic='signals'] { --tc: var(--jade); } .ex-card[data-topic='futures'] { --tc: var(--dawn); } .ex-card[data-topic='trust'] { --tc: var(--violet); } .ex-card[data-topic='curiosities'] { --tc: var(--rose); }
+.ex-card[data-topic] { background: linear-gradient(165deg, color-mix(in srgb, var(--tc) 10%, var(--panel-solid)), var(--panel-solid) 55%); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--tc) 70%, transparent), 0 8px 24px rgba(3, 4, 20, 0.2); }
+.ex-card[data-topic] .ex-card-glyph { filter: drop-shadow(0 0 10px color-mix(in srgb, var(--tc) 45%, transparent)); transition: transform 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+.ex-card[data-topic]:hover .ex-card-glyph, .ex-card[data-topic]:active .ex-card-glyph { transform: scale(1.12) rotate(-6deg); }
+.ex-card[data-topic]:hover, .ex-card[data-topic]:focus-visible { border-color: var(--tc); }
+.lab-h { display: flex; align-items: baseline; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }

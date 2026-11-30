@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src https://arun-live.nanobotco.workers.dev; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data: https://gibs.earthdata.nasa.gov; font-src 'self'; connect-src https://arun-live.nanobotco.workers.dev https://gibs.earthdata.nasa.gov; base-uri 'none'; form-action 'none'">
 <title>ARUN Observatory · Phnom Penh by the numbers that have a source</title>
 <meta name="description" content="The river at Chaktomuk day by day since 1 October 2026, forecasts scored against the readings that followed, counts from the mapped city, the gaps in the data, and corrections. Each number names its source and date.">
 <meta name="arun-title-en" content="ARUN Observatory · Phnom Penh by the numbers that have a source"><meta name="arun-title-km" content="ARUN · អង្កេតដ្ឋាន"><meta name="arun-title-th" content="ARUN · หอสังเกตการณ์">
@@ -142,6 +142,7 @@ h2 { font-size: var(--step-2); margin-top: 1.6em; }
 h3 { font-size: var(--step-1); }
 p { margin: 0.6em 0; max-width: 68ch; }
 :focus-visible { outline: 3px solid var(--dawn); outline-offset: 3px; border-radius: 6px; }
+[hidden] { display: none !important; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .muted { color: var(--muted); }
@@ -194,11 +195,11 @@ html[data-lang='en'] .l[data-l='en'], html[data-lang='km'] .l[data-l='km'], html
 /* evidence words */
 .ev { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.04em; border: 1px solid currentColor; white-space: nowrap; vertical-align: middle; }
 .ev::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
-.ev-measured { color: var(--jade); }
-.ev-satellite { color: var(--water); }
-.ev-calculated { color: var(--violet); }
-.ev-forecast { color: var(--dawn-text); }
-.ev-whatif { color: var(--rose); }
+.ev-measured { color: color-mix(in srgb, var(--jade) 74%, var(--fg)); }
+.ev-satellite { color: color-mix(in srgb, var(--water) 74%, var(--fg)); }
+.ev-calculated { color: color-mix(in srgb, var(--violet) 74%, var(--fg)); }
+.ev-forecast { color: color-mix(in srgb, var(--dawn-text) 74%, var(--fg)); }
+.ev-whatif { color: color-mix(in srgb, var(--rose) 74%, var(--fg)); }
 .ev-whatif::before, .ev-simulated::before { background: transparent; box-shadow: inset 0 0 0 2px currentColor; }
 .ev-simulated { color: var(--muted); border-style: dashed; }
 .ev-none { color: var(--muted); }
@@ -208,21 +209,22 @@ html[data-lang='en'] .l[data-l='en'], html[data-lang='km'] .l[data-l='km'], html
 /* front door: the picture stays still and the page scrolls over it */
 .hero-pic { position: fixed; inset: 0; z-index: 0; background: linear-gradient(180deg, var(--sky-top), var(--sky-mid) 55%, var(--sky-low)); }
 .hero-pic img { width: 100%; height: 100%; object-fit: cover; object-position: 62% 60%; }
-.hero-pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 9, 30, 0.82) 0, rgba(8, 9, 30, 0.38) 34%, rgba(8, 9, 30, 0.12) 58%, rgba(8, 9, 30, 0.7) 100%); }
+.hero-pic::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 55% at 78% 0, rgba(255, 184, 77, 0.3), rgba(255, 107, 139, 0.12) 45%, transparent 70%), linear-gradient(180deg, rgba(8, 9, 30, 0.74) 0, rgba(8, 9, 30, 0.3) 30%, rgba(8, 9, 30, 0.02) 62%, rgba(8, 9, 30, 0.42) 100%); }
 @media (min-width: 901px) and (orientation: landscape) {
-  .hero-pic::after { background: linear-gradient(90deg, rgba(8, 9, 30, 0.88) 0, rgba(8, 9, 30, 0.62) 36%, rgba(8, 9, 30, 0.08) 68%), linear-gradient(180deg, rgba(8, 9, 30, 0.5) 0, transparent 22%, transparent 78%, rgba(8, 9, 30, 0.6) 100%); }
+  .hero-pic::after { background: radial-gradient(70% 60% at 92% 0, rgba(255, 184, 77, 0.32), rgba(255, 107, 139, 0.12) 50%, transparent 72%), linear-gradient(90deg, rgba(8, 9, 30, 0.8) 0, rgba(8, 9, 30, 0.46) 34%, rgba(8, 9, 30, 0) 64%), linear-gradient(180deg, rgba(8, 9, 30, 0.45) 0, transparent 20%, transparent 80%, rgba(8, 9, 30, 0.45) 100%); }
 }
 .front { position: relative; z-index: 1; color: #f1f2ff; }
 .front .top { color-scheme: dark; --fg: #f1f2ff; --bg: #0b0d26; --line: rgba(166, 176, 255, 0.34); --panel-solid: #161a46; }
 .hero { min-height: calc(100vh - 56px); min-height: calc(100svh - 56px); display: flex; flex-direction: column; justify-content: flex-start; padding: clamp(10px, 4vh, 56px) 0 clamp(20px, 6vh, 64px); --fg: #f1f2ff; --muted: #c9cdf2; --line: rgba(166, 176, 255, 0.4); --bg: #0b0d26; --dawn-text: #ffc670; --jade: #5cf0b0; }
 .hero > .wrap { width: 100%; }
-.hero-in { display: flex; flex-direction: column; gap: clamp(10px, 2.2vh, 20px); max-width: 640px; }
+.hero-in { position: relative; isolation: isolate; display: flex; flex-direction: column; gap: clamp(10px, 2.2vh, 20px); max-width: 640px; }
 .place { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; font-family: var(--font-display); letter-spacing: 0.2em; text-transform: uppercase; font-size: 0.95rem; color: var(--dawn-text); margin: 0; }
 .place .alt { letter-spacing: 0.04em; color: var(--muted); }
 .hero h1 { font-size: clamp(1.9rem, 1.2rem + 3.6vw, 3.6rem); letter-spacing: -0.01em; text-shadow: 0 2px 22px rgba(4, 5, 24, 0.7); }
-.river-line { display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--line); background: rgba(11, 13, 38, 0.62); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: 30em; text-decoration: none; color: var(--fg); }
+.river-line { position: relative; display: grid; gap: 4px; padding: 12px 14px; border-radius: var(--r-m); border: 1px solid var(--line); background: linear-gradient(135deg, rgba(22, 26, 70, 0.88), rgba(11, 13, 38, 0.84)); box-shadow: 0 18px 40px rgba(3, 4, 20, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); max-width: 30em; text-decoration: none; color: var(--fg); }
 .river-line:hover { color: var(--fg); border-color: var(--dawn); }
-.river-line .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; }
+.river-line .big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; padding-right: 124px; }
+@media (max-width: 420px) { .river-line .big { padding-right: 92px; } }
 .river-line .v { font-family: var(--font-data); font-size: 1.7rem; font-weight: 700; line-height: 1; }
 .river-line .lab { font-weight: 700; }
 .river-line .sub { color: var(--muted); font-size: var(--step--1); }
@@ -348,6 +350,91 @@ html[data-card] .cardface { display: flex; }
 .cardface .chips .l { display: none; }
 .cardface .chips .l[data-l='en'] { display: inline; }
 
+/* ---------- look: first light. Every moving thing stops under calm motion. ---------- */
+body { background: radial-gradient(1100px 520px at 88% -8%, color-mix(in srgb, var(--dawn) 13%, transparent), transparent 70%), radial-gradient(900px 480px at -10% 30%, color-mix(in srgb, var(--violet) 9%, transparent), transparent 70%), var(--bg); background-attachment: fixed; }
+.hero-in::before { content: ''; position: absolute; z-index: -1; inset: -30px -36px -18px; border-radius: 48px; background: rgba(8, 9, 30, 0.6); filter: blur(30px); }
+.hero h1 { text-shadow: 0 1px 2px rgba(4, 5, 24, 0.9), 0 4px 26px rgba(4, 5, 24, 0.8); }
+.place { text-shadow: 0 1px 2px rgba(4, 5, 24, 0.9); }
+.cap { text-shadow: 0 1px 3px rgba(4, 5, 24, 0.95); background: linear-gradient(0deg, rgba(8, 9, 30, 0.6), transparent); padding-top: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion='reduced']) .hero-pic img { animation: drift 48s ease-in-out infinite alternate; transform-origin: 62% 60%; }
+  :root:not([data-motion='reduced']) .dawnline { animation: shimmer 9s linear infinite; }
+  :root:not([data-motion='reduced']) .spark .now { animation: pulse 2.6s ease-in-out infinite; }
+}
+@keyframes drift { from { transform: scale(1); } to { transform: scale(1.07) translate(-0.6%, -0.6%); } }
+@keyframes shimmer { to { background-position: 200% 0; } }
+@keyframes pulse { 50% { r: 5.5; opacity: 0.55; } }
+/* the dawn line: under the bar on inner pages, and above each sheet */
+.dawnline { display: block; height: 2px; border: 0; margin: 0; background: linear-gradient(90deg, transparent, var(--violet) 18%, var(--rose) 40%, var(--dawn) 55%, var(--rose) 70%, transparent) 0 0 / 200% 100%; opacity: 0.85; }
+.sheet { border-top: 1px solid var(--line); }
+.sheet h2, main > section > h2 { display: flex; align-items: center; gap: 12px; }
+.sheet h2::before, main > section > h2::before { content: ''; flex: none; width: 0.62em; height: 0.62em; border-radius: 50%; background: radial-gradient(circle at 50% 115%, var(--gold-fill) 0 45%, var(--rose) 46% 58%, transparent 60%), radial-gradient(circle, color-mix(in srgb, var(--violet) 55%, transparent), transparent 70%); }
+main > section { padding-bottom: 6px; }
+.page-head h1 { background: linear-gradient(92deg, var(--fg) 30%, var(--dawn-text)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@media (forced-colors: active) { .page-head h1 { color: CanvasText; background: none; } }
+/* cards */
+.card { box-shadow: 0 10px 30px rgba(3, 4, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.card img { transition: transform 0.6s cubic-bezier(.2, .7, .2, 1); }
+a.card:hover img, a.card:focus-visible img { transform: scale(1.05); }
+a.card:hover, a.card:focus-visible { box-shadow: 0 18px 44px rgba(3, 4, 20, 0.35), 0 0 0 1px var(--dawn), 0 0 34px color-mix(in srgb, var(--dawn) 22%, transparent); }
+.card .go { transition: letter-spacing 0.2s; }
+a.card:hover .go { letter-spacing: 0.03em; }
+.door { background: linear-gradient(160deg, color-mix(in srgb, var(--tint, var(--violet)) 16%, var(--panel-solid)), var(--panel-solid) 62%); }
+.door:nth-child(1) { --tint: var(--water); } .door:nth-child(2) { --tint: var(--violet); } .door:nth-child(3) { --tint: var(--jade); } .door:nth-child(4) { --tint: var(--dawn); }
+.door .mark { transition: transform 0.5s cubic-bezier(.2, 1.6, .4, 1); }
+a.door:hover .mark, a.door:active .mark { transform: rotate(-12deg) scale(1.12); }
+.steps li { border-top: 2px solid transparent; border-image: linear-gradient(90deg, var(--dawn), transparent 80%) 1; }
+.tile { background: linear-gradient(170deg, color-mix(in srgb, var(--water) 9%, var(--panel-solid)), var(--panel-solid) 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); transition: transform 0.18s, border-color 0.18s; }
+a.tile:hover { transform: translateY(-2px); }
+.tile .v { font-family: var(--font-display); letter-spacing: -0.01em; }
+.two { box-shadow: 0 10px 30px rgba(3, 4, 20, 0.18); }
+.two > header { background: linear-gradient(90deg, color-mix(in srgb, var(--violet) 18%, var(--bg-2)), var(--bg-2)); }
+.note { background: color-mix(in srgb, var(--dawn) 8%, transparent); }
+.words li, .src article { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05); }
+.live { border-radius: 0 8px 8px 0; background: color-mix(in srgb, var(--fg) 4%, transparent); padding-top: 6px; padding-bottom: 6px; }
+.foot { background: linear-gradient(180deg, color-mix(in srgb, var(--rose) 14%, var(--sky-top)) 0, var(--sky-top) 120px); border-top: 0; }
+.chart { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 10px 30px rgba(3, 4, 20, 0.18); }
+/* the river's last three weeks, drawn small beside the reading */
+.spark { position: absolute; right: 12px; top: 10px; width: 112px; height: 40px; overflow: visible; }
+.spark path { fill: none; stroke: #5cc8ee; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark .fc { stroke: #ffc670; stroke-dasharray: 3 3; }
+.spark .now { fill: #5cc8ee; }
+@media (max-width: 420px) { .spark { width: 84px; } }
+/* forecast the river */
+.rt-start { margin: 4px 0 10px; }
+.rt { border: 1px solid var(--line); border-radius: var(--r-l); padding: 14px; margin: 8px 0 16px; background: linear-gradient(170deg, color-mix(in srgb, var(--dawn) 7%, var(--panel-solid)), var(--panel-solid) 60%); }
+.rt-ask { font-size: var(--step-1); margin: 0 0 8px; max-width: none; }
+.rt svg { width: 100%; height: auto; touch-action: none; cursor: ns-resize; border-radius: var(--r-m); background: var(--panel); }
+.rt .g { stroke: var(--grid); stroke-width: 1; } .rt .ax { fill: var(--muted); font: 12px var(--font-data); } .rt .lb { fill: var(--fg); font: 700 14px var(--font-data); }
+.rt .m { fill: none; stroke: var(--c-meas); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.rt .f { fill: none; stroke: var(--c-fc); stroke-width: 2; stroke-dasharray: 5 4; }
+.rt .you { stroke: var(--fg); stroke-width: 2; stroke-dasharray: 2 5; stroke-linecap: round; }
+.rt .veil { fill: color-mix(in srgb, var(--fg) 6%, transparent); }
+.rt .dot { stroke: var(--panel-solid); stroke-width: 2; }
+.rt .handle { fill: var(--gold-fill); stroke: var(--on-gold); stroke-width: 2; cursor: grab; }
+.rt .handle:focus-visible { outline: none; stroke: var(--fg); stroke-width: 4; }
+.rt-row { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin-top: 10px; }
+.rt .btn { min-height: 46px; padding: 8px 20px; font-size: 1rem; }
+.rt-out { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 4px; }
+.rt-out li { padding: 6px 10px; border-radius: 10px; }
+.rt-out li.me { background: color-mix(in srgb, var(--dawn) 16%, transparent); box-shadow: inset 3px 0 0 var(--dawn); }
+.rt-out b { font-family: var(--font-data); display: inline-block; min-width: 5.2em; }
+.rt-tally { color: var(--muted); margin: 6px 0 0; }
+/* rain seen from orbit */
+.rain { margin: 14px 0; max-width: 760px; }
+.rain-stage { position: relative; aspect-ratio: 660 / 480; border-radius: var(--r-l); overflow: hidden; border: 1px solid var(--line); background: linear-gradient(160deg, #0d2a4a, #0b1730); box-shadow: 0 14px 40px rgba(3, 4, 20, 0.3); }
+.rain-stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.35s; }
+.rain-pp { position: absolute; left: 49.3%; top: 49.25%; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(8, 9, 30, 0.75), 0 0 14px #fff; z-index: 2; }
+.rain-pp span { position: absolute; left: 16px; top: -6px; white-space: nowrap; font-weight: 700; font-size: 0.85rem; color: #fff; text-shadow: 0 1px 2px #000, 0 0 8px #000; }
+.rain-time { position: absolute; left: 10px; bottom: 10px; z-index: 2; background: rgba(8, 9, 30, 0.8); color: #f1f2ff; border-radius: 999px; padding: 4px 12px; font-family: var(--font-data); font-size: 0.85rem; }
+.rain-ctl { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+.rain-ctl input { flex: 1; min-width: 0; accent-color: var(--dawn); height: 32px; }
+.rain-play { flex: none; width: 46px; height: 46px; border-radius: 50%; border: 1px solid var(--line); background: var(--panel-solid); color: var(--fg); font-size: 1rem; cursor: pointer; }
+.rain-play[aria-pressed='true'] .p1, .rain-play[aria-pressed='false'] .p2 { display: none; }
+.rain-play:disabled, .rain-ctl input:disabled { opacity: 0.4; }
+.rain[data-state='fail'] .rain-ctl, .rain[data-state='fail'] .rain-pp, .rain[data-state='fail'] .rain-time { display: none; }
+.rain[data-state='fail'] .rain-stage { aspect-ratio: auto; min-height: 0; border-style: dashed; background: none; box-shadow: none; }
+
 </style>
 </head>
 <body>
@@ -362,6 +449,7 @@ html[data-card] .cardface { display: flex; }
 <button class="motion" type="button" aria-pressed="false"><span data-m="on"><span class="l" data-l="en">Motion on</span><span class="l" data-l="km" lang="km">ចលនា​បើក</span><span class="l" data-l="th" lang="th">เปิดการเคลื่อนไหว</span></span><span data-m="off" hidden><span class="l" data-l="en">Motion calm</span><span class="l" data-l="km" lang="km">ចលនា​ស្ងប់</span><span class="l" data-l="th" lang="th">ลดการเคลื่อนไหว</span></span></button></div>
 </div>
 </div></header>
+<hr class="dawnline" aria-hidden="true">
 <main id="main">
 <div class="page-head wrap"><a class="btn quiet back" href="../city/" data-back="../city/" data-city="../city/">← <span class="l" data-l="en">Back to the city</span><span class="l" data-l="km" lang="km">ត្រឡប់​ទៅ​ទីក្រុង</span><span class="l" data-l="th" lang="th">กลับไปที่เมือง</span></a><h1><span class="l" data-l="en">Observatory</span><span class="l" data-l="km" lang="km">អង្កេតដ្ឋាន</span><span class="l" data-l="th" lang="th">หอสังเกตการณ์</span></h1><p class="lede"><span class="l" data-l="en">What is known about Phnom Penh on these pages, with the day it was measured and who measured it. Each line opens the city at that place.</span><span class="l" data-l="km" lang="km">អ្វី​ដែល​គេ​ដឹង​អំពី​ភ្នំពេញ​នៅ​លើ​ទំព័រ​ទាំង​នេះ ជាមួយ​ថ្ងៃ​ដែល​បាន​វាស់ និង​អ្នក​ដែល​វាស់។ ជួរ​នីមួយៗ​បើក​ទីក្រុង​នៅ​កន្លែង​នោះ។</span><span class="l" data-l="th" lang="th">สิ่งที่รู้เกี่ยวกับพนมเปญในหน้านี้ พร้อมวันที่วัดและผู้วัด แต่ละบรรทัดเปิดเมืองตรงจุดนั้น</span></p></div>
 <section class="wrap" id="river"><h2><span class="l" data-l="en">The river at Chaktomuk</span><span class="l" data-l="km" lang="km">ទន្លេ​នៅ​ចតុមុខ</span><span class="l" data-l="th" lang="th">แม่น้ำที่จตุมุข</span></h2>
@@ -380,7 +468,8 @@ html[data-card] .cardface { display: flex; }
 <style>.g{stroke:var(--grid);stroke-width:1}.ax{fill:var(--muted);font:12px var(--font-data)}.lb{fill:var(--fg);font:700 13px var(--font-text)}.m{fill:none;stroke:var(--c-meas);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}.f{fill:none;stroke:var(--c-fc);stroke-width:2;stroke-dasharray:5 4;stroke-linecap:round}.dot{stroke:var(--panel-solid);stroke-width:2}.x{stroke:var(--fg);stroke-width:1;opacity:.5}</style>
 <line class="g" x1="46" x2="664" y1="286.0" y2="286.0"/><text class="ax" x="38" y="290.0" text-anchor="end">3</text><line class="g" x1="46" x2="664" y1="232.4" y2="232.4"/><text class="ax" x="38" y="236.4" text-anchor="end">4</text><line class="g" x1="46" x2="664" y1="178.8" y2="178.8"/><text class="ax" x="38" y="182.8" text-anchor="end">5</text><line class="g" x1="46" x2="664" y1="125.2" y2="125.2"/><text class="ax" x="38" y="129.2" text-anchor="end">6</text><line class="g" x1="46" x2="664" y1="71.6" y2="71.6"/><text class="ax" x="38" y="75.6" text-anchor="end">7</text><line class="g" x1="46" x2="664" y1="18.0" y2="18.0"/><text class="ax" x="38" y="22.0" text-anchor="end">8</text>
 <text class="ax" x="46.0" y="308" text-anchor="middle"><tspan class="l" data-l="en">1 Oct</tspan><tspan class="l" data-l="km">1 តុលា</tspan><tspan class="l" data-l="th">1 ต.ค.</tspan></text><text class="ax" x="183.3" y="308" text-anchor="middle"><tspan class="l" data-l="en">15 Oct</tspan><tspan class="l" data-l="km">15 តុលា</tspan><tspan class="l" data-l="th">15 ต.ค.</tspan></text><text class="ax" x="350.1" y="308" text-anchor="middle"><tspan class="l" data-l="en">1 Nov</tspan><tspan class="l" data-l="km">1 វិច្ឆិកា</tspan><tspan class="l" data-l="th">1 พ.ย.</tspan></text><text class="ax" x="487.4" y="308" text-anchor="middle"><tspan class="l" data-l="en">15 Nov</tspan><tspan class="l" data-l="km">15 វិច្ឆិកា</tspan><tspan class="l" data-l="th">15 พ.ย.</tspan></text><text class="ax" x="644.4" y="308" text-anchor="middle"><tspan class="l" data-l="en">1 Dec</tspan><tspan class="l" data-l="km">1 ធ្នូ</tspan><tspan class="l" data-l="th">1 ธ.ค.</tspan></text>
-<path class="m" d="M46.0,18.5L55.8,29.3L65.6,40.0L75.4,49.6L85.2,60.3L95.0,66.2L104.9,71.6L114.7,78.0L124.5,82.3L134.3,87.1L144.1,93.0L153.9,98.4L163.7,104.3L173.5,111.3L183.3,114.5L193.1,120.9L203.0,127.9L212.8,135.4L222.6,142.4L232.4,151.5L242.2,157.4L252.0,163.3L261.8,170.8L271.6,173.4L281.4,173.4L291.2,177.7L301.0,179.3L310.9,183.1L320.7,188.4L330.5,193.3L340.3,199.7L350.1,205.1L359.9,208.3L369.7,212.0L379.5,216.3M399.1,219.5L409.0,221.1L418.8,222.8L428.6,225.4L438.4,229.2L448.2,231.3L458.0,231.9L467.8,236.2L477.6,233.5L487.4,232.4L497.2,232.4L507.0,232.4L516.9,233.5L526.7,238.8L536.5,245.8L546.3,253.3L556.1,252.2L565.9,252.8L575.7,254.9L585.5,257.6L595.3,256.0L605.1,255.4L615.0,256.0L624.8,253.8L634.6,253.8"/><path class="f" d="M634.6,253.8L644.4,256.0L654.2,259.7L664.0,264.0"/>
+<defs><linearGradient id="rc-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--c-meas)" stop-opacity="0.3"/><stop offset="1" stop-color="var(--c-meas)" stop-opacity="0"/></linearGradient></defs>
+<path fill="url(#rc-g)" d="M46.0,286.0L46.0,18.5L55.8,29.3L65.6,40.0L75.4,49.6L85.2,60.3L95.0,66.2L104.9,71.6L114.7,78.0L124.5,82.3L134.3,87.1L144.1,93.0L153.9,98.4L163.7,104.3L173.5,111.3L183.3,114.5L193.1,120.9L203.0,127.9L212.8,135.4L222.6,142.4L232.4,151.5L242.2,157.4L252.0,163.3L261.8,170.8L271.6,173.4L281.4,173.4L291.2,177.7L301.0,179.3L310.9,183.1L320.7,188.4L330.5,193.3L340.3,199.7L350.1,205.1L359.9,208.3L369.7,212.0L379.5,216.3L399.1,219.5L409.0,221.1L418.8,222.8L428.6,225.4L438.4,229.2L448.2,231.3L458.0,231.9L467.8,236.2L477.6,233.5L487.4,232.4L497.2,232.4L507.0,232.4L516.9,233.5L526.7,238.8L536.5,245.8L546.3,253.3L556.1,252.2L565.9,252.8L575.7,254.9L585.5,257.6L595.3,256.0L605.1,255.4L615.0,256.0L624.8,253.8L634.6,253.8L634.6,286.0Z"/><path class="m" d="M46.0,18.5L55.8,29.3L65.6,40.0L75.4,49.6L85.2,60.3L95.0,66.2L104.9,71.6L114.7,78.0L124.5,82.3L134.3,87.1L144.1,93.0L153.9,98.4L163.7,104.3L173.5,111.3L183.3,114.5L193.1,120.9L203.0,127.9L212.8,135.4L222.6,142.4L232.4,151.5L242.2,157.4L252.0,163.3L261.8,170.8L271.6,173.4L281.4,173.4L291.2,177.7L301.0,179.3L310.9,183.1L320.7,188.4L330.5,193.3L340.3,199.7L350.1,205.1L359.9,208.3L369.7,212.0L379.5,216.3M399.1,219.5L409.0,221.1L418.8,222.8L428.6,225.4L438.4,229.2L448.2,231.3L458.0,231.9L467.8,236.2L477.6,233.5L487.4,232.4L497.2,232.4L507.0,232.4L516.9,233.5L526.7,238.8L536.5,245.8L546.3,253.3L556.1,252.2L565.9,252.8L575.7,254.9L585.5,257.6L595.3,256.0L605.1,255.4L615.0,256.0L624.8,253.8L634.6,253.8"/><path class="f" d="M634.6,253.8L644.4,256.0L654.2,259.7L664.0,264.0"/>
 <circle class="dot" cx="634.6" cy="253.8" r="5" fill="var(--c-meas)"/>
 <circle class="dot" cx="664.0" cy="264.0" r="5" fill="var(--c-fc)"/>
 <text x="291.2380952380952" y="163.728" class="lb" text-anchor="start"><tspan class="l" data-l="en">Measured</tspan><tspan class="l" data-l="km">វាស់​បាន</tspan><tspan class="l" data-l="th">วัดได้</tspan></text>
@@ -399,6 +488,11 @@ x.setAttribute('x1',b.x);x.setAttribute('x2',b.x);t.hidden=false;t.textContent='
 v.textContent=b.v!==null?b.v.toFixed(2)+' m':b.f!==null?b.f.toFixed(2)+' m':'·';t.appendChild(v);var k=document.createElement('span');k.textContent=' · '+(b.v!==null?lab[l][0]:b.f!==null?lab[l][1]:lab[l][2]);t.appendChild(k);
 var left=b.x/W*r.width;t.style.left=Math.max(4,Math.min(r.width-t.offsetWidth-4,left+10))+'px'}
 s.addEventListener('pointermove',at);s.addEventListener('pointerdown',at);s.addEventListener('pointerleave',function(){t.hidden=true;x.setAttribute('x1',-10);x.setAttribute('x2',-10)});})();</script>
+<button class="btn quiet rt-start" id="rt-start" type="button"><span class="l" data-l="en">Try forecasting it yourself</span><span class="l" data-l="km" lang="km">សាកល្បង​ព្យាករ​ដោយ​ខ្លួន​ឯង</span><span class="l" data-l="th" lang="th">ลองพยากรณ์เอง</span> →</button>
+<div class="rt" id="rt" hidden><p class="rt-ask" aria-live="polite"></p>
+<svg viewBox="0 0 640 300" role="group" aria-label="Try forecasting it yourself"></svg>
+<div class="rt-row"><button class="btn gold rt-show" type="button"><span class="l" data-l="en">Show what happened</span><span class="l" data-l="km" lang="km">បង្ហាញ​អ្វី​ដែល​បាន​កើត​ឡើង</span><span class="l" data-l="th" lang="th">ดูว่าเกิดอะไรขึ้น</span></button><button class="btn rt-next" type="button" hidden><span class="l" data-l="en">Another day</span><span class="l" data-l="km" lang="km">ថ្ងៃ​ផ្សេង​ទៀត</span><span class="l" data-l="th" lang="th">อีกวัน</span></button></div>
+<p class="small muted"><span class="l" data-l="en">Average miss over the three days, closest first.</span><span class="l" data-l="km" lang="km">ការ​ខុស​មធ្យម​ក្នុង​បី​ថ្ងៃ ជិត​បំផុត​មុន។</span><span class="l" data-l="th" lang="th">ค่าคลาดเคลื่อนเฉลี่ยในสามวัน เรียงจากใกล้ที่สุด</span></p><ul class="rt-out" tabindex="-1" aria-live="polite" hidden></ul><p class="rt-tally small" aria-live="polite"></p></div>
 <details><summary><span class="l" data-l="en">Numbers as text</span><span class="l" data-l="km" lang="km">លេខ​ជា​អក្សរ</span><span class="l" data-l="th" lang="th">ตัวเลขเป็นข้อความ</span></summary><div class="tablewrap"><table><thead><tr><th><span class="l" data-l="en">Day</span><span class="l" data-l="km" lang="km">ថ្ងៃ</span><span class="l" data-l="th" lang="th">วัน</span></th><th class="num"><span class="l" data-l="en">Level, m</span><span class="l" data-l="km" lang="km">កម្រិត ម៉ែត្រ</span><span class="l" data-l="th" lang="th">ระดับ ม.</span></th><th class="num"><span class="l" data-l="en">DHRW forecast for the next 3 days, m</span><span class="l" data-l="km" lang="km">DHRW​ព្យាករណ៍​សម្រាប់ 3 ថ្ងៃ​ទៀត ម៉ែត្រ</span><span class="l" data-l="th" lang="th">พยากรณ์ของ DHRW สำหรับ 3 วันถัดไป ม.</span></th></tr></thead><tbody><tr><td><span class="l" data-l="en">30 Nov 2026</span><span class="l" data-l="km" lang="km">30 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">30 พ.ย. 2569</span></td><td class="num">3.60</td><td class="num">3.56 · 3.49 · 3.41</td></tr><tr><td><span class="l" data-l="en">29 Nov 2026</span><span class="l" data-l="km" lang="km">29 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">29 พ.ย. 2569</span></td><td class="num">3.60</td><td class="num">3.58 · 3.55 · 3.52</td></tr><tr><td><span class="l" data-l="en">28 Nov 2026</span><span class="l" data-l="km" lang="km">28 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">28 พ.ย. 2569</span></td><td class="num">3.56</td><td class="num">3.54 · 3.52 · 3.49</td></tr><tr><td><span class="l" data-l="en">27 Nov 2026</span><span class="l" data-l="km" lang="km">27 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">27 พ.ย. 2569</span></td><td class="num">3.57</td><td class="num">3.56 · 3.52 · 3.48</td></tr><tr><td><span class="l" data-l="en">26 Nov 2026</span><span class="l" data-l="km" lang="km">26 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">26 พ.ย. 2569</span></td><td class="num">3.56</td><td class="num">3.57 · 3.53 · 3.49</td></tr><tr><td><span class="l" data-l="en">25 Nov 2026</span><span class="l" data-l="km" lang="km">25 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">25 พ.ย. 2569</span></td><td class="num">3.53</td><td class="num">3.50 · 3.47 · 3.44</td></tr><tr><td><span class="l" data-l="en">24 Nov 2026</span><span class="l" data-l="km" lang="km">24 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">24 พ.ย. 2569</span></td><td class="num">3.58</td><td class="num">3.56 · 3.52 · 3.47</td></tr><tr><td><span class="l" data-l="en">23 Nov 2026</span><span class="l" data-l="km" lang="km">23 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">23 พ.ย. 2569</span></td><td class="num">3.62</td><td class="num">3.56 · 3.53 · 3.49</td></tr><tr><td><span class="l" data-l="en">22 Nov 2026</span><span class="l" data-l="km" lang="km">22 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">22 พ.ย. 2569</span></td><td class="num">3.63</td><td class="num">3.61 · 3.56 · 3.49</td></tr><tr><td><span class="l" data-l="en">21 Nov 2026</span><span class="l" data-l="km" lang="km">21 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">21 พ.ย. 2569</span></td><td class="num">3.61</td><td class="num">3.54 · 3.46 · 3.40</td></tr><tr><td><span class="l" data-l="en">20 Nov 2026</span><span class="l" data-l="km" lang="km">20 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">20 พ.ย. 2569</span></td><td class="num">3.75</td><td class="num">3.67 · 3.62 · 3.56</td></tr><tr><td><span class="l" data-l="en">19 Nov 2026</span><span class="l" data-l="km" lang="km">19 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">19 พ.ย. 2569</span></td><td class="num">3.88</td><td class="num">3.82 · 3.78 · 3.75</td></tr><tr><td><span class="l" data-l="en">18 Nov 2026</span><span class="l" data-l="km" lang="km">18 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">18 พ.ย. 2569</span></td><td class="num">3.98</td><td class="num">3.94 · 3.88 · 3.80</td></tr><tr><td><span class="l" data-l="en">17 Nov 2026</span><span class="l" data-l="km" lang="km">17 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">17 พ.ย. 2569</span></td><td class="num">4.00</td><td class="num">3.97 · 3.94 · 3.91</td></tr><tr><td><span class="l" data-l="en">16 Nov 2026</span><span class="l" data-l="km" lang="km">16 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">16 พ.ย. 2569</span></td><td class="num">4.00</td><td class="num">4.07 · 4.05 · 4.00</td></tr><tr><td><span class="l" data-l="en">15 Nov 2026</span><span class="l" data-l="km" lang="km">15 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">15 พ.ย. 2569</span></td><td class="num">4.00</td><td class="num">4.02 · 4.01 · 3.97</td></tr><tr><td><span class="l" data-l="en">14 Nov 2026</span><span class="l" data-l="km" lang="km">14 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">14 พ.ย. 2569</span></td><td class="num">3.98</td><td class="num">4.07 · 4.12 · 4.11</td></tr><tr><td><span class="l" data-l="en">13 Nov 2026</span><span class="l" data-l="km" lang="km">13 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">13 พ.ย. 2569</span></td><td class="num">3.93</td><td class="num">3.90 · 3.93 · 3.92</td></tr><tr><td><span class="l" data-l="en">12 Nov 2026</span><span class="l" data-l="km" lang="km">12 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">12 พ.ย. 2569</span></td><td class="num">4.01</td><td class="num">3.99 · 3.97 · 3.91</td></tr><tr><td><span class="l" data-l="en">11 Nov 2026</span><span class="l" data-l="km" lang="km">11 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">11 พ.ย. 2569</span></td><td class="num">4.02</td><td class="num">3.97 · 3.91 · 3.84</td></tr><tr><td><span class="l" data-l="en">10 Nov 2026</span><span class="l" data-l="km" lang="km">10 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">10 พ.ย. 2569</span></td><td class="num">4.06</td><td class="num">4.00 · 3.95 · 3.91</td></tr><tr><td><span class="l" data-l="en">9 Nov 2026</span><span class="l" data-l="km" lang="km">9 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">9 พ.ย. 2569</span></td><td class="num">4.13</td><td class="num">4.07 · 4.03 · 3.98</td></tr><tr><td><span class="l" data-l="en">8 Nov 2026</span><span class="l" data-l="km" lang="km">8 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">8 พ.ย. 2569</span></td><td class="num">4.18</td><td class="num">4.10 · 4.06 · 3.98</td></tr><tr><td><span class="l" data-l="en">7 Nov 2026</span><span class="l" data-l="km" lang="km">7 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">7 พ.ย. 2569</span></td><td class="num">4.21</td><td class="num">4.17 · 4.13 · 4.07</td></tr><tr><td><span class="l" data-l="en">6 Nov 2026</span><span class="l" data-l="km" lang="km">6 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">6 พ.ย. 2569</span></td><td class="num">4.24</td><td class="num">4.22 · 4.17 · 4.10</td></tr><tr><td><span class="l" data-l="en">4 Nov 2026</span><span class="l" data-l="km" lang="km">4 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">4 พ.ย. 2569</span></td><td class="num">4.30</td><td class="num">4.28 · 4.26 · 4.22</td></tr><tr><td><span class="l" data-l="en">3 Nov 2026</span><span class="l" data-l="km" lang="km">3 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">3 พ.ย. 2569</span></td><td class="num">4.38</td><td class="num">4.33 · 4.30 · 4.25</td></tr><tr><td><span class="l" data-l="en">2 Nov 2026</span><span class="l" data-l="km" lang="km">2 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">2 พ.ย. 2569</span></td><td class="num">4.45</td><td class="num">4.41 · 4.37 · 4.33</td></tr><tr><td><span class="l" data-l="en">1 Nov 2026</span><span class="l" data-l="km" lang="km">1 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">1 พ.ย. 2569</span></td><td class="num">4.51</td><td class="num">4.45 · 4.40 · 4.34</td></tr><tr><td><span class="l" data-l="en">31 Oct 2026</span><span class="l" data-l="km" lang="km">31 តុលា 2026</span><span class="l" data-l="th" lang="th">31 ต.ค. 2569</span></td><td class="num">4.61</td><td class="num">4.56 · 4.52 · 4.49</td></tr><tr><td><span class="l" data-l="en">30 Oct 2026</span><span class="l" data-l="km" lang="km">30 តុលា 2026</span><span class="l" data-l="th" lang="th">30 ต.ค. 2569</span></td><td class="num">4.73</td><td class="num">4.67 · 4.62 · 4.57</td></tr><tr><td><span class="l" data-l="en">29 Oct 2026</span><span class="l" data-l="km" lang="km">29 តុលា 2026</span><span class="l" data-l="th" lang="th">29 ต.ค. 2569</span></td><td class="num">4.82</td><td class="num">4.78 · 4.74 · 4.70</td></tr><tr><td><span class="l" data-l="en">28 Oct 2026</span><span class="l" data-l="km" lang="km">28 តុលា 2026</span><span class="l" data-l="th" lang="th">28 ต.ค. 2569</span></td><td class="num">4.92</td><td class="num">4.86 · 4.80 · 4.75</td></tr><tr><td><span class="l" data-l="en">27 Oct 2026</span><span class="l" data-l="km" lang="km">27 តុលា 2026</span><span class="l" data-l="th" lang="th">27 ต.ค. 2569</span></td><td class="num">4.99</td><td class="num">4.95 · 4.92 · 4.89</td></tr><tr><td><span class="l" data-l="en">26 Oct 2026</span><span class="l" data-l="km" lang="km">26 តុលា 2026</span><span class="l" data-l="th" lang="th">26 ต.ค. 2569</span></td><td class="num">5.02</td><td class="num">4.98 · 4.96 · 4.93</td></tr><tr><td><span class="l" data-l="en">25 Oct 2026</span><span class="l" data-l="km" lang="km">25 តុលា 2026</span><span class="l" data-l="th" lang="th">25 ต.ค. 2569</span></td><td class="num">5.10</td><td class="num">5.07 · 5.02 · 4.98</td></tr><tr><td><span class="l" data-l="en">24 Oct 2026</span><span class="l" data-l="km" lang="km">24 តុលា 2026</span><span class="l" data-l="th" lang="th">24 ต.ค. 2569</span></td><td class="num">5.10</td><td class="num">5.05 · 5.02 · 4.96</td></tr><tr><td><span class="l" data-l="en">23 Oct 2026</span><span class="l" data-l="km" lang="km">23 តុលា 2026</span><span class="l" data-l="th" lang="th">23 ต.ค. 2569</span></td><td class="num">5.15</td><td class="num">5.10 · 5.08 · 5.07</td></tr><tr><td><span class="l" data-l="en">22 Oct 2026</span><span class="l" data-l="km" lang="km">22 តុលា 2026</span><span class="l" data-l="th" lang="th">22 ต.ค. 2569</span></td><td class="num">5.29</td><td class="num">5.26 · 5.24 · 5.19</td></tr><tr><td><span class="l" data-l="en">21 Oct 2026</span><span class="l" data-l="km" lang="km">21 តុលា 2026</span><span class="l" data-l="th" lang="th">21 ต.ค. 2569</span></td><td class="num">5.40</td><td class="num">5.31 · 5.25 · 5.20</td></tr><tr><td><span class="l" data-l="en">20 Oct 2026</span><span class="l" data-l="km" lang="km">20 តុលា 2026</span><span class="l" data-l="th" lang="th">20 ต.ค. 2569</span></td><td class="num">5.51</td><td class="num">5.40 · 5.31 · 5.25</td></tr><tr><td><span class="l" data-l="en">19 Oct 2026</span><span class="l" data-l="km" lang="km">19 តុលា 2026</span><span class="l" data-l="th" lang="th">19 ต.ค. 2569</span></td><td class="num">5.68</td><td class="num">5.56 · 5.45 · 5.38</td></tr><tr><td><span class="l" data-l="en">18 Oct 2026</span><span class="l" data-l="km" lang="km">18 តុលា 2026</span><span class="l" data-l="th" lang="th">18 ต.ค. 2569</span></td><td class="num">5.81</td><td class="num">5.73 · 5.67 · 5.62</td></tr><tr><td><span class="l" data-l="en">17 Oct 2026</span><span class="l" data-l="km" lang="km">17 តុលា 2026</span><span class="l" data-l="th" lang="th">17 ต.ค. 2569</span></td><td class="num">5.95</td><td class="num">5.89 · 5.84 · 5.80</td></tr><tr><td><span class="l" data-l="en">16 Oct 2026</span><span class="l" data-l="km" lang="km">16 តុលា 2026</span><span class="l" data-l="th" lang="th">16 ต.ค. 2569</span></td><td class="num">6.08</td><td class="num">5.97 · 5.87 · 5.80</td></tr><tr><td><span class="l" data-l="en">15 Oct 2026</span><span class="l" data-l="km" lang="km">15 តុលា 2026</span><span class="l" data-l="th" lang="th">15 ต.ค. 2569</span></td><td class="num">6.20</td><td class="num">6.18 · 6.16 · 6.13</td></tr><tr><td><span class="l" data-l="en">14 Oct 2026</span><span class="l" data-l="km" lang="km">14 តុលា 2026</span><span class="l" data-l="th" lang="th">14 ต.ค. 2569</span></td><td class="num">6.26</td><td class="num">6.17 · 6.08 · 6.02</td></tr><tr><td><span class="l" data-l="en">13 Oct 2026</span><span class="l" data-l="km" lang="km">13 តុលា 2026</span><span class="l" data-l="th" lang="th">13 ต.ค. 2569</span></td><td class="num">6.39</td><td class="num">6.34 · 6.29 · 6.25</td></tr><tr><td><span class="l" data-l="en">12 Oct 2026</span><span class="l" data-l="km" lang="km">12 តុលា 2026</span><span class="l" data-l="th" lang="th">12 ต.ค. 2569</span></td><td class="num">6.50</td><td class="num">6.43 · 6.37 · 6.32</td></tr><tr><td><span class="l" data-l="en">11 Oct 2026</span><span class="l" data-l="km" lang="km">11 តុលា 2026</span><span class="l" data-l="th" lang="th">11 ต.ค. 2569</span></td><td class="num">6.60</td><td class="num">6.50 · 6.41 · 6.34</td></tr><tr><td><span class="l" data-l="en">10 Oct 2026</span><span class="l" data-l="km" lang="km">10 តុលា 2026</span><span class="l" data-l="th" lang="th">10 ต.ค. 2569</span></td><td class="num">6.71</td><td class="num">6.63 · 6.55 · 6.49</td></tr><tr><td><span class="l" data-l="en">9 Oct 2026</span><span class="l" data-l="km" lang="km">9 តុលា 2026</span><span class="l" data-l="th" lang="th">9 ต.ค. 2569</span></td><td class="num">6.80</td><td class="num">6.75 · 6.71 · 6.66</td></tr><tr><td><span class="l" data-l="en">8 Oct 2026</span><span class="l" data-l="km" lang="km">8 តុលា 2026</span><span class="l" data-l="th" lang="th">8 ต.ค. 2569</span></td><td class="num">6.88</td><td class="num">6.78 · 6.70 · 6.64</td></tr><tr><td><span class="l" data-l="en">7 Oct 2026</span><span class="l" data-l="km" lang="km">7 តុលា 2026</span><span class="l" data-l="th" lang="th">7 ต.ค. 2569</span></td><td class="num">7.00</td><td class="num">6.93 · 6.86 · 6.81</td></tr><tr><td><span class="l" data-l="en">6 Oct 2026</span><span class="l" data-l="km" lang="km">6 តុលា 2026</span><span class="l" data-l="th" lang="th">6 ต.ค. 2569</span></td><td class="num">7.10</td><td class="num">7.00 · 6.91 · 6.84</td></tr><tr><td><span class="l" data-l="en">5 Oct 2026</span><span class="l" data-l="km" lang="km">5 តុលា 2026</span><span class="l" data-l="th" lang="th">5 ต.ค. 2569</span></td><td class="num">7.21</td><td class="num">7.03 · 6.92 · 6.80</td></tr><tr><td><span class="l" data-l="en">4 Oct 2026</span><span class="l" data-l="km" lang="km">4 តុលា 2026</span><span class="l" data-l="th" lang="th">4 ต.ค. 2569</span></td><td class="num">7.41</td><td class="num">7.30 · 7.21 · 7.13</td></tr><tr><td><span class="l" data-l="en">3 Oct 2026</span><span class="l" data-l="km" lang="km">3 តុលា 2026</span><span class="l" data-l="th" lang="th">3 ต.ค. 2569</span></td><td class="num">7.59</td><td class="num">7.48 · 7.39 · 7.30</td></tr><tr><td><span class="l" data-l="en">2 Oct 2026</span><span class="l" data-l="km" lang="km">2 តុលា 2026</span><span class="l" data-l="th" lang="th">2 ต.ค. 2569</span></td><td class="num">7.79</td><td class="num">7.60 · 7.48 · 7.40</td></tr><tr><td><span class="l" data-l="en">1 Oct 2026</span><span class="l" data-l="km" lang="km">1 តុលា 2026</span><span class="l" data-l="th" lang="th">1 ต.ค. 2569</span></td><td class="num">7.99</td><td class="num">7.90 · 7.78 · 7.70</td></tr></tbody></table></div></details>
 <p class="small muted"><a href="https://www.dhrw-cam.org/bulletintbl.php" rel="noopener">Ministry of Water Resources and Meteorology of Cambodia · Department of Hydrology and River Works (DHRW)</a> · dhrw-parser 1 · sha256 98dc96e00458…</p>
 </section>
@@ -423,7 +517,11 @@ s.addEventListener('pointermove',at);s.addEventListener('pointerdown',at);s.addE
 </div></section>
 <section class="wrap" id="now"><h2><span class="l" data-l="en">Right now</span><span class="l" data-l="km" lang="km">ឥឡូវ​នេះ</span><span class="l" data-l="th" lang="th">ตอนนี้</span></h2><p><span class="l" data-l="en">Two feeds the city page reads when it opens. Asked again here, from your browser.</span><span class="l" data-l="km" lang="km">ប្រភព​ទិន្នន័យ​ពីរ​ដែល​ទំព័រ​ទីក្រុង​អាន​ពេល​បើក។ សួរ​ម្តង​ទៀត​នៅ​ទីនេះ ពី​កម្មវិធី​រុករក​របស់​អ្នក។</span><span class="l" data-l="th" lang="th">สองฟีดที่หน้าเมืองอ่านตอนเปิด ถามอีกครั้งที่นี่ จากเบราว์เซอร์ของคุณ</span></p>
 <p><b><span class="l" data-l="en">PM2.5 from sensors within 25 km</span><span class="l" data-l="km" lang="km">PM2.5 ពី​ឧបករណ៍​ចាប់​ក្នុង​ចម្ងាយ 25 km</span><span class="l" data-l="th" lang="th">PM2.5 จากเซนเซอร์ในรัศมี 25 กม.</span></b> <span class="ev ev-measured"><span class="l" data-l="en">Measured</span><span class="l" data-l="km" lang="km">វាស់​បាន</span><span class="l" data-l="th" lang="th">วัดได้</span></span></p><p class="live" data-live="now" data-part="air" role="status"><span class="l" data-l="en">Asking…</span><span class="l" data-l="km" lang="km">កំពុង​សួរ…</span><span class="l" data-l="th" lang="th">กำลังถาม…</span></p>
-<p><b><span class="l" data-l="en">Weather at the city centre</span><span class="l" data-l="km" lang="km">អាកាសធាតុ​នៅ​កណ្តាល​ទីក្រុង</span><span class="l" data-l="th" lang="th">อากาศที่ใจกลางเมือง</span></b> <span class="ev ev-calculated"><span class="l" data-l="en">Calculated</span><span class="l" data-l="km" lang="km">គណនា</span><span class="l" data-l="th" lang="th">คำนวณ</span></span> <span class="small muted"><span class="l" data-l="en">From a weather model, not a thermometer.</span><span class="l" data-l="km" lang="km">មក​ពី​គំរូ​អាកាសធាតុ មិនមែន​ពី​ទែម៉ូម៉ែត្រ​ទេ។</span><span class="l" data-l="th" lang="th">มาจากแบบจำลองอากาศ ไม่ใช่เครื่องวัดอุณหภูมิ</span></span></p><p class="live" data-live="now" data-part="wx" role="status"><span class="l" data-l="en">Asking…</span><span class="l" data-l="km" lang="km">កំពុង​សួរ…</span><span class="l" data-l="th" lang="th">กำลังถาม…</span></p></section>
+<p><b><span class="l" data-l="en">Weather at the city centre</span><span class="l" data-l="km" lang="km">អាកាសធាតុ​នៅ​កណ្តាល​ទីក្រុង</span><span class="l" data-l="th" lang="th">อากาศที่ใจกลางเมือง</span></b> <span class="ev ev-calculated"><span class="l" data-l="en">Calculated</span><span class="l" data-l="km" lang="km">គណនា</span><span class="l" data-l="th" lang="th">คำนวณ</span></span> <span class="small muted"><span class="l" data-l="en">From a weather model, not a thermometer.</span><span class="l" data-l="km" lang="km">មក​ពី​គំរូ​អាកាសធាតុ មិនមែន​ពី​ទែម៉ូម៉ែត្រ​ទេ។</span><span class="l" data-l="th" lang="th">มาจากแบบจำลองอากาศ ไม่ใช่เครื่องวัดอุณหภูมิ</span></span></p><p class="live" data-live="now" data-part="wx" role="status"><span class="l" data-l="en">Asking…</span><span class="l" data-l="km" lang="km">កំពុង​សួរ…</span><span class="l" data-l="th" lang="th">กำลังถาม…</span></p>
+<h3 id="rain-h"><span class="l" data-l="en">Rain seen from orbit</span><span class="l" data-l="km" lang="km">ភ្លៀង​មើល​ពី​គន្លង</span><span class="l" data-l="th" lang="th">ฝนที่มองเห็นจากอวกาศ</span> <span class="ev ev-satellite"><span class="l" data-l="en">Satellite</span><span class="l" data-l="km" lang="km">ផ្កាយរណប</span><span class="l" data-l="th" lang="th">ดาวเทียม</span></span></h3><p><span class="l" data-l="en">NASA’s satellite estimate of rain over the region, a frame each half hour. It is not ground radar: no public feed of Cambodia’s weather radar was found. The newest frame is usually five to six hours old.</span><span class="l" data-l="km" lang="km">ការ​ប៉ាន់​ស្មាន​ភ្លៀង​លើ​តំបន់​ពី​ផ្កាយរណប​របស់ NASA មួយ​ស៊ុម​រាល់​ពាក់​កណ្តាល​ម៉ោង។ វា​មិនមែន​រ៉ាដា​នៅ​ដី​ទេ៖ រក​មិន​ឃើញ​ប្រភព​សាធារណៈ​នៃ​រ៉ាដា​អាកាសធាតុ​របស់​កម្ពុជា។ ស៊ុម​ថ្មី​បំផុត​ជា​ទូទៅ​ចាស់​ប្រាំ​ទៅ​ប្រាំមួយ​ម៉ោង។</span><span class="l" data-l="th" lang="th">ค่าประมาณฝนเหนือภูมิภาคจากดาวเทียมของ NASA หนึ่งภาพทุกครึ่งชั่วโมง ไม่ใช่เรดาร์ภาคพื้นดิน เพราะไม่พบฟีดสาธารณะของเรดาร์ตรวจอากาศกัมพูชา ภาพล่าสุดมักเก่าราวห้าถึงหกชั่วโมง</span></p>
+<figure class="rain" id="rain" data-state="wait"><div class="rain-stage" role="img" aria-label="A map of Cambodia and its neighbours with the satellite rain estimate drawn over it."><span class="rain-pp" aria-hidden="true"><span><span class="l" data-l="en">Phnom Penh</span><span class="l" data-l="km" lang="km">ភ្នំពេញ</span><span class="l" data-l="th" lang="th">พนมเปญ</span></span></span><span class="rain-time" aria-hidden="true"></span></div>
+<div class="rain-ctl"><button class="rain-play" type="button" aria-pressed="false" disabled aria-label="Play or pause the frames"><span class="p1" aria-hidden="true">▶</span><span class="p2" aria-hidden="true">❚❚</span></button><input type="range" min="0" max="5" step="1" value="5" disabled aria-label="Frame"></div>
+<figcaption><span class="rain-note" role="status"><span class="l" data-l="en">Asking…</span><span class="l" data-l="km" lang="km">កំពុង​សួរ…</span><span class="l" data-l="th" lang="th">กำลังถาม…</span></span> <span class="l" data-l="en">Green is light rain, yellow heavier, red heaviest.</span><span class="l" data-l="km" lang="km">ពណ៌​បៃតង​គឺ​ភ្លៀង​ស្រាល លឿង​ខ្លាំង​ជាង ក្រហម​ខ្លាំង​បំផុត។</span><span class="l" data-l="th" lang="th">สีเขียวคือฝนเบา สีเหลืองหนักขึ้น สีแดงหนักที่สุด</span> <a href="https://nasa-gibs.github.io/gibs-api-docs/" rel="noopener"><span class="l" data-l="en">Imagery from NASA’s Global Imagery Browse Services (GIBS); rain estimate GPM IMERG.</span><span class="l" data-l="km" lang="km">រូបភាព​ពី Global Imagery Browse Services (GIBS) របស់ NASA។ ការ​ប៉ាន់​ស្មាន​ភ្លៀង GPM IMERG។</span><span class="l" data-l="th" lang="th">ภาพจาก Global Imagery Browse Services (GIBS) ของ NASA ค่าประมาณฝนจาก GPM IMERG</span></a></figcaption></figure></section>
 <section class="wrap" id="gaps"><h2><span class="l" data-l="en">Gaps</span><span class="l" data-l="km" lang="km">ចន្លោះ​ខ្វះ</span><span class="l" data-l="th" lang="th">ช่องว่าง</span></h2><p><span class="l" data-l="en">What is missing, as plainly as what is there.</span><span class="l" data-l="km" lang="km">អ្វី​ដែល​ខ្វះ ប្រាប់​ឲ្យ​ច្បាស់​ដូច​អ្វី​ដែល​មាន។</span><span class="l" data-l="th" lang="th">สิ่งที่ขาดไป บอกตรงๆ เท่ากับสิ่งที่มี</span></p><ul class="gaps">
 <li><span class="ev ev-none"><span class="l" data-l="en">No recent data</span><span class="l" data-l="km" lang="km">គ្មាន​ទិន្នន័យ​ថ្មី</span><span class="l" data-l="th" lang="th">ไม่มีข้อมูลล่าสุด</span></span> <span class="l" data-l="en">5 Nov 2026: DHRW’s page returned a table with no station rows. The day is absent, not zero.</span><span class="l" data-l="km" lang="km">5 វិច្ឆិកា 2026៖ ទំព័រ​របស់ DHRW បាន​ផ្តល់​តារាង​ដែល​គ្មាន​ជួរ​ស្ថានីយ។ ថ្ងៃ​នោះ​ខ្វះ មិនមែន​ស្មើ​សូន្យ​ទេ។</span><span class="l" data-l="th" lang="th">5 พ.ย. 2569: หน้าของ DHRW ส่งตารางที่ไม่มีแถวสถานี วันนั้นไม่มีข้อมูล ไม่ใช่ศูนย์</span></li>
 
@@ -433,6 +531,193 @@ s.addEventListener('pointermove',at);s.addEventListener('pointerdown',at);s.addE
 <li><b><span class="l" data-l="en">30 Nov 2026</span><span class="l" data-l="km" lang="km">30 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">30 พ.ย. 2569</span></b> · <span class="l" data-l="en">The site’s description file and sitemap were written by one script and edited by hand for the city page. Running the script again would have dropped the city page from both.</span><span class="l" data-l="km" lang="km">ឯកសារ​រៀប​រាប់​គេហទំព័រ និង​ផែនទី​គេហទំព័រ​ត្រូវ​បាន​សរសេរ​ដោយ​ស្គ្រីប​មួយ ហើយ​កែ​ដោយ​ដៃ​សម្រាប់​ទំព័រ​ទីក្រុង។ ការ​ដំណើរការ​ស្គ្រីប​ម្តង​ទៀត​នឹង​ធ្វើ​ឲ្យ​ទំព័រ​ទីក្រុង​បាត់​ពី​ទាំង​ពីរ។</span><span class="l" data-l="th" lang="th">ไฟล์คำอธิบายเว็บและแผนผังเว็บเขียนด้วยสคริปต์เดียว แล้วแก้ด้วยมือสำหรับหน้าเมือง ถ้ารันสคริปต์อีกครั้ง หน้าเมืองจะหายไปจากทั้งสองไฟล์</span> <span class="l" data-l="en">Both files are generated from one list of routes, and the script leaves the city page’s files alone.</span><span class="l" data-l="km" lang="km">ឯកសារ​ទាំង​ពីរ​ត្រូវ​បាន​បង្កើត​ពី​បញ្ជី​ផ្លូវ​តែ​មួយ ហើយ​ស្គ្រីប​មិន​ប៉ះ​ឯកសារ​របស់​ទំព័រ​ទីក្រុង។</span><span class="l" data-l="th" lang="th">ทั้งสองไฟล์สร้างจากรายการเส้นทางชุดเดียว และสคริปต์ไม่แตะไฟล์ของหน้าเมือง</span></li><li><b><span class="l" data-l="en">30 Nov 2026</span><span class="l" data-l="km" lang="km">30 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">30 พ.ย. 2569</span></b> · <span class="l" data-l="en">The description file called two experiments “Workload” and “Resource caps”. Their names are The Infinite Laboratory and The Pareto Parliament.</span><span class="l" data-l="km" lang="km">ឯកសារ​រៀប​រាប់​បាន​ហៅ​ការ​សាកល្បង​ពីរ​ថា “Workload” និង “Resource caps”។ ឈ្មោះ​ពិត​របស់​វា​គឺ “The Infinite Laboratory” (មន្ទីរពិសោធន៍​គ្មាន​ទី​បញ្ចប់) និង “The Pareto Parliament” (សភា​ប៉ារ៉េតូ)។</span><span class="l" data-l="th" lang="th">ไฟล์คำอธิบายเรียกการทดลองสองอย่างว่า “Workload” และ “Resource caps” ชื่อที่ถูกต้องคือ “The Infinite Laboratory” (ห้องทดลองไม่รู้จบ) และ “The Pareto Parliament” (สภาพาเรโต)</span> <span class="l" data-l="en">Names are read from the experiments themselves.</span><span class="l" data-l="km" lang="km">ឈ្មោះ​ត្រូវ​បាន​អាន​ពី​ការ​សាកល្បង​ផ្ទាល់។</span><span class="l" data-l="th" lang="th">ชื่ออ่านมาจากตัวการทดลองเอง</span></li><li><b><span class="l" data-l="en">30 Nov 2026</span><span class="l" data-l="km" lang="km">30 វិច្ឆិកា 2026</span><span class="l" data-l="th" lang="th">30 พ.ย. 2569</span></b> · <span class="l" data-l="en">The description said “the page makes no network requests”. That is so for the Laboratory page. The city page loads photos and asks three feeds.</span><span class="l" data-l="km" lang="km">ការ​រៀប​រាប់​បាន​ថា «ទំព័រ​មិន​ធ្វើ​សំណើ​បណ្តាញ​ទេ»។ នោះ​ពិត​សម្រាប់​ទំព័រ​មន្ទីរពិសោធន៍។ ទំព័រ​ទីក្រុង​ទាញ​រូបថត ហើយ​សួរ​ប្រភព​ទិន្នន័យ​បី។</span><span class="l" data-l="th" lang="th">คำอธิบายเขียนว่า “หน้านี้ไม่ส่งคำขอไปยังเครือข่าย” ข้อนี้จริงสำหรับหน้าห้องทดลอง ส่วนหน้าเมืองโหลดภาพถ่ายและถามสามฟีด</span> <span class="l" data-l="en">The Evidence page says which page asks for what.</span><span class="l" data-l="km" lang="km">ទំព័រ​ភស្តុតាង​ប្រាប់​ថា​ទំព័រ​ណា​សុំ​អ្វី។</span><span class="l" data-l="th" lang="th">หน้าหลักฐานบอกว่าแต่ละหน้าขออะไร</span></li>
 </ul><p><a href="../evidence/#corrections"><span class="l" data-l="en">The full list is on the Evidence page.</span><span class="l" data-l="km" lang="km">បញ្ជី​ពេញ​មាន​នៅ​ទំព័រ​ភស្តុតាង។</span><span class="l" data-l="th" lang="th">รายการทั้งหมดอยู่ในหน้าหลักฐาน</span> →</a></p></section>
 </main>
+<script>// The arithmetic behind the river forecasting toy on the Observatory. Pure functions over a calendar of days:
+// D[i] = { v: reading or null, f: [DHRW forecast for i+1, i+2, i+3] or nulls }.
+// The two plain forecasts follow src/kernels/river.js on the city branch line for line (window of 3 readings,
+// a reading counts if it is under 5 days old, results to the centimetre); tools/site.mjs fails the build if the
+// scores computed here differ from that kernel's. This file is also inlined into the page, so it has no imports.
+function riverMath(D) {
+  const has = (i) => i >= 0 && i < D.length && D[i].v !== null && D[i].v !== undefined;
+  const r2 = (x) => Math.round(x * 100) / 100;
+  // straight line through the last three readings up to and including day i; null when there are not two
+  function slope(i) {
+    const past = [];
+    for (let j = 0; j <= i; j++) if (has(j)) past.push(j);
+    const w = past.slice(-3).filter((j) => i - j < 5);
+    if (w.length < 2) return null;
+    const mx = w.reduce((a, j) => a + (j - i), 0) / w.length, my = w.reduce((a, j) => a + D[j].v, 0) / w.length;
+    let sxy = 0, sxx = 0;
+    for (const j of w) { sxy += (j - i - mx) * (D[j].v - my); sxx += (j - i - mx) ** 2; }
+    return sxx > 0 ? sxy / sxx : null;
+  }
+  // the three methods' values for day i + lead, issued on day i (a day with a reading)
+  function forecasts(i, lead) {
+    const s = slope(i), f = D[i].f ? D[i].f[lead - 1] : null;
+    return { official: f === undefined ? null : f, persistence: D[i].v, trend: s === null ? null : r2(D[i].v + s * lead) };
+  }
+  // mean absolute miss by lead over every forecast all three methods made and whose day has a reading
+  function scores() {
+    const L = [1, 2, 3].map((lead) => ({ lead, n: 0, official: 0, trend: 0, persistence: 0 }));
+    for (let i = 0; i < D.length; i++) {
+      if (!has(i)) continue;
+      for (const row of L) {
+        const k = i + row.lead;
+        if (!has(k)) continue;
+        const f = forecasts(i, row.lead);
+        if (f.official === null || f.trend === null) continue;
+        row.n++;
+        for (const m of ['official', 'trend', 'persistence']) row[m] += Math.abs(f[m] - D[k].v);
+      }
+    }
+    return L.map((r) => ({ lead: r.lead, n: r.n, official_cm: r.n ? r.official / r.n * 100 : null, trend_cm: r.n ? r.trend / r.n * 100 : null, persistence_cm: r.n ? r.persistence / r.n * 100 : null }));
+  }
+  // days a person can be asked to forecast from: a reading that day, readings on the next three, all three
+  // methods able to answer
+  function playable() {
+    const out = [];
+    for (let i = 3; i < D.length - 3; i++) {
+      if (![0, 1, 2, 3].every((k) => has(i + k))) continue;
+      if ([1, 2, 3].every((l) => { const f = forecasts(i, l); return f.official !== null && f.trend !== null; })) out.push(i);
+    }
+    return out;
+  }
+  // a person's guess for day i + 3 becomes a straight line from day i; its mean miss over the three days, in cm,
+  // beside the other three methods'
+  function judge(i, guess3) {
+    const miss = { you: 0, official: 0, trend: 0, persistence: 0 };
+    for (let l = 1; l <= 3; l++) {
+      const obs = D[i + l].v, f = forecasts(i, l), you = D[i].v + (guess3 - D[i].v) * l / 3;
+      miss.you += Math.abs(you - obs); miss.official += Math.abs(f.official - obs); miss.trend += Math.abs(f.trend - obs); miss.persistence += Math.abs(f.persistence - obs);
+    }
+    for (const k of Object.keys(miss)) miss[k] = miss[k] / 3 * 100;
+    return miss;
+  }
+  return { has, slope, forecasts, scores, playable, judge };
+}
+</script>
+<script>window.ARUN_OBS={"days":[{"d":"2026-10-01","v":7.99,"f":[7.9,7.78,7.7]},{"d":"2026-10-02","v":7.79,"f":[7.6,7.48,7.4]},{"d":"2026-10-03","v":7.59,"f":[7.48,7.39,7.3]},{"d":"2026-10-04","v":7.41,"f":[7.3,7.21,7.13]},{"d":"2026-10-05","v":7.21,"f":[7.03,6.92,6.8]},{"d":"2026-10-06","v":7.1,"f":[7,6.91,6.84]},{"d":"2026-10-07","v":7,"f":[6.93,6.86,6.81]},{"d":"2026-10-08","v":6.88,"f":[6.78,6.7,6.64]},{"d":"2026-10-09","v":6.8,"f":[6.75,6.71,6.66]},{"d":"2026-10-10","v":6.71,"f":[6.63,6.55,6.49]},{"d":"2026-10-11","v":6.6,"f":[6.5,6.41,6.34]},{"d":"2026-10-12","v":6.5,"f":[6.43,6.37,6.32]},{"d":"2026-10-13","v":6.39,"f":[6.34,6.29,6.25]},{"d":"2026-10-14","v":6.26,"f":[6.17,6.08,6.02]},{"d":"2026-10-15","v":6.2,"f":[6.18,6.16,6.13]},{"d":"2026-10-16","v":6.08,"f":[5.97,5.87,5.8]},{"d":"2026-10-17","v":5.95,"f":[5.89,5.84,5.8]},{"d":"2026-10-18","v":5.81,"f":[5.73,5.67,5.62]},{"d":"2026-10-19","v":5.68,"f":[5.56,5.45,5.38]},{"d":"2026-10-20","v":5.51,"f":[5.4,5.31,5.25]},{"d":"2026-10-21","v":5.4,"f":[5.31,5.25,5.2]},{"d":"2026-10-22","v":5.29,"f":[5.26,5.24,5.19]},{"d":"2026-10-23","v":5.15,"f":[5.1,5.08,5.07]},{"d":"2026-10-24","v":5.1,"f":[5.05,5.02,4.96]},{"d":"2026-10-25","v":5.1,"f":[5.07,5.02,4.98]},{"d":"2026-10-26","v":5.02,"f":[4.98,4.96,4.93]},{"d":"2026-10-27","v":4.99,"f":[4.95,4.92,4.89]},{"d":"2026-10-28","v":4.92,"f":[4.86,4.8,4.75]},{"d":"2026-10-29","v":4.82,"f":[4.78,4.74,4.7]},{"d":"2026-10-30","v":4.73,"f":[4.67,4.62,4.57]},{"d":"2026-10-31","v":4.61,"f":[4.56,4.52,4.49]},{"d":"2026-11-01","v":4.51,"f":[4.45,4.4,4.34]},{"d":"2026-11-02","v":4.45,"f":[4.41,4.37,4.33]},{"d":"2026-11-03","v":4.38,"f":[4.33,4.3,4.25]},{"d":"2026-11-04","v":4.3,"f":[4.28,4.26,4.22]},{"d":"2026-11-05","v":null,"f":[null,null,null]},{"d":"2026-11-06","v":4.24,"f":[4.22,4.17,4.1]},{"d":"2026-11-07","v":4.21,"f":[4.17,4.13,4.07]},{"d":"2026-11-08","v":4.18,"f":[4.1,4.06,3.98]},{"d":"2026-11-09","v":4.13,"f":[4.07,4.03,3.98]},{"d":"2026-11-10","v":4.06,"f":[4,3.95,3.91]},{"d":"2026-11-11","v":4.02,"f":[3.97,3.91,3.84]},{"d":"2026-11-12","v":4.01,"f":[3.99,3.97,3.91]},{"d":"2026-11-13","v":3.93,"f":[3.9,3.93,3.92]},{"d":"2026-11-14","v":3.98,"f":[4.07,4.12,4.11]},{"d":"2026-11-15","v":4,"f":[4.02,4.01,3.97]},{"d":"2026-11-16","v":4,"f":[4.07,4.05,4]},{"d":"2026-11-17","v":4,"f":[3.97,3.94,3.91]},{"d":"2026-11-18","v":3.98,"f":[3.94,3.88,3.8]},{"d":"2026-11-19","v":3.88,"f":[3.82,3.78,3.75]},{"d":"2026-11-20","v":3.75,"f":[3.67,3.62,3.56]},{"d":"2026-11-21","v":3.61,"f":[3.54,3.46,3.4]},{"d":"2026-11-22","v":3.63,"f":[3.61,3.56,3.49]},{"d":"2026-11-23","v":3.62,"f":[3.56,3.53,3.49]},{"d":"2026-11-24","v":3.58,"f":[3.56,3.52,3.47]},{"d":"2026-11-25","v":3.53,"f":[3.5,3.47,3.44]},{"d":"2026-11-26","v":3.56,"f":[3.57,3.53,3.49]},{"d":"2026-11-27","v":3.57,"f":[3.56,3.52,3.48]},{"d":"2026-11-28","v":3.56,"f":[3.54,3.52,3.49]},{"d":"2026-11-29","v":3.6,"f":[3.58,3.55,3.52]},{"d":"2026-11-30","v":3.6,"f":[3.56,3.49,3.41]}],"words":{"en":{"rt.ask":"It is {date}. The river is at {v} m. Drag the dot to where you think it will be on {to}.","rt.handle":"Your forecast for three days on, in metres","rt.you":"your forecast","rt.dhrw":"DHRW’s forecast","rt.line":"a straight line through the last three readings","rt.same":"no change","rt.tally":"Closer than DHRW on {beat} of {n} days.","rain.note":"Newest frame: {time}.","rain.fail":"NASA’s image service did not answer."},"km":{"rt.ask":"ថ្ងៃ​នេះ​គឺ {date}។ ទន្លេ​នៅ {v} m។ អូស​ចុច​ទៅ​កន្លែង​ដែល​អ្នក​គិត​ថា​ទឹក​នឹង​នៅ​ថ្ងៃ {to}។","rt.handle":"ការ​ព្យាករណ៍​របស់​អ្នក​សម្រាប់​បី​ថ្ងៃ​ក្រោយ ជា​ម៉ែត្រ","rt.you":"ការ​ព្យាករណ៍​របស់​អ្នក","rt.dhrw":"ការ​ព្យាករណ៍​របស់ DHRW","rt.line":"ខ្សែ​ត្រង់​កាត់​ការ​វាស់​បី​ចុង​ក្រោយ","rt.same":"មិន​ប្តូរ","rt.tally":"ជិត​ជាង DHRW ក្នុង {beat} ថ្ងៃ​ពី {n} ថ្ងៃ។","rain.note":"ស៊ុម​ថ្មី​បំផុត៖ {time}។","rain.fail":"សេវា​រូបភាព​របស់ NASA មិន​បាន​ឆ្លើយ។"},"th":{"rt.ask":"วันนี้ {date} แม่น้ำอยู่ที่ {v} ม. ลากจุดไปยังระดับที่คุณคิดว่าจะเป็นในวันที่ {to}","rt.handle":"พยากรณ์ของคุณสำหรับสามวันข้างหน้า เป็นเมตร","rt.you":"พยากรณ์ของคุณ","rt.dhrw":"พยากรณ์ของ DHRW","rt.line":"เส้นตรงผ่านค่าสามครั้งล่าสุด","rt.same":"ไม่เปลี่ยน","rt.tally":"ใกล้กว่า DHRW {beat} จาก {n} วัน","rain.note":"ภาพล่าสุด: {time}","rain.fail":"บริการภาพของ NASA ไม่ตอบ"}},"rain":{"frames":6,"times":"https://gibs.earthdata.nasa.gov/wmts/epsg4326/best/1.0.0/IMERG_Precipitation_Rate_30min/default/2km/all/{a}--{b}.xml","image":"https://gibs.earthdata.nasa.gov/wms/epsg4326/best/wms.cgi?SERVICE=WMS&REQUEST=GetMap&VERSION=1.3.0&STYLES=&CRS=EPSG:4326&BBOX=7.5,99.5,15.5,110.5&WIDTH=660&HEIGHT=480&FORMAT=image/jpeg&LAYERS=BlueMarble_ShadedRelief_Bathymetry,IMERG_Precipitation_Rate_30min,Reference_Features_15m&TIME={t}"}};</script>
+<script>// Two things a person can do on the Observatory, both inside sections that were already there.
+//  1. Forecast the river: one past day is picked, the days after it are covered, the person drags a dot to
+//     where they think the level will be three days on, and the page shows what happened beside DHRW's own
+//     forecast and the two plain ones. Arithmetic: site/river-math.mjs (inlined above this script as riverMath).
+//  2. Rain seen from orbit: the newest half-hour frames of NASA's satellite rain estimate over Cambodia.
+//     It is not ground radar and it is hours behind; the page says both.
+(function () {
+  var D = document, CFG = window.ARUN_OBS || {}, W = CFG.words || {};
+  var lang = function () { return D.documentElement.getAttribute('data-lang') || 'en'; };
+  var w = function (k, v) { var s = (W[lang()] && W[lang()][k]) || (W.en && W.en[k]) || k; return s.replace(/\{(\w+)\}/g, function (_, n) { return v && v[n] !== undefined ? v[n] : ''; }); };
+  var LOC = { en: 'en-GB', km: 'km', th: 'th' };
+  var day = function (iso) { return new Date(iso + 'T00:00:00Z').toLocaleDateString(LOC[lang()], { day: 'numeric', month: 'short', timeZone: 'UTC' }); };
+  var calm = function () { return D.documentElement.getAttribute('data-motion') === 'reduced'; };
+  var NS = 'http://www.w3.org/2000/svg';
+  var el = function (n, a, t) { var e = D.createElementNS(NS, n); for (var k in a) e.setAttribute(k, a[k]); if (t !== undefined) e.textContent = t; return e; };
+
+  // ---------- 1. forecast the river ----------
+  (function () {
+    var box = D.getElementById('rt'), start = D.getElementById('rt-start');
+    if (!box || !start || !CFG.days || typeof riverMath !== 'function') return;
+    var days = CFG.days, M = riverMath(days), pool = M.playable(), tally = { n: 0, beat: 0 }, st = null;
+    var svg = box.querySelector('svg'), ask = box.querySelector('.rt-ask'), out = box.querySelector('.rt-out'), show = box.querySelector('.rt-show'), next = box.querySelector('.rt-next'), score = box.querySelector('.rt-tally');
+    var Wd = 640, H = 300, L = 44, R = 20, T = 20, B = 30, BACK = 9;
+    // the drawing is as many units wide as the panel is pixels, so labels are their stated size on a phone too
+    function fit() { var cw = svg.clientWidth || 640; Wd = Math.max(300, Math.min(640, Math.round(cw))); H = Wd < 480 ? 270 : 300; BACK = Wd < 480 ? 6 : 9; svg.setAttribute('viewBox', '0 0 ' + Wd + ' ' + H); }
+    function pick() {
+      fit();
+      var i = pool[Math.floor(Math.random() * pool.length)];
+      if (st && pool.length > 1) while (i === st.i) i = pool[Math.floor(Math.random() * pool.length)];
+      var vals = [];
+      for (var k = i - BACK; k <= i + 3; k++) if (M.has(k)) vals.push(days[k].v);
+      [1, 2, 3].forEach(function (l) { var f = M.forecasts(i, l); vals.push(f.official, f.trend); });
+      var lo = Math.min.apply(null, vals) - 0.25, hi = Math.max.apply(null, vals) + 0.25;
+      st = { i: i, lo: lo, hi: hi, guess: days[i].v, done: false };
+      fit(); draw(); say();
+    }
+    var X = function (k) { return L + (k - (st.i - BACK)) / (BACK + 3) * (Wd - L - R); };
+    var Y = function (v) { return T + (1 - (v - st.lo) / (st.hi - st.lo)) * (H - T - B); };
+    var V = function (y) { return st.lo + (1 - (y - T) / (H - T - B)) * (st.hi - st.lo); };
+    function path(from, to) { var d = '', pen = false; for (var k = from; k <= to; k++) { if (!M.has(k)) { pen = false; continue; } d += (pen ? 'L' : 'M') + X(k).toFixed(1) + ',' + Y(days[k].v).toFixed(1); pen = true; } return d; }
+    function draw() {
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      var i = st.i, g0 = Math.ceil(st.lo * 4) / 4;
+      for (var v = g0; v <= st.hi; v += 0.25) { svg.appendChild(el('line', { class: 'g', x1: L, x2: Wd - R, y1: Y(v), y2: Y(v) })); svg.appendChild(el('text', { class: 'ax', x: L - 6, y: Y(v) + 4, 'text-anchor': 'end' }, v.toFixed(2))); }
+      [i - BACK, i, i + 3].forEach(function (k) { if (k >= 0 && k < days.length) svg.appendChild(el('text', { class: 'ax', x: X(k), y: H - 8, 'text-anchor': 'middle' }, day(days[k].d))); });
+      svg.appendChild(el('rect', { class: 'veil', x: X(i) + 1, y: T, width: X(i + 3) - X(i) + R - 2, height: H - T - B }));
+      svg.appendChild(el('path', { class: 'm', d: path(i - BACK, i) }));
+      if (st.done) {
+        svg.appendChild(el('path', { class: 'm', d: path(i, i + 3) }));
+        var f = 'M' + X(i) + ',' + Y(days[i].v);
+        [1, 2, 3].forEach(function (l) { f += 'L' + X(i + l).toFixed(1) + ',' + Y(M.forecasts(i, l).official).toFixed(1); });
+        svg.appendChild(el('path', { class: 'f', d: f }));
+        svg.appendChild(el('circle', { class: 'dot', cx: X(i + 3), cy: Y(days[i + 3].v), r: 5, fill: 'var(--c-meas)' }));
+      }
+      svg.appendChild(el('line', { class: 'you', x1: X(i), y1: Y(days[i].v), x2: X(i + 3), y2: Y(st.guess) }));
+      svg.appendChild(el('circle', { class: 'dot', cx: X(i), cy: Y(days[i].v), r: 5, fill: 'var(--c-meas)' }));
+      var h = el('circle', { class: 'handle', id: 'rt-handle', cx: X(i + 3), cy: Y(st.guess), r: 13, tabindex: st.done ? -1 : 0, role: 'slider', 'aria-label': w('rt.handle'), 'aria-valuemin': st.lo.toFixed(2), 'aria-valuemax': st.hi.toFixed(2), 'aria-valuenow': st.guess.toFixed(2), 'aria-valuetext': st.guess.toFixed(2) + ' m' });
+      svg.appendChild(h);
+      svg.appendChild(el('text', { class: 'lb', x: X(i + 3) - 18, y: Y(st.guess) - 18, 'text-anchor': 'end' }, st.guess.toFixed(2) + ' m'));
+      if (!st.done) h.addEventListener('keydown', function (e) { var s = e.shiftKey ? 0.1 : 0.01, d = e.key === 'ArrowUp' || e.key === 'ArrowRight' ? s : e.key === 'ArrowDown' || e.key === 'ArrowLeft' ? -s : 0; if (!d) return; e.preventDefault(); set(st.guess + d); D.getElementById('rt-handle').focus(); });
+    }
+    function set(v) { st.guess = Math.round(Math.max(st.lo, Math.min(st.hi, v)) * 100) / 100; draw(); }
+    function say() {
+      var i = st.i;
+      ask.textContent = w('rt.ask', { date: day(days[i].d), v: days[i].v.toFixed(2), to: day(days[i + 3].d) });
+      show.hidden = st.done; next.hidden = !st.done; out.hidden = !st.done;
+      if (!st.done) return;
+      var m = M.judge(i, st.guess), cm = function (x) { return (Math.round(x * 10) / 10).toFixed(1); };
+      out.textContent = '';
+      [['rt.you', m.you, 'you'], ['rt.dhrw', m.official, 'f'], ['rt.line', m.trend, ''], ['rt.same', m.persistence, '']].sort(function (a, b) { return a[1] - b[1]; }).forEach(function (r) {
+        var li = D.createElement('li'); if (r[2] === 'you') li.className = 'me';
+        var b = D.createElement('b'); b.textContent = cm(r[1]) + ' cm'; li.appendChild(b); li.appendChild(D.createTextNode(' ' + w(r[0]))); out.appendChild(li);
+      });
+      score.textContent = w('rt.tally', { beat: tally.beat, n: tally.n });
+    }
+    function point(e) { var r = svg.getBoundingClientRect(); set(V((e.clientY - r.top) / r.height * H)); }
+    var dragging = false;
+    svg.addEventListener('pointerdown', function (e) { if (!st || st.done) return; dragging = true; try { svg.setPointerCapture(e.pointerId); } catch (x) { /* older browsers */ } point(e); e.preventDefault(); });
+    svg.addEventListener('pointermove', function (e) { if (dragging) point(e); });
+    ['pointerup', 'pointercancel'].forEach(function (n) { svg.addEventListener(n, function () { dragging = false; }); });
+    start.addEventListener('click', function () { box.hidden = false; start.hidden = true; pick(); box.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); });
+    show.addEventListener('click', function () { st.done = true; var m = M.judge(st.i, st.guess); tally.n++; if (m.you < m.official) tally.beat++; draw(); say(); out.focus(); });
+    next.addEventListener('click', pick);
+    new MutationObserver(function () { if (st) { draw(); say(); } }).observe(D.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+    window.__riverToy = { state: function () { return st; }, set: set, math: M, pool: pool };
+  })();
+
+  // ---------- 2. rain seen from orbit ----------
+  (function () {
+    var box = D.getElementById('rain');
+    if (!box || !CFG.rain) return;
+    var C = CFG.rain, stage = box.querySelector('.rain-stage'), note = box.querySelector('.rain-note'), range = box.querySelector('input'), label = box.querySelector('.rain-time'), play = box.querySelector('.rain-play');
+    var frames = [], at = 0, timer = null;
+    var icd = function (iso) { return new Date(iso).toLocaleString(LOC[lang()], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Asia/Phnom_Penh' }) + ' ICT'; };
+    function showFrame(k) { at = k; frames.forEach(function (f, j) { f.img.style.opacity = j === k ? 1 : 0; }); range.value = k; label.textContent = icd(frames[k].t); range.setAttribute('aria-valuetext', icd(frames[k].t)); }
+    function stop() { clearInterval(timer); timer = null; play.setAttribute('aria-pressed', 'false'); }
+    function go() { stop(); timer = setInterval(function () { showFrame((at + 1) % frames.length); }, 800); play.setAttribute('aria-pressed', 'true'); }
+    function fail() { box.dataset.state = 'fail'; note.textContent = w('rain.fail'); }
+    var pad = function (n) { return String(n).padStart(2, '0'); }, ymd = function (d) { return d.getUTCFullYear() + '-' + pad(d.getUTCMonth() + 1) + '-' + pad(d.getUTCDate()); };
+    var now = new Date(), a = new Date(now - 2 * 864e5), b = new Date(+now + 864e5);
+    var ctl = new AbortController(); setTimeout(function () { ctl.abort(); }, 10000);
+    fetch(C.times.replace('{a}', ymd(a)).replace('{b}', ymd(b)), { signal: ctl.signal, cache: 'no-store' }).then(function (r) { if (!r.ok) throw 0; return r.text(); }).then(function (xml) {
+      // the service lists spans as start/end/step; the newest frame is the latest end it names
+      var ends = (xml.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z(?=\/PT30M)/g) || []).sort(), last = ends.pop();
+      if (!last || isNaN(Date.parse(last))) throw 0;
+      var t0 = Date.parse(last), want = [];
+      for (var k = C.frames - 1; k >= 0; k--) want.push(new Date(t0 - k * 18e5).toISOString().slice(0, 19) + 'Z');
+      var left = want.length, bad = 0;
+      want.forEach(function (t) {
+        var img = new Image(); img.alt = ''; img.decoding = 'async';
+        img.onload = img.onerror = function (e) { if (e.type === 'error') bad++; if (--left) return; if (bad === want.length) return fail(); box.dataset.state = 'ok'; range.max = frames.length - 1; range.disabled = false; play.disabled = false; note.textContent = w('rain.note', { time: icd(last) }); showFrame(frames.length - 1); if (!calm()) go(); };
+        img.src = C.image.replace('{t}', encodeURIComponent(t));
+        frames.push({ t: t, img: img }); stage.appendChild(img);
+      });
+    }).catch(fail);
+    range.addEventListener('input', function () { stop(); showFrame(+range.value); });
+    play.addEventListener('click', function () { if (timer) stop(); else go(); });
+    new MutationObserver(function () { if (frames.length && box.dataset.state === 'ok') { showFrame(at); note.textContent = w('rain.note', { time: icd(frames[frames.length - 1].t) }); } else if (box.dataset.state === 'fail') note.textContent = w('rain.fail'); }).observe(D.documentElement, { attributes: true, attributeFilter: ['data-lang'] });
+    window.__rain = { frames: function () { return frames.map(function (f) { return f.t; }); }, state: function () { return box.dataset.state; } };
+  })();
+})();
+</script>
 <div class="cardface" aria-hidden="true" style="--cardpic:url(../assets/story-river.jpg)"><b><span class="sun"></span>ARUN</b><strong>Observatory</strong><em>Chaktomuk 3.60 m on 30 Nov 2026 · DHRW</em></div>
 <footer class="foot"><div class="wrap">
 <div><p class="lines"><span><span class="l" data-l="en">A thousand tomorrows. One better today.</span><span class="l" data-l="km" lang="km">ថ្ងៃស្អែករាប់ពាន់។ ថ្ងៃនេះដែលល្អជាង។</span><span class="l" data-l="th" lang="th">พรุ่งนี้นับพัน วันนี้ที่ดีกว่า</span></span><span><span class="l" data-l="en">A laboratory for possible worlds.</span><span class="l" data-l="km" lang="km">មន្ទីរពិសោធន៍សម្រាប់ពិភពលោកដែលអាចកើតមាន។</span><span class="l" data-l="th" lang="th">ห้องทดลองของโลกที่เป็นไปได้</span></span></p><p class="small"><span class="l" data-l="en">ARUN is a working name. It means dawn.</span><span class="l" data-l="km" lang="km">ARUN ជា​ឈ្មោះ​ការងារ។ វា​មាន​ន័យ​ថា អរុណ។</span><span class="l" data-l="th" lang="th">ARUN เป็นชื่อที่ใช้ระหว่างทำงาน แปลว่ารุ่งอรุณ</span></p></div>

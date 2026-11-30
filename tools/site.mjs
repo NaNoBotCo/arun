@@ -89,6 +89,8 @@ const { files } = makePages({
   css: readFileSync(join(ROOT, 'site/shell.css'), 'utf8'),
   tokens: readFileSync(join(ROOT, 'src/styles/00-tokens.css'), 'utf8'),
   client: readFileSync(join(ROOT, 'site/shell.client.js'), 'utf8').replace(/<\/script/gi, '<\\/script'),
+  riverMathSrc: readFileSync(join(ROOT, 'site/river-math.mjs'), 'utf8').replace(/^export /m, ''),
+  obsClient: readFileSync(join(ROOT, 'site/observatory.client.js'), 'utf8').replace(/<\/script/gi, '<\\/script'),
 });
 for (const [rel, html] of Object.entries(files)) write(rel, html);
 

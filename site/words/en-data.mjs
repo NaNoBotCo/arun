@@ -24,6 +24,9 @@ export default {
   'src.commons.use': 'A photo for each of {n} named places.',
   'src.commons.limit': 'Photos of different years.',
 
+  'src.imerg.use': 'A picture of estimated rain over the region on the Observatory, a frame each half hour.',
+  'src.imerg.limit': 'An estimate from satellites in squares about 10 km across, hours behind. It is not ground radar.',
+
   'notused.mrc': 'A web application whose data call answered 401 Unauthorized without credentials. Not used.',
   'notused.riverwatch': 'Not fetched. On 30 Nov 2026 it was reported showing a different level for Chaktomuk from DHRW’s. The two are not merged; only DHRW is shown.',
   'notused.iqair': 'Not fetched, not shown.',
