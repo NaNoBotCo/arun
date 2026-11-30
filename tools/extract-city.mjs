@@ -1,9 +1,9 @@
 // What the platform pages say about the city comes from the city page's own data files, read out of git at a named
 // commit, so a count on the Observatory is the count in the file the city page was built from.
-// node tools/extract-city.mjs [--ref origin/touch-draft]   → site/data/city.json
+// node tools/extract-city.mjs --ref <published city commit>   → site/data/city.json
 // Run when the city page is republished from a newer commit. The numbers are counted here, not typed.
 import { execFileSync } from 'node:child_process';
-import { writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
@@ -11,8 +11,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
-const REF = arg('--ref', 'origin/touch-draft');
-const git = (...a) => execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 28 });
+// Without --ref the same city commit is read again: the one recorded in site/data/city.json. The city branch
+// runs ahead of what is published, so its tip is not the default; name the published commit with --ref.
+let recorded = null;
+try { recorded = JSON.parse(readFileSync(join(ROOT, 'site/data/city.json'), 'utf8')).from.commit; } catch { /* first run */ }
+const REF = arg('--ref', recorded || 'origin/touch-draft');
+const git = (...a) => execFileSync('git', a, { cwd: ROOT, maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
 const show = (path) => git('show', `${REF}:phnom-penh/${path}`);
 const json = (path) => JSON.parse(show(path).toString('utf8'));
 const sha = (buf) => createHash('sha256').update(buf).digest('hex');
@@ -56,13 +60,16 @@ for (const p of places.pts) kinds[places.kinds[p[2]] || p[2]] = (kinds[places.ki
 const panoYears = {};
 for (const p of Object.values(panos.panos)) panoYears[year(p)] = (panoYears[year(p)] || 0) + 1;
 
+// Stored browser-check results on the city branch. A file is either { checks: [...] } or a bare list; each
+// entry has ok. A result file that is not in that commit is left out, without a count of zero.
 const tests = {};
+const inCommit = new Set(git('ls-tree', '-r', '--name-only', REF, 'phnom-penh/test/results/touch/').toString().split('\n'));
 for (const f of ['check', 'dive', 'gestures', 'light', 'reality', 'live-reality']) {
-  try {
-    const t = json(`test/results/touch/${f}.json`);
-    const list = t.checks || t.results || [];
-    tests[f] = { at: t.at || null, pass: list.filter((c) => c.ok).length, total: list.length };
-  } catch { /* not in that commit */ }
+  if (!inCommit.has(`phnom-penh/test/results/touch/${f}.json`)) continue;
+  const t = json(`test/results/touch/${f}.json`);
+  const list = Array.isArray(t) ? t : t.checks || t.results || [];
+  if (!list.length) continue;
+  tests[f] = { at: Array.isArray(t) ? null : t.at || null, pass: list.filter((c) => c && c.ok === true).length, total: list.length };
 }
 
 const out = {

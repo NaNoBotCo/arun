@@ -61,7 +61,10 @@ if (taxProblems.length) throw new Error('site: taxonomy does not fit the registr
 
 // ----- the Laboratory: built with relative links to the platform, at a fixed build time
 const labOut = join(ROOT, 'dist/site-lab');
-const epoch = process.env.SOURCE_DATE_EPOCH || git('log', '-1', '--format=%ct') || String(Math.floor(Date.parse(BY_ID.laboratory.updated + 'T00:00:00Z') / 1000));
+// The Laboratory's build time is the time of the last commit that touched what it is built from, so publishing
+// something else (the city page, say) leaves laboratory/index.html the same bytes.
+const LAB_INPUTS = ['src', 'assets', 'tools/build.mjs', 'site/routes.mjs', 'test/results/kernels.json'];
+const epoch = process.env.SOURCE_DATE_EPOCH || git('log', '-1', '--format=%ct', '--', ...LAB_INPUTS) || String(Math.floor(Date.parse(BY_ID.laboratory.updated + 'T00:00:00Z') / 1000));
 execFileSync('node', [join(ROOT, 'tools/build.mjs'), '--platform', '../', ...(explicitIndex ? ['--platform-index'] : []), '--out', labOut], { cwd: ROOT, env: { ...process.env, SOURCE_DATE_EPOCH: epoch }, stdio: ['ignore', 'ignore', 'inherit'] });
 {
   const r = BY_ID.laboratory, u = url(r), page = readFileSync(join(labOut, 'index.html'), 'utf8');

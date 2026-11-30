@@ -37,7 +37,7 @@ npm run site                     # writes docs/
 
 Then `pr-push` as for any change. `tools/site.mjs` reads `docs/city/`, `docs/phnom-penh/` and `docs/resilience/` and stops if one of their files changed during its run.
 
-When the city page is republished from a newer commit: `node tools/extract-city.mjs --ref <commit>`, set the city route's `updated` in `site/routes.mjs`, `node tools/capture-city.mjs` if the look of the city changed, then publish as above. The city's own script no longer needs to touch `sitemap.xml` or `llms.txt`.
+When the city page is republished from a newer commit: `node tools/extract-city.mjs --ref <commit>` (the commit that was published; the city branch's tip may be ahead of it), set the city route's `updated` in `site/routes.mjs`, `node tools/capture-city.mjs` if the look of the city changed, then publish as above. The city's own script no longer needs to touch `sitemap.xml` or `llms.txt`.
 
 The sandbox and the simulator: `cd phnom-penh && node tools/build.mjs --edition external && node tools/site.mjs` (add `--no-card` to leave `card.jpg` as it is); `node tools/build-resilience.mjs && node tools/site-resilience.mjs`.
 
