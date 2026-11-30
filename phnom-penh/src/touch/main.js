@@ -1040,7 +1040,7 @@ const viewLink = o => location.href.split('#')[0].split('?')[0] + encodeView(vie
 function leaveFor() {
   const v = viewState();
   try { history.replaceState(history.state, '', encodeView(v)); } catch (e) { /* a sandboxed frame */ }
-  store.set('arun.return', encodeView({ ...v, at: null }));
+  store.set('arun.return', encodeView({ ...v, at: null, lang: null }));      // the other page adds the language it is in
 }
 // what the page showed when the link was made: each value with its label, the river record's hash, the page's build
 function viewRecord(url) {

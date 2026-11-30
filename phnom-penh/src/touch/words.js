@@ -596,6 +596,7 @@ Object.assign(WORDS.en, {
   rgKinds: ['Forecast ensembles', 'Environmental analysis', 'Geospatial processing'],
   rgInfoActive: '{c}: the city on this page.', rgInfoBuilt: '{c}: built from its own data in {t}. {a} of {b} features checked. Missing: {g}.', rgInfoTemplate: '{c}: a template. Nothing is built or measured there yet.',
   stRegion: 'Pull out past the city: the same engine in other cities.',
+  rgWhere: 'Worked out on this device. The shared service is a proposal; none is running.',
 });
 Object.assign(WORDS.km, {
   navA: 'ទំព័រ​ផ្សេង​ទៀត​របស់ ARUN', navObs: 'អង្កេតដ្ឋាន', navLab: 'មន្ទីរពិសោធន៍', navInfra: 'ហេដ្ឋារចនាសម្ព័ន្ធ', navEv: 'ភស្តុតាង',
@@ -612,6 +613,7 @@ Object.assign(WORDS.km, {
   rgKinds: ['ការ​ព្យាករ​ជា​ក្រុម', 'ការ​វិភាគ​បរិស្ថាន', 'ការ​ដំណើរការ​ទិន្នន័យ​ភូមិសាស្ត្រ'],
   rgInfoActive: '{c}៖ ទីក្រុង​នៅ​លើ​ទំព័រ​នេះ។', rgInfoBuilt: '{c}៖ សង់​ពី​ទិន្នន័យ​របស់​ខ្លួន​ក្នុង {t}។ មុខងារ {a} ក្នុង {b} បាន​ពិនិត្យ។ ខ្វះ៖ {g}។', rgInfoTemplate: '{c}៖ ជា​គំរូ។ មិន​ទាន់​សង់ ឬ​វាស់​អ្វី​នៅ​ទី​នោះ​ទេ។',
   stRegion: 'បង្រួម​ចេញ​ហួស​ទីក្រុង៖ ប្រព័ន្ធ​ដដែល​នៅ​ទីក្រុង​ផ្សេង។',
+  rgWhere: 'គណនា​នៅ​លើ​ឧបករណ៍​នេះ។ សេវា​រួម​ជា​សំណើ មិន​ទាន់​មាន​ដំណើរការ​ទេ។',
 });
 Object.assign(WORDS.th, {
   navA: 'หน้าอื่นของ ARUN', navObs: 'หอสังเกตการณ์', navLab: 'ห้องทดลอง', navInfra: 'โครงสร้างพื้นฐาน', navEv: 'หลักฐาน',
@@ -628,4 +630,5 @@ Object.assign(WORDS.th, {
   rgKinds: ['พยากรณ์แบบกลุ่ม', 'วิเคราะห์สิ่งแวดล้อม', 'ประมวลผลข้อมูลภูมิสารสนเทศ'],
   rgInfoActive: '{c}: เมืองในหน้านี้', rgInfoBuilt: '{c}: สร้างจากข้อมูลของเมืองเองใน {t} ตรวจแล้ว {a} จาก {b} ความสามารถ ขาด: {g}', rgInfoTemplate: '{c}: เป็นแม่แบบ ยังไม่ได้สร้างหรือวัดอะไรที่นั่น',
   stRegion: 'ซูมออกเลยตัวเมือง: ระบบเดียวกันในเมืองอื่น',
+  rgWhere: 'คำนวณบนเครื่องนี้ บริการร่วมเป็นข้อเสนอ ยังไม่มีการเปิดใช้',
 });
