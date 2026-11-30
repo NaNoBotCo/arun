@@ -3,7 +3,7 @@
 **A thousand tomorrows. One better today.**
 **A laboratory for possible worlds.**
 
-ARUN (working name; อรุณ and អរុណ both mean dawn) is a set of static pages about one city, Phnom Penh, and the tools behind them. The city page is the way in. Behind it are an Observatory (source-backed numbers), a Laboratory (21 computed experiments on fictional places, in one offline file), an Infrastructure page (what runs today beside what is proposed) and an Evidence page (sources, methods, limits, tests, corrections). English, Khmer and Thai.
+ARUN (working name; อรุณ and អរុណ both mean dawn) is a regional portal for city models, observed evidence and computational experiments. The root is a portal into the regional city atlas and computational laboratory. Phnom Penh remains the flagship city, alongside timed builds of Kampong Cham and Siem Reap. Behind it are an Observatory (source-backed numbers), a Laboratory (21 computed experiments on fictional places, in one offline file), an Infrastructure page (what runs today beside what is proposed) and an Evidence page (sources, methods, limits, tests, corrections). English, Khmer and Thai.
 
 ## Open it
 

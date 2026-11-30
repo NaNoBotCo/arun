@@ -1,10 +1,10 @@
 # The platform pages and the one publisher
 
-`/arun/` is a small front door into the city page, with four sections behind it. The city page stays the way in.
+`/arun/` is the portal into the regional city atlas, laboratory and supporting sections. Phnom Penh remains the flagship city one level down.
 
 | Address | What | Built by |
 |---|---|---|
-| `/arun/` | Front door: the mapped city, the stored river reading, one button into the city | `tools/site.mjs` |
+| `/arun/` | Portal: three city builds, computational exhibits, proposed partnership model, and Phnom Penh stories | `tools/site.mjs` |
 | `/arun/city/` | The city page (flagship) | branch `touch-draft`, `phnom-penh/tools/site-touch.mjs` |
 | `/arun/observatory/` | Source-backed numbers, each opening the city | `tools/site.mjs` |
 | `/arun/laboratory/` | The 21 experiments, by topic; the offline bundle | `tools/build.mjs` + `tools/site.mjs` |
