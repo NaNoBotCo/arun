@@ -72,7 +72,7 @@ export function createTraffic(world, geo, { count = 4200, extent } = {}) {
         col[i * 4] = r * night + dayc[0] * day; col[i * 4 + 1] = gg * night + dayc[1] * day; col[i * 4 + 2] = b * night + dayc[2] * day;
         col[i * 4 + 3] = show ? (0.35 + 0.65 * night) : 0;
       }
-      U.uSize.value = 3 + 4.5 * night;
+      U.uSize.value = 3 + 2.8 * night;          // after dark the ground is dark enough for small, clean lights
       geom.attributes.position.needsUpdate = true; geom.attributes.pcol.needsUpdate = true;
     },
   };
@@ -84,20 +84,22 @@ export function createAir(world, grid) {
   const data = new Uint8Array(nx * ny * 4);
   const tex = new THREE.DataTexture(data, nx, ny, THREE.RGBAFormat);
   tex.magFilter = tex.minFilter = THREE.LinearFilter; tex.flipY = true; tex.needsUpdate = true;
-  const U = { uTex: { value: tex }, uTime: { value: 0 }, uOn: { value: 1 } };
+  // the haze takes the hour's light, so it does not glow in the dark
+  const U = { uTex: { value: tex }, uTime: { value: 0 }, uOn: { value: 1 }, uAmb: world.U.uAmb, uSunCol: world.U.uSunCol, uSunDir: world.U.uSunDir };
   const g = new THREE.PlaneGeometry(x1 - x0, y1 - y0);
   g.rotateX(-Math.PI / 2); g.translate((x0 + x1) / 2, 6, -(y0 + y1) / 2);
   const mat = new THREE.ShaderMaterial({
     uniforms: U, transparent: true, depthWrite: false,
     vertexShader: `varying vec2 vUv; varying vec3 vW; void main(){ vUv = uv; vec4 w = modelMatrix*vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
-    fragmentShader: `uniform sampler2D uTex; uniform float uTime, uOn; varying vec2 vUv; varying vec3 vW;
+    fragmentShader: `uniform sampler2D uTex; uniform float uTime, uOn; uniform vec3 uAmb, uSunCol, uSunDir; varying vec2 vUv; varying vec3 vW;
       float h(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
       float n(vec2 p){ vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f); return mix(mix(h(i), h(i+vec2(1,0)), u.x), mix(h(i+vec2(0,1)), h(i+vec2(1,1)), u.x), u.y); }
       void main(){ vec4 c = texture2D(uTex, vUv);
         vec2 q = vec2(vW.x, -vW.z) / 900.0 + vec2(uTime*0.05, uTime*0.04);
-        float wisp = 0.65 + 0.55 * (n(q) * 0.6 + n(q*2.3 + 7.0) * 0.4);
+        float wisp = 0.3 + 1.0 * smoothstep(0.2, 0.85, n(q) * 0.6 + n(q*2.3 + 7.0) * 0.4);     // drifting smoke, not a flat tint
         float edge = smoothstep(0.0, 0.06, vUv.x) * smoothstep(1.0, 0.94, vUv.x) * smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.94, vUv.y);
-        gl_FragColor = vec4(c.rgb, c.a * wisp * edge * uOn); }`,
+        float lit = clamp(dot(uAmb + uSunCol * max(uSunDir.y, 0.0) * 0.9, vec3(0.42)), 0.14, 1.0);
+        gl_FragColor = vec4(c.rgb * lit, c.a * wisp * edge * uOn); }`,
   });
   const mesh = new THREE.Mesh(g, mat); mesh.renderOrder = 2; world.scene.add(mesh);
   const cols = CATS.map(c => hex(c.col)), haze = new THREE.Color(0.72, 0.66, 0.58);
@@ -110,9 +112,9 @@ export function createAir(world, grid) {
   return {
     set(field) {
       for (let i = 0; i < nx * ny; i++) {
-        const a = aqi(field[i]), c = colorOf(a).lerp(haze, 0.35);
+        const a = aqi(field[i]), c = colorOf(a).lerp(haze, 0.45);
         data[i * 4] = c.r * 255; data[i * 4 + 1] = c.g * 255; data[i * 4 + 2] = c.b * 255;
-        data[i * 4 + 3] = Math.min(120, Math.max(0, a - 40) * 0.8);   // clean air leaves the city clear
+        data[i * 4 + 3] = Math.min(96, Math.max(0, a - 40) * 0.64);   // clean air leaves the city clear
       }
       tex.needsUpdate = true;
     },

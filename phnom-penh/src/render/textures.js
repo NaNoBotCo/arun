@@ -69,6 +69,41 @@ export function paintGround(W, H, ext, geo, terrain, detail) {
   return cv;
 }
 
+// The city after dark, as one grey picture the ground shader lights up: lamp light pooled along the
+// mapped roads, and window light spilled around the mapped buildings (denser where the city is).
+// White = brightest. Which lamps and windows are lit is drawn, not surveyed.
+export function paintLights(W, H, ext, geo, buildings) {
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d', { willReadFrequently: true });      // kept in memory, so handing it to the graphics card is one copy
+  const sx = W / (ext.x1 - ext.x0), sy = H / (ext.y1 - ext.y0);
+  ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  // window light around buildings, in three strengths
+  const buckets = [[], [], []];
+  for (let b = 0; b < buildings.length; b++) {
+    const B = buildings[b]; let cx = 0, cy = 0, x0 = 1e9, x1 = -1e9;
+    for (let k = 0; k < B.n; k++) { cx += B.xs[k]; cy += B.ys[k]; if (B.xs[k] < x0) x0 = B.xs[k]; if (B.xs[k] > x1) x1 = B.xs[k]; }
+    cx /= B.n; cy /= B.n;
+    if (cx < ext.x0 || cx > ext.x1 || cy < ext.y0 || cy > ext.y1) continue;
+    const seed = (Math.abs(Math.round(B.xs[0] * 7 + B.ys[0] * 13)) % 997) / 997;
+    if (seed < 0.22) continue;                                   // dark houses
+    buckets[seed < 0.55 ? 0 : seed < 0.85 ? 1 : 2].push((cx - ext.x0) * sx, (ext.y1 - cy) * sy, Math.max(2.4, (x1 - x0) * sx + 2.2));
+  }
+  [0.05, 0.085, 0.13].forEach((a, i) => {
+    ctx.fillStyle = `rgba(255,255,255,${a})`;
+    const q = buckets[i]; for (let k = 0; k < q.length; k += 3) ctx.fillRect(q[k] - q[k + 2] / 2, q[k + 1] - q[k + 2] / 2, q[k + 2], q[k + 2]);
+  });
+  // lamp light along the roads: lanes faint, avenues bright with a halo
+  const path = flat => { ctx.moveTo((flat[0] - ext.x0) * sx, (ext.y1 - flat[1]) * sy); for (let i = 2; i < flat.length; i += 2) ctx.lineTo((flat[i] - ext.x0) * sx, (ext.y1 - flat[i + 1]) * sy); };
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [k, a, wm, blur] of [['streets', 0.17, 7, 0], ['minor', 0.3, 11, 0], ['major', 0.3, 30, 0], ['major', 0.5, 13, 0]]) {
+    if (!geo[k]) continue;
+    ctx.strokeStyle = `rgba(255,255,255,${a})`; ctx.lineWidth = Math.max(1, wm * sx); ctx.shadowBlur = blur;
+    ctx.beginPath(); for (const p of geo[k]) path(p); ctx.stroke();
+  }
+  return cv;
+}
+
 export function iconCanvas(kind, color, size = 128) {
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const c = cv.getContext('2d'), m = size / 2;

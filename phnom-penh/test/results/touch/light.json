@@ -1,0 +1,87 @@
+[
+ {
+  "name": "noon: full day, lamps off",
+  "ok": true,
+  "note": "{\"night\":0,\"lamps\":false}"
+ },
+ {
+  "name": "night: dark, blue light, lamps on",
+  "ok": true,
+  "note": "amb 0.027,0.045,0.1"
+ },
+ {
+  "name": "night: the far city fades to blue, not brown",
+  "ok": true,
+  "note": "fog 0.046,0.141,0.282"
+ },
+ {
+  "name": "the city's light is a picture, and there are lamps along the roads",
+  "ok": true,
+  "note": "11426 lamps"
+ },
+ {
+  "name": "first light: gold hour on, sun low and warm, lamps still on",
+  "ok": true,
+  "note": "gold 1.00 sun 0.557,0.334,0.158 exposure 1.45"
+ },
+ {
+  "name": "before dawn at 05:20: still night",
+  "ok": true,
+  "note": "night 1.00"
+ },
+ {
+  "name": "storm at 16:25: lamps come on under it",
+  "ok": true,
+  "note": "dusk 0.00"
+ },
+ {
+  "name": "bad air veils the day sky",
+  "ok": true,
+  "note": "change 0.506"
+ },
+ {
+  "name": "bad air leaves the night sky alone",
+  "ok": true,
+  "note": "change 0.0e+0"
+ },
+ {
+  "name": "flash(): one stroke, onFlash told, over within 0.4 s",
+  "ok": true,
+  "note": "{\"ok\":true,\"got\":[0.8],\"on\":0.8,\"off\":0,\"pos\":[100,200]}"
+ },
+ {
+  "name": "heavy rain: lightning by itself",
+  "ok": true,
+  "note": "3 strokes in 16 s"
+ },
+ {
+  "name": "strokes are at least 4 s apart",
+  "ok": true,
+  "note": "gaps 5484, 4850"
+ },
+ {
+  "name": "dry weather: no lightning",
+  "ok": true,
+  "note": "0"
+ },
+ {
+  "name": "no page errors",
+  "ok": true,
+  "note": "[]"
+ },
+ {
+  "name": "reduced motion: no lightning at all",
+  "ok": true,
+  "note": "{\"ok\":false,\"n\":0,\"u\":0}"
+ },
+ {
+  "name": "reduced motion: no page errors",
+  "ok": true,
+  "note": "[]"
+ },
+ {
+  "name": "small phone settings: night loads, smaller light picture",
+  "ok": true,
+  "note": "1024 × 831 []"
+ }
+]
