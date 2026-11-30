@@ -206,7 +206,7 @@ function chips(C) {
     put('rain', today.rainWord(r.mm), r.mm === null ? GREY : r.mm < 0.2 ? '#3ccf6e' : r.mm < 10 ? '#7aa7ff' : '#ff5a4d');
     const L = river ? river.levelOn(dayInPhnomPenh(+scenarioDate(S.m))) : null;
     put('water', L && L.level !== null ? L.level.toFixed(2) + ' m' : '·', L && L.level !== null ? (L.kind === 'fc' ? '#f5c451' : '#3aa0ff') : GREY);
-    if (flow && flowSum && Date.now() - flowSum.at > 15 * 60000) { flow.clear(); flowSum = null; }      // a reading a quarter of an hour old is taken off the map
+    if (flow && flowSum && !flow.busy && Date.now() - flowSum.at > FLOW_OLD) { flow.clear(); flowSum = null; }      // a reading that was not renewed (a hidden tab, a failed ask) is taken off the map
     const gap = flowSum && flowSum.sum.usualMin ? flowSum.sum.min / flowSum.sum.usualMin - 1 : null;
     put('traffic', flowSum ? w('flowSpeed', { v: Math.round(flowSum.sum.kmh) }) : flow && flow.busy ? '…' : w(flow && flow.on ? 'tdTap' : 'vNone'), !flowSum ? GREY : gap === null ? '#3aa0ff' : gap > 0.25 ? CONG.heavy : gap > 0.05 ? CONG.moderate : CONG.low);
     return;
@@ -733,19 +733,26 @@ function closeRegion() { if (region && region.active) region.leave(); }
 function regionStep() {
   return { cap: () => w('stRegion'), region: true, go: () => { closeCard(); tweenTime(START); world.flyTo({ ...POSE, dist: FAR, el: 1.1 }, 1100); clearTimeout(demoT); const k = S.story; demoT = setTimeout(() => { if (S.story === k && S.tour) openRegion('tour'); }, reduced ? 0 : 1150); } };
 }
-// traffic as Mapbox measures it now on the roads between the corners (src/touch/flow.js): asked once when the page is first
-// seen (her word, 30 Nov: "Load with page"), and again by a tap. A page opened in a tab nobody is looking at waits until it is seen.
+// traffic as Mapbox measures it now on the roads between the corners (src/touch/flow.js): asked when the page is first seen
+// (her word, 30 Nov: "Load with page"), again every 15 minutes while the page is open and seen (her word, 30 Nov: "Refresh by
+// itself"), and by a tap. A tab nobody is looking at asks nothing; when it is seen again and its reading is due, it asks at once.
+const FLOW_EVERY = 15 * 60000, FLOW_OLD = 16 * 60000;
+let flowAsked = 0, flowAuto = false;
+function flowTick() {
+  if (!flowAuto || !flow || flow.busy || document.visibilityState !== 'visible') return;
+  if (!flowAsked || Date.now() - flowAsked >= FLOW_EVERY) runFlow();
+}
 function flowAtLoad() {
   if (!REAL || !flow || !flow.on || Q.has('shot') || Q.has('noflow')) return;
-  const go = () => { if (!flowSum && !flow.busy) runFlow(); };
-  if (document.visibilityState === 'visible') return go();
-  const seen = () => { if (document.visibilityState !== 'visible') return; document.removeEventListener('visibilitychange', seen); go(); };
-  document.addEventListener('visibilitychange', seen);
+  flowAuto = true; flowTick();
+  document.addEventListener('visibilitychange', flowTick);
+  setInterval(flowTick, 20000);
 }
 async function runFlow() {
   if (!flow || !flow.on || flow.busy) return;
+  flowAsked = Date.now();
   flowErr = null; const b = $('#flow-b'), o = $('#flow-o'); if (b) b.disabled = true; if (o && !flowSum) o.innerHTML = `<p class="fine">${esc(w('liveWait'))}</p>`;
-  const ask = flow.ask(sim.J.map(j => ({ x: j.x, y: j.y }))); chips(cityNow(S.m));      // the reading shows that an answer is on its way
+  const ask = flow.ask(sim.J.map(j => ({ x: j.x, y: j.y })), { whole: !!flowSum }); chips(cityNow(S.m));      // the reading shows that an answer is on its way
   try { flowSum = await ask; }
   catch (e) { flowErr = (e && e.why) || 'fail'; flow.clear(); flowSum = null; }      // part of an answer is not shown as the city's traffic
   chips(cityNow(S.m)); fillFlow();
@@ -1359,6 +1366,6 @@ addEventListener('keydown', e => {
   else if (e.key === 'n' || e.key === 'N') { if (S.tour) storyNext(); }
 });
 
-window.__touch = { region: () => region, openRegion: f => openRegion(f || 'test'), closeRegion, record: () => viewRecord(viewLink()), leaveFor, things: () => things, what: WHAT, today: () => today, flow: () => flow, flowSum: () => flowSum, runFlow: () => runFlow(), switchWorld, shade: () => shadeOf(), river: () => river, isRiver: (x, y) => { const c = prepR ? cellAt(prepR, x, y) : -1; return c >= 0 && prepR.t.water[c] === 1; }, link: () => viewLink(), share: () => shareView(), evidence: id => evidenceFor(id), panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
+window.__touch = { region: () => region, openRegion: f => openRegion(f || 'test'), closeRegion, record: () => viewRecord(viewLink()), leaveFor, things: () => things, what: WHAT, today: () => today, flow: () => flow, flowSum: () => flowSum, runFlow: () => runFlow(), flowTick: () => flowTick(), switchWorld, shade: () => shadeOf(), river: () => river, isRiver: (x, y) => { const c = prepR ? cellAt(prepR, x, y) : -1; return c >= 0 && prepR.t.water[c] === 1; }, link: () => viewLink(), share: () => shareView(), evidence: id => evidenceFor(id), panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
   mode: () => MODE, panel: () => PW, tourOn, tourOff, hold: (x, y, auto = 600) => holdAt(x, y, auto), holdEnd: () => holdEnd(false), eta: i => etaOf(i, S.m), endOpening: () => endOpening(true), pose: () => POSE };
 boot().catch(e => { console.error(e); window.__error = String(e && e.stack || e); BOOT.fail(w('bootFail')); });

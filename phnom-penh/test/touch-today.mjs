@@ -178,13 +178,22 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
     await page.screenshot({ path: `${out}/traffic.png` });
     await page.locator('#flow-b').tap(); await page.waitForFunction(() => !__touch.flow().busy, null, { timeout: 20000 }); await page.waitForTimeout(200);
     check('“Check again” asks again', asked.length === 8, asked.length);
-    await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 16 * 60000; __touch.setTime(__S.m + 5); }); await page.waitForTimeout(900);
-    check('sixteen minutes on, the reading is taken off the map, the chip asks for a tap, and nothing is asked unbidden', (await front(page)).chips.traffic === 'Tap' && !(await page.evaluate(() => __touch.flow().shown)) && asked.length === 8, asked.length);
+    await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 14 * 60000; __touch.flowTick(); __touch.setTime(__S.m + 5); }); await page.waitForTimeout(700);
+    check('fourteen minutes after the last ask nothing more has been asked', asked.length === 8 && (await front(page)).chips.traffic === '14 km/h', asked.length);
+    const mid = await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 90000; __touch.flowTick(); return { busy: __touch.flow().busy, shown: __touch.flow().shown, chip: document.querySelector('.cchip[data-k="traffic"] b').textContent }; });
+    await page.waitForFunction(() => !__touch.flow().busy, null, { timeout: 20000 }); await page.waitForTimeout(300);
+    check('a quarter of an hour after the last ask, a page that is open and seen asks again by itself', asked.length === 12 && (await front(page)).chips.traffic === '14 km/h' && await page.evaluate(() => __touch.flow().shown && __touch.flow().routes.length === 4), asked.length);
+    check('while the new answer is on its way the roads and the number already there stay', mid.busy && mid.shown && mid.chip === '14 km/h', JSON.stringify(mid));
     await ctx.close();
   }
   for (const [mode, words] of [['limit', /limit|later|many/i], ['junk', /could not|no answer|not/i]]) {
     const n0 = errs.length, { ctx, page } = await start(mode), f0 = await front(page);
     check(`at load Mapbox ${mode === 'limit' ? 'refuses (429)' : 'answers with something that is not a route'}: the first screen shows no number, no dots and no error; the chip asks for a tap`, asked.length >= 1 && f0.chips.traffic === 'Tap' && f0.alerts.length === 0 && !(await page.evaluate(() => __touch.flow().shown)) && errs.length === n0, f0.chips.traffic);
+    if (mode === 'limit') {
+      const n1 = asked.length; await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 10 * 60000; __touch.flowTick(); }); await page.waitForTimeout(500);
+      const n2 = asked.length; await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 6 * 60000; __touch.flowTick(); }); await page.waitForFunction(() => !__touch.flow().busy, null, { timeout: 20000 }); await page.waitForTimeout(300);
+      check('a refused ask is tried again a quarter of an hour later, not sooner, and still shows no number', n2 === n1 && asked.length === n1 + 1 && (await front(page)).chips.traffic === 'Tap', `${n1} ${n2} ${asked.length}`);
+    }
     await page.locator('.cchip[data-k="traffic"]').tap(); await page.waitForFunction(() => !__touch.flow().busy && document.querySelector('#flow-o').textContent.length > 5, null, { timeout: 20000 }).catch(() => {});
     const t = await txt(page, '#flow-o'), f = await front(page);
     check(`then a tap, and Mapbox ${mode === 'limit' ? 'refuses' : 'answers the same'} again: no number, a plain line, no dots, no error`, f.chips.traffic === 'Tap' && !/km\/h/.test(t) && t.length > 5 && !(await page.evaluate(() => __touch.flow().shown)) && errs.length === n0, t.slice(0, 70));
@@ -197,11 +206,16 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
   }
   {
     // a tab nobody is looking at
-    const { ctx, page } = await start('ok', undefined, () => { let v = 'hidden'; Object.defineProperty(document, 'visibilityState', { get: () => v, configurable: true }); window.__see = () => { v = 'visible'; document.dispatchEvent(new Event('visibilitychange')); }; });
+    const { ctx, page } = await start('ok', undefined, () => { let v = 'hidden'; Object.defineProperty(document, 'visibilityState', { get: () => v, configurable: true }); window.__vis = s => { v = s; document.dispatchEvent(new Event('visibilitychange')); }; window.__see = () => window.__vis('visible'); });
     await page.waitForTimeout(1500);
     const n = asked.length; await page.evaluate(() => window.__see());
     await page.waitForFunction(() => __touch.flowSum() && !__touch.flow().busy, null, { timeout: 20000 }).catch(() => {});
     check('a page opened in a hidden tab asks nothing until it is seen', n === 0 && asked.length === 4, `${n} then ${asked.length}`);
+    // hidden again for 17 minutes: nothing is asked, the old reading comes off; seen again, it asks at once
+    await page.evaluate(() => { window.__vis('hidden'); const real = Date.now; Date.now = () => real() + 17 * 60000; __touch.flowTick(); __touch.setTime(__S.m + 5); }); await page.waitForTimeout(700);
+    const hid = { n: asked.length, chip: (await front(page)).chips.traffic, shown: await page.evaluate(() => __touch.flow().shown) };
+    await page.evaluate(() => window.__vis('visible')); await page.waitForFunction(() => __touch.flowSum() && !__touch.flow().busy, null, { timeout: 20000 }).catch(() => {}); await page.waitForTimeout(300);
+    check('hidden for 17 minutes: nothing asked and the old reading taken off; seen again: asked at once', hid.n === 4 && hid.chip === 'Tap' && !hid.shown && asked.length === 8 && (await front(page)).chips.traffic === '14 km/h', JSON.stringify(hid) + ' then ' + asked.length);
     await ctx.close();
   }
   {

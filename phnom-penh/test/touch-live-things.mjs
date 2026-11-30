@@ -20,6 +20,14 @@ await page.waitForFunction(() => __touch.flowSum() && !__touch.flow().busy, null
 const tr = await page.evaluate(() => ({ chip: document.querySelector('.cchip[data-k="traffic"] b').textContent, shown: __touch.flow().shown, sum: __touch.flowSum() && __touch.flowSum().sum }));
 check('live: traffic arrives with the page, no tap', /^\d+ km\/h$/.test(tr.chip) && tr.shown && tr.sum && tr.sum.km > 50, `${tr.chip} on ${tr.sum ? Math.round(tr.sum.km) : 0} km`);
 await page.screenshot({ path: `${out}/live-front-traffic.png` });
+// a quarter of an hour on (the page's clock moved forward), it asks again by itself: four more real requests
+const mb = []; page.on('request', r => { if (/api\.mapbox\.com\/directions/.test(r.url())) mb.push(Date.now()); });
+const at0 = await page.evaluate(() => __touch.flowSum().at);
+const mid = await page.evaluate(() => { const real = Date.now; Date.now = () => real() + 15.5 * 60000; __touch.flowTick(); return { busy: __touch.flow().busy, shown: __touch.flow().shown }; });
+await page.waitForFunction(a => __touch.flowSum() && __touch.flowSum().at > a && !__touch.flow().busy, at0, { timeout: 30000 }).catch(() => {});
+const tr2 = await page.evaluate(() => ({ chip: document.querySelector('.cchip[data-k="traffic"] b').textContent, shown: __touch.flow().shown, at: __touch.flowSum() && __touch.flowSum().at }));
+check('live: a quarter of an hour on, the page asks again by itself and the roads stay drawn meanwhile', mb.length === 4 && mid.busy && mid.shown && /^\d+ km\/h$/.test(tr2.chip) && tr2.shown && tr2.at > at0, `${mb.length} requests · ${tr2.chip}`);
+await page.evaluate(() => { const now = Date.now; Date.now = () => now() - 15.5 * 60000; });   // the clock back where it was for the rest
 // a building with a place in it, found from the live block file
 const b = await page.evaluate(async () => { const t = await (await fetch('things/0_0.json')).json(), th = __touch.things(); for (const p of t.p.slice(0, 300)) { const s = th.at(p[0], p[1]); if (s.kind === 'bld') return { s, p }; } return null; });
 check('live: the block file is served beside the page', !!b, b ? b.p[2] : '');
