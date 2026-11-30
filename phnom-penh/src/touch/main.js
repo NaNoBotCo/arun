@@ -101,10 +101,8 @@ function setTime(m, user) {
   if (S.touched && !S.opening && prev !== S.m) { const lo = Math.min(prev, S.m), hi = Math.max(prev, S.m); for (const e of EDGES) if (e.m > lo && e.m <= hi) { buzz(e.ev ? [16, 50, 16] : 9); break; } }
   world.setTime(S.m);
   const C = cityNow(S.m);
-  // haze: the sky and the far city go brown-grey as the air gets worse
-  const hz = Math.max(0, Math.min(0.55, (C.aqiMed - 60) / 170));
-  world.U.uSkyHor.value.lerp({ r: 0.55, g: 0.48, b: 0.4, isColor: true }, hz);
-  world.scene.fog.color.copy(world.U.uSkyHor.value).convertLinearToSRGB();
+  // haze: by day the sky and the far city go brown-grey as the air gets worse (world.js leaves the night alone)
+  world.setHaze((C.aqiMed - 60) / 94);
   if (Math.abs(S.m - lastAirM) >= 5 || user === 'force') { sim.air.field(S.m, airBuf); airLayer.set(airBuf); lastAirM = S.m; }
   junc.set(sim.J.map((_, i) => jState(i, S.m, C.k)));
   if (S.playing && Math.floor(S.m / 5) !== Math.floor(prev / 5)) {
