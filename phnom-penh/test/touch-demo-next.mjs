@@ -42,7 +42,7 @@ await cap('Time still moves here.', true); await scrub(T(0, 16, 44), T(0, 18, 20
 await page.evaluate(() => __touch.diveOut()); await wait(1500);
 // press and hold
 await cap('Morning again. Press and hold any street.'); await page.tap('#home'); await scrub(T(0, 18, 20), -440, 900); await wait(900);
-await touch('touchStart', [[190, 430]]); await wait(3600); await cap('Light runs as far as a tuk-tuk gets, and counts the buildings.'); await wait(1400); await touch('touchEnd', []); await wait(2600);
+await touch('touchStart', [[190, 430]]); await wait(3600); await cap('Light runs as far as a tuk-tuk gets, and counts the buildings.', true); await wait(1400); await touch('touchEnd', []); await wait(2600);
 await cap(''); await page.evaluate(() => __touch.close()); await wait(600);
 await ctx.close(); await browser.close(); srv.close();
 const f = readdirSync(out).filter(n => n.endsWith('.webm') && n !== 'next.webm').sort().pop(); if (f) renameSync(`${out}/${f}`, `${out}/next.webm`);
