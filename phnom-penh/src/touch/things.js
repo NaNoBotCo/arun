@@ -4,7 +4,8 @@
 // a bus line, a ride along it; the sky, the sun's day. Names and places come from per-block files (tools/make-things.mjs)
 // fetched when a block is first touched; without them (the one-file copy) the cards show what the page itself can work out.
 import * as THREE from 'three';
-import { buildingAt, sunVector, shadowLength, heightClass, shadeAlong, ICT_OFFSET_MIN } from '../kernels/shade.js';
+import { buildingAt, sunVector, shadowLength, heightClass, shadeAlong } from '../kernels/shade.js';
+import { city, utcOffsetMs } from './city.js';
 import { scenarioDate } from '../render/sun.js';
 import { tag } from './evidence.js';
 
@@ -14,7 +15,7 @@ const segD = (px, py, ax, ay, bx, by) => { const dx = bx - ax, dy = by - ay, L =
 const inFlat = (f, x, y) => { let c = false; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) if ((f[i + 1] > y) !== (f[j + 1] > y) && x < (f[j] - f[i]) * (y - f[i + 1]) / (f[j + 1] - f[i + 1]) + f[i]) c = !c; return c; };
 const areaFlat = f => { let a = 0; for (let i = 0, j = f.length - 2; i < f.length; j = i, i += 2) a += f[j] * f[i + 1] - f[i] * f[j + 1]; return Math.abs(a) / 2; };
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
-export const PSAR = 'https://nanobotco.github.io/phnom-penh/';
+export const PSAR = city.psar ? city.psar.url : null;   // places inside buildings come from Psar Phnom Penh, which covers Phnom Penh only
 
 export function createThings(env) {
   const { world, DATA, w, esc, lang, getM, prep, shadeOf, flow, walkFrom, orbit, cell, base = 'things/' } = env;
@@ -99,7 +100,7 @@ export function createThings(env) {
 
   // ---------- the sun's day ----------
   function sunDay(m) {
-    const t = +scenarioDate(m), off = ICT_OFFSET_MIN * 60000, start = Math.floor((t + off) / 864e5) * 864e5 - off; let rise = null, set = null, noon = 0, top = -90, prev = sunVector(new Date(start)).el; const curve = [];
+    const t = +scenarioDate(m), off = utcOffsetMs, start = Math.floor((t + off) / 864e5) * 864e5 - off; let rise = null, set = null, noon = 0, top = -90, prev = sunVector(new Date(start)).el; const curve = [];
     for (let k = 1; k <= 1440; k++) { const v = sunVector(new Date(start + k * 60000)); if (prev <= 0 && v.el > 0 && rise === null) rise = { min: k, az: v.az }; if (prev > 0 && v.el <= 0 && set === null) set = { min: k, az: v.az }; if (v.el > top) { top = v.el; noon = k; } if (k % 10 === 0) curve.push([k, v.el]); prev = v.el; }
     return { start, rise, set, noon, top, curve, now: (t - start) / 60000, date: new Date(start + off).toISOString().slice(0, 10) };
   }
@@ -124,6 +125,7 @@ export function createThings(env) {
 
   async function places(root, s, poly) {
     const box = root.querySelector('#th-places'); if (!box) return [];
+    if (!PSAR) { box.innerHTML = `<p class="fine">${esc(w('thNoPlaces'))}</p>`; return []; }
     const t = await tileOf(s.x, s.y); if (!root.contains(box)) return [];
     if (!t) { box.innerHTML = `<p class="fine">${esc(w('thNoTile'))} <a href="${PSAR}" target="_blank" rel="noopener">Psar Phnom Penh ↗</a></p>`; return []; }
     const inP = p => (poly ? inFlat(poly, p[0], p[1]) : false), near = p => { if (!poly) return Math.hypot(p[0] - s.x, p[1] - s.y); let d = 1e9; for (let i = 0, j = poly.length - 2; i < poly.length; j = i, i += 2) d = Math.min(d, segD(p[0], p[1], poly[j], poly[j + 1], poly[i], poly[i + 1])); return d; };

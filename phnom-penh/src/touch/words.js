@@ -555,3 +555,17 @@ Object.assign(WORDS.th, {
   tdEarlier: 'ก่อนหน้านี้',
   tdNowB: 'ตอนนี้', tdNowA: 'กลับสู่เวลาปัจจุบัน',
 });
+
+// City pages, 30 Nov: a city with no river gauge or no place rows says so.
+Object.assign(WORDS.en, {
+  rvNone: 'No river gauge in this city\u2019s data.', rvNoGauge: 'No gauge',
+  thNoPlaces: 'Places inside buildings are not in this city\u2019s data.',
+});
+Object.assign(WORDS.km, {
+  rvNone: 'គ្មាន​បង្គោល​វាស់​ទឹក​ទន្លេ​ក្នុង​ទិន្នន័យ​នៃ​ទីក្រុង​នេះ​ទេ។', rvNoGauge: 'គ្មាន​បង្គោល',
+  thNoPlaces: 'កន្លែង​ក្នុង​អគារ​មិន​មាន​ក្នុង​ទិន្នន័យ​នៃ​ទីក្រុង​នេះ​ទេ។',
+});
+Object.assign(WORDS.th, {
+  rvNone: 'ไม่มีเสาวัดระดับน้ำในข้อมูลของเมืองนี้', rvNoGauge: 'ไม่มีเสาวัด',
+  thNoPlaces: 'สถานที่ภายในอาคารไม่มีในข้อมูลของเมืองนี้',
+});

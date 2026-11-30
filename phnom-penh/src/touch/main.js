@@ -26,11 +26,12 @@ import { createToday } from './today.js';
 import { createFlow, LAPSE } from './flow.js';
 import { createThings } from './things.js';
 import { setEpoch } from '../render/sun.js';
-import { dayInPhnomPenh } from '../kernels/river.js';
+import { city as CITY, cityDay as dayInPhnomPenh, cityWords, utcOffsetMs } from './city.js';
 
 const $ = s => document.querySelector(s);
 const needle = document.getElementById('needle');
 const DATA = JSON.parse([...document.querySelectorAll('script.arun-data')].map(e => e.textContent).join(''));
+cityWords(WORDS);
 const BOOT = window.__boot || { set() {}, done() {}, fail() {} };
 const Q = new URLSearchParams(location.search);
 const LINK = decodeView(location.hash, { m0: SIM.M0, m1: SIM.M1 });   // a link to one view (src/touch/link.js)
@@ -47,9 +48,9 @@ const dur = min => { min = Math.round(min); return min >= 60 ? `${Math.floor(min
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 let START = LINK && LINK.m !== undefined ? LINK.m : +(Q.get('m') ?? -440);                 // Fri 27 Nov 07:40
-const DC = { x: 0, y: 1800, h: 900 };                 // the shared computing node, drawn in the sky above the city
-const POSE = { x: -1700, y: 300, dist: 11500, az: -0.3, el: 0.78 };
-const LABELS = ['central-market', 'royal-palace', 'wat-phnom', 'independence', 'russian-market', 'koh-pich', 'chroy-changvar', 'olympic'];
+const DC = CITY.dc;                 // the shared computing node, drawn in the sky above the city
+const POSE = CITY.camera.pose;
+const LABELS = CITY.labels;
 
 export const S = { m: START, playing: false, sel: null, layers: { air: !REAL, traffic: !REAL, cams: true, signals: true, buses: true, shade: true }, jview: null, orbit: null, story: 0, rise: 0, divider: 0.5, ready: false, tour: false, opening: false, hold: null, touched: false };
 const coarse = matchMedia('(pointer: coarse)').matches;
@@ -382,7 +383,7 @@ function buildCard() {
   } else if (things && THINGS.includes(s.kind)) {
     el.innerHTML = things.html(s); things.mount(el, s, { reach: (x, y) => { clearHold(); runReach(x, y); }, wide: () => world.flyTo({ x: POSE.x, y: POSE.y, dist: 15000, az: world.ctrl.az, el: 0.95 }, 1400) });
   } else if (s.kind === 'river') {
-    if (!river) { el.innerHTML = `<h2>${w('rvTitle')}</h2><p class="fine">${w('unavailable')}</p>`; return; }
+    if (!river) { el.innerHTML = `<h2>${w('rvTitle')}</h2><p class="fine" id="rv-none">${w('rvNone')}</p>`; return; }
     el.innerHTML = river.html(); river.mount(el); loadRiver();
   } else if (s.kind === 'place') {
     const c = prepR ? cellAt(prepR, s.x, s.y) : -1;
@@ -426,7 +427,7 @@ function updateCard(C) {
     drawSeries($('#rchart'), sim.J.slice(0, 6).map((j, i) => ({ a: j.rain, col: ['#7aa7ff', '#9fd0ff', '#5fd4e6', '#a98bff', '#c9d1dc', '#3aa0ff'][i], max: 120 })), { from: -60, to: 300, mark: 25 });
   } else if (s.kind === 'water') {
     // the river row is DHRW's reading for the calendar day under the time bar
-    { const rd = dayInPhnomPenh(+scenarioDate(m)), rv = river ? river.reading(rd) : null; $('#river-v').textContent = rv === null ? '·' : w('rvRow', { v: rv.toFixed(2), d: river.dShort(rd) }) + ' ›'; }
+    { const rd = dayInPhnomPenh(+scenarioDate(m)), rv = river ? river.reading(rd) : null; $('#river-v').textContent = rv === null ? (river ? '·' : w('rvNoGauge')) : w('rvRow', { v: rv.toFixed(2), d: river.dShort(rd) }) + ' ›'; }
     $('#sw-v').textContent = `${w('nJ', { n: C.wet })} · ${C.waterMax.toFixed(0)} cm`;
     drawSeries($('#wchart'), sim.J.slice(0, 6).map((j, i) => ({ a: j.water, col: ['#3aa0ff', '#5fd4e6', '#7aa7ff', '#9fd0ff', '#2f7fd6', '#a0e6ff'][i], max: 60 })), { from: -30, to: 360, mark: SIM.KERB });
   } else if (REAL && s.kind === 'traffic') {
@@ -455,7 +456,7 @@ function destsFor(i) {
   const a = sim.J[i];
   return sim.J.map((j, k) => ({ k, d: Math.hypot(j.x - a.x, j.y - a.y) })).filter(o => o.d >= 1000).sort((p, q) => p.d - q.d).slice(0, 4).map(o => o.k);
 }
-const ppTime = () => new Date().toLocaleTimeString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' });
+const ppTime = () => new Date().toLocaleTimeString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: CITY.tz });
 function driveLabel(i) { const b = $('#drive-b'), ds = destsFor(i); if (b && ds.length) b.textContent = w('liveB', { to: sim.J[ds[S.dk % ds.length]].id }); }
 // a pose that fits the route into the part of the map the card leaves visible
 function fitRoute(pts) {
@@ -580,7 +581,7 @@ function insideRings(rings) {
 }
 const placeKey = () => `<div class="ckey">${['s', 'h', 'm'].map(k => `<span><i style="background:${PLACE_COL[k]};height:9px;width:9px"></i>${esc(w('pk' + k.toUpperCase()))}</span>`).join('')}</div>`;
 const mbCredit = (x, y) => `<div class="credit mb"><a class="mb-logo" href="https://www.mapbox.com/" target="_blank" rel="noopener" aria-label="Mapbox"></a><span><a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> <a href="${drive.feedback(x, y)}" target="_blank" rel="noopener"><b>Improve this map</b></a></span></div>`;
-const ppHM = iso => new Date(iso).toLocaleTimeString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' });
+const ppHM = iso => new Date(iso).toLocaleTimeString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: CITY.tz });
 let sensorEls = [];
 function clearReal() {
   if (buses) buses.select(-1); if (area) area.clear(); if (spots && !S.rise) spots.clear();
@@ -652,7 +653,7 @@ function tweenTime(to) {
   tween = { from: S.m, to, t0: performance.now(), ms: Math.min(2400, Math.max(900, 1600 * Math.abs(to - S.m) / 600)) };
 }
 const poseNear = (j, d = 2600) => ({ x: j.x, y: j.y - d * 0.3, dist: d, az: POSE.az, el: 0.72 });
-const RISE = +(Q.get('rise') || 9), RISE_POSE = { x: -600, y: 700, dist: 15000, az: -0.3, el: 0.9 };
+const RISE = +(Q.get('rise') || 9), RISE_POSE = CITY.camera.rise;
 function makeStory() {
   const AL = k => ALERTS.find(a => a.kind === k);
   const air = AL('air'), rain = AL('rain'), water = AL('water'), tr = AL('traffic');
@@ -679,7 +680,7 @@ function makeStory() {
   // the river as measured, before the river as a question
   if (river) st.push({ cap: () => { const h = river.head(); return w('stRiver', { v: h.s.level === null ? '·' : h.s.level.toFixed(2), d: river.dShort(h.date) }); }, go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } tweenTime(START); openRiver(true); } });
   st.push({ cap: () => w('st7', { r: RISE }), go: () => { closeCard(); world.flyTo(RISE_POSE, 1400); if (prepR) setRise(RISE); } });
-  const cm = LMK['central-market'] ? toLocal(LMK['central-market'].lng, LMK['central-market'].lat) : { x: POSE.x, y: POSE.y };
+  const cm = LMK[CITY.anchor] ? toLocal(LMK[CITY.anchor].lng, LMK[CITY.anchor].lat) : { x: POSE.x, y: POSE.y };
   st.push({ cap: () => w(coarse ? 'stHold' : 'stHoldM'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); tweenTime(START); world.flyTo({ x: cm.x, y: cm.y - 900, dist: 6200, az: POSE.az, el: 0.86 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => holdAt(cm.x, cm.y, 600), reduced ? 0 : 1200); } });
   // shadows from the sun and the building outlines, swung through one day
   if (world.shadows) st.push({ cap: () => w('stShade'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); clearHold(); world.flyTo({ x: cm.x + 300, y: cm.y - 200, dist: 1500, az: 0.5, el: 0.62 }, 1300); setPlaying(false); setTime(1440 + 7 * 60 - 900, true); if (!reduced) tween = { from: S.m, to: 1440 + 16.5 * 60 - 900, t0: performance.now(), ms: 8500 }; else setTime(1440 + 15 * 60 - 900, true); } });
@@ -693,7 +694,7 @@ function makeStoryToday() {
   st.push({ cap: () => w('stT0', { t: today.clockOf(START) }), go: home });
   st.push({ cap: () => w(coarse ? 'stTurn' : 'stTurnM'), go: () => { home(); if (!reduced) S.orbit = { left: 2 * Math.PI, wait: performance.now() + 1100, rate: 0.9 }; } });
   if (river) st.push({ cap: () => { const h = river.head(); return w('stRiver', { v: h.s.level === null ? '·' : h.s.level.toFixed(2), d: river.dShort(h.date) }); }, go: () => { tweenTime(START); openRiver(true); } });
-  const cm = LMK['central-market'] ? toLocal(LMK['central-market'].lng, LMK['central-market'].lat) : { x: POSE.x, y: POSE.y };
+  const cm = LMK[CITY.anchor] ? toLocal(LMK[CITY.anchor].lng, LMK[CITY.anchor].lat) : { x: POSE.x, y: POSE.y };
   if (world.shadows) st.push({ cap: () => w('stShade'), go: () => { closeCard(); clearHold(); world.flyTo({ x: cm.x + 300, y: cm.y - 200, dist: 1500, az: 0.5, el: 0.62 }, 1300); setPlaying(false); setTime(7 * 60 - 900, true); if (!reduced) tween = { from: S.m, to: 16.5 * 60 - 900, t0: performance.now(), ms: 8500 }; else setTime(15 * 60 - 900, true); } });
   const i1 = sim.J.findIndex((j, i) => DATA.panos && DATA.panos.panos[j.id] && dive && dive.has(i)), iDive = st.length;
   if (i1 >= 0) st.push({ cap: () => w(coarse ? 'stDive' : 'stDiveM'), dive: true, go: () => { S.orbit = null; tweenTime(START); dropCard(); world.flyTo(poseNear(sim.J[i1], 1700), 900); clearTimeout(demoT); demoT = setTimeout(() => { if (S.story === iDive && dive.active < 0) dive.enter(i1, { from: 'tour' }); }, reduced ? 0 : 950); } });
@@ -737,7 +738,7 @@ function fillFlow() {
     <p class="fine">${esc(w('flowMean', { km: Math.round(s.km) }))}</p><div class="ckey">${key}</div>
     <h3 class="sec">${esc(w('flowSlow'))}</h3><div class="list">${slow.map(l => `<div role="button" tabindex="0" data-a="${l.from}" data-b="${l.to}" style="cursor:pointer"><span>${sim.J[l.from].id} → ${sim.J[l.to].id} <small style="color:var(--muted)">${esc(nearName(sim.J[l.to].x, sim.J[l.to].y))}</small></span><b>${Math.round(l.kmh)} km/h · ${l.extra >= 0.5 ? w('flowPlus', { m: Math.round(l.extra) }) : w('usual')}</b></div>`).join('')}</div>
     <div class="credit mb"><a class="mb-logo" href="https://www.mapbox.com/" target="_blank" rel="noopener" aria-label="Mapbox"></a><span><a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> <a href="${flow.feedback(POSE.x, POSE.y)}" target="_blank" rel="noopener">Improve this map</a></span></div>
-    <p class="fine">${esc(w('liveAt', { t: new Date(flowSum.at).toLocaleTimeString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' }) }))} ${esc(w('flowNote', { x: LAPSE }))}${flowErr ? ' ' + esc(w('liveFail')) : ''}</p>`;
+    <p class="fine">${esc(w('liveAt', { t: new Date(flowSum.at).toLocaleTimeString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: CITY.tz }) }))} ${esc(w('flowNote', { x: LAPSE }))}${flowErr ? ' ' + esc(w('liveFail')) : ''}</p>`;
   o.querySelectorAll('[data-a]').forEach(d => d.onclick = () => { const a = sim.J[+d.dataset.a], z = sim.J[+d.dataset.b]; world.flyTo({ x: (a.x + z.x) / 2, y: (a.y + z.y) / 2, dist: Math.max(2200, Math.hypot(a.x - z.x, a.y - z.y) * 2.2), az: world.ctrl.az, el: 0.9 }, 1100); });
 }
 // ten minutes on foot from a spot: the streets lit, the buildings and (from the population map) the people within reach
@@ -812,7 +813,7 @@ function tourOn() { S.tour = true; $('#coach').hidden = false; storyGo(0); }
 // ---------- the opening: day breaks over the city, and the buildings come up with the sun ----------
 // it starts low over the rooftops before first light, looking east-north-east into the sunrise across the river,
 // and rises and turns to the whole city as the sun comes up
-const DAWN = -575, HIGH = { x: -900, y: 400, dist: 4200, az: -1.92, el: 0.2 };
+const DAWN = -575, HIGH = CITY.camera.high;
 let openT = 0, rise = null;
 function startOpening() { S.opening = true; document.documentElement.classList.add('opening'); world.flyTo(HIGH, 0); world.setRise(0.02); setTime(Math.min(DAWN, START), 'force'); }
 function playOpening() {
@@ -997,7 +998,7 @@ function evidenceFor(id) {
 // a link to this view: the minute, the camera, the open card, the day on the river card, and which river record the page has
 function viewState() {
   const c = world.ctrl;
-  return { what: WHAT, at: REAL && today ? new Date(today.epoch + Math.round(S.m) * 60000 + 7 * 3600e3).toISOString().slice(0, 16) : null, m: S.m, cam: { x: c.target.x, y: -c.target.z, dist: c.dist, az: c.az, el: c.el }, sel: S.sel, day: river && S.sel && S.sel.kind === 'river' ? river.day : null, lang, hash: river ? river.hash : null, recordDate: river ? river.recordDate : null };
+  return { what: WHAT, at: REAL && today ? new Date(today.epoch + Math.round(S.m) * 60000 + utcOffsetMs).toISOString().slice(0, 16) : null, m: S.m, cam: { x: c.target.x, y: -c.target.z, dist: c.dist, az: c.az, el: c.el }, sel: S.sel, day: river && S.sel && S.sel.kind === 'river' ? river.day : null, lang, hash: river ? river.hash : null, recordDate: river ? river.recordDate : null };
 }
 const viewLink = () => location.href.split('#')[0].split('?')[0] + encodeView(viewState());
 async function shareView() {
@@ -1099,7 +1100,7 @@ async function boot() {
     today = createToday(DATA.today, { w, esc, locale: () => (lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB') });
     setEpoch(today.epoch);
     // the bar opens at now; a link made on this same day opens at its own minute
-    const atM = LINK && LINK.at ? (Date.parse(LINK.at + ':00Z') - 7 * 3600e3 - today.epoch) / 60000 : null;
+    const atM = LINK && LINK.at ? (Date.parse(LINK.at + ':00Z') - utcOffsetMs - today.epoch) / 60000 : null;
     START = atM !== null && atM >= SIM.M0 && atM <= SIM.M1 ? Math.round(atM) : Math.max(SIM.M0, Math.min(SIM.M1, Math.round(today.mNow() / 5) * 5)); S.m = START;
     if (LINK && LINK.at && (atM === null || atM < SIM.M0 || atM > SIM.M1)) setTimeout(() => toast(w('linkPast', { t: LINK.at.replace('T', ' ') })), 1500);
   }
@@ -1134,7 +1135,7 @@ async function boot() {
   BOOT.set(0.9); await frame();
   airBuf = new Float32Array(grid.nx * grid.ny);
   airLayer = createAir(world, grid);
-  traffic = createTraffic(world, DATA.geo, { count: tier === 'low' ? 2200 : 4200, extent: { x0: -12000, x1: 9000, y0: -9000, y1: 9000 } });
+  traffic = createTraffic(world, DATA.geo, { count: tier === 'low' ? 2200 : 4200, extent: CITY.traffic_extent });
   junc = createJunctions(world, FX.junctions, DC);
   // dive: fall into the real street photo at a camera corner (src/touch/dive.js)
   dive = createDive({ root: $('#app'), world, getSim: () => sim, panos: DATA.panos, panosOld: DATA.panosOld, getLang: () => lang, getTime: () => S.m, reduced, nameOf: i => nearName(sim.J[i].x, sim.J[i].y), nightOf,

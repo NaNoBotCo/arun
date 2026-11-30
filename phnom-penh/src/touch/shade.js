@@ -1,7 +1,8 @@
 // Sun and shade at a touched spot, on the day under the time bar: in the sun or in shade at this minute, the building
 // whose shadow it is and how its height is known, and the whole day as a strip from sunrise to sunset.
 // All of it is worked out on the phone by src/kernels/shade.js from the sun's position and the building outlines.
-import { createShadeIndex, decodeBuildings, buildingAt, inShade, shadeDay, sunVector, shadowLength, heightClass, ICT_OFFSET_MIN } from '../kernels/shade.js';
+import { createShadeIndex, decodeBuildings, buildingAt, inShade, shadeDay, sunVector, shadowLength, heightClass } from '../kernels/shade.js';
+import { utcOffsetMs } from './city.js';
 import { scenarioDate } from '../render/sun.js';
 import { tag } from './evidence.js';
 
@@ -15,7 +16,7 @@ export function createShade(buf, { w, esc, dur, dateText }) {
   const days = new Map();
   // the local day a scenario minute falls in, and the minute within it
   function clock(m) {
-    const t = +scenarioDate(m), off = ICT_OFFSET_MIN * 60000, start = Math.floor((t + off) / 864e5) * 864e5 - off;
+    const t = +scenarioDate(m), off = utcOffsetMs, start = Math.floor((t + off) / 864e5) * 864e5 - off;
     return { start, min: (t - start) / 60000, date: new Date(start + off).toISOString().slice(0, 10) };
   }
   function dayAt(x, y, start) {

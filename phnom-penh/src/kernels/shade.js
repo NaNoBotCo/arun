@@ -3,10 +3,11 @@
 // Map coordinates are metres, x east and y north. Heights come from the building file, so each
 // answer carries the height class of the building that casts it.
 import { sunPosition } from '../render/sun.js';
+import { site } from './site.js';
 
 const RAD = Math.PI / 180;
 export const MAX_RAY = 2500;            // metres: a shadow longer than this is not followed
-export const ICT_OFFSET_MIN = 420;      // Asia/Phnom_Penh is UTC+7 all year
+export const ICT_OFFSET_MIN = 420;      // Phnom Penh's offset, UTC+7 all year; site.offsetMin is the city page's
 
 // The building file: per building u8 corners, u8 height (m), u8 flags, then corners as i16 pairs in half metres.
 export function decodeBuildings(buf) {
@@ -25,7 +26,7 @@ export function decodeBuildings(buf) {
 export function heightClass(f) { return f & 1 ? 'measured' : f & 2 ? 'floors' : f & 4 ? 'surface' : 'estimated'; }
 
 // The sun as a horizontal unit direction toward it (dx east, dy north) plus its angles in degrees.
-export function sunVector(date, lat = 11.5627, lon = 104.9349) {
+export function sunVector(date, lat = site.lat, lon = site.lon) {
   const { elevation, azimuth } = sunPosition(date, lat, lon), a = azimuth * RAD;
   return { az: azimuth, el: elevation, dx: Math.sin(a), dy: Math.cos(a) };
 }
@@ -33,8 +34,8 @@ export function sunVector(date, lat = 11.5627, lon = 104.9349) {
 // Length of the shadow of something h metres tall on flat ground; null with the sun at or below the horizon.
 export function shadowLength(h, elDeg) { return elDeg > 0 ? h / Math.tan(elDeg * RAD) : null; }
 
-// Local midnight of a calendar day in Phnom Penh, as UTC milliseconds.
-export const dayStartUtc = (year, month, day) => Date.UTC(year, month - 1, day) - ICT_OFFSET_MIN * 60000;
+// Local midnight of a calendar day in the city (site.offsetMin east of UTC), as UTC milliseconds.
+export const dayStartUtc = (year, month, day) => Date.UTC(year, month - 1, day) - site.offsetMin * 60000;
 
 // A uniform grid over the footprints. Each cell lists the buildings whose bounding box touches it and the tallest of them.
 export function createShadeIndex(list, cell = 100) {
@@ -139,7 +140,7 @@ function sunTimes(dayStartMs, lat, lon) {
 
 // One local day at a ground point, sampled every stepMin minutes between sunrise and sunset (each slice is
 // judged at its middle). intervals are runs of shade by one building: [fromMin, toMin, by], minutes since local midnight.
-export function shadeDay(index, x, y, dayStartUtcMs, stepMin = 5, lat = 11.5627, lon = 104.9349) {
+export function shadeDay(index, x, y, dayStartUtcMs, stepMin = 5, lat = site.lat, lon = site.lon) {
   const { sunrise, sunset } = sunTimes(dayStartUtcMs, lat, lon);
   const out = { sunrise, sunset, intervals: [], sunMinutes: 0, shadeMinutes: 0, byClass: { measured: 0, floors: 0, surface: 0, estimated: 0 } };
   if (sunrise === null || sunset === null) return out;
@@ -174,7 +175,7 @@ export function shadeAlong(index, pts, az, el, stepM = 10) {
 }
 
 // The polyline's shaded share through the day: one entry per stepMin clock step (on the clock, 0, 15, 30 ...) in daylight.
-export function shadeAlongDay(index, pts, dayStartUtcMs, stepMin = 15, lat = 11.5627, lon = 104.9349) {
+export function shadeAlongDay(index, pts, dayStartUtcMs, stepMin = 15, lat = site.lat, lon = site.lon) {
   const { sunrise, sunset } = sunTimes(dayStartUtcMs, lat, lon), out = [];
   if (sunrise === null || sunset === null) return out;
   for (let m = Math.ceil(sunrise / stepMin) * stepMin; m <= sunset; m += stepMin) {

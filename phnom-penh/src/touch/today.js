@@ -4,8 +4,9 @@
 // Nothing here is simulated; a source that did not answer shows as no recent data.
 import * as SIM from './sim.js';
 import { tag } from './evidence.js';
+import { utcOffsetMs, tz } from './city.js';
 
-const OFF = 7 * 3600e3;                      // Asia/Phnom_Penh is UTC+7 all year
+const OFF = utcOffsetMs;                     // the city's offset from UTC (Phnom Penh: UTC+7 all year)
 const pad = n => String(n).padStart(2, '0');
 const hhmmOf = min => `${pad(Math.floor(((min % 1440) + 1440) % 1440 / 60))}:${pad(Math.floor(((min % 60) + 60) % 60))}`;
 const COMPASS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
@@ -95,7 +96,7 @@ export function createToday(saved, { w, esc, locale, now = () => Date.now() }) {
     axis(c, X, W, H, m);
   }
 
-  const stamp = () => { const t = D && D.at ? new Date(D.at) : null; return t ? (live ? w('rvFresh', { t: t.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' }) }) : w('rvSaved', { d: t.toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Phnom_Penh' }) })) : ''; };
+  const stamp = () => { const t = D && D.at ? new Date(D.at) : null; return t ? (live ? w('rvFresh', { t: t.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: tz }) }) : w('rvSaved', { d: t.toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: tz }) })) : ''; };
   const airHtml = () => `<h2>${esc(w('airTitle'))}</h2><div class="sub" id="ta-sub"></div>
     <div class="big"><b id="ta-v"></b><span class="cat" id="ta-c"></span></div><p class="fine" id="ta-s"></p>
     <div id="ta-list"></div>
@@ -117,7 +118,7 @@ export function createToday(saved, { w, esc, locale, now = () => Date.now() }) {
       const cat = a.aqi === null ? null : SIM.catOf(a.aqi), cc = root.querySelector('#ta-c'); cc.textContent = cat ? w(cat.key) : ''; cc.style.background = cat ? cat.col : 'transparent';
       root.querySelector('#ta-s').textContent = a.pm25 === null || a.pm25 === undefined ? '' : `PM2.5 ${a.pm25.toFixed(1)} µg/m³ · US EPA AQI`;
       const s = sensors(), box = root.querySelector('#ta-list');
-      if (box.dataset.n !== String(s.n)) { box.dataset.n = String(s.n); box.innerHTML = s.n ? `<h3 class="sec">${esc(w('tdSensors'))} ${tag(w, 'measured', 'td-sensors')}</h3><div class="list">${s.list.map(q => { const aq = SIM.aqi(q.pm25), c = SIM.catOf(aq); return `<div><span>${esc(q.name)} · ${esc(new Date(q.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' }))}</span><b><i class="bdot" style="background:${c.col}"></i>${q.pm25} µg/m³ · AQI ${aq}</b></div>`; }).join('')}</div><p class="credit">${esc(w('airSrc'))} · <a href="https://openaq.org/" target="_blank" rel="noopener">OpenAQ</a></p>` : `<p class="fine">${esc(w('noSensors'))}</p>`; }
+      if (box.dataset.n !== String(s.n)) { box.dataset.n = String(s.n); box.innerHTML = s.n ? `<h3 class="sec">${esc(w('tdSensors'))} ${tag(w, 'measured', 'td-sensors')}</h3><div class="list">${s.list.map(q => { const aq = SIM.aqi(q.pm25), c = SIM.catOf(aq); return `<div><span>${esc(q.name)} · ${esc(new Date(q.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: tz }))}</span><b><i class="bdot" style="background:${c.col}"></i>${q.pm25} µg/m³ · AQI ${aq}</b></div>`; }).join('')}</div><p class="credit">${esc(w('airSrc'))} · <a href="https://openaq.org/" target="_blank" rel="noopener">OpenAQ</a></p>` : `<p class="fine">${esc(w('noSensors'))}</p>`; }
       const mod = at('air', 'us_aqi', mNow());
       root.querySelector('#ta-n').textContent = w('tdAirNote') + (s.n && mod !== null ? ' ' + w('tdAirBoth', { a: Math.round(mod), b: s.aqi }) : '');
       drawAir(root.querySelector('#ta-chart'), m);

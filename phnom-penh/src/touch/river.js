@@ -2,13 +2,14 @@
 // stored bulletin to the last forecast day, the official forecast beside two plain guesses, how far off each has been,
 // this year against other years, and the other gauges. Every number is from data/river.json (tools/fetch-dhrw.mjs)
 // or worked out here from it; the tags say which.
-import { readings, knownAt, baselines, pairs, score, waiting, freshness, toMsl, wetted, dayInPhnomPenh, addDays, dayDiff } from '../kernels/river.js';
+import { readings, knownAt, baselines, pairs, score, waiting, freshness, toMsl, wetted, addDays, dayDiff } from '../kernels/river.js';
+import { city, cityDay, tz } from './city.js';
 import { recordsOf } from '../live/records.js';
 import { PROVIDER, SOURCE } from '../live/dhrw.js';
 import { tag } from './evidence.js';
 
-export const CHAK = '033401';
-export const GAUGE_LL = { lon: 104.9365, lat: 11.5628 };   // on the water where the rivers meet; a marker, not a surveyed position
+export const CHAK = city.gauge ? city.gauge.code : '033401';
+export const GAUGE_LL = city.gauge ? city.gauge.marker : { lon: 104.9365, lat: 11.5628 };   // on the water where the rivers meet; a marker, not a surveyed position
 const COL = { water: '#3aa0ff', fc: '#f5c451', line: '#5fd4e6', flat: '#9aa5b5', alarm: '#f5c451', flood: '#ff5a4d', paper: '#f4f1ea', bed: '#4a4033', later: 'rgba(244,241,234,.38)' };
 const FONT = '10px Kantumruy Pro, Noto Sans Thai, system-ui';
 
@@ -22,7 +23,7 @@ const m2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
 
 export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
   const B = { ...R.bulletins };
-  const ch = R.chaktomuk || {}, zero = ch.zeroMsl ?? null;
+  const ch = R.station_charts || R.chaktomuk || {}, zero = ch.zeroMsl ?? null;
   let live = null, added = 0, root = null, sel = null;
   const latest = () => Object.keys(B).sort().pop();
   const first = () => Object.keys(B).sort()[0];
@@ -31,7 +32,7 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
   const dShort = d => new Date(d + 'T00:00:00Z').toLocaleDateString(locale(), { day: 'numeric', month: 'short', timeZone: 'UTC' });
   const dLong = d => new Date(d + 'T00:00:00Z').toLocaleDateString(locale(), { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const stOf = (d, code = CHAK) => (B[d] ? B[d].stations.find(s => s.code === code) : null) || null;
-  const today = () => dayInPhnomPenh(now());
+  const today = () => cityDay(now());
   const asOf = () => (sel > latest() ? latest() : sel);
 
   // the level on the selected day: a reading, a forecast from the last bulletin, or nothing
@@ -206,7 +207,7 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
     o.dataset.kind = L.kind;
     const inp = root.querySelector('#rv-day'); if (inp) { inp.value = String(dayDiff(sel, first())); inp.setAttribute('aria-valuetext', o.textContent); }
     const st = root.querySelector('#rv-state');
-    if (st) st.textContent = live && live.at ? w('rvFresh', { t: new Date(live.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Phnom_Penh' }) }) : w('rvSaved', { d: dLong((R.fetched_at || latest()).slice(0, 10)) });
+    if (st) st.textContent = live && live.at ? w('rvFresh', { t: new Date(live.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: tz }) }) : w('rvSaved', { d: dLong((R.fetched_at || latest()).slice(0, 10)) });
   }
   function draw() { if (!root || !root.querySelector('#rv-sec')) return; drawDay(); drawSection(); drawLine(); drawScore(); drawYear(); drawOthers(); }
 
@@ -223,7 +224,7 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
     const recs = recordsOf(b, meta), got = `${w('evGot')}: ${b.fetched_at || R.fetched_at} · ${b.via || ''}`;
     const datum = zero === null ? w('rvDatumNone') : w('rvDatum', { z: m2(-zero), v: m2(s.level ?? 0), s: m2(toMsl(s.level ?? 0, zero)) });
     const who = [w('evWho'), PROVIDER], lic = [w('evLicence'), w('rvNoLicence')];
-    if (id === 'rv-now') return { kind: head().kind, rows: [who, [w('evWhen'), `${dLong(L)} · ${w('rvHour')}`], [w('evWhere'), `Chaktomuk · Bassac · ${CHAK}. ${w('rvPlace')}`], [w('evUnit'), datum], lic],
+    if (id === 'rv-now') return { kind: head().kind, rows: [who, [w('evWhen'), `${dLong(L)} · ${w('rvHour')}`], [w('evWhere'), `${city.gauge ? city.gauge.name.en : 'Chaktomuk'} · ${city.gauge ? city.gauge.river : 'Bassac'} · ${CHAK}. ${w('rvPlace')}`], [w('evUnit'), datum], lic],
       link: { href: SOURCE }, record: recs.find(r => r.station_code === CHAK && r.type === 'observed'), hash: b.raw_hash, got };
     if (id === 'rv-fc') { const f = (s.forecast || [])[0]; return { kind: 'forecast', rows: [who, [w('evHow'), f ? w('rvFcHow', { i: dLong(L), d: `${dShort(s.forecast[0].valid)} – ${dShort(s.forecast[s.forecast.length - 1].valid)}` }) : ''], [w('evUnit'), datum], lic],
       link: { href: SOURCE }, record: recs.filter(r => r.station_code === CHAK && r.type === 'forecast'), hash: b.raw_hash, got }; }
