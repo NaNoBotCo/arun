@@ -1,0 +1,10 @@
+{
+ "schema": "arun.city.published.v1",
+ "city": "siem-reap",
+ "address": "https://nanobotco.github.io/arun/city/siem-reap/",
+ "published_page_sha256": "8f91bc9ac87bff419954dcbdc456ab85b54dfeac91df97909526e6c86292de80",
+ "engine_commit": "e82710cde01f8f2482cd1105dc0b9994e0f5c84c",
+ "receipt_page_sha256": "8c289bc6b7e2ffbbc05dcca201f669d86a66e09b23e1276e89c044d58ee2d6fd",
+ "receipt_engine_commit": "89eb968088e4ffdc0920a58f111615b9d0a74d6e",
+ "note": "The published page is built from the data of the timed build with a later engine. The receipt stands for the timed build, not for this file."
+}
