@@ -1,12 +1,12 @@
 {
- "when": "2026-11-30T08:56:14.309Z",
+ "when": "2026-12-01T15:05:12.058Z",
  "browser": "Chrome for Testing 1228 (playwright-core), macOS, Apple M2, GPU on",
  "note": "not an Android phone",
  "results": [
   {
    "name": "opens on the simulated city with the cached world",
    "ok": true,
-   "detail": "ready 677 ms, full 677 ms, alerts air rain water traffic"
+   "detail": "ready 736 ms, full 736 ms, alerts air rain water traffic"
   },
   {
    "name": "07:40 Friday: an air alert is on screen, with its warning time",
@@ -16,7 +16,7 @@
   {
    "name": "words on the first screen, counted",
    "ok": true,
-   "detail": "27: ● Bad air now corners warned ahead Each glowing dot is a street camera. Next × Air Unhealthy Rain None Water Dry Traffic Heavy Fri Nov 360°"
+   "detail": "25: ● Bad air now corners warned ahead Each glowing dot is a street camera. Next × Air Unhealthy Water Dry Traffic Heavy Fri Nov 360°"
   },
   {
    "name": "map above the chips and time bar at rest",
@@ -71,7 +71,7 @@
   {
    "name": "rain card opens",
    "ok": true,
-   "detail": "Rain and early warning"
+   "detail": "Water"
   },
   {
    "name": "water card opens",
@@ -124,14 +124,14 @@
    "detail": ""
   },
   {
-   "name": "reduced motion: play stays off, time moves only by hand",
+   "name": "reduced motion: nothing plays by itself; the Play button still plays",
    "ok": true,
    "detail": ""
   },
   {
    "name": "CPU slowed 4×: ready, one time step, frame rate with a street view open",
    "ok": true,
-   "detail": "first frame 2730 ms ({\"unzip\":667,\"world\":1898,\"sim\":311,\"layers\":2440,\"ground\":2623,\"city\":2641,\"ready\":2730}), all ready 2730 ms; one time step 82 ms; 36 fps"
+   "detail": "first frame 2487 ms ({\"unzip\":633,\"world\":1750,\"sim\":254,\"layers\":2219,\"ground\":2393,\"city\":2408,\"ready\":2487}), all ready 2487 ms; one time step 77 ms; 36 fps"
   },
   {
    "name": "no outside requests (live worker and Mapbox only on a tap, refused here)",

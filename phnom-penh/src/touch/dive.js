@@ -49,7 +49,7 @@ export function phoneLook(alpha, beta, gamma, orient = 0) {
   return { yaw: Math.atan2(_f.x, -_f.z) * 180 / Math.PI, pitch: Math.asin(clamp(_f.y, -1, 1)) * 180 / Math.PI };
 }
 
-export function createDive({ root, world, getSim, panos, panosOld, getLang = () => 'en', getTime, reduced = false, onEnter, onExit, nameOf = null, nightOf = null }) {
+export function createDive({ root, world, getSim, panos, panosOld, getLang = () => 'en', getTime, reduced = false, calm = () => false, onEnter, onExit, nameOf = null, nightOf = null }) {
   const P = panos ? (panos.panos || panos) : null, PO = panosOld ? (panosOld.panos || panosOld) : null;
   const failed = new Set();
   const w = (k, v = {}) => { const s = (DIVE_WORDS[getLang()] || DIVE_WORDS.en)[k] ?? DIVE_WORDS.en[k] ?? k; return s.replace(/\{(\w+)\}/g, (_, n) => v[n] ?? ''); };
@@ -71,7 +71,8 @@ export function createDive({ root, world, getSim, panos, panosOld, getLang = () 
         <div class="dv-foot"><span class="dv-wxn" hidden></span><a class="dv-credit" target="_blank" rel="noopener"></a></div>
       </div>`;
     guard = document.createElement('div'); guard.className = 'dv-guard'; guard.hidden = true; root.append(guard);
-    guard.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+    // the tail of a wheel after the photo has closed: the guard stays up until the wheel has been quiet, so a long tail does not zoom the map
+    guard.addEventListener('wheel', e => { e.preventDefault(); if (phase === 'closed') { clearTimeout(guardT); guardT = setTimeout(() => { if (phase === 'closed') guard.hidden = true; }, 380); } }, { passive: false });
     root.append(box);
     ring = document.createElement('div'); ring.className = 'dv-ring'; ring.hidden = true; ring.setAttribute('aria-hidden', 'true'); root.append(ring);
     const q = s => box.querySelector(s);
@@ -166,17 +167,17 @@ export function createDive({ root, world, getSim, panos, panosOld, getLang = () 
     const p0 = world.project(j.x, j.y, 120);
     cx = px = p0.on ? clamp(p0.x - box.offsetLeft, 0, box.clientWidth) : box.clientWidth / 2; cy = py = p0.on ? clamp(p0.y - box.offsetTop, 0, box.clientHeight) : box.clientHeight / 2;
     const b = bearing != null ? bearing : -c.az * 180 / Math.PI;
-    pano = createPano(photo, { url: `pano/${j.id}.jpg`, heading: pn.heading, bearing: b, fov: reduced ? base : wide, fovMin: 30, fovMax: wide,
+    pano = createPano(photo, { url: `pano/${j.id}.jpg`, heading: pn.heading, bearing: b, fov: reduced || calm() ? base : wide, fovMin: 30, fovMax: wide,
       onLoad: () => { loaded = true; }, onFail: () => fail(j.id), onInput: () => { touched = true; hideHint(600); },
       onOver: (k, end) => { if (phase !== 'open') return; if (end) { over = 0; return; } over = k; if (k > 0.15) exit(); } });
-    if (!reduced) pano.setView({ lat: LAND });
+    if (!reduced && !calm()) pano.setView({ lat: LAND });
     texts(); readings(getTime());
     hintEl.classList.remove('gone'); clearTimeout(hintT);
     gyroB.hidden = !(needsAsk() && !gy.granted) || reduced;
     if (!needsAsk() || gy.granted) listen();
     pushed = !(history.state && history.state.card);
     if (pushed) history.pushState({ ...(history.state || {}), dive: 1 }, '');
-    if (!reduced) world.flyTo({ x: j.x, y: j.y, dist: FLY.dist, az: c.az, el: FLY.el }, FLY.ms);
+    if (!reduced && !calm()) world.flyTo({ x: j.x, y: j.y, dist: FLY.dist, az: c.az, el: FLY.el }, FLY.ms);      // calm: the map under the photo stays where it is
     tEnter = lastNow = now;
     rainS = waterS = nightS = 0; drops.length = 0; rings.length = 0;
     if (onEnter) onEnter(i);
@@ -321,14 +322,14 @@ export function createDive({ root, world, getSim, panos, panosOld, getLang = () 
       if (u >= 1) { box.style.clipPath = ''; ring.hidden = true; phase = 'open'; hideHint(4200); }
     }
     // landing: the view levels out from looking down, and narrows from wide, unless a finger has taken over
-    if ((phase === 'in' || phase === 'open') && !touched && !reduced && pano) {
+    if ((phase === 'in' || phase === 'open') && !touched && !reduced && !calm() && pano) {
       const v = outCubic(clamp((now - tA) / 1350, 0, 1));
       if (!landed) { pano.setView({ lat: LAND * (1 - v), fov: wide + (base - wide) * v }); landed = v >= 1; }
     }
     if (phase === 'out' && !reduced) {
       const u = uOut, e = inOut(u), r0 = outR0 ?? R, r = r0 + (18 - r0) * e;
       iris(r); halo(r, u * 0.9);
-      if (pano) { const v = pano.view(); pano.setView({ fov: v.fov + (wide - v.fov) * Math.min(1, dt * 6) }); }
+      if (pano && !calm()) { const v = pano.view(); pano.setView({ fov: v.fov + (wide - v.fov) * Math.min(1, dt * 6) }); }
       if (u >= 1) return close();
     }
     if (!pano) return;

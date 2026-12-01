@@ -42,8 +42,9 @@ const m2 = v => v.toFixed(2);
   await page.touchscreen.tap(g.x, g.y); await page.waitForTimeout(700);
   check('tap the gauge label: the river card opens', await page.evaluate(() => __S.sel && __S.sel.kind) === 'river');
   check('card: the reading equals the payload', await txt(page, '#rv-v') === m2(ST.level), await txt(page, '#rv-v'));
-  check('card: the reading is tagged Measured', await txt(page, '#card-body .sub .ev') === 'Measured');
-  check('card: metres under the alarm level worked out from the payload', (await txt(page, '#card-body .big .cat')).includes(m2(ST.alarm - ST.level)), await txt(page, '#card-body .big .cat'));
+  // 1 Dec: the river is one part of the Water card; its own tags and numbers are read from that part (#sec-river)
+  check('card: the reading is tagged Measured', await txt(page, '#sec-river .sub .ev') === 'Measured');
+  check('card: metres under the alarm level worked out from the payload', (await txt(page, '#sec-river .big .cat')).includes(m2(ST.alarm - ST.level)), await txt(page, '#sec-river .big .cat'));
   check('card: saved copy named with its date when the live copy is not there', /Saved copy of 30 Nov 2026/.test(await txt(page, '#rv-state')), await txt(page, '#rv-state'));
   await page.screenshot({ path: `${out}/t-river.png` });
 
@@ -71,7 +72,7 @@ const m2 = v => v.toFixed(2);
   check('other gauges: seven rows, each its own stored reading', JSON.stringify(others) === JSON.stringify(RJ.bulletins[LATEST].stations.map(s => m2(s.level) + ' m')), others.join(' '));
 
   // evidence: one tap to the source, then the record, then the file check
-  await page.locator('#card-body .sub .ev').tap(); await page.waitForTimeout(150);
+  await page.locator('#sec-river .sub .ev').tap(); await page.waitForTimeout(150);
   const ev = await page.evaluate(() => { const b = document.querySelector('.ev-box'); return b ? { text: b.textContent, href: b.querySelector('a.ev-src') && b.querySelector('a.ev-src').href, rec: b.querySelector('.ev-more pre') && b.querySelector('.ev-more pre').textContent, hash: b.querySelectorAll('.ev-more pre')[1] && b.querySelectorAll('.ev-more pre')[1].textContent } : null; });
   check('evidence: one tap gives who, when, unit and the source link', ev && ev.href === 'https://www.dhrw-cam.org/bulletintbl.php' && /Department of Hydrology and River Works/.test(ev.text) && /the day, not the hour/.test(ev.text) && /1\.02 m below mean sea level/.test(ev.text), ev && ev.href);
   const rec = ev && ev.rec ? JSON.parse(ev.rec) : null;
@@ -86,7 +87,7 @@ const m2 = v => v.toFixed(2);
   await page.evaluate(() => { document.querySelectorAll('.ev-box').forEach(x => x.remove()); document.querySelector('#rv-day').focus(); });
   await page.keyboard.press('ArrowLeft'); await page.waitForTimeout(80);
   check('keyboard: the day slider moves a day at a time', (await page.evaluate(() => __touch.river().day)) === addDays(LATEST, -1));
-  await page.evaluate(() => document.querySelector('#card-body .sub .ev').focus()); await page.keyboard.press('Enter'); await page.waitForTimeout(80);
+  await page.evaluate(() => document.querySelector('#sec-river .sub .ev').focus()); await page.keyboard.press('Enter'); await page.waitForTimeout(80);
   check('keyboard: Enter on a tag opens its evidence', await page.evaluate(() => !!document.querySelector('.ev-box')));
   await ctx.close();
 }
@@ -112,7 +113,7 @@ const m2 = v => v.toFixed(2);
 // ---------- an old record says so, and raises nothing ----------
 {
   const { ctx, page } = await open('?lang=en&nocoach&open=river', { now: NOW + 5 * 864e5 });
-  check('five days after the record: the tag reads No recent data', await txt(page, '#card-body .sub .ev') === 'No recent data', await txt(page, '#card-body .sub .ev'));
+  check('five days after the record: the tag reads No recent data', await txt(page, '#sec-river .sub .ev') === 'No recent data', await txt(page, '#sec-river .sub .ev'));
   check('five days after: the last reading and its age stay on the card', await txt(page, '#rv-v') === m2(ST.level) && /Last reading 5 days ago/.test(await txt(page, '#rv-facts')), await txt(page, '#rv-facts'));
   const g = await page.evaluate(() => { const e = document.querySelector('.lbl.gauge'); return { t: e.textContent, k: e.dataset.kind }; });
   check('five days after: the map label carries the date and the no-data look', g.k === 'none' && /30 Nov/.test(g.t), g.t);
@@ -127,7 +128,7 @@ const m2 = v => v.toFixed(2);
   const { ctx, page } = await open('?lang=en&nocoach&open=river', { live: liveOk, now: NOW + 864e5 });
   await page.waitForFunction(() => __touch.river().latest > '2026-11-30', null, { timeout: 8000 }).catch(() => {});
   await page.evaluate(() => { __touch.close(); __touch.open({ kind: 'river' }); }); await page.waitForTimeout(300);
-  check('live copy with a newer day: the card moves to it', await txt(page, '#rv-v') === m2(nb.stations.find(s => s.code === C).level) && /1 Dec 2026/.test(await txt(page, '#card-body .sub')), await txt(page, '#rv-v'));
+  check('live copy with a newer day: the card moves to it', await txt(page, '#rv-v') === m2(nb.stations.find(s => s.code === C).level) && /1 Dec 2026/.test(await txt(page, '#sec-river .sub')), await txt(page, '#rv-v'));
   check('live copy: a day already in the page is not replaced by a different version', await page.evaluate(d => __touch.river().reading(d), LATEST) === ST.level);
   check('live copy: the card says when it was checked', /^Checked /.test(await txt(page, '#rv-state')), await txt(page, '#rv-state'));
   check('live copy: the forecast issued on 30 Nov is still there beside the reading that came', await page.evaluate(() => { const r = __touch.river(); return r.levelOn('2026-12-01').kind; }) === 'obs' && RJ.bulletins[LATEST].stations.find(s => s.code === C).forecast[0].level === ST.forecast[0].level);
@@ -135,7 +136,7 @@ const m2 = v => v.toFixed(2);
   for (const [name, live] of [['HTTP 500', 500], ['rate limited (429)', 429], ['denied (403)', 403], ['not JSON', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '<html>oops' })], ['JSON without bulletins', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' })], ['bulletin with nulls and a wrong date', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ bulletins: { '2026-12-01': { observedDate: '2026-12-09', stations: [] }, '2026-12-02': null, '2026-12-03': { observedDate: '2026-12-03' } } }) })], ['network refused', r => r.abort()]]) {
     const n0 = errs.length, { ctx, page } = await open('?lang=en&nocoach&open=river', { live });
     await page.waitForTimeout(500);
-    const v = await txt(page, '#rv-v'), st = await txt(page, '#rv-state'), tag = await txt(page, '#card-body .sub .ev');
+    const v = await txt(page, '#rv-v'), st = await txt(page, '#rv-state'), tag = await txt(page, '#sec-river .sub .ev');
     check(`live copy ${name}: the saved reading stays, labelled as saved, no error`, v === m2(ST.level) && /Saved copy/.test(st) && tag === 'Measured' && errs.length === n0, `${v} · ${st}`);
     await ctx.close();
   }

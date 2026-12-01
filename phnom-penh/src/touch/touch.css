@@ -94,7 +94,7 @@ html.opening #alerts, html.opening #rail, html.opening #chips, html.opening #coa
 #holdtag b { color: var(--gold); font-variant-numeric: tabular-nums; }
 
 /* bottom: what the city is doing now, and time */
-#chips { position: absolute; left: 0; right: 0; bottom: calc(var(--tbH) + var(--sb)); display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 0 calc(var(--sr) + 10px) 6px calc(var(--sl) + 10px); z-index: 3; }
+#chips { position: absolute; left: 0; right: 0; bottom: calc(var(--tbH) + var(--sb)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 calc(var(--sr) + 10px) 6px calc(var(--sl) + 10px); z-index: 3; }
 .cchip { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1px; height: var(--chipH); padding: 0 6px 0 8px; border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--dc, #3ccf6e); background: rgba(11,18,32,.92); text-align: left; }
 .cchip .tl { font-size: 11px; color: var(--muted); line-height: 1.1; }
 .cchip .tv { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; }
@@ -123,6 +123,8 @@ html.carded #chips { display: none; }
 .tagsim { padding: 1px 7px; border-radius: 9px; border: 1px dashed rgba(244,241,234,.5); font-size: 11px; }
 .street { position: relative; width: 100%; aspect-ratio: 390 / 240; border-radius: 10px; overflow: hidden; background: #000; touch-action: none; cursor: ew-resize; }
 .street canvas { width: 100%; height: 100%; display: block; }
+/* under a street photo the simulated camera is not shown, also while the photo's canvas is being resized */
+.street:not(.shield) > canvas:not(.pano-cv) { visibility: hidden; }
 .nums { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 8px 0; }
 .num { background: var(--ink2); border-radius: 10px; padding: 6px 8px; }
 .num b { display: block; font-size: 19px; font-variant-numeric: tabular-nums; }
@@ -197,7 +199,7 @@ html[data-mode="wide"] .brand { background: none; border: 0; padding: 0; }
 html[data-mode="wide"] .brand b { font-size: 21px; }
 html[data-mode="wide"] .brand span { font-size: 16px; }
 html[data-mode="wide"] #coach { position: static; margin: 2px 14px 12px; box-shadow: none; font-size: 16px; }
-html[data-mode="wide"] #chips { position: static; grid-template-columns: repeat(4, 1fr); padding: 0 14px 12px; }
+html[data-mode="wide"] #chips { position: static; grid-template-columns: repeat(3, 1fr); padding: 0 14px 12px; }
 html[data-mode="wide"][data-narrow] #chips { grid-template-columns: 1fr 1fr; }
 html[data-mode="wide"].carded #chips { display: grid; }
 html[data-mode="wide"] .cchip { height: 56px; padding-left: 10px; }
@@ -336,3 +338,43 @@ html[data-mode="side"] button.simtag#mode { min-height: 32px; }
 #now-b { order: 2; flex: none; } #now-b b { font-size: 11px; letter-spacing: .02em; } #now-b[hidden] { display: none; }
 button.ev > span::after { content: '›'; margin-left: 5px; opacity: .75; font-weight: 700; }
 #t-day[data-when="now"] { color: var(--paper); font-weight: 600; } #t-day[data-when="ahead"] { color: var(--gold); }
+
+/* 1 Dec: Water is one card (rain, the river, water in the streets), What if is a card with a loom, a stretch of the bar can repeat */
+#card .wtop { position: sticky; top: -10px; z-index: 2; display: flex; align-items: baseline; gap: 10px; margin: -10px -4px 2px; padding: 12px 96px 6px 4px; background: rgba(11,18,32,.97); border-bottom: 1px solid rgba(255,255,255,.08); }
+#card .wtop h2 { margin: 0; }
+/* the fixed title sits under the card's close and share buttons and takes no touches meant for them */
+#card .wtop { pointer-events: none; } #card > .x { z-index: 3; }
+#wt-time { font-size: 13px; color: var(--gold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+html[data-mode="wide"] #card .wtop { top: -12px; margin-top: -12px; background: var(--ink); }
+.wsum small { color: var(--muted); font-size: 11px; margin: 0 4px; }
+.wsum .evrow { min-height: 44px; } .wsum .evrow b { white-space: nowrap; }
+.wsec { scroll-margin-top: 46px; margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.wsec > h2 { font-size: 16px; color: var(--gold); }
+.wsec h3.sec { color: var(--paper); }
+button.simtag#mode[aria-pressed="true"] { background: var(--gold); color: var(--ink); }
+#loop-b { order: 1; } #loop-b[hidden] { display: none; }
+.fit-b { margin: 8px 0 2px; }
+.wi-list { display: flex; flex-direction: column; gap: 6px; margin: 8px 0 4px; }
+.wi-row { display: grid; grid-template-columns: minmax(0, 1fr) 76px 14px; align-items: center; gap: 10px; min-height: 56px; padding: 7px 10px 7px 12px; border-radius: 12px; border: 1px solid var(--line); border-left: 4px solid var(--c, var(--gold)); background: var(--ink2); text-align: left; color: var(--paper); cursor: pointer; }
+.wi-row:active { background: rgba(245,196,81,.14); }
+.wi-t { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.wi-t b { font-size: 15px; font-weight: 600; } .wi-t small { font-size: 12px; line-height: 1.35; color: var(--muted); }
+.wi-bar { position: relative; height: 14px; border-radius: 3px; background: rgba(255,255,255,.06); overflow: hidden; }
+.wi-bar i { position: absolute; top: 0; bottom: 0; background: var(--c); }
+.wi-bar i.warn { top: 6px; bottom: 6px; opacity: .75; }
+.wi-go { color: var(--gold); font-size: 20px; line-height: 1; }
+.wi-nums { display: flex; align-items: flex-end; gap: 12px; margin: 8px 0 6px; }
+.wi-nums > div:not(.arrow) { display: flex; flex-direction: column; min-width: 0; }
+.wi-nums b { font-size: 40px; line-height: 1; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--paper); }
+.wi-nums span { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.wi-nums .arrow { font-size: 24px; color: var(--muted); padding-bottom: 18px; }
+.wi-nums[data-gain="1"] .b b { color: var(--gold); }
+.wi-cv { display: block; width: 100%; height: 330px; border-radius: 10px; background: #0a101c; touch-action: pan-y; cursor: ew-resize; }
+.wi-key i { width: 12px; }
+.wi-sl { display: block; margin: 8px 0 2px; font-size: 13px; color: var(--muted); }
+.wi-sl output { color: var(--paper); font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 4px; }
+.wi-sl input { display: block; width: 100%; height: 40px; margin: 0; accent-color: var(--gold); }
+.wi .verdict { min-height: 44px; }
+.wi-hash code { font: 12px ui-monospace, Menlo, monospace; color: var(--cyan); }
+html[data-mode="side"] .wi-cv { height: 250px; }
+html[data-mode="wide"] .wi-cv { height: 360px; }

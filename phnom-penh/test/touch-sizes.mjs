@@ -14,7 +14,9 @@ export function serve(file = process.env.ARUN_FILE || 'dist/arun-touch.html') {
     const m = q.url.split('?')[0].match(/^\/(pano|pano-then|photo|things)\/([\w.-]+)$/);
     if (m) { const p = `${DIRS[m[1]]}/${m[2]}`; if (!existsSync(p)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': p.endsWith('.json') ? 'application/json' : p.endsWith('.webp') ? 'image/webp' : 'image/jpeg' }); return r.end(readFileSync(p)); }
     // the suites written for the simulated storm open that world unless the URL names the other (?what=today)
-    r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<script>window.__ARUN_MODE = ${JSON.stringify(process.env.ARUN_MODE || 'storm')}</script>` + readFileSync(file, 'utf8'));
+    // and the suites written before 1 Dec expect the camera to move by itself (the opening, the tour's flights): they run in
+    // cinematic mode. ARUN_MOTION=default serves the page as a visitor gets it, with the camera still (test/touch-horizon.mjs).
+    r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<script>window.__ARUN_MODE = ${JSON.stringify(process.env.ARUN_MODE || 'storm')}; window.__ARUN_MOTION = ${JSON.stringify(process.env.ARUN_MOTION === 'default' ? null : process.env.ARUN_MOTION || 'cine')}</script>` + readFileSync(file, 'utf8'));
   }).listen(0);
 }
 export const EXE = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;

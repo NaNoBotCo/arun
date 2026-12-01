@@ -1,0 +1,327 @@
+[
+ {
+  "name": "loader: on screen within a second of the first bytes",
+  "ok": true,
+  "note": "first seen at 187 ms, words \"Loading the city\""
+ },
+ {
+  "name": "loader: its sun rises as the page arrives",
+  "ok": true,
+  "note": "20 steps of progress seen before start: 0.03 0.08 0.11 0.14 0.17 0.21 0.24 0.27 0.30 0.33 0.36 0.39"
+ },
+ {
+  "name": "loader: names what it is doing",
+  "ok": true,
+  "note": "Loading the city → Drawing the buildings → Running 48 hours"
+ },
+ {
+  "name": "loader: gone once the city is drawn",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "first visit: day breaks over the city",
+  "ok": true,
+  "note": "opening true, minute -575"
+ },
+ {
+  "name": "opening: the city and its name only",
+  "ok": true,
+  "note": "title true, time bar opacity 0"
+ },
+ {
+  "name": "opening ends at 07:40 on the whole city, tour offered",
+  "ok": true,
+  "note": "minute -440, dist 11500"
+ },
+ {
+  "name": "tour: a Skip button",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "tour: Next still walks it",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "tour: Skip closes it",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "tour: seen once, not shown again in the same visit (nor the opening)",
+  "ok": true,
+  "note": "{\"coach\":true,\"opening\":false,\"cine\":false,\"m\":-440}"
+ },
+ {
+  "name": "tour: can be started again from the layers menu",
+  "ok": true,
+  "note": "Air (PM2.5), Traffic, Traffic lights, Buses, Cameras and alerts, Shadows, Camera moves by itself, Tour"
+ },
+ {
+  "name": "tour: the last card (\"Your turn\") closes with Done",
+  "ok": true,
+  "note": "button \"Done\""
+ },
+ {
+  "name": "tour: left alone, \"Your turn\" goes away by itself",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "opening: one touch skips it, opens nothing",
+  "ok": true,
+  "note": "minute -440, card null, dist 11500"
+ },
+ {
+  "name": "twist: clockwise fingers turn the map clockwise",
+  "ok": true,
+  "note": "a point right of the fingers moved 39° clockwise on screen (fingers 50°)"
+ },
+ {
+  "name": "twist: the ground between the fingers stays there",
+  "ok": true,
+  "note": "0 m off at 11226 m"
+ },
+ {
+  "name": "pinch: zooms about the fingers, not the middle of the screen",
+  "ok": true,
+  "note": "dist 11226 → 3987, point 0 m off"
+ },
+ {
+  "name": "whole-city button: back to the opening view",
+  "ok": true,
+  "note": "dist 11500, az -0.30"
+ },
+ {
+  "name": "two fingers down and up: no card",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "two fingers, lifted one after the other: no card",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "a touch the system cancels: no card",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "layers button: a second press closes the menu",
+  "ok": true,
+  "note": "1 → 0"
+ },
+ {
+  "name": "a touch outside the menu closes it and does not open \"Here\"",
+  "ok": true,
+  "note": "card null"
+ },
+ {
+  "name": "the next touch on the map is a touch again",
+  "ok": true,
+  "note": "card place"
+ },
+ {
+  "name": "header: ARUN sits on a dark backdrop",
+  "ok": true,
+  "note": "rgba(11, 18, 32, 0.84)"
+ },
+ {
+  "name": "flick: the map glides on, then rests; no card",
+  "ok": true,
+  "note": "1581 m after letting go"
+ },
+ {
+  "name": "hold: light starts from the finger",
+  "ok": true,
+  "note": "{\"live\":true,\"sec\":56.67999999999993,\"n\":0,\"tag\":true}"
+ },
+ {
+  "name": "hold: it runs farther the longer the hold; the map does not slide",
+  "ok": true,
+  "note": "{\"sec\":326.6399999999997,\"n\":8690,\"tag\":\"5 min · 8,690 buildings\"}"
+ },
+ {
+  "name": "hold: letting go says how far and how many",
+  "ok": true,
+  "note": " 6 min by tuk-tuk from here: 12,732 buildings"
+ },
+ {
+  "name": "hold: closing the card puts the light out",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "a short touch is still a tap",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "dials: on the corners warned and not yet rained on",
+  "ok": true,
+  "note": "14 dials, 12 with minutes (2 min, 6 min, 11 min, 12 min, 11 min) at minute 73"
+ },
+ {
+  "name": "dials: each shows the share of its warning time left",
+  "ok": true,
+  "note": "19 corners between warning and rain"
+ },
+ {
+  "name": "dials: none on a quiet morning",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "844×390: the map is most of the screen",
+  "ok": true,
+  "note": "66% of the screen is map"
+ },
+ {
+  "name": "844×390: nothing sits on anything else",
+  "ok": true,
+  "note": "{\"coach\":[10,278,391,326],\"rail\":[788,56,832,250]}"
+ },
+ {
+  "name": "844×390: with a card open, the map keeps a third or more",
+  "ok": true,
+  "note": "36% map; card from x=473"
+ },
+ {
+  "name": "640×360: the map is most of the screen",
+  "ok": true,
+  "note": "59% of the screen is map"
+ },
+ {
+  "name": "640×360: nothing sits on anything else",
+  "ok": true,
+  "note": "{\"coach\":[10,248,343,296],\"rail\":[584,56,628,250]}"
+ },
+ {
+  "name": "640×360: with a card open, the map keeps a third or more",
+  "ok": true,
+  "note": "33% map; card from x=358"
+ },
+ {
+  "name": "wide: details in a panel at the side, a third of the screen",
+  "ok": true,
+  "note": "panel 455 px of 1366"
+ },
+ {
+  "name": "wide: the tour, the four readings and the list of steps live in the panel",
+  "ok": true,
+  "note": "16 steps listed"
+ },
+ {
+  "name": "wide: the time bar, alerts and buttons stay on the map side",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "wide: the city is centred in the part of the screen left open",
+  "ok": true,
+  "note": "city centre at x=910, open area centre 911"
+ },
+ {
+  "name": "wide: a card opens in the panel, the map is untouched",
+  "ok": true,
+  "note": "card x 0–454"
+ },
+ {
+  "name": "wide: the same reading pressed again closes it",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "wide: any step of the tour is one click away",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "wide: drag the panel edge between a quarter and half of the screen",
+  "ok": true,
+  "note": "683, 683, 342 px"
+ },
+ {
+  "name": "wide: dragged to the edge, the panel folds away",
+  "ok": true,
+  "note": "panel 0 px"
+ },
+ {
+  "name": "wide: a click on the tab brings it back",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "wheel: zooms toward the cursor",
+  "ok": true,
+  "note": "dist 11500 → 3906; under the cursor moved 0 m, screen centre 1736 m"
+ },
+ {
+  "name": "right-drag turns the city",
+  "ok": true,
+  "note": "az -0.30 → -0.90"
+ },
+ {
+  "name": "mouse: click and hold lights the streets",
+  "ok": true,
+  "note": "217 s of travel"
+ },
+ {
+  "name": "keys: space plays, arrows move time, + zooms, 0 is the whole city, Esc closes",
+  "ok": true,
+  "note": "play true, time +70 min, dist 11500 → 9200 → 11500"
+ },
+ {
+  "name": "1024×768: panel at the side, card and time bar on screen",
+  "ok": true,
+  "note": "wide, panel 341"
+ },
+ {
+  "name": "1920×1080: panel at the side, card and time bar on screen",
+  "ok": true,
+  "note": "wide, panel 640"
+ },
+ {
+  "name": "768×1024: phone layout, card and time bar on screen",
+  "ok": true,
+  "note": "tall, panel 0"
+ },
+ {
+  "name": "street: keep pinching in on a camera and you land in its photo",
+  "ok": true,
+  "note": "corner 4"
+ },
+ {
+  "name": "street: back up to a view of the corner, not the trigger again",
+  "ok": true,
+  "note": "dist 1500"
+ },
+ {
+  "name": "street: \"Stand here\" on a camera card; coming back, the card and its photo are there",
+  "ok": true,
+  "note": "{\"card\":\"j\",\"photo\":true}"
+ },
+ {
+  "name": "street: the tour lands in it, and its line stays readable on top",
+  "ok": true,
+  "note": "This street is real. Move the phone to look around."
+ },
+ {
+  "name": "street: Next leaves it for the camera card",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "street (wide): the wheel, held on a camera, lands in its photo beside the panel",
+  "ok": true,
+  "note": "{\"l\":455,\"pw\":455}"
+ },
+ {
+  "name": "no page errors",
+  "ok": true,
+  "note": "[]"
+ }
+]

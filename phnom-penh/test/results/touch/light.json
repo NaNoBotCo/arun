@@ -52,12 +52,12 @@
  {
   "name": "heavy rain: lightning by itself",
   "ok": true,
-  "note": "2 strokes in 16 s"
+  "note": "3 strokes in 16 s"
  },
  {
   "name": "strokes are at least 4 s apart",
   "ok": true,
-  "note": "gaps 7884"
+  "note": "gaps 5451, 6065"
  },
  {
   "name": "dry weather: no lightning",

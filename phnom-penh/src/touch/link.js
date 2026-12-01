@@ -1,7 +1,7 @@
 // A link to one view: the minute on the time bar, where the camera is, which card is open, the day on the river card,
 // the language, and which river record the page had when the link was made (its hash and date).
 // The page that opens the link shows the same view, and says so when its river record is a different one.
-const KINDS = new Set(['air', 'rain', 'water', 'traffic', 'dc', 'river', 'j', 'place', 'lmk', 'stop', 'bld', 'street', 'park', 'wat', 'lake', 'signal', 'bus', 'sky', 'region']);
+const KINDS = new Set(['air', 'rain', 'water', 'traffic', 'dc', 'river', 'j', 'place', 'lmk', 'stop', 'bld', 'street', 'park', 'wat', 'lake', 'signal', 'bus', 'sky', 'region', 'whatif']);
 const AT = new Set(['place', 'bld', 'street', 'park', 'wat', 'lake']), NUM = new Set(['j', 'stop', 'signal', 'bus']);
 const f = (v, d) => (Math.round(v * 10 ** d) / 10 ** d).toString();
 
@@ -18,6 +18,10 @@ export function encodeView(v, { now = false } = {}) {
   }
   // the Water card's raised river, in metres above today's level (the slider's 0–14 in steps of 0.5)
   if (v.rise > 0) p.push(`rise=${Math.min(14, Math.round(v.rise * 2) / 2)}`);
+  // the loom on the What if card: the hour of finding out, hours of earlier warning, how sure (%), the budget
+  if (v.hz) p.push(`hz=${[v.hz.late, v.hz.lead, Math.round(v.hz.threshold * 100), v.hz.budget].map(n => Math.round(n)).join(',')}`);
+  // a stretch of the time bar that plays again and again (minutes, from and to)
+  if (v.loop && v.loop.b > v.loop.a) p.push(`lp=${Math.round(v.loop.a)},${Math.round(v.loop.b)}`);
   if (v.what === 'today' || v.what === 'storm') p.push(`w=${v.what}`);
   if (v.at && !now) p.push(`at=${v.at}`);
   if (v.day && !now) p.push(`d=${v.day}`);
@@ -44,6 +48,8 @@ export function decodeView(hash, { m0 = -Infinity, m1 = Infinity } = {}) {
     else if (k === 'region') { const n = Number(q.get('n')); out.sel = Number.isInteger(n) && n >= 1 && n <= 12 ? { kind: k, n } : { kind: k }; }
     else out.sel = { kind: k };
   }
+  { const h = (q.get('hz') || '').split(',').map(Number); if (h.length === 4 && h.every(Number.isFinite) && h[0] >= 0 && h[0] <= 36 && h[1] >= 0 && h[1] <= 18 && h[2] >= 50 && h[2] <= 100 && h[3] >= 0 && h[3] <= 5000) out.hz = { late: h[0], lead: h[1], threshold: h[2] / 100, budget: h[3] }; }
+  { const l = (q.get('lp') || '').split(',').map(Number); if (l.length === 2 && l.every(Number.isFinite) && l[1] > l[0] && l[0] >= m0 && l[1] <= m1) out.loop = { a: Math.round(l[0]), b: Math.round(l[1]) }; }
   { const r = Number(q.get('rise')); if (q.has('rise') && Number.isFinite(r) && r > 0) out.rise = Math.min(14, Math.round(r * 2) / 2); }
   // a link without w was made before the page had two worlds: it shows the simulated storm it was made in
   out.what = q.get('w') === 'today' ? 'today' : 'storm';

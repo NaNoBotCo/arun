@@ -7,7 +7,7 @@ mkdirSync(out, { recursive: true });
 const srv = createServer((q, r) => {
   const m = q.url.match(/^\/pano\/(J-\d+\.jpg)/);
   if (m) { try { r.writeHead(200, { 'content-type': 'image/jpeg' }); r.end(readFileSync(new URL('../data/panos/' + m[1], import.meta.url))); } catch { r.writeHead(404); r.end(); } return; }
-  r.writeHead(200, { 'content-type': 'text/html' }); r.end('<script>window.__ARUN_MODE = "storm"</script>' + readFileSync(file, 'utf8'));
+  r.writeHead(200, { 'content-type': 'text/html' }); r.end('<script>window.__ARUN_MODE = "storm"; window.__ARUN_MOTION = "cine"</script>' + readFileSync(file, 'utf8'));      // these checks were written for the camera moving by itself; the still camera has its own below
 }).listen(0);
 const base = `http://localhost:${srv.address().port}/`;
 const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
@@ -80,6 +80,19 @@ for (const l of ['km', 'th']) {
   const t = await page.textContent('#card-body');
   ok(`${l}: words in ${l}`, l === 'km' ? /ពិនិត្យ/.test(t) && /យឺត/.test(t) : /เช็ก/.test(t) && /ช้ากว่าปกติ/.test(t));
   await page.screenshot({ path: `${out}/drive-${l}.png` });
+}
+// 1 Dec: with the camera still (how a visitor gets the page), a result does not move the map; a button offers to
+{
+  await page.goto(base + '?lang=en&nocoach&motion=still');
+  await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 30000 }); await page.waitForTimeout(600);
+  await page.evaluate(() => __touch.open({ kind: 'j', i: 0 })); await page.waitForTimeout(400);
+  const p0 = await page.evaluate(() => [__world.ctrl.dist, __world.ctrl.target.x, __world.ctrl.target.z].map(v => v.toFixed(2)).join());
+  await page.tap('#drive-b'); await page.waitForSelector('#drive-o .verdict', { timeout: 8000 }); await page.waitForTimeout(1500);
+  const st = await page.evaluate(() => ({ pose: [__world.ctrl.dist, __world.ctrl.target.x, __world.ctrl.target.z].map(v => v.toFixed(2)).join(), route: __touch.route(), b: (document.querySelector('#drive-o .fit-b') || {}).textContent || '', h: document.querySelector('#drive-o .fit-b') ? document.querySelector('#drive-o .fit-b').getBoundingClientRect().height : 0 }));
+  ok('still camera: the route is drawn, the map stays put, and a button offers to show it', st.route && st.pose === p0 && st.b === 'Show on the map' && st.h >= 40);
+  await page.evaluate(() => document.querySelector('#drive-o .fit-b').click()); await page.waitForTimeout(120);
+  const ms = await page.evaluate(() => __world.ctrl.anim ? __world.ctrl.anim.ms : 0); await page.waitForTimeout(800);
+  ok('still camera: the button moves the map to the route in one short step', ms > 0 && ms <= 600 && await page.evaluate(([p]) => [__world.ctrl.dist, __world.ctrl.target.x, __world.ctrl.target.z].map(v => v.toFixed(2)).join() !== p, [p0]));
 }
 ok('no outside requests except Mapbox and the live worker (none real)', outside.every(h => h === 'api.mapbox.com' || h === 'arun-live.nanobotco.workers.dev'));
 ok('no errors', errs.filter(e => !/net::ERR_INTERNET_DISCONNECTED|Failed to load resource/.test(e)).length === 0);
