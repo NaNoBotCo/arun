@@ -1,0 +1,309 @@
+{
+ "at": "2026-12-01T15:20:47.977Z",
+ "record": {
+  "latest": "2026-11-30",
+  "hash": "b4024e5a2dbd"
+ },
+ "checks": [
+  {
+   "name": "map: the gauge label carries the stored reading",
+   "ok": true,
+   "note": "Chaktomuk 3.60 m"
+  },
+  {
+   "name": "map: the gauge label is whole on a 390 px screen",
+   "ok": true,
+   "note": "right edge 322"
+  },
+  {
+   "name": "first screen: no river alert on a river 6.90 m under its alarm level",
+   "ok": true,
+   "note": "●Bad air now9 corners · warned 4 h 10 min ahead"
+  },
+  {
+   "name": "tap the gauge label: the river card opens",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "card: the reading equals the payload",
+   "ok": true,
+   "note": "3.60"
+  },
+  {
+   "name": "card: the reading is tagged Measured",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "card: metres under the alarm level worked out from the payload",
+   "ok": true,
+   "note": "6.90 m below the alarm level"
+  },
+  {
+   "name": "card: saved copy named with its date when the live copy is not there",
+   "ok": true,
+   "note": "Saved copy of 30 Nov 2026"
+  },
+  {
+   "name": "day slider at 2026-12-03: 3.41 m is a forecast with its issue day",
+   "ok": true,
+   "note": "3 Dec 2026 · forecast 3.41 m · made 30 Nov"
+  },
+  {
+   "name": "header still shows the last reading while a forecast day is selected",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "every day on the slider: a stored reading, a forecast after the last reading, or nothing",
+   "ok": true,
+   "note": "64 days"
+  },
+  {
+   "name": "a day without a bulletin (2026-11-05) says so and shows no number",
+   "ok": true,
+   "note": "5 Nov 2026 · no bulletin that day"
+  },
+  {
+   "name": "a past day: the card says what was known then",
+   "ok": true,
+   "note": "As known on 10 Nov 2026"
+  },
+  {
+   "name": "a past day: the scores use only bulletins up to that day",
+   "ok": true,
+   "note": "[[\"3.8 cm\",\"7.0 cm\",\"11 cm\"],[\"2.9 cm\",\"5.3 cm\",\"8.6 cm\"],[\"9.9 cm\",\"20 cm\",\"29 cm\"]]"
+  },
+  {
+   "name": "scores on the page equal the kernel on the stored payload",
+   "ok": true,
+   "note": "[[\"4.0 cm\",\"6.7 cm\",\"11 cm\"],[\"3.6 cm\",\"6.5 cm\",\"10 cm\"],[\"7.8 cm\",\"15 cm\",\"22 cm\"]]"
+  },
+  {
+   "name": "other gauges: seven rows, each its own stored reading",
+   "ok": true,
+   "note": "3.22 m 8.70 m 4.28 m 3.69 m 3.60 m 2.73 m 3.06 m"
+  },
+  {
+   "name": "evidence: one tap gives who, when, unit and the source link",
+   "ok": true,
+   "note": "https://www.dhrw-cam.org/bulletintbl.php"
+  },
+  {
+   "name": "evidence: the record is an observation with no invented hour",
+   "ok": true,
+   "note": "dhrw:033401:obs:2026-11-30"
+  },
+  {
+   "name": "evidence: the file check is the stored SHA-256 of the fetched page",
+   "ok": true,
+   "note": "8f241b57d6e0b9e8"
+  },
+  {
+   "name": "evidence: forecasts are records of type forecast with issue day and lead",
+   "ok": true,
+   "note": "3.56 3.49 3.41"
+  },
+  {
+   "name": "one evidence box at a time",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "keyboard: the day slider moves a day at a time",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "keyboard: Enter on a tag opens its evidence",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "tap the river on the map: the river card opens",
+   "ok": true,
+   "note": "296,270"
+  },
+  {
+   "name": "water card on Fri 27 Nov: the river row is that day’s DHRW reading, tagged Measured",
+   "ok": true,
+   "note": "3.57 m · 27 Nov ›"
+  },
+  {
+   "name": "water card on Sat 28 Nov: the row follows the time bar",
+   "ok": true,
+   "note": "3.56 m · 28 Nov ›"
+  },
+  {
+   "name": "water card: kerb water Simulated, the rise slider What if",
+   "ok": true,
+   "note": "Simulated · Measured · Simulated · Simulated · Calculated · Measured · Measured · Forecast · Calculated · Calculated · Calculated · Measured · Measured · Simulated · What if"
+  },
+  {
+   "name": "the river row opens the river card",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "five days after the record: the tag reads No recent data",
+   "ok": true,
+   "note": "No recent data"
+  },
+  {
+   "name": "five days after: the last reading and its age stay on the card",
+   "ok": true,
+   "note": "Last reading 5 days ago · Same as the day before · 1.93 m under the average for this day"
+  },
+  {
+   "name": "five days after: the map label carries the date and the no-data look",
+   "ok": true,
+   "note": "Chaktomuk 3.60 m · 30 Nov"
+  },
+  {
+   "name": "five days after: no alert appears because the feed went quiet",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "live copy with a newer day: the card moves to it",
+   "ok": true,
+   "note": "3.55"
+  },
+  {
+   "name": "live copy: a day already in the page is not replaced by a different version",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "live copy: the card says when it was checked",
+   "ok": true,
+   "note": "Checked 12:00"
+  },
+  {
+   "name": "live copy: the forecast issued on 30 Nov is still there beside the reading that came",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "live copy HTTP 500: the saved reading stays, labelled as saved, no error",
+   "ok": true,
+   "note": "3.60 · Saved copy of 30 Nov 2026"
+  },
+  {
+   "name": "live copy rate limited (429): the saved reading stays, labelled as saved, no error",
+   "ok": true,
+   "note": "3.60 · Saved copy of 30 Nov 2026"
+  },
+  {
+   "name": "live copy denied (403): the saved reading stays, labelled as saved, no error",
+   "ok": true,
+   "note": "3.60 · Saved copy of 30 Nov 2026"
+  },
+  {
+   "name": "live copy not JSON: the saved reading stays, labelled as saved, no error",
+   "ok": true,
+   "note": "3.60 · Saved copy of 30 Nov 2026"
+  },
+  {
+   "name": "live copy JSON without bulletins: the saved reading stays, labelled as saved, no error",
+   "ok": true,
+   "note": "3.60 · Saved copy of 30 Nov 2026"
+  },
+  {
+   "name": "live copy bulletin with nulls and a wrong date: the saved reading stays, labelled as saved, no error",
+   "ok": true,
+   "note": "3.60 · Saved copy of 30 Nov 2026"
+  },
+  {
+   "name": "live copy network refused: the saved reading stays, labelled as saved, no error",
+   "ok": true,
+   "note": "3.60 · Saved copy of 30 Nov 2026"
+  },
+  {
+   "name": "link: carries time, camera, card, river day, language, record hash and date",
+   "ok": true,
+   "note": "v=1&m=300&c=900,-400,4200,0.6,0.9&k=river&w=storm&d=2026-12-02&l=en&s=b4024e5a2dbd&r=2026-11-30"
+  },
+  {
+   "name": "share: the link is shown on the card with the date of the record",
+   "ok": true,
+   "note": "Link copiedThe link opens this time, this place and this card, with the river record of 30 Nov 2026.\n    This place, now ›Record of this view{\n \"schema\": \"arun.view.v1\",\n \"made_at\": \"2026-12-01T15:20:22.549Z\",\n \"link\": \"http://localhost:65343/#v=1&m=300&c=900,-400,4200,0.6,0.9&k=river&w=storm&d=2026-12-02&l=en&s=b4024e5a2dbd&r=2026-11-30\",\n \"page_built\": \"2026-12-01T15:19:52.584Z\",\n \"world\": \"simulated storm\",\n \"shows\": \"Fri 27 Nov 20:00 (simulated)\",\n \"river\": {\n  \"gauge\": \"Chaktomuk\",\n  \"day\": \"2026-11-30\",\n  \"level_m\": 3.6,\n  \"label\": \"Measured\",\n  \"by\": \"DHRW\",\n  \"record_date\": \"2026-11-30\",\n  \"record_sha256\": \"b4024e5a2dbd\"\n },\n \"note\": \"Air, rain, street water and traffic on this view are simulated.\"\n}"
+  },
+  {
+   "name": "link opened in a fresh page: same minute, card, river day; no opening, no tour, no notice",
+   "ok": true,
+   "note": "[300,\"river\",\"2026-12-02\",\"2 Dec 2026 · forecast 3.49 m · made 30 Nov\"]"
+  },
+  {
+   "name": "link opened: same camera",
+   "ok": true,
+   "note": "900,-400,4200,0.60,0.90"
+  },
+  {
+   "name": "a link made with another river record: the page says which record it has",
+   "ok": true,
+   "note": "This link was made with the river record of 12 Nov 2026. This page has the record of 30 Nov 2026."
+  },
+  {
+   "name": "malformed link #v=1&m=abc&c=1,2&k=zzz&d=2026-99-99: the page opens as usual",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "malformed link #v=1&k=j&i=99999: the page opens as usual",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "malformed link #v=1&k=lmk&id=nowhere: the page opens as usual",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "malformed link #garbage: the page opens as usual",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "km: the river card and its evidence have no empty or unfilled words",
+   "ok": true,
+   "note": "ទឹកសុក្រ ២៧ វិច្ឆិកា · 07:40\n    \n      "
+  },
+  {
+   "name": "th: the river card and its evidence have no empty or unfilled words",
+   "ok": true,
+   "note": "น้ำศ. 27 พ.ย. · 07:40\n    \n      ฝน รายช"
+  },
+  {
+   "name": "reduced motion: the river card opens and draws",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "wide screen: the charts fit the panel",
+   "ok": true,
+   "note": "420 px"
+  },
+  {
+   "name": "page file: no OpenAQ key, no key header, no local path",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "page file: the stored river record is the fetched one",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "requests leaving the page during these checks go to the live worker and the map service only",
+   "ok": true,
+   "note": "arun-live.nanobotco.workers.dev"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

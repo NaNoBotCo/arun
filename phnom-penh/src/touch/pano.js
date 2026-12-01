@@ -16,7 +16,10 @@ export function createPano(box, { url, heading = 0, bearing = 0, onFail, onLoad,
   let lon = lonFor(bearing), lat = 0, fov = fov0, dirty = true, raf = 0, alive = true, spin = null, oLon = 0, oLat = 0, over = 0, wheelOver = 0, wheelT = 0, loaded = false;
   const setFov = f => { if (f !== fov) { fov = f; cam.fov = fov; cam.updateProjectionMatrix(); dirty = true; } };
   const tex = new THREE.TextureLoader().load(url, t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; mat.map = t; mat.color.set(0xffffff); mat.needsUpdate = true; dirty = true; loaded = true; onLoad && onLoad(); }, undefined, () => onFail && onFail());
-  const size = () => { const w = box.clientWidth, h = box.clientHeight; r.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); dirty = true; };
+  // a resize empties the canvas; it is drawn again at once, so no frame is painted empty (1 Dec: while the panel's edge
+  // was dragged the photo was empty on every frame and the simulated camera under it showed through)
+  let made = false;
+  const size = () => { const w = box.clientWidth, h = box.clientHeight; r.setSize(w, h, false); cam.aspect = w / Math.max(1, h); cam.updateProjectionMatrix(); dirty = true; if (made && alive) draw(); };
   size();
   const ptr = new Map(); let g = null;
   cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, { x: e.clientX, y: e.clientY }); spin = null; onInput && onInput();
@@ -44,10 +47,11 @@ export function createPano(box, { url, heading = 0, bearing = 0, onFail, onLoad,
     if (dirty) draw();
     raf = requestAnimationFrame(loop);
   };
-  raf = requestAnimationFrame(loop);
+  made = true; raf = requestAnimationFrame(loop);
   return {
     lookAt(b) { lon = lonFor(b); dirty = true; },
     sweep(by = 360, ms = 6000) { spin = { t0: performance.now(), from: lon, by, ms }; },
+    stop() { spin = null; },
     view() { return { lat: latNow(), fov }; },
     bearing() { return ((lon + oLon - 180 + heading) % 360 + 360) % 360; },
     get loaded() { return loaded; },

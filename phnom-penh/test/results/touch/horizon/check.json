@@ -1,0 +1,228 @@
+{
+ "at": "2026-12-01T15:33:15.244Z",
+ "browser": "Chrome for Testing (playwright chromium-1228), emulated sizes on a Mac",
+ "pass": 44,
+ "fail": 0,
+ "checks": [
+  {
+   "name": "A1 a first visit opens with no cinematic opening, tour offered",
+   "ok": true,
+   "note": "{\"cine\":false,\"opening\":false,\"mode\":\"still\",\"tour\":true}"
+  },
+  {
+   "name": "A2 sixty seconds untouched: the camera does not move on any frame",
+   "ok": true,
+   "note": "{\"frames\":1796,\"moved\":0,\"eased\":0}"
+  },
+  {
+   "name": "A3 the tour never eases or turns the camera, and drops into no street by itself",
+   "ok": true,
+   "note": "steps 13, views changed in a cut 3, frames with a pose change 3"
+  },
+  {
+   "name": "A4 a cut is one frame: no more frames with a changed pose than cuts",
+   "ok": true,
+   "note": "3 <= 3"
+  },
+  {
+   "name": "A5 opening seven cards, scrubbing time, pressing Now and tapping the river label leave the camera where it was",
+   "ok": true,
+   "note": "{\"frames\":147,\"moved\":0,\"eased\":0} · gauge label not in view"
+  },
+  {
+   "name": "A6 north-up eases for at most 0.6 s and ends north",
+   "ok": true,
+   "note": "ease 600 ms"
+  },
+  {
+   "name": "B1 three readings: air, water, traffic",
+   "ok": true,
+   "note": "air,water,traffic"
+  },
+  {
+   "name": "B2 the Water reading names rain and the river together",
+   "ok": true,
+   "note": "Dry · 3.56 m"
+  },
+  {
+   "name": "B3 one card with rain, river and street water in one scroll, title and time fixed at its top",
+   "ok": true,
+   "note": "[\"sec-rain\",\"sec-river\",\"sec-water\"] Tue 1 Dec · 22:30"
+  },
+  {
+   "name": "B4 the top rows say how often each is read and what kind of number it is",
+   "ok": true,
+   "note": "Rain hour by hour Calculated 0.0 mm this hour › | River one reading a day Forecast 3.56 m · 1 Dec › | Water in the streets No recent data ›"
+  },
+  {
+   "name": "B5 the River row scrolls to the river, under the fixed title; the card's kind follows",
+   "ok": true,
+   "note": "top 47px"
+  },
+  {
+   "name": "B6 the river's own chart and day slider, the rain chart and the river-rise ruler are all on this card",
+   "ok": true,
+   "note": "{\"day\":true,\"sec\":true,\"rise\":true,\"rain\":true}"
+  },
+  {
+   "name": "B7 after ten opens and closes a move of the river's day slider is answered once",
+   "ok": true,
+   "note": "{\"n\":1,\"days\":1,\"charts\":1}"
+  },
+  {
+   "name": "B8 an old link with k=rain opens the Water card at that part, with its camera and language",
+   "ok": true,
+   "note": "{\"sel\":\"rain\",\"top\":47,\"lang\":\"km\",\"cam\":5200,\"rise\":0,\"day\":\"2026-11-30\",\"title\":\"ទឹក\"}"
+  },
+  {
+   "name": "B8 an old link with k=river opens the Water card at that part, with its camera and language",
+   "ok": true,
+   "note": "{\"sel\":\"river\",\"top\":47,\"lang\":\"km\",\"cam\":5200,\"rise\":0,\"day\":\"2026-11-20\",\"title\":\"ទឹក\"}"
+  },
+  {
+   "name": "B8 an old link with k=water opens the Water card at that part, with its camera and language",
+   "ok": true,
+   "note": "{\"sel\":\"water\",\"top\":1,\"lang\":\"km\",\"cam\":5200,\"rise\":3,\"day\":\"2026-11-30\",\"title\":\"ទឹក\"}"
+  },
+  {
+   "name": "C1 What if opens as a card: same page, same camera, same minute",
+   "ok": true,
+   "note": "frames moved 0"
+  },
+  {
+   "name": "C2 the list: storm, flood, air, traffic, river, computer, each with how far ahead it is seen",
+   "ok": true,
+   "note": "A storm crosses the city Warned about 17 min before, at 28 corners › | Streets flood Warned about 28 min before, at 25 corners › | Bad air builds Warned 4 h 10 min before › | Traffic backs up Seen as it happens, at 17 corners › | The river rises Raise it yourself, metre by metre › | One computer serves many cities One day of requests, on 1 machine or on 8 ›"
+  },
+  {
+   "name": "C3 the loom opens on a pair: 1 thing to do now, 4 with the warning 6 h earlier; labelled What if and Simulated",
+   "ok": true,
+   "note": "1 → 4 · 6 h earlier, 4 of 5 things can still be finished in time. Without the warning: 1. · In 36 of 240 futures, only the earlier warning leaves time to act."
+  },
+  {
+   "name": "C4 no earlier warning: no difference, and the words ask for the slider; 12 h earlier: all five",
+   "ok": true,
+   "note": "1→1 \"Slide it. How much earlier could the warning come?\" · 1→5"
+  },
+  {
+   "name": "C5 found out at hour 36 with 2 h of warning: nothing opens, and the card says it is still too late",
+   "ok": true,
+   "note": "0→0 · No difference here: 2 h earlier is still too late."
+  },
+  {
+   "name": "C6 found out at hour 1: everything was still possible, and the card says there is no difference",
+   "ok": true,
+   "note": "No difference here: there was still time for all of them."
+  },
+  {
+   "name": "C7 a touch on the loom at hour 18 sets the moment of finding out to 18",
+   "ok": true,
+   "note": "18"
+  },
+  {
+   "name": "C8 \"Watch the windows close\" runs the hour forward and stops on a second press",
+   "ok": true,
+   "note": "{\"playing\":true,\"late\":23}"
+  },
+  {
+   "name": "C9 a run's record names its seed, count and inputs; its hash changes with them and comes back with them",
+   "ok": true,
+   "note": "bb283e19709a6b06"
+  },
+  {
+   "name": "C10 the link to this view carries the card and the loom's four settings; the evidence box says nothing was measured",
+   "ok": true,
+   "note": "v=1&m=632&c=300,-900,4100,0.7,0.8&k=whatif&hz=12,6,80,3000&w=today&at=2026-12-02T01:32&l=en&s=b4024e5a2dbd&r=2026-11-30"
+  },
+  {
+   "name": "C11 no currency sign, price or tier on the card",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "C12 \"A storm crosses the city\" opens the simulated storm at the same camera, labelled, playing that stretch",
+   "ok": true,
+   "note": "{\"what\":\"storm\",\"loop\":{\"a\":40,\"b\":124},\"playing\":true,\"m\":46.16649999999999,\"tour\":false,\"toast\":\"Playing 15:40 to 17:04 again and again. This storm is simulated.\",\"loopB\":true,\"place\":\"Simulated storm\",\"mode\":\"‹ Today\"}"
+  },
+  {
+   "name": "C13 the stretch repeats: the warning, then the event, then back to the start, with the camera still",
+   "ok": true,
+   "note": "{\"wraps\":2,\"max\":123.99949999999997,\"warn\":true,\"heavy\":true,\"dials\":28} frames moved 0"
+  },
+  {
+   "name": "C14 the loop button releases the stretch",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "C15 \"‹ Today\" returns to the real day at the same camera, What if open, the loom as it was left",
+   "ok": true,
+   "note": "{\"what\":\"today\",\"sel\":\"whatif\",\"st\":{\"late\":12,\"lead\":6,\"threshold\":0.8,\"budget\":3000},\"now\":true}"
+  },
+  {
+   "name": "C16 the browser's Back does not move the camera",
+   "ok": true,
+   "note": "null"
+  },
+  {
+   "name": "C17 \"The river rises\" opens the Water card with the ruler in view",
+   "ok": true,
+   "note": "{\"sel\":\"water\",\"inView\":true}"
+  },
+  {
+   "name": "C18 km: no English left on the card, nothing runs off the side",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "C18 th: no English left on the card, nothing runs off the side",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "D1 under a street photo the simulated camera is not shown",
+   "ok": true,
+   "note": "{\"vis\":\"hidden\",\"view\":\"photo\"}"
+  },
+  {
+   "name": "D2 dragging the panel's edge: the street photo is drawn after every resize, never left empty",
+   "ok": true,
+   "note": "59 resizes, 0 left empty"
+  },
+  {
+   "name": "D3 a wheel over the panel scrolls the card and leaves the map's zoom alone",
+   "ok": true,
+   "note": "{\"dist\":11500,\"top\":500}"
+  },
+  {
+   "name": "E1 with the device set to reduce motion: no easing, cinematic mode not offered, nothing plays by itself, the play button still plays",
+   "ok": true,
+   "note": "{\"reduced\":true,\"cine\":false,\"opening\":false,\"inst\":true,\"offered\":false,\"auto\":false,\"byHand\":true}"
+  },
+  {
+   "name": "E2 the device setting is read again when it changes",
+   "ok": true,
+   "note": "false"
+  },
+  {
+   "name": "E3 \"Camera moves by itself\" in the layers menu turns cinematic mode on and stores the choice; the tour then turns the city",
+   "ok": true,
+   "note": "{\"mode\":\"cine\",\"stored\":\"cine\"}"
+  },
+  {
+   "name": "E4 closing the tour stops what it had set moving",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "E5 the choice holds on the next visit",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

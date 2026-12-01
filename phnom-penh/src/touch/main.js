@@ -28,6 +28,9 @@ import { createThings } from './things.js';
 import { createRegion } from './region.js';
 import { setEpoch } from '../render/sun.js';
 import { city as CITY, cityDay as dayInPhnomPenh, cityWords, utcOffsetMs } from './city.js';
+import './words-horizon.js';
+import { createMotion } from './motion.js';
+import { createWhatIf } from './whatif.js';
 
 const $ = s => document.querySelector(s);
 const needle = document.getElementById('needle');
@@ -39,7 +42,9 @@ const LINK = decodeView(location.hash, { m0: SIM.M0, m1: SIM.M1 });   // a link 
 // Two worlds on one map. 'today': the bar is today and tomorrow in Phnom Penh and every number is measured, calculated
 // or forecast. 'storm': the simulated Friday and Saturday with its storm, cameras and warnings, reached through What if.
 const WHAT = (Q.get('what') || (LINK && LINK.what) || window.__ARUN_MODE || 'today') === 'storm' ? 'storm' : 'today', REAL = WHAT === 'today';
-const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches || Q.has('still');
+// the camera is still unless the person turns its own movement on; the device's reduce-motion setting comes first (src/touch/motion.js)
+const motion = createMotion({ query: Q, fallback: window.__ARUN_MOTION });
+let reduced = motion.reduced;
 const toLocal = (lon, lat) => ({ x: (lon - DATA.geo.origin.lon) * DATA.geo.kx, y: (lat - DATA.geo.origin.lat) * DATA.geo.ky });
 
 let lang = 'en';
@@ -57,7 +62,7 @@ const RISES = !!CITY.gauge;
 const FAR = 30000;                                    // as far out as the city map goes; pull out past it for the region
 const LABELS = CITY.labels;
 
-export const S = { m: START, playing: false, sel: null, layers: { air: !REAL, traffic: !REAL, cams: true, signals: true, buses: true, shade: true }, jview: null, orbit: null, story: 0, rise: 0, divider: 0.5, ready: false, tour: false, opening: false, hold: null, touched: false };
+export const S = { m: START, playing: false, sel: null, layers: { air: !REAL, traffic: !REAL, cams: true, signals: true, buses: true, shade: true }, jview: null, orbit: null, story: 0, rise: 0, divider: 0.5, ready: false, tour: false, opening: false, hold: null, touched: false, loop: null };
 const coarse = matchMedia('(pointer: coarse)').matches;
 // remembered for this visit only: the tour was seen, the panel's width
 const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
@@ -96,7 +101,9 @@ function openArea() {
 layout();
 let pano = null, panoThen = null, signals = null, drive = null, buses = null, spots = null, area = null, popArr = null, placeCells = null; const panoFail = new Set();
 let world, sim, ALERTS = [], FX, grid, airBuf, airLayer, traffic, junc, tbar, prepR, city, reachLayer, scene = null, simMs = 0;
-let lastAirM = 1e9, lastCard = 0, river = null, shade = null, BLD = null, makeCity = null, today = null, flow = null, flowSum = null, flowErr = null, things = null;
+let lastAirM = 1e9, lastCard = 0, river = null, shade = null, BLD = null, makeCity = null, today = null, flow = null, flowSum = null, flowErr = null, things = null, whatIf = null, hypA = null;
+// rain, the river and water in the streets are one card; the kind says which part was asked for
+const WATER = new Set(['water', 'rain', 'river']);
 const THINGS = ['bld', 'street', 'park', 'wat', 'lake', 'signal', 'bus', 'sky'];
 const dayNames = () => (REAL && today ? [today.dayName(0), today.dayName(1), today.dayName(2)] : w('days'));
 const LMK = {};
@@ -206,9 +213,8 @@ function chips(C) {
   if (REAL) {
     const a = today.air(S.m), r = today.rain(S.m), GREY = '#8a93a3';
     put('air', today.airWord(a.aqi), a.aqi === null ? GREY : SIM.catOf(a.aqi).col);
-    put('rain', today.rainWord(r.mm), r.mm === null ? GREY : r.mm < 0.2 ? '#3ccf6e' : r.mm < 10 ? '#7aa7ff' : '#ff5a4d');
-    const L = river ? river.levelOn(dayInPhnomPenh(+scenarioDate(S.m))) : null;
-    put('water', L && L.level !== null ? L.level.toFixed(2) + ' m' : '·', L && L.level !== null ? (L.kind === 'fc' ? '#f5c451' : '#3aa0ff') : GREY);
+    const L = river ? river.levelOn(dayInPhnomPenh(+scenarioDate(S.m))) : null, lev = L && L.level !== null ? L.level.toFixed(2) + ' m' : '', wet = r.mm !== null && r.mm >= 0.2;
+    put('water', [r.mm === null ? '' : wet ? r.mm.toFixed(1) + ' mm' : w('vDry'), lev].filter(Boolean).join(' · ') || '·', r.mm !== null && r.mm >= 10 ? '#ff5a4d' : wet ? '#7aa7ff' : lev ? (L.kind === 'fc' ? '#f5c451' : '#3aa0ff') : r.mm === null ? GREY : '#3ccf6e');
     if (flow && flowSum && !flow.busy && Date.now() - flowSum.at > FLOW_OLD) { flow.clear(); flowSum = null; }      // a reading that was not renewed (a hidden tab, a failed ask) is taken off the map
     const gap = flowSum && flowSum.sum.usualMin ? flowSum.sum.min / flowSum.sum.usualMin - 1 : null;
     put('traffic', flowSum ? w('flowSpeed', { v: Math.round(flowSum.sum.kmh) }) : flow && flow.busy ? '…' : w(flow && flow.on ? 'tdTap' : 'vNone'), !flowSum ? GREY : gap === null ? '#3aa0ff' : gap > 0.25 ? CONG.heavy : gap > 0.05 ? CONG.moderate : CONG.low);
@@ -218,8 +224,7 @@ function chips(C) {
   const AQW = { good: 'vGood', moderate: 'vOk', usg: 'vPoor', unhealthy: 'vUnhealthy', veryUnhealthy: 'vVeryBad', hazardous: 'vHazardous' };
   put('air', w(AQW[cat.key] || 'vOk'), cat.col);
   const r = C.rainMax;
-  put('rain', w(r < 0.5 ? 'vNone' : r < 10 ? 'vLight' : r < SIM.HEAVY ? 'vRain' : 'vHeavy'), r < 0.5 ? '#3ccf6e' : r < SIM.HEAVY ? '#7aa7ff' : '#ff5a4d');
-  put('water', w(C.wet ? 'vFlooding' : C.waterMax >= 3 ? 'vWet' : 'vDry'), C.wet ? '#ff5a4d' : C.waterMax >= 3 ? '#3aa0ff' : '#3ccf6e');
+  put('water', C.wet ? w('vFlooding') : r >= 0.5 ? `${Math.round(r)} mm/h` : w(C.waterMax >= 3 ? 'vWet' : 'vDry'), C.wet || r >= SIM.HEAVY ? '#ff5a4d' : r >= 0.5 ? '#7aa7ff' : C.waterMax >= 3 ? '#3aa0ff' : '#3ccf6e');
   const t = C.traffic;
   put('traffic', w(C.queues ? 'vJammed' : t < 0.35 ? 'vClear' : t < 0.75 ? 'vBusy' : 'vThick'), C.queues ? '#ff5a4d' : t < 0.35 ? '#3ccf6e' : t < 0.75 ? '#f5c451' : '#ffb347');
 }
@@ -229,14 +234,15 @@ function killViews() { if (scene) { scene.destroy(); scene = null; } if (panoThe
 const mapBearing = () => -world.ctrl.az * 180 / Math.PI;
 const fmtDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
 function openCard(sel) {
-  killViews(); if (drive) drive.clear(); clearReal(); if (things) things.leave();
+  killViews(); if (drive) drive.clear(); clearReal(); if (things) things.leave(); if (whatIf) whatIf.leave();
   if (reachLayer && !(sel.kind === 'place' && sel.held)) reachLayer.visible(false);
   hideTitle(); endOpening();
   if (!(sel.kind === 'place' && sel.held)) clearHold();
   if (document.documentElement.dataset.panel === 'off') { delete document.documentElement.dataset.panel; layout(); }
   if (!(history.state && history.state.card)) history.pushState({ card: 1 }, '');
   S.sel = sel; document.documentElement.classList.add('carded');
-  document.querySelectorAll('.cchip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === sel.kind)));
+  document.querySelectorAll('.cchip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === sel.kind || (b.dataset.k === 'water' && WATER.has(sel.kind)))));
+  $('#mode').setAttribute('aria-pressed', String(sel.kind === 'whatif'));
   $('#card').hidden = false; $('#card').scrollTop = 0;
   buildCard(); updateCard(cityNow(S.m));
   lastAlertKey = ''; renderAlerts();
@@ -250,12 +256,12 @@ function closeCard() {
 addEventListener('popstate', () => { if (skipPop) { skipPop = false; return; } if (region && region.active) { region.leave(true); return; } dropCard(); });
 function dropCard() {
   if (!S.sel) return;
-  killViews(); if (drive) drive.clear(); clearReal(); if (things) things.leave();
+  killViews(); if (drive) drive.clear(); clearReal(); if (things) things.leave(); if (whatIf) whatIf.leave();
   if (reachLayer) reachLayer.visible(false);
   if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); }
   clearHold();
   S.sel = null; $('#card').hidden = true; document.documentElement.classList.remove('carded'); lastAlertKey = ''; renderAlerts();
-  document.querySelectorAll('.cchip').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  document.querySelectorAll('.cchip').forEach(b => b.setAttribute('aria-pressed', 'false')); $('#mode').setAttribute('aria-pressed', 'false');
   junc.set(sim.J.map((_, i) => jState(i, S.m, sim.idx(S.m))));
 }
 function nearName(x, y) {
@@ -278,16 +284,16 @@ function buildCard() {
       <div class="nums" id="jnums"></div>
       <p class="fine">${w('numbersOnly')}</p>
       <details class="raw"><summary>${w('raw')}</summary><pre class="pkt" id="pkt"></pre></details>`}`;
-    if ($('#whatif-b')) $('#whatif-b').onclick = () => switchWorld('storm');
+    if ($('#whatif-b')) $('#whatif-b').onclick = () => openCard({ kind: 'whatif' });
     const box = $('#street'), cv = box.querySelector('canvas');
     const dpr = Math.min(2, devicePixelRatio || 1), r = box.getBoundingClientRect();
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
     scene = createStreetView(cv, { seed: 11 + s.i, node: j.id, lang });
     scene.set({ divider: S.divider, still: reduced });
-    if (!reduced) scene.start();
+    if (!reduced && !(REAL && pn)) scene.start();      // on the real day a corner with a photo offers no simulated view: nothing runs under the photo
     if (pn) pano = createPano(box, { url: `pano/${j.id}.jpg`, heading: pn.heading, bearing: mapBearing(),
       onFail: () => { panoFail.add(j.id); if (S.sel && S.sel.kind === 'j' && S.sel.i === s.i) { S.jview = 'shield'; killViews(); buildCard(); updateCard(cityNow(S.m)); } },
-      onLoad: () => { if (S.sweepPano && pano) { pano.sweep(360, 7000); S.sweepPano = false; } setTimeout(() => { const h = box.querySelector('.hint'); if (h) h.style.opacity = 0; }, 3500); } });
+      onLoad: () => { if (S.sweepPano && pano && motion.cine) pano.sweep(360, 7000); S.sweepPano = false; setTimeout(() => { const h = box.querySelector('.hint'); if (h) h.style.opacity = 0; }, 3500); } });
     const pt = pn && DATA.panosOld ? DATA.panosOld.panos[j.id] : null;
     if (pano && pt) {
       // then and now: the same corner years apart, a handle to drag between them
@@ -317,38 +323,18 @@ function buildCard() {
     const div = e => { if (S.jview === 'photo') return; const rr = box.getBoundingClientRect(); S.divider = Math.max(0, Math.min(1, (e.clientX - rr.left) / rr.width)); scene.set({ divider: S.divider }); sweep = null; };
     box.addEventListener('pointerdown', e => { if (S.jview === 'photo') return; box.setPointerCapture(e.pointerId); div(e); });
     box.addEventListener('pointermove', e => { if (box.hasPointerCapture(e.pointerId)) div(e); });
-  } else if (REAL && (s.kind === 'air' || s.kind === 'rain')) {
-    el.innerHTML = s.kind === 'air' ? today.airHtml() : today.rainHtml();
+  } else if (s.kind === 'whatif') {
+    el.innerHTML = whatIf.html(); whatIf.mount(el);
+  } else if (WATER.has(s.kind)) {
+    buildWater(el, s);
+  } else if (REAL && s.kind === 'air') {
+    el.innerHTML = today.airHtml();
   } else if (s.kind === 'air') {
     el.innerHTML = `<h2>${w('airTitle')}</h2><div class="sub">${tag(w, 'sim', 'sim')}<span>PM2.5 · US EPA AQI</span></div>
       <div class="big"><b id="aqi-v"></b><span class="cat" id="aqi-c"></span></div><div class="fine" id="aqi-s"></div>
       <canvas class="chart" id="achart"></canvas><p class="fine">${w('airNote')}</p>
       <h3 class="sec">${w('liveTitle')} ${tag(w, 'measured', 'live-air')}</h3><div id="live-air"><p class="fine">${w('liveWaitAll')}</p></div>`;
     loadLive('air');
-  } else if (s.kind === 'rain' || s.kind === 'water') {
-    const ra = ALERTS.find(a => a.kind === 'rain'), wa = ALERTS.find(a => a.kind === 'water');
-    el.innerHTML = s.kind === 'rain'
-      ? `<h2>${w('rainTitle')}</h2><div class="sub">${tag(w, 'sim', 'sim')}</div>
-        <div class="big"><b id="rain-v"></b><span>mm/h</span></div>
-        <div class="list">${ra ? `<div><span>${w('wRain')}</span><b>${SIM.label(ra.issue).hhmm} · ${w('nJ', { n: ra.warned })}</b></div>
-          <div><span>${w('aRain')}</span><b>${SIM.label(ra.event).hhmm} · ${w('nJ', { n: ra.n })}</b></div>
-          <div><span>${w('leadMed', { t: '' }).trim()}</span><b>${dur(ra.lead)}</b></div>
-          <div><span>${w('late', { n: ra.missed })}</span><b>${ra.missed}/${ra.n}</b></div>` : ''}
-          ${wa ? `<div><span>${w('aWater')}</span><b>${SIM.label(wa.event).hhmm} · ${w('nJ', { n: wa.n })} · ${w('leadMed', { t: dur(wa.lead) })}</b></div>` : ''}</div>
-        <canvas class="chart" id="rchart"></canvas><p class="fine">${w('rainNote')}</p><p class="fine">${w('dialNote')}</p>
-        <h3 class="sec">${w('liveTitle')} ${tag(w, 'calc', 'live-wx')}</h3><div id="live-rain"><p class="fine">${w('liveWaitAll')}</p></div>`
-      : `<h2>${w('waterTitle')}</h2>
-        <div class="list"><div class="evrow${river ? ' tapr' : ''}" id="river-row"${river ? ' role="button" tabindex="0"' : ''}><span>${w('riverNow')} ${river ? tag(w, river.head().kind, 'rv-now') : ''}</span><b id="river-v"></b></div>
-          <div class="evrow"><span>${w('streetWater')} ${tag(w, 'sim', 'sim')}</span><b id="sw-v"></b></div></div>
-        <canvas class="chart" id="wchart"></canvas>
-        ${RISES ? `<h2 style="font-size:15px;margin-top:10px">${w('possible')} ${tag(w, 'whatif', 'whatif')}</h2>
-        <div class="ruler"><input id="rise" type="range" min="0" max="14" step="0.5" value="${S.rise}" aria-label="${w('possible')}"><output id="rise-o">+${S.rise} m</output></div>
-        <div class="fine" id="rise-s"></div><p class="fine">${w('possibleNote')}</p>` : `<p class="fine" id="rise-none">${esc(w('riseNone'))}</p>`}`;
-    if (s.kind === 'water') {
-      if ($('#rise')) $('#rise').addEventListener('input', e => setRise(+e.target.value));
-      if (river) { const row = $('#river-row'), go = e => { if (!e.target.closest('.ev')) openRiver(); }; row.addEventListener('click', go); row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } }); }
-    }
-    if (s.kind === 'rain') loadLive('rain');
   } else if (s.kind === 'dc') {
     el.innerHTML = `<h2>${w('dcTitle')}</h2><div class="sub">${tag(w, REAL ? 'whatif' : 'sim', REAL ? 'whatif-dc' : 'sim')}</div>
       <div class="flow">
@@ -361,7 +347,7 @@ function buildCard() {
       <h3 class="sec">${w('dcWho')}</h3><div class="who">${w('who').map(u => `<div>${esc(u)}</div>`).join('')}</div>
       <h3 class="sec">${w('dcWhy')}</h3><div class="uses">${w('why').map(u => `<span>${esc(u)}</span>`).join('')}</div>
       <p class="fine">${w('dcNote')}</p>${region ? `<button class="btn" id="region-b">${esc(w('rgOpen'))}</button>` : ''}${REAL ? `<p class="fine">${esc(w('whatIfT'))}</p><button class="btn" id="whatif-b">${esc(w('whatIfB'))}</button>` : ''}`;
-    if ($('#whatif-b')) $('#whatif-b').onclick = () => switchWorld('storm');
+    if ($('#whatif-b')) $('#whatif-b').onclick = () => openCard({ kind: 'whatif' });
     if ($('#region-b')) $('#region-b').onclick = () => openRegion('card');
   } else if (REAL && s.kind === 'traffic') {
     const yrs = DATA.panos ? Object.values(DATA.panos.panos).map(p => +p.date.slice(0, 4)) : [];
@@ -395,10 +381,7 @@ function buildCard() {
       <div class="list">${st.r.map(ri => { const r = DATA.buses.routes[ri]; return `<div><span><i class="bdot" style="background:${buses ? buses.colOf(ri) : '#4fc3f7'}"></i>${esc([r.ref, r.name].filter(Boolean).join(' · '))}</span></div>`; }).join('')}</div>
       <p class="fine">${w('busNote')}</p>`;
   } else if (things && THINGS.includes(s.kind)) {
-    el.innerHTML = things.html(s); things.mount(el, s, { reach: (x, y) => { clearHold(); runReach(x, y); }, wide: () => world.flyTo({ x: POSE.x, y: POSE.y, dist: 15000, az: world.ctrl.az, el: 0.95 }, 1400) });
-  } else if (s.kind === 'river') {
-    if (!river) { el.innerHTML = `<h2>${w('rvTitle')}</h2><p class="fine" id="rv-none">${w('rvNone')}</p>`; return; }
-    el.innerHTML = river.html(); river.mount(el); loadRiver();
+    el.innerHTML = things.html(s); things.mount(el, s, { reach: (x, y) => { clearHold(); runReach(x, y); }, wide: () => world.flyTo({ x: POSE.x, y: POSE.y, dist: 15000, az: world.ctrl.az, el: 0.95 }, 1400, 'button') });
   } else if (s.kind === 'place') {
     const c = prepR ? cellAt(prepR, s.x, s.y) : -1;
     if (c < 0) { el.innerHTML = `<h2>${w('hereTitle')}</h2><p class="fine">${w('unavailable')}</p>`; return; }
@@ -412,6 +395,74 @@ function buildCard() {
       ${s.held ? `<p class="verdict" style="color:var(--paper)">${tag(w, 'calc', 'calc-reach')} ${esc(w('holdCard', { t: dur(s.sec / 60), n: num(s.n) }))}</p><p class="fine">${esc(w('holdMore'))}</p>` : ''}
       <button class="btn" id="reach-b">${w(drive && drive.on ? 'reach10' : 'reach')}</button><div class="fine" id="reach-o"></div>`;
     $('#reach-b').onclick = () => { clearHold(); runReach(s.x, s.y); };
+  }
+}
+// ---------- Water: rain, the river and water in the streets on one card (1 Dec: "water and rain belong in one drawer") ----------
+// Three rows at the top say what each is now and how often it is read: rain hour by hour, the river once a day,
+// street water from sensors that do not exist yet. Under them the three parts, in one scroll. A row, an old link
+// (k=rain, k=river, k=water) or a tap on the river all land on their part of the same card.
+function buildWater(el, s) {
+  const ra = ALERTS.find(a => a.kind === 'rain'), wa = ALERTS.find(a => a.kind === 'water');
+  const rainSec = REAL ? today.rainHtml()
+    : `<h2>${w('rainTitle')}</h2><div class="sub">${tag(w, 'sim', 'sim')}</div>
+        <div class="big"><b id="rain-v"></b><span>mm/h</span></div>
+        <div class="list">${ra ? `<div><span>${w('wRain')}</span><b>${SIM.label(ra.issue).hhmm} · ${w('nJ', { n: ra.warned })}</b></div>
+          <div><span>${w('aRain')}</span><b>${SIM.label(ra.event).hhmm} · ${w('nJ', { n: ra.n })}</b></div>
+          <div><span>${w('leadMed', { t: '' }).trim()}</span><b>${dur(ra.lead)}</b></div>
+          <div><span>${w('late', { n: ra.missed })}</span><b>${ra.missed}/${ra.n}</b></div>` : ''}
+          ${wa ? `<div><span>${w('aWater')}</span><b>${SIM.label(wa.event).hhmm} · ${w('nJ', { n: wa.n })} · ${w('leadMed', { t: dur(wa.lead) })}</b></div>` : ''}</div>
+        <canvas class="chart" id="rchart"></canvas><p class="fine">${w('rainNote')}</p><p class="fine">${w('dialNote')}</p>
+        <h3 class="sec">${w('liveTitle')} ${tag(w, 'calc', 'live-wx')}</h3><div id="live-rain"><p class="fine">${w('liveWaitAll')}</p></div>`;
+  const riverSec = river ? river.html() : `<h2>${w('rvTitle')}</h2><p class="fine" id="rv-none">${w('rvNone')}</p>`;
+  const groundSec = `<h2>${w('wtGround')}</h2>` + (REAL ? `<div class="sub">${tag(w, 'none', 'wt-kerb')}<span>${esc(w('wtNoKerb'))}</span></div><p class="fine">${esc(w('wtKerbNote'))}</p>`
+    : `<div class="sub">${tag(w, 'sim', 'sim')}</div><div class="list"><div class="evrow"><span>${w('streetWater')}</span><b id="sw-v"></b></div></div><canvas class="chart" id="wchart"></canvas>`)
+    + (RISES ? `<h3 class="sec" id="rise-h">${w('possible')} ${tag(w, 'whatif', 'whatif')}</h3>
+        <div class="ruler"><input id="rise" type="range" min="0" max="14" step="0.5" value="${S.rise}" aria-label="${w('possible')}"><output id="rise-o">+${S.rise} m</output></div>
+        <div class="fine" id="rise-s"></div><p class="fine">${w('possibleNote')}</p>` : `<p class="fine" id="rise-none">${esc(w('riseNone'))}</p>`);
+  el.innerHTML = `<div class="wtop"><h2>${w('wtTitle')}</h2><span id="wt-time"></span></div>
+    <div class="list wsum">
+      <div class="evrow tapr" role="button" tabindex="0" data-sec="rain"><span>${w('wtRain')} <small>${w('wtHourly')}</small> <span id="wt-rain-t"></span></span><b id="wt-rain"></b></div>
+      <div class="evrow tapr" role="button" tabindex="0" data-sec="river" id="river-row"><span>${w('wtRiver')} <small>${w('wtDaily')}</small> <span id="wt-river-t"></span></span><b id="river-v"></b></div>
+      <div class="evrow tapr" role="button" tabindex="0" data-sec="water"><span>${w('wtGround')} ${tag(w, REAL ? 'none' : 'sim', REAL ? 'wt-kerb' : 'sim')}</span><b id="wt-ground"></b></div>
+    </div>
+    <section class="wsec" id="sec-rain">${rainSec}</section><section class="wsec" id="sec-river">${riverSec}</section><section class="wsec" id="sec-water">${groundSec}</section>`;
+  if (river) { river.mount(el.querySelector('#sec-river')); loadRiver(); }
+  if (!REAL) loadLive('rain');
+  if ($('#rise')) $('#rise').addEventListener('input', e => setRise(+e.target.value));
+  // a row leads to its part; the card's kind follows, so a link made now opens on that part
+  const to = (k, smooth) => { const t = el.querySelector('#sec-' + k); if (t) t.scrollIntoView({ block: 'start', behavior: smooth && !reduced ? 'smooth' : 'auto' }); };
+  el.querySelectorAll('.wsum [data-sec]').forEach(row => {
+    const go = e => { if (e.target.closest('.ev')) return; S.sel = { kind: row.dataset.sec }; to(row.dataset.sec, true); };
+    row.addEventListener('click', go); row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(e); } });
+  });
+  S.wday = dayInPhnomPenh(+scenarioDate(S.m));
+  if (s.kind !== 'water' || s.part) requestAnimationFrame(() => { if (S.sel === s) to(s.part || s.kind); });
+}
+function updateWater(C) {
+  const el = $('#card-body'), m = S.m; if (!el.querySelector('#sec-rain')) return;
+  const L = SIM.label(m); $('#wt-time').textContent = `${dayNames()[L.day] || ''} · ${L.hhmm}`;
+  // the river row is DHRW's reading for the calendar day under the time bar
+  // a day with no reading yet shows that day's forecast, labelled as one; a day with neither shows the newest reading and its date
+  const rd = dayInPhnomPenh(+scenarioDate(m)), rv = river ? river.reading(rd) : null, fc = river && rv === null ? river.levelOn(rd) : null, hd = river ? river.head() : null;
+  const rShow = rv !== null ? { v: rv, d: rd, kind: 'measured' } : fc && fc.level !== null ? { v: fc.level, d: rd, kind: fc.kind === 'fc' ? 'forecast' : 'measured' } : hd && hd.s.level !== null ? { v: hd.s.level, d: hd.date, kind: hd.kind } : null;
+  $('#river-v').textContent = (rShow ? w('rvRow', { v: rShow.v.toFixed(2), d: river.dShort(rShow.d) }) : river ? '·' : w('rvNoGauge')) + ' ›';
+  { const k = rShow ? rShow.kind : 'none', t = $('#wt-river-t'); if (t.dataset.k !== k) { t.dataset.k = k; t.innerHTML = river ? tag(w, k, 'rv-now') : ''; } }
+  // the time bar moved to another day: the river's own chart goes to that day too (a reading, or a forecast)
+  if (REAL && river && rd !== S.wday) { S.wday = rd; river.day = rd; }
+  if (REAL) {
+    const r = today.rain(m);
+    { const k = r.kind === 'none' || !r.kind ? 'none' : r.kind, t = $('#wt-rain-t'); if (t.dataset.k !== k) { t.dataset.k = k; t.innerHTML = tag(w, k, 'td-wx'); } }
+    $('#wt-rain').textContent = (r.mm === null ? '·' : w('wtRainNow', { mm: r.mm.toFixed(1) })) + ' ›';
+    $('#wt-ground').textContent = '›';
+    today.update(el, 'rain', m);
+  } else {
+    { const t = $('#wt-rain-t'); if (t.dataset.k !== 'sim') { t.dataset.k = 'sim'; t.innerHTML = tag(w, 'sim', 'sim'); } }
+    $('#wt-rain').textContent = w('wtRainSim', { mm: Math.round(C.rainMax) }) + ' ›';
+    $('#wt-ground').textContent = w('wtKerbSim', { n: C.wet, cm: C.waterMax.toFixed(0) }) + ' ›';
+    $('#rain-v').textContent = Math.round(C.rainMax);
+    drawSeries($('#rchart'), sim.J.slice(0, 6).map((j, i) => ({ a: j.rain, col: ['#7aa7ff', '#9fd0ff', '#5fd4e6', '#a98bff', '#c9d1dc', '#3aa0ff'][i], max: 120 })), { from: -60, to: 300, mark: 25 });
+    $('#sw-v').textContent = `${w('nJ', { n: C.wet })} · ${C.waterMax.toFixed(0)} cm`;
+    drawSeries($('#wchart'), sim.J.slice(0, 6).map((j, i) => ({ a: j.water, col: ['#3aa0ff', '#5fd4e6', '#7aa7ff', '#9fd0ff', '#2f7fd6', '#a0e6ff'][i], max: 60 })), { from: -30, to: 360, mark: SIM.KERB });
   }
 }
 function updateCard(C) {
@@ -429,21 +480,15 @@ function updateCard(C) {
     drawSeries($('#jchart'), [{ a: j.flow, col: '#ffb347', max: j.peak * 1.15 }, { a: j.queue, col: '#ff5a4d', max: 600 }]);
   } else if (things && s.kind === 'sky') {
     things.update($('#card-body'), s, m);
-  } else if (REAL && (s.kind === 'air' || s.kind === 'rain')) {
-    today.update($('#card-body'), s.kind, m);
+  } else if (WATER.has(s.kind)) {
+    updateWater(C);
+  } else if (REAL && s.kind === 'air') {
+    today.update($('#card-body'), 'air', m);
   } else if (s.kind === 'air') {
     const j = C.worst, cat = SIM.catOf(C.aqiMax);
     $('#aqi-v').textContent = C.aqiMax; $('#aqi-c').textContent = w(cat.key); $('#aqi-c').style.background = cat.col;
     $('#aqi-s').textContent = `${w('airWorst', { n: sim.J.length })} · ${j.id} ${nearName(j.x, j.y)} · ${j.pm[k].toFixed(0)} µg/m³`;
     drawAir($('#achart'), j);
-  } else if (s.kind === 'rain') {
-    $('#rain-v').textContent = Math.round(C.rainMax);
-    drawSeries($('#rchart'), sim.J.slice(0, 6).map((j, i) => ({ a: j.rain, col: ['#7aa7ff', '#9fd0ff', '#5fd4e6', '#a98bff', '#c9d1dc', '#3aa0ff'][i], max: 120 })), { from: -60, to: 300, mark: 25 });
-  } else if (s.kind === 'water') {
-    // the river row is DHRW's reading for the calendar day under the time bar
-    { const rd = dayInPhnomPenh(+scenarioDate(m)), rv = river ? river.reading(rd) : null; $('#river-v').textContent = rv === null ? (river ? '·' : w('rvNoGauge')) : w('rvRow', { v: rv.toFixed(2), d: river.dShort(rd) }) + ' ›'; }
-    $('#sw-v').textContent = `${w('nJ', { n: C.wet })} · ${C.waterMax.toFixed(0)} cm`;
-    drawSeries($('#wchart'), sim.J.slice(0, 6).map((j, i) => ({ a: j.water, col: ['#3aa0ff', '#5fd4e6', '#7aa7ff', '#9fd0ff', '#2f7fd6', '#a0e6ff'][i], max: 60 })), { from: -30, to: 360, mark: SIM.KERB });
   } else if (REAL && s.kind === 'traffic') {
     /* filled when the answer arrives */
   } else if (s.kind === 'traffic') {
@@ -503,7 +548,7 @@ async function runDrive(i) {
       ${verdict ? `<p class="verdict" style="color:${vcol}">${esc(verdict)}</p>` : ''}<div class="ckey">${key}</div>
       <div class="credit mb"><a class="mb-logo" href="https://www.mapbox.com/" target="_blank" rel="noopener" aria-label="Mapbox"></a><span><a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> <a href="${drive.feedback(a.x, a.y)}" target="_blank" rel="noopener"><b>Improve this map</b></a></span></div>
       <p class="fine">${esc(w('liveAt', { t: ppTime() }))} ${esc(w('liveNote'))}</p>`;
-    world.flyTo(fitRoute(r.pts), 1200);
+    showFit(o, fitRoute(r.pts));
     o.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
     S.dk++;
   } catch (e) {
@@ -640,7 +685,7 @@ async function runReach(x, y) {
       area.set(rings); if (reachLayer) reachLayer.visible(false);
       const c = insideRings(rings); if (spots) spots.set(c.list);
       o.innerHTML = `<b class="verdict">${esc(w('reach10Out', c.w))}</b>${placeKey()}${mbCredit(x, y)}<p class="fine">${esc(w('liveAt', { t: ppTime() }))} ${esc(w('liveNote'))} ${esc(w('popSrc'))}</p>`;
-      world.flyTo(fitRoute(rings.flat().map(([px, py]) => ({ x: px, y: py }))), 1200);
+      showFit(o, fitRoute(rings.flat().map(([px, py]) => ({ x: px, y: py }))));
       if (document.body.contains(b)) b.disabled = false;
       return;
     } catch (e) {
@@ -659,6 +704,22 @@ async function runReach(x, y) {
   $('#reach-o').textContent = (reachNote ? reachNote + ' ' : '') + w('reachOut', { n: num(K.countWithin(rd.times, 600)) });
 }
 
+// a result on the map that may reach past the screen: in cinematic mode the map goes to it; otherwise a button offers to
+function showFit(box, pose) {
+  if (motion.cine) { world.flyTo(pose, 1200); return; }
+  const b = document.createElement('button'); b.className = 'btn fit-b'; b.textContent = w('showMap'); b.onclick = () => world.flyTo(pose, 600, 'button'); box.append(b);
+}
+// a view the tour would like but does not need: taken in cinematic mode, left alone otherwise
+const soft = (pose, ms) => { if (motion.cine) world.flyTo(pose, ms); };
+// everything the page set moving by itself stops at once
+function stopMoves() {
+  S.orbit = null; tween = null; sweep = null; clearTimeout(tourT); clearTimeout(demoT);
+  if (world) world.ctrl.anim = null; if (pano) pano.stop(); if (things) things.stopRide();
+  if (rise) { rise = null; world.setRise(1); }
+  if (S.hold && S.hold.auto) clearHold();
+  setPlaying(false);
+}
+
 // ---------- story: one button through the day ----------
 let tween = null, sweep = null, STORY = [];
 function tweenTime(to) {
@@ -673,55 +734,55 @@ function makeStory() {
   const air = AL('air'), rain = AL('rain'), water = AL('water'), tr = AL('traffic');
   const worstAir = () => { let b = 0; sim.J.forEach((j, i) => { if (sim.aqiAt(j, START) > sim.aqiAt(sim.J[b], START)) b = i; }); return b; };
   const st = [];
-  st.push({ cap: () => w('st0'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); tweenTime(START); world.flyTo(POSE, 1400); } });
-  st.push({ cap: () => w(coarse ? 'stTurn' : 'stTurnM'), go: () => { closeCard(); tweenTime(START); world.flyTo(POSE, 1000); if (!reduced) S.orbit = { left: 2 * Math.PI, wait: performance.now() + 1100, rate: 0.9 }; } });
+  st.push({ cap: () => w('st0'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); tweenTime(START); soft(POSE, 1400); } });
+  st.push({ cap: () => w(coarse ? 'stTurn' : 'stTurnM'), go: () => { closeCard(); tweenTime(START); soft(POSE, 1000); if (motion.cine) S.orbit = { left: 2 * Math.PI, wait: performance.now() + 1100, rate: 0.9 }; } });
   const i1 = worstAir(), hasPano = () => DATA.panos && DATA.panos.panos[sim.J[i1].id] && !panoFail.has(sim.J[i1].id);
   const canDive = () => !!(dive && hasPano() && dive.has(i1)), iDive = st.length;
-  st.push({ cap: () => w(canDive() ? (coarse ? 'stDive' : 'stDiveM') : hasPano() ? 'st1p' : 'st1'), dive: true, go: () => {
+  st.push({ cap: () => w(canDive() && motion.cine ? (coarse ? 'stDive' : 'stDiveM') : hasPano() ? 'st1p' : 'st1'), dive: true, go: () => {
     S.orbit = null; tweenTime(START);
-    if (canDive()) { dropCard(); world.flyTo(poseNear(sim.J[i1], 1700), 900); clearTimeout(demoT); demoT = setTimeout(() => { if (S.story === iDive && dive.active < 0) dive.enter(i1, { from: 'tour' }); }, reduced ? 0 : 950); return; }
-    world.flyTo(poseNear(sim.J[i1]), 1400); S.jview = hasPano() ? 'photo' : 'shield'; S.sweepPano = !reduced; if (S.sel && S.sel.kind === 'j') { killViews(); S.sel = { kind: 'j', i: i1 }; buildCard(); updateCard(cityNow(S.m)); } else openCard({ kind: 'j', i: i1 }); if (!hasPano() && !reduced) sweep = { t0: performance.now() + 500 }; } });
-  st.push({ cap: () => w('st1'), go: () => { world.flyTo(poseNear(sim.J[i1]), 1200); S.jview = 'shield'; if (!(S.sel && S.sel.kind === 'j')) openCard({ kind: 'j', i: i1 }); else { const b = document.querySelector('.tabs [data-v="shield"]'); if (b) b.click(); } if (!reduced) sweep = { t0: performance.now() + 300 }; } });
-  if (air && air.issue != null && air.event != null) st.push({ cap: () => w('st2', { t: dur(air.event - air.issue) }), go: () => { world.flyTo(POSE, 1400); tweenTime(START); openCard({ kind: 'air' }); } });
-  if (rain && rain.issue != null) st.push({ cap: () => w('st3'), go: () => { closeCard(); world.flyTo(POSE, 1400); tweenTime(rain.issue + 1); } });
+    if (canDive() && motion.cine) { dropCard(); world.flyTo(poseNear(sim.J[i1], 1700), 900); clearTimeout(demoT); demoT = setTimeout(() => { if (S.story === iDive && dive.active < 0) dive.enter(i1, { from: 'tour' }); }, reduced ? 0 : 950); return; }
+    soft(poseNear(sim.J[i1]), 1400); S.jview = hasPano() ? 'photo' : 'shield'; S.sweepPano = motion.cine; if (S.sel && S.sel.kind === 'j') { killViews(); S.sel = { kind: 'j', i: i1 }; buildCard(); updateCard(cityNow(S.m)); } else openCard({ kind: 'j', i: i1 }); if (!hasPano() && !reduced) sweep = { t0: performance.now() + 500 }; } });
+  st.push({ cap: () => w('st1'), go: () => { soft(poseNear(sim.J[i1]), 1200); S.jview = 'shield'; if (!(S.sel && S.sel.kind === 'j')) openCard({ kind: 'j', i: i1 }); else { const b = document.querySelector('.tabs [data-v="shield"]'); if (b) b.click(); } if (!reduced) sweep = { t0: performance.now() + 300 }; } });
+  if (air && air.issue != null && air.event != null) st.push({ cap: () => w('st2', { t: dur(air.event - air.issue) }), go: () => { soft(POSE, 1400); tweenTime(START); openCard({ kind: 'air' }); } });
+  if (rain && rain.issue != null) st.push({ cap: () => w('st3'), go: () => { closeCard(); soft(POSE, 1400); tweenTime(rain.issue + 1); } });
   if (rain && rain.event != null && rain.lead != null) st.push({ cap: () => w('st4', { t: dur(rain.lead) }), go: () => { closeCard(); tweenTime(rain.event + 20); } });
   if (water && water.lead != null) st.push({ cap: () => w('st5', { t: dur(water.lead) }), go: () => { closeCard(); tweenTime(water.event + 30); } });
   if (tr) {
     const t = tr.event + Math.min(45, ((tr.end ?? SIM.M1) - tr.event) / 2);
-    st.push({ cap: () => w('st6'), go: () => { const b = busiestAt(t); tweenTime(t); world.flyTo(poseNear(sim.J[b]), 1400); S.jview = 'shield'; openCard({ kind: 'j', i: b }); } });
+    st.push({ cap: () => w('st6'), go: () => { const b = busiestAt(t); tweenTime(t); soft(poseNear(sim.J[b]), 1400); S.jview = 'shield'; openCard({ kind: 'j', i: b }); } });
     if (drive && drive.on) st.push({ cap: () => w('stLive'), go: () => { const b = busiestAt(t); if (!(S.sel && S.sel.kind === 'j' && S.sel.i === b)) openCard({ kind: 'j', i: b }); runDrive(b); } });
   }
   // the river as measured, before the river as a question
   if (river) st.push({ cap: () => { const h = river.head(); return w('stRiver', { v: h.s.level === null ? '·' : h.s.level.toFixed(2), d: river.dShort(h.date) }); }, go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } tweenTime(START); openRiver(true); } });
   if (RISES) st.push({ cap: () => w('st7', { r: RISE }), go: () => { closeCard(); world.flyTo(RISE_POSE, 1400); if (prepR) setRise(RISE); } });
   const cm = LMK[CITY.anchor] ? toLocal(LMK[CITY.anchor].lng, LMK[CITY.anchor].lat) : { x: POSE.x, y: POSE.y };
-  st.push({ cap: () => w(coarse ? 'stHold' : 'stHoldM'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); tweenTime(START); world.flyTo({ x: cm.x, y: cm.y - 900, dist: 6200, az: POSE.az, el: 0.86 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => holdAt(cm.x, cm.y, 600), reduced ? 0 : 1200); } });
+  st.push({ cap: () => w(coarse ? 'stHold' : 'stHoldM'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); tweenTime(START); world.flyTo({ x: cm.x, y: cm.y - 900, dist: 6200, az: POSE.az, el: 0.86 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => holdAt(cm.x, cm.y, 600), motion.cine ? 1200 : 80); } });
   // shadows from the sun and the building outlines, swung through one day
   if (world.shadows) st.push({ cap: () => w('stShade'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } closeCard(); clearHold(); world.flyTo({ x: cm.x + 300, y: cm.y - 200, dist: 1500, az: 0.5, el: 0.62 }, 1300); setPlaying(false); setTime(1440 + 7 * 60 - 900, true); if (!reduced) tween = { from: S.m, to: 1440 + 16.5 * 60 - 900, t0: performance.now(), ms: 8500 }; else setTime(1440 + 15 * 60 - 900, true); } });
-  st.push({ cap: () => w('st8'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } world.flyTo(POSE, 1400); openCard({ kind: 'dc' }); } });
+  st.push({ cap: () => w('st8'), go: () => { if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); } soft(POSE, 1400); openCard({ kind: 'dc' }); } });
   if (region) st.push(regionStep());
-  st.push({ cap: () => w('st9'), go: () => { closeCard(); world.flyTo(POSE, 1400); tween = null; setPlaying(true); clearTimeout(tourT); tourT = setTimeout(() => { if (S.tour && S.story === STORY.length - 1) tourOff(true); }, 9000); } });
+  st.push({ cap: () => w('st9'), go: () => { closeCard(); soft(POSE, 1400); tween = null; setPlaying(true); clearTimeout(tourT); tourT = setTimeout(() => { if (S.tour && S.story === STORY.length - 1) tourOff(true); }, 9000); } });
   return st;
 }
 // the real day's tour: the river, the sun, a street, the air and the rain as they are, then the door to the what-if
 function makeStoryToday() {
-  const st = [], home = () => { closeCard(); tweenTime(START); world.flyTo(POSE, 1400); };
+  const st = [], home = () => { closeCard(); tweenTime(START); soft(POSE, 1400); };
   st.push({ cap: () => w('stT0', { t: today.clockOf(START) }), go: home });
-  st.push({ cap: () => w(coarse ? 'stTurn' : 'stTurnM'), go: () => { home(); if (!reduced) S.orbit = { left: 2 * Math.PI, wait: performance.now() + 1100, rate: 0.9 }; } });
+  st.push({ cap: () => w(coarse ? 'stTurn' : 'stTurnM'), go: () => { home(); if (motion.cine) S.orbit = { left: 2 * Math.PI, wait: performance.now() + 1100, rate: 0.9 }; } });
   if (river) st.push({ cap: () => { const h = river.head(); return w('stRiver', { v: h.s.level === null ? '·' : h.s.level.toFixed(2), d: river.dShort(h.date) }); }, go: () => { tweenTime(START); openRiver(true); } });
   const cm = LMK[CITY.anchor] ? toLocal(LMK[CITY.anchor].lng, LMK[CITY.anchor].lat) : { x: POSE.x, y: POSE.y };
   if (world.shadows) st.push({ cap: () => w('stShade'), go: () => { closeCard(); clearHold(); world.flyTo({ x: cm.x + 300, y: cm.y - 200, dist: 1500, az: 0.5, el: 0.62 }, 1300); setPlaying(false); setTime(7 * 60 - 900, true); if (!reduced) tween = { from: S.m, to: 16.5 * 60 - 900, t0: performance.now(), ms: 8500 }; else setTime(15 * 60 - 900, true); } });
   const i1 = sim.J.findIndex((j, i) => DATA.panos && DATA.panos.panos[j.id] && dive && dive.has(i)), iDive = st.length;
-  if (i1 >= 0) st.push({ cap: () => w(coarse ? 'stDive' : 'stDiveM'), dive: true, go: () => { S.orbit = null; tweenTime(START); dropCard(); world.flyTo(poseNear(sim.J[i1], 1700), 900); clearTimeout(demoT); demoT = setTimeout(() => { if (S.story === iDive && dive.active < 0) dive.enter(i1, { from: 'tour' }); }, reduced ? 0 : 950); } });
-  st.push({ cap: () => { const a = today.air(today.mNow()); return a.aqi === null ? w('stTAir0') : w(a.kind === 'measured' ? 'stTAir' : 'stTAirM', { a: a.aqi, n: a.n || 0 }); }, go: () => { world.flyTo(POSE, 1400); tweenTime(START); openCard({ kind: 'air' }); } });
+  if (i1 >= 0) st.push({ cap: () => w(motion.cine ? (coarse ? 'stDive' : 'stDiveM') : 'st1p'), dive: true, go: () => { S.orbit = null; tweenTime(START); if (!motion.cine) { S.jview = 'photo'; openCard({ kind: 'j', i: i1 }); return; } dropCard(); world.flyTo(poseNear(sim.J[i1], 1700), 900); clearTimeout(demoT); demoT = setTimeout(() => { if (S.story === iDive && dive.active < 0) dive.enter(i1, { from: 'tour' }); }, reduced ? 0 : 950); } });
+  st.push({ cap: () => { const a = today.air(today.mNow()); return a.aqi === null ? w('stTAir0') : w(a.kind === 'measured' ? 'stTAir' : 'stTAirM', { a: a.aqi, n: a.n || 0 }); }, go: () => { soft(POSE, 1400); tweenTime(START); openCard({ kind: 'air' }); } });
   st.push({ cap: () => { const nx = today.nextRain(); return nx ? w('tdNextRain', { t: today.whenOf(nx.m), mm: nx.mm.toFixed(1), p: nx.prob ?? '·' }) : w('tdNoRain'); }, go: () => { tweenTime(START); openCard({ kind: 'rain' }); } });
-  if (flow && flow.on) st.push({ cap: () => w('stFlow'), go: () => { clearHold(); tweenTime(START); world.flyTo(POSE, 1400); openCard({ kind: 'traffic' }); } });
-  st.push({ cap: () => w(coarse ? 'stHold' : 'stHoldM'), go: () => { closeCard(); tweenTime(START); world.flyTo({ x: cm.x, y: cm.y - 900, dist: 6200, az: POSE.az, el: 0.86 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => holdAt(cm.x, cm.y, 600), reduced ? 0 : 1500); } });
+  if (flow && flow.on) st.push({ cap: () => w('stFlow'), go: () => { clearHold(); tweenTime(START); soft(POSE, 1400); openCard({ kind: 'traffic' }); } });
+  st.push({ cap: () => w(coarse ? 'stHold' : 'stHoldM'), go: () => { closeCard(); tweenTime(START); world.flyTo({ x: cm.x, y: cm.y - 900, dist: 6200, az: POSE.az, el: 0.86 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => holdAt(cm.x, cm.y, 600), motion.cine ? 1500 : 80); } });
   const iThings = st.length;
-  if (things) st.push({ cap: () => w('stThings'), go: () => { clearHold(); tweenTime(START); world.flyTo({ x: cm.x + 200, y: cm.y - 300, dist: 1300, az: 0.5, el: 0.7 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => { if (S.story !== iThings) return; const t = things.at(cm.x, cm.y); if (t.kind !== 'river') openCard(t); }, reduced ? 0 : 1400); } });
-  st.push({ cap: () => w('stTWhat'), go: () => { clearHold(); world.flyTo(POSE, 1400); openCard({ kind: 'dc' }); } });
+  if (things) st.push({ cap: () => w('stThings'), go: () => { clearHold(); tweenTime(START); world.flyTo({ x: cm.x + 200, y: cm.y - 300, dist: 1300, az: 0.5, el: 0.7 }, 1300); clearTimeout(demoT); demoT = setTimeout(() => { if (S.story !== iThings) return; const t = things.at(cm.x, cm.y); if (t.kind !== 'river') openCard(t); }, motion.cine ? 1400 : 80); } });
+  st.push({ cap: () => w('stTWhat2'), go: () => { clearHold(); openCard({ kind: 'whatif' }); } });
   if (region) st.push(regionStep());
-  st.push({ cap: () => w('st9'), go: () => { closeCard(); world.flyTo(POSE, 1400); clearTimeout(tourT); tourT = setTimeout(() => { if (S.tour && S.story === STORY.length - 1) tourOff(true); }, 9000); } });
+  st.push({ cap: () => w('st9'), go: () => { closeCard(); soft(POSE, 1400); clearTimeout(tourT); tourT = setTimeout(() => { if (S.tour && S.story === STORY.length - 1) tourOff(true); }, 9000); } });
   return st;
 }
 // ---------- the region: past the far limit of the map, the same engine in other cities (src/touch/region.js) ----------
@@ -734,7 +795,7 @@ function openRegion(from) {
 function closeRegion() { if (region && region.active) region.leave(); }
 // the tour's step: the map pulls out to its far limit, then the region opens (the Next press is the person's action)
 function regionStep() {
-  return { cap: () => w('stRegion'), region: true, go: () => { closeCard(); tweenTime(START); world.flyTo({ ...POSE, dist: FAR, el: 1.1 }, 1100); clearTimeout(demoT); const k = S.story; demoT = setTimeout(() => { if (S.story === k && S.tour) openRegion('tour'); }, reduced ? 0 : 1150); } };
+  return { cap: () => w('stRegion'), region: true, go: () => { closeCard(); tweenTime(START); soft({ ...POSE, dist: FAR, el: 1.1 }, 1100); clearTimeout(demoT); const k = S.story; demoT = setTimeout(() => { if (S.story === k && S.tour) openRegion('tour'); }, motion.cine ? 1150 : 0); } };
 }
 // traffic as Mapbox measures it now on the roads between the corners (src/touch/flow.js): asked when the page is first seen
 // (her word, 30 Nov: "Load with page"), again every 15 minutes while the page is open and seen (her word, 30 Nov: "Refresh by
@@ -774,7 +835,7 @@ function fillFlow() {
     <h3 class="sec">${esc(w('flowSlow'))}</h3><div class="list">${slow.map(l => `<div role="button" tabindex="0" data-a="${l.from}" data-b="${l.to}" style="cursor:pointer"><span>${sim.J[l.from].id} → ${sim.J[l.to].id} <small style="color:var(--muted)">${esc(nearName(sim.J[l.to].x, sim.J[l.to].y))}</small></span><b>${Math.round(l.kmh)} km/h · ${l.extra >= 0.5 ? w('flowPlus', { m: Math.round(l.extra) }) : w('usual')}</b></div>`).join('')}</div>
     <div class="credit mb"><a class="mb-logo" href="https://www.mapbox.com/" target="_blank" rel="noopener" aria-label="Mapbox"></a><span><a href="https://www.mapbox.com/about/maps/" target="_blank" rel="noopener">© Mapbox</a> <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a> <a href="${flow.feedback(POSE.x, POSE.y)}" target="_blank" rel="noopener">Improve this map</a></span></div>
     <p class="fine">${esc(w('liveAt', { t: new Date(flowSum.at).toLocaleTimeString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { hour: '2-digit', minute: '2-digit', timeZone: CITY.tz }) }))} ${esc(w('flowNote', { x: LAPSE }))}${flowErr ? ' ' + esc(w('liveFail')) : ''}</p>`;
-  o.querySelectorAll('[data-a]').forEach(d => d.onclick = () => { const a = sim.J[+d.dataset.a], z = sim.J[+d.dataset.b]; world.flyTo({ x: (a.x + z.x) / 2, y: (a.y + z.y) / 2, dist: Math.max(2200, Math.hypot(a.x - z.x, a.y - z.y) * 2.2), az: world.ctrl.az, el: 0.9 }, 1100); });
+  o.querySelectorAll('[data-a]').forEach(d => d.onclick = () => { const a = sim.J[+d.dataset.a], z = sim.J[+d.dataset.b]; world.flyTo({ x: (a.x + z.x) / 2, y: (a.y + z.y) / 2, dist: Math.max(2200, Math.hypot(a.x - z.x, a.y - z.y) * 2.2), az: world.ctrl.az, el: 0.9 }, 1100, 'button'); });
 }
 // ten minutes on foot from a spot: the streets lit, the buildings and (from the population map) the people within reach
 function walkFrom(x, y) {
@@ -1011,7 +1072,7 @@ function makeLabels() {
 }
 function openRiver(fly) {
   hideTitle(); openCard({ kind: 'river' });
-  if (fly) { const p = toLocal(GAUGE_LL.lon, GAUGE_LL.lat); world.flyTo({ x: p.x, y: p.y, dist: Math.min(world.ctrl.dist, 5200), az: world.ctrl.az, el: Math.max(world.ctrl.el, 0.7) }, 1100); }
+  if (fly && motion.cine) { const p = toLocal(GAUGE_LL.lon, GAUGE_LL.lat); world.flyTo({ x: p.x, y: p.y, dist: Math.min(world.ctrl.dist, 5200), az: world.ctrl.az, el: Math.max(world.ctrl.el, 0.7) }, 1100); }
 }
 // newer bulletins, when the live copy can be reached; without it the card stays on the copy saved in the page
 let riverAsked = false;
@@ -1028,6 +1089,8 @@ const srcOf = id => (id.startsWith('rv-') ? 'dhrw' : id === 'td-sensors' || id =
 function evidenceFor(id) { const ev = evidenceOf(id); if (ev && !ev.src) ev.src = srcOf(id); return ev; }
 function evidenceOf(id) {
   if (id === 'rg-sim') return region ? region.evidence() : null;
+  if (id.startsWith('wi-')) return whatIf ? whatIf.evidence(id) : null;
+  if (id === 'wt-kerb') return { kind: 'none', rows: [[w('evHow'), w('wtKerbNote')]] };
   if (id.startsWith('rv-')) return river ? river.evidence(id) : null;
   if (id === 'shade') return shade ? shade.evidence() : null;
   if (id.startsWith('td-')) return today ? today.evidence(id) : null;
@@ -1045,7 +1108,7 @@ function evidenceOf(id) {
 // a link to this view: the minute, the camera, the open card, the day on the river card, and which river record the page has
 function viewState() {
   const c = world.ctrl;
-  return { what: WHAT, at: REAL && today ? new Date(today.epoch + Math.round(S.m) * 60000 + utcOffsetMs).toISOString().slice(0, 16) : null, m: S.m, cam: { x: c.target.x, y: -c.target.z, dist: c.dist, az: c.az, el: c.el }, sel: region && region.active ? { kind: 'region', n: region.n } : S.sel, rise: S.sel && S.sel.kind === 'water' && S.rise > 0 ? S.rise : null, day: river && S.sel && S.sel.kind === 'river' ? river.day : null, lang, hash: river ? river.hash : null, recordDate: river ? river.recordDate : null };
+  return { what: WHAT, at: REAL && today ? new Date(today.epoch + Math.round(S.m) * 60000 + utcOffsetMs).toISOString().slice(0, 16) : null, m: S.m, cam: { x: c.target.x, y: -c.target.z, dist: c.dist, az: c.az, el: c.el }, sel: region && region.active ? { kind: 'region', n: region.n } : S.sel, rise: S.sel && S.sel.kind === 'water' && S.rise > 0 ? S.rise : null, day: river && S.sel && WATER.has(S.sel.kind) ? river.day : null, hz: S.sel && S.sel.kind === 'whatif' && whatIf ? whatIf.state : null, loop: S.loop, lang, hash: river ? river.hash : null, recordDate: river ? river.recordDate : null };
 }
 const viewLink = o => location.href.split('#')[0].split('?')[0] + encodeView(viewState(), o);
 // leaving for another ARUN page: the address bar and this visit remember the view, so Back (and that page's
@@ -1069,6 +1132,8 @@ function viewRecord(url) {
   } else r.note = 'Air, rain, street water and traffic on this view are simulated.';
   if (v.rise) r.what_if = { river_rise_m: v.rise, label: 'What if' };
   if (region && region.active) r.region = region.state().receipt;
+  if (S.sel && S.sel.kind === 'whatif' && whatIf) r.what_if_run = whatIf.record();
+  if (S.loop) r.loop = { from: SIM.label(S.loop.a).hhmm, to: SIM.label(S.loop.b).hhmm };
   return r;
 }
 async function shareView() {
@@ -1084,15 +1149,51 @@ async function shareView() {
   try { await navigator.clipboard.writeText(url); if (box.isConnected) box.querySelector('b').textContent = w('shareDone'); } catch (e) { /* no clipboard here: the link is on the card to copy by hand */ }
   if (navigator.share && coarse) navigator.share({ title: document.title, url }).catch(() => {});
 }
-function switchWorld(to) {
-  const u = new URL(location.href); u.searchParams.set('what', to === 'storm' ? 'storm' : 'today'); u.searchParams.set('noopen', '1'); u.searchParams.set('lang', lang); u.searchParams.delete('m'); u.searchParams.delete('open'); u.hash = '';
+// a stretch of the bar that plays again and again
+function setLoop(v) {
+  S.loop = v && v.b > v.a ? { a: Math.max(SIM.M0, v.a), b: Math.min(SIM.M1, v.b) } : null;
+  if (tbar) tbar.loop(S.loop);
+  const b = $('#loop-b'); b.hidden = !S.loop; b.setAttribute('aria-label', w('loopOffA'));
+}
+// the made-up events on the What if card: each with its warning, its arrival and the time between, from the page's own
+// simulated storm (the real day runs the same simulation at start-up and shows none of it on the map)
+function hypList() {
+  const A = REAL ? (hypA || (hypA = SIM.alerts(sim))) : ALERTS, L = [];
+  const add = (kind, title, pad0, pad1) => {
+    const a = A.find(x => x.kind === kind); if (!a || a.event == null) return;
+    const t0 = Math.max(SIM.M0, (a.issue ?? a.event) - pad0), t1 = Math.min(SIM.M1, Math.max(a.event + pad1, Math.min(a.end ?? a.event, a.event + 90)));
+    const sub = a.issue != null && a.event > a.issue ? (a.lead != null ? w('wiWarnedMed', { t: dur(a.lead), n: a.n }) : w('wiWarned', { t: dur(a.event - a.issue) })) : w('wiSeen', { n: a.n });
+    L.push({ id: kind, go: 'storm', title: w(title), sub, col: HAZ_COL[kind], issue: a.issue ?? null, event: a.event, end: Math.min(a.end ?? t1, t1), t0, t1 });
+  };
+  add('rain', 'wiStorm', 20, 40); add('water', 'wiFlood', 15, 45); add('air', 'wiAir', 30, 60); add('traffic', 'wiJam', 30, 60);
+  if (RISES && prepR) L.push({ id: 'river', go: 'rise', title: w('wiRiver'), sub: w('wiRiverSub'), col: '#3aa0ff' });
+  if (region) L.push({ id: 'node', go: 'region', title: w('wiNode'), sub: w('wiNodeSub'), col: '#f5c451' });
+  return L;
+}
+function pickHyp(h) {
+  if (h.go === 'rise') { openCard({ kind: 'water', part: 'water' }); requestAnimationFrame(() => { const r = $('#rise'); if (r) r.focus({ preventScroll: true }); }); return; }
+  if (h.go === 'region') return openRegion('card');
+  if (!REAL) { closeCard(); playLoop({ a: h.t0, b: h.t1 }); return; }      // already in the storm: that stretch, here
+  switchWorld('storm', { m: h.t0, loop: { a: h.t0, b: h.t1 } });
+}
+function playLoop(lp) {
+  setLoop(lp); if (!S.loop) return;
+  tween = null; setTime(S.loop.a, 'force'); setPlaying(true);
+  toast(w('loopOn', { a: SIM.label(S.loop.a).hhmm, b: SIM.label(S.loop.b).hhmm }), 7000);
+}
+// the other world on the same map: the camera stays where it is; coming back, the What if card is open again
+function switchWorld(to, o = {}) {
+  const storm = to === 'storm', u = new URL(location.href);
+  u.searchParams.set('what', storm ? 'storm' : 'today'); u.searchParams.set('noopen', '1'); u.searchParams.set('lang', lang); u.searchParams.delete('m'); u.searchParams.delete('open');
+  const c = world ? world.ctrl : null;
+  u.hash = c ? encodeView({ what: storm ? 'storm' : 'today', m: o.m ?? (storm ? -440 : 0), cam: { x: c.target.x, y: -c.target.z, dist: c.dist, az: c.az, el: c.el }, sel: storm ? null : { kind: 'whatif' }, loop: o.loop || null, lang }) : '';
   location.href = u.toString();
 }
 let toastT = 0;
 function toast(text, ms = 9000) { const t = $('#toast'); t.textContent = text; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, ms); }
 function openLandmark(id) {
   const l = LMK[id]; if (!l) return; hideTitle(); openCard({ kind: 'lmk', id });
-  const p = toLocal(l.lng, l.lat); world.flyTo({ x: p.x, y: p.y, dist: Math.min(world.ctrl.dist, 3200), az: world.ctrl.az, el: Math.max(world.ctrl.el, 0.75) }, 1100);
+  if (motion.cine) { const p = toLocal(l.lng, l.lat); world.flyTo({ x: p.x, y: p.y, dist: Math.min(world.ctrl.dist, 3200), az: world.ctrl.az, el: Math.max(world.ctrl.el, 0.75) }, 1100); }
 }
 // a tap on a place name: its box, grown to a 40 px target
 function labelAt(cx, cy) {
@@ -1126,7 +1227,7 @@ function applyLang(l) {
   $('#layers').setAttribute('aria-label', w('layers')); $('#card-share').setAttribute('aria-label', w('share'));
   $('#now-b').querySelector('b').textContent = w('tdNowB'); $('#now-b').setAttribute('aria-label', w('tdNowA'));
   $('#mode').textContent = w(REAL ? 'modeToday' : 'modeStorm'); $('#mode').setAttribute('aria-label', w(REAL ? 'whatIfB' : 'backToday'));
-  if (REAL) document.querySelector('.cchip[data-k="water"] .tl').textContent = w('rvOpen'); else document.querySelector('.brand [data-w="place"]').textContent = w('placeStorm'); $('#compass').setAttribute('aria-label', w('north')); $('#orbit').setAttribute('aria-label', w('orbit'));
+  if (!REAL) document.querySelector('.brand [data-w="place"]').textContent = w('placeStorm'); $('#loop-b').setAttribute('aria-label', w('loopOffA')); $('#compass').setAttribute('aria-label', w('north')); $('#orbit').setAttribute('aria-label', w('orbit'));
   $('#home').setAttribute('aria-label', w('home')); $('#coach-x').setAttribute('aria-label', w('skipTour')); $('#grip').setAttribute('aria-label', w('panelW')); $('#steps').setAttribute('aria-label', w('tour'));
   for (const E of etaEls) E.txt = '';
   if (STORY.length) renderStory(); labelText(); lastAlertKey = '';
@@ -1160,8 +1261,8 @@ function onTap(cx, cy) {
   if (river && prepR) { const c = cellAt(prepR, g.x, g.y); if (c >= 0 && prepR.t.water[c] === 1) return openRiver(); }
   openCard({ kind: 'place', x: g.x, y: g.y });
 }
-function setPlaying(p) {
-  S.playing = p && !reduced;
+function setPlaying(p, asked) {
+  S.playing = !!p && (!reduced || !!asked);
   $('#play-i').setAttribute('d', S.playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z');
   $('#play').setAttribute('aria-label', w(S.playing ? 'pause' : 'play'));
 }
@@ -1178,21 +1279,24 @@ async function boot() {
     if (LINK && LINK.at && (atM === null || atM < SIM.M0 || atM > SIM.M1)) setTimeout(() => toast(w('linkPast', { t: LINK.at.replace('T', ' ') })), 1500);
   }
   if (DATA.river && DATA.river.bulletins) river = createRiver(DATA.river, { w, esc, locale: () => (lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB') });
-  tbar = createTimebar($('#timebar'), { onTime: (m, u) => { tween = null; setPlaying(false); setTime(m, u); hideTitle(); }, alerts: () => (REAL ? [] : ALERTS), dayNames, marks: REAL ? () => ({ now: today.mNow(), rain: today.rainHours() }) : null });
+  tbar = createTimebar($('#timebar'), { onTime: (m, u) => { tween = null; setPlaying(false); if (S.loop && (m < S.loop.a - 5 || m > S.loop.b + 5)) setLoop(null); setTime(m, u); hideTitle(); }, alerts: () => (REAL ? [] : ALERTS), dayNames, marks: REAL ? () => ({ now: today.mNow(), rain: today.rainHours() }) : null });
   // the language: a link's own, then ?lang=, then the one the person picked on any ARUN page, then the browser's
   const picked = (() => { try { return localStorage.getItem('arun.lang'); } catch (e) { return null; } })();
   applyLang((LINK && LINK.lang) || Q.get('lang') || (WORDS[picked] ? picked : null) || (navigator.language || 'en').slice(0, 2).replace(/^(?!km|th).*/, 'en'));
   S.tour = !(LINK || Q.has('nocoach') || store.get('arun.tour') === 'seen');
   // day breaks over the city the first time; later in the same visit, and for tests and pictures, straight in
   const nightNow = REAL && nightOf(START) > 0.5;      // after dark the real day opens where it is, without the sunrise
-  const cine = !(nightNow || LINK || reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
+  const first = !(LINK || reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
+  const cine = motion.cine && !(nightNow || LINK || reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
   if (cine) document.documentElement.classList.add('opening');   // under the loader, so nothing is seen to leave
   BOOT.set(0.6, 1); await frame();
   const buildings = await gunzip(DATA.buildings); BLD = buildings; T.unzip = performance.now() - t0;
   const terrain = decodeTerrain(DATA.terrain);
   const tier = Q.get('tier') || ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ? 'low' : 'mid');
-  world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, look: 'city', shadows: true, lod: Q.has('lod') ? +Q.get('lod') : tier === 'low' ? 4000 : 6000, farRoofs: Q.has('far') ? +Q.get('far') : 0.5, lazyBuildings: 5200, reducedMotion: reduced, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
+  world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, look: 'city', shadows: true, lod: Q.has('lod') ? +Q.get('lod') : tier === 'low' ? 4000 : 6000, farRoofs: Q.has('far') ? +Q.get('far') : 0.5, lazyBuildings: 5200, get reducedMotion() { return reduced; }, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
     onHold: holdStart, onHoldEnd: holdEnd, onZoomLimit: zoomLimit, maxDist: FAR, onZoomOutLimit: () => { if (S.ready && !S.opening && !(dive && dive.active >= 0)) openRegion('zoom'); } });
+  // every move of the camera that is not under a finger goes through the motion policy: who asked, and for how long
+  { const fly = world.flyTo; world.flyTo = (pose, ms = 1600, who = 'auto') => fly(pose, motion.ms(who, ms)); }
   world.setStorm(REAL ? { ...SIM.storm, cells: [] } : SIM.storm); world.setRise(1); world.flyTo(LINK && LINK.cam ? LINK.cam : POSE, 0);
   world.onFlash = k => buzz(k > 0.75 ? [24, 40, 70] : [18, 30, 40]);   // lightning, felt in the hand
   window.__world = world; window.__S = S;
@@ -1213,7 +1317,7 @@ async function boot() {
   traffic = createTraffic(world, DATA.geo, { count: tier === 'low' ? 2200 : 4200, extent: CITY.traffic_extent });
   junc = createJunctions(world, FX.junctions, DC);
   // dive: fall into the real street photo at a camera corner (src/touch/dive.js)
-  dive = createDive({ root: $('#app'), world, getSim: () => sim, panos: DATA.panos, panosOld: DATA.panosOld, getLang: () => lang, getTime: () => S.m, reduced, nameOf: i => nearName(sim.J[i].x, sim.J[i].y), nightOf,
+  dive = createDive({ root: $('#app'), world, getSim: () => sim, panos: DATA.panos, panosOld: DATA.panosOld, getLang: () => lang, getTime: () => S.m, reduced, calm: () => !motion.cine, nameOf: i => nearName(sim.J[i].x, sim.J[i].y), nightOf,
     onEnter: () => { S.orbit = null; clearHold(); hideTitle(); document.documentElement.classList.add('diving'); if (S.sel && S.sel.kind === 'j') killViews(); buzz([10, 60, 24]); },
     onExit: () => { document.documentElement.classList.remove('diving'); if (S.sel && S.sel.kind === 'j' && !$('#card').hidden) { killViews(); buildCard(); updateCard(cityNow(S.m)); } } });
   window.__dive = dive; window.__touch.dive = (i, o) => dive.enter(i, o); window.__touch.diveOut = () => dive.exit();
@@ -1242,7 +1346,7 @@ async function boot() {
   T.city = performance.now() - t0;
   BOOT.set(0.97); await frame();
   if (REAL) things = createThings({ world, DATA, w, esc, lang: () => lang, getM: () => S.m, prep: () => prepR, shadeOf, flow: () => flow, cell: (x, y) => cellAt(prepR, x, y), walkFrom, askFlow: () => runFlow(),
-    orbit: wait => { if (!reduced) S.orbit = { left: 2 * Math.PI, wait: performance.now() + wait, rate: 0.3 }; } });
+    orbit: wait => { if (motion.cine) S.orbit = { left: 2 * Math.PI, wait: performance.now() + wait, rate: 0.3 }; } });
   if (DATA.region) {
     const head = short => { if (!river) return ''; const h = river.head(); return h.s.level === null ? '' : `${short || !CITY.gauge ? '' : (CITY.gauge.name[lang] || CITY.gauge.name.en) + ' '}${h.s.level.toFixed(2)} m · ${w(EV[h.kind] || 'evMeasured')}`; };
     // where another city's own page is, from this one: Phnom Penh's is /city/, the others /city/<id>/
@@ -1251,12 +1355,15 @@ async function boot() {
       onLeave: silent => { if (!silent && history.state && history.state.region) { skipPop = true; history.back(); } world.resetLimit(); world.resize(); setTime(S.m, 'force'); } });
     if (region) bindEvidence(region.el, { w, esc, lookup: evidenceFor });
   }
+  whatIf = createWhatIf({ w, esc, dur, num, reduced: () => reduced, list: hypList, onPick: pickHyp, onState: st => store.set('arun.hz', JSON.stringify(st)) });
+  { let hz = LINK && LINK.hz; if (!hz) { try { hz = JSON.parse(store.get('arun.hz') || 'null'); } catch (e) { hz = null; } } if (hz) whatIf.state = hz; }
+  motion.on(() => { reduced = motion.reduced; if (!motion.cine) { S.orbit = null; world.ctrl.anim = null; if (pano) pano.stop(); } if (reduced) { tween = null; setPlaying(false); if (whatIf) whatIf.stop(); } });
   makeLabels(); if (!REAL) makeEtas(); tbar.resize();
   STORY = REAL ? makeStoryToday() : makeStory(); renderStory();
   if (REAL) loadToday();
   $('#coach').hidden = !S.tour;
   S.ready = true; $('#app').classList.add('ready');
-  if (cine) startOpening(); else { setTime(S.m, 'force'); if (Q.has('shot')) $('#title').classList.remove('gone'); }
+  if (cine) startOpening(); else { setTime(S.m, 'force'); if (Q.has('shot') || first) $('#title').classList.remove('gone'); if (first && !Q.has('shot')) titleT = setTimeout(hideTitle, 4200); }
   let last = performance.now();
   const loop = now => {
     const dt = Math.min(0.1, (now - last) / 1000); last = now; frameNo++;
@@ -1272,7 +1379,7 @@ async function boot() {
     if (things) things.frame(dt);
     if (buses) buses.frame(world.ctrl.dist, world.camera, S.layers.buses);
     if (area) area.frame(world.ctrl.dist, world.camera);
-    if (S.playing) { const rate = S.m >= -30 && S.m <= 240 ? 5 : 30; setTime(S.m + dt * rate); if (S.m >= SIM.M1) setPlaying(false); }
+    if (S.playing) { const rate = S.m >= -30 && S.m <= 240 ? 5 : 30; setTime(S.m + dt * rate); if (S.loop && S.m >= S.loop.b) setTime(S.loop.a); else if (S.m >= SIM.M1) setPlaying(false); }
     const k = sim.idx(S.m);
     let qm = 0, rmax = 0; for (const j of sim.J) { qm += j.queue[k]; rmax = Math.max(rmax, j.rain[k]); } qm /= sim.J.length;
     traffic.frame(reduced ? 0 : dt, SIM.trafficProfile(S.m) * (1 - 0.35 * Math.min(1, rmax / 40)), nightOf(S.m), 1 - Math.min(0.75, qm / 300), S.layers.traffic);
@@ -1306,25 +1413,27 @@ async function boot() {
     if (s && !things && THINGS.includes(s.kind)) Object.assign(s, { kind: 'place', x: s.x || 0, y: s.y || 0 });
     const ok = s && !(s.kind === 'bus' && !(DATA.buses && s.i < DATA.buses.routes.length)) && !(s.kind === 'j' && s.i >= sim.J.length) && !(s.kind === 'river' && !river) && !(s.kind === 'lmk' && !LMK[s.id]) && !(s.kind === 'stop' && !(DATA.buses && s.i < DATA.buses.stops.length));
     if (s && s.kind === 'region') { if (region) region.enter({ n: s.n, from: 'link' }); }
-    else if (ok) { openCard(s); if (s.kind === 'river' && LINK.day) river.day = LINK.day; if (s.kind === 'water' && LINK.rise && prepR && RISES) { const r = $('#rise'); if (r) r.value = LINK.rise; setRise(LINK.rise); } }
+    else if (ok) { openCard(s); if (WATER.has(s.kind) && river && LINK.day) river.day = LINK.day; if (s.kind === 'water' && LINK.rise && prepR && RISES) { const r = $('#rise'); if (r) r.value = LINK.rise; setRise(LINK.rise); } }
+    if (LINK.loop && !REAL) playLoop(LINK.loop);
     if (river && LINK.hash && LINK.hash !== river.hash) toast(w('linkOld', { a: LINK.recordDate ? river.dLong(LINK.recordDate) : LINK.hash, b: river.dLong(river.recordDate) }));
   }
 }
 
-$('#play').addEventListener('click', () => { tween = null; hideTitle(); if (S.m >= SIM.M1) setTime(SIM.M0); setPlaying(!S.playing); });
+$('#play').addEventListener('click', () => { tween = null; hideTitle(); if (S.m >= SIM.M1) setTime(SIM.M0); setPlaying(!S.playing, true); });
 $('#card-x').addEventListener('click', closeCard);
 $('#card-share').addEventListener('click', shareView);
-$('#mode').addEventListener('click', () => switchWorld(REAL ? 'storm' : 'today'));
+$('#mode').addEventListener('click', () => { if (!REAL) return switchWorld('today'); if (S.sel && S.sel.kind === 'whatif') closeCard(); else openCard({ kind: 'whatif' }); });
+$('#loop-b').addEventListener('click', () => setLoop(null));
 $('#now-b').addEventListener('click', () => { if (!REAL || !today) return; hideTitle(); setPlaying(false); tweenTime(Math.max(SIM.M0, Math.min(SIM.M1, Math.round(today.mNow())))); });
 const aboutSrc = id => ({ href: SITE + 'evidence/' + INDEX + '#src-' + id, out: !SITE_HERE });
 bindEvidence($('#card-body'), { w, esc, lookup: evidenceFor, about: aboutSrc, leaving: () => leaveFor() });
-$('#compass').addEventListener('click', () => { hideTitle(); S.orbit = null; const c = world.ctrl; world.flyTo({ x: c.target.x, y: -c.target.z, dist: c.dist, az: Math.round(c.az / (2 * Math.PI)) * 2 * Math.PI, el: c.el }, 700); });
-const goHome = () => { if (!world) return; hideTitle(); S.orbit = null; world.flyTo({ ...POSE, az: POSE.az + Math.round((world.ctrl.az - POSE.az) / (2 * Math.PI)) * 2 * Math.PI }, 900); };
+$('#compass').addEventListener('click', () => { hideTitle(); S.orbit = null; const c = world.ctrl; world.flyTo({ x: c.target.x, y: -c.target.z, dist: c.dist, az: Math.round(c.az / (2 * Math.PI)) * 2 * Math.PI, el: c.el }, 700, 'button'); });
+const goHome = () => { if (!world) return; hideTitle(); S.orbit = null; world.flyTo({ ...POSE, az: POSE.az + Math.round((world.ctrl.az - POSE.az) / (2 * Math.PI)) * 2 * Math.PI }, 900, 'button'); };
 $('#home').addEventListener('click', goHome);
 $('#orbit').addEventListener('click', () => { hideTitle(); S.orbit = S.orbit && S.orbit.left === Infinity ? null : { left: Infinity, rate: 0.35 }; });
 $('#world').addEventListener('pointerdown', () => { if (S.orbit) S.orbit = null; if (things) things.stopRide(); });
 $('#coach-next').addEventListener('click', storyNext);
-$('#coach-x').addEventListener('click', () => tourOff(true));
+$('#coach-x').addEventListener('click', () => { stopMoves(); tourOff(true); });
 // the first touch of all skips the opening and does nothing else
 addEventListener('pointerdown', e => {
   S.touched = true;
@@ -1334,10 +1443,10 @@ addEventListener('pointerdown', e => {
 $('#lang').addEventListener('click', e => menu(e.currentTarget, [['English', 'en'], ['ខ្មែរ', 'km'], ['ไทย', 'th']].map(([n, l]) => [n, l === lang, () => { applyLang(l); try { localStorage.setItem('arun.lang', l); } catch (err) { /* private mode */ } }])));
 // the ARUN mark: one quiet menu to the other pages
 $('#brand').addEventListener('click', e => menu(e.currentTarget, WAYS.map(([path, k]) => ({ href: SITE + path + '/' + INDEX, label: w(k), out: !SITE_HERE, go: leaveFor }))));
-$('#layers').addEventListener('click', e => menu(e.currentTarget, [...[...(REAL ? [] : [['lAir', 'air'], ['lTraffic', 'traffic']]), ['lSignals', 'signals'], ['lBuses', 'buses'], [REAL ? 'lPhotos' : 'lCams', 'cams'], ['lShade', 'shade']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; if (id === 'shade') world.setShadows(S.layers.shade); }]), [w('tour'), false, tourOn, true]], true));
+$('#layers').addEventListener('click', e => menu(e.currentTarget, [...[...(REAL ? [] : [['lAir', 'air'], ['lTraffic', 'traffic']]), ['lSignals', 'signals'], ['lBuses', 'buses'], [REAL ? 'lPhotos' : 'lCams', 'cams'], ['lShade', 'shade']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; if (id === 'shade') world.setShadows(S.layers.shade); }]), ...(motion.os ? [] : [[w('lCine'), motion.mode === 'cine', () => motion.set(motion.mode === 'cine' ? 'still' : 'cine')]]), [w('tour'), false, tourOn, true]], true));
 document.querySelectorAll('.cchip').forEach(b => b.addEventListener('click', () => {
-  const k = REAL && b.dataset.k === 'water' ? 'river' : b.dataset.k;
-  if (S.sel && S.sel.kind === k) closeCard(); else if (k === 'river') openRiver(); else openCard({ kind: k });
+  const k = b.dataset.k, same = S.sel && (S.sel.kind === k || (k === 'water' && WATER.has(S.sel.kind)));
+  if (same) closeCard(); else openCard({ kind: k });
 }));
 const relayout = () => { layout(); if (world) { world.resize(); tbar.resize(); lastAlertKey = ''; if (S.ready) renderAlerts(); } if (region) region.resize(); };
 addEventListener('resize', relayout);
@@ -1370,5 +1479,6 @@ addEventListener('keydown', e => {
 });
 
 window.__touch = { region: () => region, openRegion: f => openRegion(f || 'test'), closeRegion, record: () => viewRecord(viewLink()), leaveFor, things: () => things, what: WHAT, today: () => today, flow: () => flow, flowSum: () => flowSum, runFlow: () => runFlow(), flowTick: () => flowTick(), switchWorld, shade: () => shadeOf(), river: () => river, isRiver: (x, y) => { const c = prepR ? cellAt(prepR, x, y) : -1; return c >= 0 && prepR.t.water[c] === 1; }, link: () => viewLink(), share: () => shareView(), evidence: id => evidenceFor(id), panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
+  motion, whatIf: () => whatIf, hyp: () => hypList(), pick: id => { const h = hypList().find(x => x.id === id); if (h) pickHyp(h); }, loop: () => S.loop, setLoop, playLoop, stopMoves,
   mode: () => MODE, panel: () => PW, tourOn, tourOff, hold: (x, y, auto = 600) => holdAt(x, y, auto), holdEnd: () => holdEnd(false), eta: i => etaOf(i, S.m), endOpening: () => endOpening(true), pose: () => POSE };
 boot().catch(e => { console.error(e); window.__error = String(e && e.stack || e); BOOT.fail(w('bootFail')); });

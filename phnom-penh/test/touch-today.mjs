@@ -45,8 +45,9 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
   check('no alert on a day when the sensors and the forecasts are calm', f.alerts.length === 0, f.alerts.join(' | ') || 'none');
   check('no simulated layers on the front: no modelled cars, no PM field, no dials', f.traffic === false && f.air === false && f.dials === 0);
   check('the air reading is the median of the sensors that reported (11.0 µg/m³ → Moderate)', f.chips.air === 'OK' || f.chips.air === 'Moderate', f.chips.air);
-  check('the river reading is DHRW’s for the day', f.chips.water === RJ.bulletins['2026-11-30'].stations.find(s => s.code === '033401').level.toFixed(2) + ' m' && f.labels.includes('River'), f.chips.water);
-  check('the rain reading is the weather model’s hour', f.chips.rain === (hour(WX, 'precipitation', '2026-11-30T12:00') < 0.2 ? 'None' : 'Light'), `${f.chips.rain} (${hour(WX, 'precipitation', '2026-11-30T12:00')} mm)`);
+  // 1 Dec: rain and the river are one reading, Water: the hour's rain (or Dry), then the river's level
+  check('the Water reading ends with DHRW’s river level for the day', f.chips.water.endsWith(' · ' + RJ.bulletins['2026-11-30'].stations.find(s => s.code === '033401').level.toFixed(2) + ' m') && f.labels.includes('Water') && !f.labels.includes('Rain'), f.chips.water);
+  { const mm = hour(WX, 'precipitation', '2026-11-30T12:00'); check('and starts with the weather model’s rain for the hour', f.chips.water.startsWith(mm < 0.2 ? 'Dry' : mm.toFixed(1) + ' mm'), `${f.chips.water} (${mm} mm)`); }
   await page.screenshot({ path: `${out}/front.png` });
   // air card
   await page.evaluate(() => __touch.open({ kind: 'air' })); await page.waitForTimeout(400);
@@ -63,7 +64,7 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
   const t = await page.evaluate(() => ({ v: document.querySelector('#ta-v').textContent, tag: document.querySelector('#ta-sub .ev').textContent, sub: document.querySelector('#ta-sub').textContent }));
   check('tomorrow 16:00: the air number is the model’s hour, tagged Forecast', t.v === String(Math.round(hour(AQ, 'us_aqi', '2026-12-01T16:00'))) && t.tag === 'Forecast', `${t.v} · ${t.sub}`);
   const f2 = await front(page);
-  check('tomorrow: the river reading is DHRW’s forecast for 1 Dec', f2.chips.water === RJ.bulletins['2026-11-30'].stations.find(s => s.code === '033401').forecast[0].level.toFixed(2) + ' m', f2.chips.water);
+  check('tomorrow: the Water reading ends with DHRW’s forecast for 1 Dec', f2.chips.water.endsWith(RJ.bulletins['2026-11-30'].stations.find(s => s.code === '033401').forecast[0].level.toFixed(2) + ' m'), f2.chips.water);
   await page.evaluate(() => __touch.open({ kind: 'rain' })); await page.waitForTimeout(300);
   const r = await page.evaluate(() => ({ v: document.querySelector('#tr2-v').textContent, tag: document.querySelector('#tr-sub .ev').textContent, p: document.querySelector('#tr2-p').textContent, next: document.querySelector('#tr2-s').textContent }));
   check('rain card tomorrow 16:00: the model’s millimetres and chance for that hour, tagged Forecast', r.v === hour(WX, 'precipitation', '2026-12-01T16:00').toFixed(1) && r.tag === 'Forecast' && r.p.startsWith(String(hour(WX, 'precipitation_probability', '2026-12-01T16:00'))), `${r.v} mm · ${r.p}`);
@@ -116,7 +117,7 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
   const b = await open(undefined, { live: null, now: NOW + 6 * 864e5 });
   const f = await front(b.page);
   await b.page.evaluate(() => __touch.open({ kind: 'air' })); await b.page.waitForTimeout(300);
-  check('six days on with no live route: no air or rain number, no alert, tag No recent data', f.chips.air === '·' && f.chips.rain === '·' && f.alerts.length === 0 && await txt(b.page, '#ta-sub .ev') === 'No recent data', JSON.stringify(f.chips));
+  check('six days on with no live route: no air or rain number, no alert, tag No recent data', f.chips.air === '·' && f.chips.water === '·' && f.alerts.length === 0 && await txt(b.page, '#ta-sub .ev') === 'No recent data', JSON.stringify(f.chips));
   await b.ctx.close();
   const c = await open(undefined, { live: reply({ air: null, sensors: [] }) });
   const g = await front(c.page);
@@ -128,10 +129,15 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
 {
   const { ctx, page } = await open();
   check('the button at the top offers the what-if', await txt(page, '#mode') === 'What if ›');
-  await Promise.all([page.waitForNavigation(), page.locator('#mode').tap()]);
-  await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 }); await page.waitForTimeout(600);
+  // 1 Dec: What if is a card on the same page; the simulated storm is one press further, from its list
+  await page.locator('#mode').tap(); await page.waitForTimeout(400);
+  check('What if opens as a card on the real day, with its list', await page.evaluate(() => __S.sel && __S.sel.kind === 'whatif' && __touch.what === 'today' && document.querySelectorAll('.wi-row').length >= 4));
+  await Promise.all([page.waitForNavigation(), page.evaluate(() => __touch.pick('air'))]);
+  await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 });
+  // the stretch starts half an hour before the warning and plays: the warning shows within a few seconds
+  await page.waitForFunction(() => [...document.querySelectorAll('#alerts .al')].some(a => /Bad air/.test(a.textContent)), null, { timeout: 15000 }).catch(() => {});
   const s = await front(page);
-  check('What if: the simulated Friday opens, labelled, with its warnings', s.what === 'storm' && /Today/.test(s.mode) && /Simulated storm/.test(await txt(page, '.brand')) && /27 Nov/.test(s.day) && s.alerts.some(a => /Bad air/.test(a)), `${s.day} · ${s.mode} · ${s.alerts[0] || ''}`);
+  check('“Bad air builds”: the simulated Friday opens, labelled, with its warnings', s.what === 'storm' && /Today/.test(s.mode) && /Simulated storm/.test(await txt(page, '.brand')) && /27 Nov/.test(s.day) && s.alerts.some(a => /Bad air/.test(a)), `${s.day} · ${s.mode} · ${s.alerts[0] || ''}`);
   await Promise.all([page.waitForNavigation(), page.locator('#mode').tap()]);
   await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 }); await page.waitForTimeout(600);
   check('and back to today', (await front(page)).what === 'today');
@@ -237,7 +243,7 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
   const { ctx, page } = await open('?lang=en&what=today&noopen');
   const n = await page.evaluate(() => __touch.story()), caps = [];
   for (let i = 0; i < n; i++) { await page.evaluate(i => __touch.go(i), i); await page.waitForTimeout(200); caps.push(await txt(page, '#coach-t')); }
-  check('the tour of the real day speaks of readings and forecasts, and ends at the what-if', caps.length >= 8 && /measured or forecast/.test(caps[0]) && caps.some(c => /Chaktomuk/.test(c)) && caps.some(c => /AQI/.test(c)) && caps.some(c => /What if a storm/.test(c)) && !caps.some(c => /Warned|simulated camera/i.test(c)), `${caps.length} steps`);
+  check('the tour of the real day speaks of readings and forecasts, and ends at the what-if', caps.length >= 8 && /measured or forecast/.test(caps[0]) && caps.some(c => /Chaktomuk/.test(c)) && caps.some(c => /AQI/.test(c)) && caps.some(c => /^What if\?/.test(c)) && !caps.some(c => /Warned|simulated camera/i.test(c)), `${caps.length} steps`);
   writeFileSync(`${out}/tour.txt`, caps.map((c, i) => `${i + 1}. ${c}`).join('\n'));
   await ctx.close();
 }

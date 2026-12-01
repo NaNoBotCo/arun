@@ -1,0 +1,45 @@
+ok   A1 a first visit opens with no cinematic opening, tour offered {"cine":false,"opening":false,"mode":"still","tour":true}
+ok   A2 sixty seconds untouched: the camera does not move on any frame {"frames":1796,"moved":0,"eased":0}
+ok   A3 the tour never eases or turns the camera, and drops into no street by itself steps 13, views changed in a cut 3, frames with a pose change 3
+ok   A4 a cut is one frame: no more frames with a changed pose than cuts 3 <= 3
+ok   A5 opening seven cards, scrubbing time, pressing Now and tapping the river label leave the camera where it was {"frames":147,"moved":0,"eased":0} · gauge label not in view
+ok   A6 north-up eases for at most 0.6 s and ends north ease 600 ms
+ok   B1 three readings: air, water, traffic air,water,traffic
+ok   B2 the Water reading names rain and the river together Dry · 3.56 m
+ok   B3 one card with rain, river and street water in one scroll, title and time fixed at its top ["sec-rain","sec-river","sec-water"] Tue 1 Dec · 22:30
+ok   B4 the top rows say how often each is read and what kind of number it is Rain hour by hour Calculated 0.0 mm this hour › | River one reading a day Forecast 3.56 m · 1 Dec › | Water in the streets No recent data ›
+ok   B5 the River row scrolls to the river, under the fixed title; the card's kind follows top 47px
+ok   B6 the river's own chart and day slider, the rain chart and the river-rise ruler are all on this card {"day":true,"sec":true,"rise":true,"rain":true}
+ok   B7 after ten opens and closes a move of the river's day slider is answered once {"n":1,"days":1,"charts":1}
+ok   B8 an old link with k=rain opens the Water card at that part, with its camera and language {"sel":"rain","top":47,"lang":"km","cam":5200,"rise":0,"day":"2026-11-30","title":"ទឹក"}
+ok   B8 an old link with k=river opens the Water card at that part, with its camera and language {"sel":"river","top":47,"lang":"km","cam":5200,"rise":0,"day":"2026-11-20","title":"ទឹក"}
+ok   B8 an old link with k=water opens the Water card at that part, with its camera and language {"sel":"water","top":1,"lang":"km","cam":5200,"rise":3,"day":"2026-11-30","title":"ទឹក"}
+ok   C1 What if opens as a card: same page, same camera, same minute frames moved 0
+ok   C2 the list: storm, flood, air, traffic, river, computer, each with how far ahead it is seen A storm crosses the city Warned about 17 min before, at 28 corners › | Streets flood Warned about 28 min before, at 25 corners › | Bad air builds Warned 4 h 10 min before › | Traffic backs up Seen as it happens, at 17 corners › | The river rises Raise it yourself, metre by metre › | One computer serves many cities One day of requests, on 1 machine or on 8 ›
+ok   C3 the loom opens on a pair: 1 thing to do now, 4 with the warning 6 h earlier; labelled What if and Simulated 1 → 4 · 6 h earlier, 4 of 5 things can still be finished in time. Without the warning: 1. · In 36 of 240 futures, only the earlier warning leaves time to act.
+ok   C4 no earlier warning: no difference, and the words ask for the slider; 12 h earlier: all five 1→1 "Slide it. How much earlier could the warning come?" · 1→5
+ok   C5 found out at hour 36 with 2 h of warning: nothing opens, and the card says it is still too late 0→0 · No difference here: 2 h earlier is still too late.
+ok   C6 found out at hour 1: everything was still possible, and the card says there is no difference No difference here: there was still time for all of them.
+ok   C7 a touch on the loom at hour 18 sets the moment of finding out to 18 18
+ok   C8 "Watch the windows close" runs the hour forward and stops on a second press {"playing":true,"late":23}
+ok   C9 a run's record names its seed, count and inputs; its hash changes with them and comes back with them bb283e19709a6b06
+ok   C10 the link to this view carries the card and the loom's four settings; the evidence box says nothing was measured v=1&m=632&c=300,-900,4100,0.7,0.8&k=whatif&hz=12,6,80,3000&w=today&at=2026-12-02T01:32&l=en&s=b4024e5a2dbd&r=2026-11-30
+ok   C11 no currency sign, price or tier on the card 
+ok   C12 "A storm crosses the city" opens the simulated storm at the same camera, labelled, playing that stretch {"what":"storm","loop":{"a":40,"b":124},"playing":true,"m":46.16649999999999,"tour":false,"toast":"Playing 15:40 to 17:04 again and again. This storm is simulated.","loopB":true,"place":"Simulated storm","mode":"‹ Today"}
+ok   C13 the stretch repeats: the warning, then the event, then back to the start, with the camera still {"wraps":2,"max":123.99949999999997,"warn":true,"heavy":true,"dials":28} frames moved 0
+ok   C14 the loop button releases the stretch 
+ok   C15 "‹ Today" returns to the real day at the same camera, What if open, the loom as it was left {"what":"today","sel":"whatif","st":{"late":12,"lead":6,"threshold":0.8,"budget":3000},"now":true}
+ok   C16 the browser's Back does not move the camera null
+ok   C17 "The river rises" opens the Water card with the ruler in view {"sel":"water","inView":true}
+ok   C18 km: no English left on the card, nothing runs off the side 
+ok   C18 th: no English left on the card, nothing runs off the side 
+ok   D1 under a street photo the simulated camera is not shown {"vis":"hidden","view":"photo"}
+ok   D2 dragging the panel's edge: the street photo is drawn after every resize, never left empty 59 resizes, 0 left empty
+ok   D3 a wheel over the panel scrolls the card and leaves the map's zoom alone {"dist":11500,"top":500}
+ok   E1 with the device set to reduce motion: no easing, cinematic mode not offered, nothing plays by itself, the play button still plays {"reduced":true,"cine":false,"opening":false,"inst":true,"offered":false,"auto":false,"byHand":true}
+ok   E2 the device setting is read again when it changes false
+ok   E3 "Camera moves by itself" in the layers menu turns cinematic mode on and stores the choice; the tour then turns the city {"mode":"cine","stored":"cine"}
+ok   E4 closing the tour stops what it had set moving 
+ok   E5 the choice holds on the next visit 
+ok   no page errors 
+44/44

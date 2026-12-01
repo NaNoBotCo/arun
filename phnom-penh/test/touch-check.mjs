@@ -116,8 +116,10 @@ for (const vp of [{ width: 360, height: 780 }, { width: 412, height: 915 }, { wi
   await ctx.close();
 }
 { const { ctx, page } = await open({ width: 390, height: 844 }, '?lang=en', { reducedMotion: 'reduce' });
+  // 1 Dec: the page starts no playback itself under reduce-motion; the person's own press on Play still plays (a button that did nothing read as broken)
+  const idle = await page.evaluate(() => { __touch.play(true); return !__S.playing; });
   await page.click('#play'); await page.waitForTimeout(500);
-  check('reduced motion: play stays off, time moves only by hand', await page.evaluate(() => !__S.playing)); await ctx.close(); }
+  check('reduced motion: nothing plays by itself; the Play button still plays', idle && await page.evaluate(() => __S.playing)); await ctx.close(); }
 { // a slower phone, roughly: the Mac's CPU slowed 4× (GPU not slowed)
   const { ctx, page } = await open({ width: 390, height: 844 }, '?lang=en&nocoach', {}, 4);
   const r = await page.evaluate(() => window.__ready);

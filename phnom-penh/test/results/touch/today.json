@@ -1,0 +1,290 @@
+{
+ "at": "2026-12-01T15:17:50.189Z",
+ "checks": [
+  {
+   "name": "the page opens on the real day, at now",
+   "ok": true,
+   "note": "Now · Mon 30 Nov 12:00"
+  },
+  {
+   "name": "the date line says this is now",
+   "ok": true,
+   "note": "Now · Mon 30 Nov"
+  },
+  {
+   "name": "ahead of now the date line says Forecast, behind it Earlier, and a Now button leads back",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "no alert on a day when the sensors and the forecasts are calm",
+   "ok": true,
+   "note": "none"
+  },
+  {
+   "name": "no simulated layers on the front: no modelled cars, no PM field, no dials",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "the air reading is the median of the sensors that reported (11.0 µg/m³ → Moderate)",
+   "ok": true,
+   "note": "OK"
+  },
+  {
+   "name": "the Water reading ends with DHRW’s river level for the day",
+   "ok": true,
+   "note": "Dry · 3.60 m"
+  },
+  {
+   "name": "and starts with the weather model’s rain for the hour",
+   "ok": true,
+   "note": "Dry · 3.60 m (0.1 mm)"
+  },
+  {
+   "name": "air card: the number is the sensors’ median, tagged Measured",
+   "ok": true,
+   "note": "55 · Measured3 sensors · 12:00"
+  },
+  {
+   "name": "air card: each sensor with its own time and value",
+   "ok": true,
+   "note": "Sensor 1 · 11:5014.2 µg/m³ · AQI 61"
+  },
+  {
+   "name": "air card: model and sensors both given, not merged",
+   "ok": true,
+   "note": "The air model (CAMS) gives one value for the whole city, a square of about 45 km. A sensor is one point. Now the model says AQI 30; the sensors say 55."
+  },
+  {
+   "name": "air card: nothing on it is labelled Simulated",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "air card: the forecast tag leads to the model and its one-cell limit",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "tomorrow 16:00: the air number is the model’s hour, tagged Forecast",
+   "ok": true,
+   "note": "40 · ForecastAir model · Tue 16:00"
+  },
+  {
+   "name": "tomorrow: the Water reading ends with DHRW’s forecast for 1 Dec",
+   "ok": true,
+   "note": "Dry · 3.56 m"
+  },
+  {
+   "name": "rain card tomorrow 16:00: the model’s millimetres and chance for that hour, tagged Forecast",
+   "ok": true,
+   "note": "0.0 mm · 16% chance"
+  },
+  {
+   "name": "an hour gone (08:00 today): the model’s value is tagged Calculated, not Forecast",
+   "ok": true,
+   "note": "CalculatedWeather model · 08:00"
+  },
+  {
+   "name": "a street corner on the real day: the photo, no simulated camera numbers, a way to the what-if",
+   "ok": true,
+   "note": "{\"sends\":false,\"tabs\":[\"photo\"],\"what\":true}"
+  },
+  {
+   "name": "a link from the real day names the world and the wall-clock minute",
+   "ok": true,
+   "note": "v=1&m=300&c=-1700,300,11500,-0.3,0.78&k=air&w=today&at=2026-11-30T20:00&l=en&s=b4024e5a2dbd&r=2026-11-30"
+  },
+  {
+   "name": "the link opens the same world, minute and card",
+   "ok": true,
+   "note": "{\"what\":\"today\",\"m\":300,\"k\":\"air\",\"toast\":false}"
+  },
+  {
+   "name": "the same link four days on: the page shows now and says which moment the link was for",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "an air forecast over 100 in the next day raises one alert, worded as a forecast with its hour",
+   "ok": true,
+   "note": "!Air forecast: Unhealthy for somefrom 19:00 · Forecast"
+  },
+  {
+   "name": "sensors reading unhealthy now raise an alert worded as measured",
+   "ok": true,
+   "note": "●Bad air nowAQI 156 · 3 sensors · Measured"
+  },
+  {
+   "name": "rain of 6.4 mm at 80% at 17:00 raises a rain alert with hour, amount and chance",
+   "ok": true,
+   "note": "!Rain likely17:00 · 6.4 mm · 80% · Forecast"
+  },
+  {
+   "name": "live route down: the copy saved with the page is used and named as saved",
+   "ok": true,
+   "note": "33 · Measured"
+  },
+  {
+   "name": "six days on with no live route: no air or rain number, no alert, tag No recent data",
+   "ok": true,
+   "note": "{\"air\":\"·\",\"water\":\"·\",\"traffic\":\"Tap\"}"
+  },
+  {
+   "name": "the air model and the sensors both missing from the live reply: air shows no number, rain still does",
+   "ok": true,
+   "note": "{\"air\":\"·\",\"water\":\"Dry · 3.60 m\",\"traffic\":\"Tap\"}"
+  },
+  {
+   "name": "the button at the top offers the what-if",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "What if opens as a card on the real day, with its list",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "“Bad air builds”: the simulated Friday opens, labelled, with its warnings",
+   "ok": true,
+   "note": "Fri 27 Nov · ‹ Today · !Bad air comingin the next 3 hours"
+  },
+  {
+   "name": "and back to today",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "controls at least 40 px tall",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "traffic is asked for when the page opens, with no tap: two runs of corners each way, at most 25 points, with speeds and congestion",
+   "ok": true,
+   "note": "25,4,25,4"
+  },
+  {
+   "name": "the reading on the first screen is the mean speed of the answer (13.8 → 14 km/h)",
+   "ok": true,
+   "note": "14 km/h"
+  },
+  {
+   "name": "dots and lines are on the map, and the modelled cars are not",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "opening the card soon after does not ask again",
+   "ok": true,
+   "note": "4"
+  },
+  {
+   "name": "the card: speed, against usual, share by congestion, slowest stretches, Mapbox credit, the time lapse stated",
+   "ok": true,
+   "note": "14km/h160% slower than usual\n    Mean speed now on 54 km of main roads between t"
+  },
+  {
+   "name": "the card is tagged Measured and the tag says where the speeds come from, and when they were asked for",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "“Check again” asks again",
+   "ok": true,
+   "note": "8"
+  },
+  {
+   "name": "fourteen minutes after the last ask nothing more has been asked",
+   "ok": true,
+   "note": "8"
+  },
+  {
+   "name": "a quarter of an hour after the last ask, a page that is open and seen asks again by itself",
+   "ok": true,
+   "note": "12"
+  },
+  {
+   "name": "while the new answer is on its way the roads and the number already there stay",
+   "ok": true,
+   "note": "{\"busy\":true,\"shown\":true,\"chip\":\"14 km/h\"}"
+  },
+  {
+   "name": "at load Mapbox refuses (429): the first screen shows no number, no dots and no error; the chip asks for a tap",
+   "ok": true,
+   "note": "Tap"
+  },
+  {
+   "name": "a refused ask is tried again a quarter of an hour later, not sooner, and still shows no number",
+   "ok": true,
+   "note": "1 1 2"
+  },
+  {
+   "name": "then a tap, and Mapbox refuses again: no number, a plain line, no dots, no error",
+   "ok": true,
+   "note": "This month’s free Mapbox checks are used up."
+  },
+  {
+   "name": "at load Mapbox answers with something that is not a route: the first screen shows no number, no dots and no error; the chip asks for a tap",
+   "ok": true,
+   "note": "Tap"
+  },
+  {
+   "name": "then a tap, and Mapbox answers the same again: no number, a plain line, no dots, no error",
+   "ok": true,
+   "note": "Mapbox didn’t answer. Try again."
+  },
+  {
+   "name": "the first answer arrives and the second fails: nothing is shown from part of the roads",
+   "ok": true,
+   "note": "2"
+  },
+  {
+   "name": "a page opened in a hidden tab asks nothing until it is seen",
+   "ok": true,
+   "note": "0 then 4"
+  },
+  {
+   "name": "hidden for 17 minutes: nothing asked and the old reading taken off; seen again: asked at once",
+   "ok": true,
+   "note": "{\"n\":4,\"chip\":\"Tap\",\"shown\":false} then 8"
+  },
+  {
+   "name": "the share-card picture asks nothing of Mapbox",
+   "ok": true,
+   "note": "0"
+  },
+  {
+   "name": "the simulated storm asks nothing of Mapbox on load",
+   "ok": true,
+   "note": "0"
+  },
+  {
+   "name": "the tour of the real day speaks of readings and forecasts, and ends at the what-if",
+   "ok": true,
+   "note": "13 steps"
+  },
+  {
+   "name": "km: the air and rain cards have no empty or unfilled words",
+   "ok": true,
+   "note": "គុណភាព​ខ្យល់វាស់​បានឧបករណ៍​វាស"
+  },
+  {
+   "name": "th: the air and rain cards have no empty or unfilled words",
+   "ok": true,
+   "note": "คุณภาพอากาศวัดได้เซนเซอร์ 3 ตั"
+  },
+  {
+   "name": "wide screen: the air chart fits the panel",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

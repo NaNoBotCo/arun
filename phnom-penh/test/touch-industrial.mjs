@@ -121,7 +121,8 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   const box = await page.evaluate(() => { const b = document.querySelector('.share-o'); return { made: b.querySelector('input').value, now: b.querySelector('.share-now').href, nowH: b.querySelector('.share-now').getBoundingClientRect().height, rec: JSON.parse(b.querySelector('.share-rec pre').textContent) }; });
   check('the link as made carries the moment and the river record', /at=\d{4}-\d\d-\d\dT\d\d:\d\d/.test(box.made) && /&s=[0-9a-f]{6,}/.test(box.made) && /&r=\d{4}-\d\d-\d\d/.test(box.made));
   check('"This place, now" is the same card and camera without the moment or the record', /k=river/.test(box.now) && /c=/.test(box.now) && !/[&#](at|s|r|d)=/.test(box.now) && box.nowH >= 40, box.now.split('#')[1]);
-  const riv = await page.evaluate(() => { const h = __touch.river().head(); return { level: h.s.level, hash: __touch.river().hash }; });
+  // the record's river value is the one for the day under the time bar: a reading on the record's own day, the forecast on a later day (this check failed on any day after the record's)
+  const riv = await page.evaluate(day => { const R = __touch.river(); return { level: R.levelOn(day).level, hash: R.hash }; }, box.rec.river.day);
   check('the record says what the page showed, each value with its label', box.rec.schema === 'arun.view.v1' && box.rec.river && box.rec.river.level_m === riv.level && box.rec.river.record_sha256 === riv.hash && /Measured|Forecast|No recent data/.test(box.rec.river.label) && box.rec.air && 'label' in box.rec.air && box.rec.link === box.made, JSON.stringify(box.rec.river));
   check('the record carries no local path and no name', !/\/Users\/|localhost:\d+\/Users/.test(JSON.stringify(box.rec)));
   await ctx.close();

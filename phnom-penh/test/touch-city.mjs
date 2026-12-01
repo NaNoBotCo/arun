@@ -68,7 +68,8 @@ async function one(id) {
     // the river: this city's gauge with its own reading, or a plain line that there is none
     if (pack.gauge) {
       await page.evaluate(() => window.__touch.open({ kind: 'river' })); await page.waitForTimeout(500);
-      const c = await page.evaluate(() => ({ title: (document.querySelector('#card-body h2') || {}).textContent, v: (document.querySelector('#rv-v') || {}).textContent, tagText: (document.querySelector('#card-body .sub .ev') || {}).textContent }));
+      // 1 Dec: the river is one part of the Water card (#sec-river)
+      const c = await page.evaluate(() => ({ title: (document.querySelector('#sec-river h2') || {}).textContent, v: (document.querySelector('#rv-v') || {}).textContent, tagText: (document.querySelector('#sec-river .sub .ev') || {}).textContent }));
       const mk = await page.evaluate(g => { const o = JSON.parse(document.getElementById('arun-city').textContent).gauge.marker, kx = 111320 * Math.cos(g.lat * Math.PI / 180); return window.__touch.isRiver((o.lon - g.lon) * kx, (o.lat - g.lat) * 110574); }, pack.origin);
       check(`${tag}: the gauge marker sits on river water`, mk, mk ? 'on the river' : `${JSON.stringify(pack.gauge.marker)} is not on connected river water`);
       check(`${tag}: river card shows ${pack.gauge.name.en} with its own latest reading`, s.rv && c.title && c.title.includes(pack.gauge.name.en) && Math.abs(parseFloat(c.v) - latestLevel) < 0.006, `${c.title} · ${c.v} m · data ${latestLevel} on ${latest} · ${c.tagText}`);

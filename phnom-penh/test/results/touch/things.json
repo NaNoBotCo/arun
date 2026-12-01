@@ -1,0 +1,245 @@
+{
+ "at": "2026-12-01T15:15:02.612Z",
+ "checks": [
+  {
+   "name": "a place from the block file sits inside a building",
+   "ok": true,
+   "note": "Penh House & Jungle Addition at 2,28"
+  },
+  {
+   "name": "a tap on a roof opens that building, not the ground behind it",
+   "ok": true,
+   "note": "bld b=153852 want 153852"
+  },
+  {
+   "name": "building: the place from the file is listed",
+   "ok": true,
+   "note": "Penh House & Jungle Addition · Paul Glew"
+  },
+  {
+   "name": "building: each place opens its own page on Psar Phnom Penh, in a new tab",
+   "ok": true,
+   "note": "https://nanobotco.github.io/phnom-penh/#/p/231"
+  },
+  {
+   "name": "building: the kind of place is the source’s own category",
+   "ok": true,
+   "note": "hotel ↗"
+  },
+  {
+   "name": "building: the title is the place, or how many places",
+   "ok": true,
+   "note": "2 places in one building"
+  },
+  {
+   "name": "building: height, floors and footprint, with how the height is known",
+   "ok": true,
+   "note": "13 m tall (estimated) · about 4 floors · 620 m²"
+  },
+  {
+   "name": "building: the shadow it casts at this minute",
+   "ok": true,
+   "note": "Its shadow is 9 m long now."
+  },
+  {
+   "name": "building: its roof is marked on the map",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "building: every control at least 40 px tall",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "building: the share link names the building by its place on the ground",
+   "ok": true,
+   "note": "v=1&m=-180&c=2,28,420,0.3,0.9&k=bld&p=2,29&w=today&at=2026-11-30T12:00&l=en&s=b4024e5a2dbd&r=2026-11-30"
+  },
+  {
+   "name": "building: the link opens the same building",
+   "ok": true,
+   "note": "{\"kind\":\"bld\",\"x\":2,\"y\":29,\"b\":153852}"
+  },
+  {
+   "name": "building: “look around” flies in close",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "a named way from the block file is a street on the map",
+   "ok": true,
+   "note": "{\"kind\":\"street\",\"x\":399,\"y\":147,\"layer\":2,\"poly\":94,\"seg\":0,\"d\":2.8000000000000114}"
+  },
+  {
+   "name": "street: the title is the street’s name",
+   "ok": true,
+   "note": "Vimol Thoam Thong (Street 246) · want Vimol Thoam Thong (Street 246)"
+  },
+  {
+   "name": "street: a bar for each quarter hour from sunrise to sunset",
+   "ok": true,
+   "note": "06:08–17:31 sun px 15394 shade px 50227"
+  },
+  {
+   "name": "street: the share in shade now, as a number",
+   "ok": true,
+   "note": "Now 47% of it is in shade. Most shade at 07:45: 88%. From building shadows; trees are not in the data."
+  },
+  {
+   "name": "street: tagged Calculated, and the tag opens how",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "street: the stretch is marked on the map",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "street: “how far from here” is on the card",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "street: every control at least 40 px tall",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "street: in Khmer the title is the Khmer name",
+   "ok": true,
+   "note": "វិថីវិមលធម្មថោង (២៤៦)"
+  },
+  {
+   "name": "a park from the block file is a park on the map",
+   "ok": true,
+   "note": "Veal Preah Meru"
+  },
+  {
+   "name": "park: its name and its size",
+   "ok": true,
+   "note": "Veal Preah Meru · 1.7 ha"
+  },
+  {
+   "name": "park: buildings and people within a ten-minute walk",
+   "ok": true,
+   "note": "550 buildings and about 10,000 people are within a 10-minute walk."
+  },
+  {
+   "name": "a place of worship from the block file is one on the map",
+   "ok": true,
+   "note": "Prochum Sakor Pagoda"
+  },
+  {
+   "name": "worship: its name",
+   "ok": true,
+   "note": "Prochum Sakor Pagoda"
+  },
+  {
+   "name": "worship: today’s sunrise and sunset, each with its compass bearing",
+   "ok": true,
+   "note": "Sunrise06:08 · 112° E | Sunset17:31 · 248° W"
+  },
+  {
+   "name": "worship: the two lines are drawn on the map",
+   "ok": true,
+   "note": "2"
+  },
+  {
+   "name": "worship: the lines leave with the card",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "standing water away from the river is found on the map",
+   "ok": true,
+   "note": "{\"kind\":\"lake\",\"x\":-8000,\"y\":-2240}"
+  },
+  {
+   "name": "pond: tagged Satellite, with how often water was seen",
+   "ok": true,
+   "note": "Water on today’s map. Satellites did not see water here, 1984–2021"
+  },
+  {
+   "name": "pond: how many of today’s buildings stand where water used to be",
+   "ok": true,
+   "note": "2,831 buildings stand where satellites saw water in a quarter or more of clear views."
+  },
+  {
+   "name": "pond: the map steps back to the whole city",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "traffic light: a link opens it, with its place",
+   "ok": true,
+   "note": "{\"kind\":\"signal\",\"i\":0,\"x\":-1662,\"y\":9814}"
+  },
+  {
+   "name": "traffic light: with no traffic asked for yet, one button asks",
+   "ok": true,
+   "note": "Traffic lightOne of 394 on OpenStreetMap. Its timing is not public.Check traffic"
+  },
+  {
+   "name": "traffic light: a tap on it opens it",
+   "ok": true,
+   "note": "{\"kind\":\"signal\",\"i\":0,\"x\":-1662,\"y\":9814}"
+  },
+  {
+   "name": "bus line: its stops and its length",
+   "ok": true,
+   "note": "Bus line 1A"
+  },
+  {
+   "name": "bus line: the ride moves the view along the line, at a pace the eye can follow",
+   "ok": true,
+   "note": "159 m in 0.9 s"
+  },
+  {
+   "name": "bus line: a touch on the map ends the ride",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "a tap on the sky opens the sun’s day",
+   "ok": true,
+   "note": "sky 57°"
+  },
+  {
+   "name": "sky: sunrise, highest point, sunset and hours of daylight",
+   "ok": true,
+   "note": "Sunrise06:08 · 112° E | Highest11:49 · 57° | Sunset17:31 · 248° W | Daylight11 h 23 min"
+  },
+  {
+   "name": "sky: the card follows the time bar into the night",
+   "ok": true,
+   "note": "The sun is down"
+  },
+  {
+   "name": "eight kinds of thing, eight different cards",
+   "ok": true,
+   "note": "bld street park wat lake signal bus sky"
+  },
+  {
+   "name": "without the block files a building still shows its height, and says the places did not load",
+   "ok": true,
+   "note": "Places and names load on the web page. Psar Phnom Penh ↗"
+  },
+  {
+   "name": "the tour has a step that says anything can be tapped",
+   "ok": true,
+   "note": "Tap anything: a building, a street, a park, a temple, a pond, the sky. Each opens its own card."
+  },
+  {
+   "name": "that step opens a thing’s own card",
+   "ok": true,
+   "note": "bld"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

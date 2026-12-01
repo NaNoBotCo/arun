@@ -9,7 +9,7 @@ export function createTimebar(wrap, { onTime, alerts, dayNames, marks }) {
   const cv = wrap.querySelector('canvas'), input = wrap.querySelector('input');
   input.min = M0; input.max = M1; input.step = 5;
   const ctx = cv.getContext('2d');
-  let m = M0, W = 0, H = 0, dpr = 1, bg = null;
+  let m = M0, W = 0, H = 0, dpr = 1, bg = null, lp = null;
   const X = t => 10 + (t - M0) / (M1 - M0) * (W - 20);
   const T = x => M0 + (x - 10) / (W - 20) * (M1 - M0);
   function drawBg() {
@@ -45,6 +45,8 @@ export function createTimebar(wrap, { onTime, alerts, dayNames, marks }) {
     if (bg) ctx.drawImage(bg, 0, 0);
     ctx.scale(dpr, dpr);
     const x = X(m);
+    // a stretch that plays again and again: a gold bracket over it
+    if (lp) { const a = X(lp.a), b = X(lp.b); ctx.fillStyle = 'rgba(245,196,81,.16)'; ctx.fillRect(a, 3, b - a, 20); ctx.fillStyle = '#f5c451'; ctx.fillRect(a, 2, b - a, 1.5); ctx.fillRect(a, 2, 1.5, 21); ctx.fillRect(b - 1.5, 2, 1.5, 21); }
     ctx.fillStyle = 'rgba(11,18,32,.45)'; ctx.fillRect(x, 4, W - 10 - x, 18);   // what has not happened yet, dimmed
     ctx.fillStyle = '#f5c451'; ctx.fillRect(x - 1, 2, 2, H - 4);
     ctx.beginPath(); ctx.arc(x, 13, 7, 0, Math.PI * 2); ctx.fill();
@@ -65,5 +67,6 @@ export function createTimebar(wrap, { onTime, alerts, dayNames, marks }) {
   return {
     set(t, text) { m = t; input.value = String(Math.round(t / 5) * 5); if (text) input.setAttribute('aria-valuetext', text); draw(); },
     resize, redraw() { drawBg(); draw(); },
+    loop(v) { lp = v && v.b > v.a ? { a: v.a, b: v.b } : null; draw(); },
   };
 }
