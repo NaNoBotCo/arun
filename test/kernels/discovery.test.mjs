@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {shadowFromSolar, publicContext, decodePublicContext} from '../../site/discovery.mjs';
+const near=(x,y,t=1e-8)=>assert.ok(Math.abs(x-y)<t,`${x} != ${y}`);
+test('equator equinox 09:00: one metre westward shadow',()=>{const x=shadowFromSolar(0,0,9);near(x.metres,1);near(x.bearing,270);});
+test('equator equinox 15:00: one metre eastward shadow',()=>{const x=shadowFromSolar(0,0,15);near(x.metres,1);near(x.bearing,90);});
+test('45N equinox noon: shadow north, length equals height',()=>{const x=shadowFromSolar(45,0,12,2);near(x.metres,2);near(x.bearing,0);});
+test('overhead sun: zero length, no bearing',()=>{const x=shadowFromSolar(0,0,12);assert.equal(x.status,'overhead');assert.equal(x.metres,0);assert.equal(x.bearing,null);});
+test('night and low sun are withheld',()=>{assert.equal(shadowFromSolar(0,0,0).status,'night');assert.equal(shadowFromSolar(0,0,6.1).status,'low-sun');assert.equal(shadowFromSolar(0,0,6.1).metres,null);});
+test('reject invalid inputs',()=>{for(const args of [[91,0,12],[0,0,25],[0,0,12,0],[NaN,0,12]])assert.throws(()=>shadowFromSolar(...args),RangeError);});
+test('public context canonicalizes and discards exact or unknown coordinates',()=>{const t=Date.UTC(2026,11,2);const x=publicContext('phnom-penh',t);assert.deepEqual(decodePublicContext({...x,lat:12.345,lon:100.1,private:'secret'}),x);assert.equal(publicContext('unknown',t),null);assert.equal(publicContext('phnom-penh',NaN),null);assert.equal(decodePublicContext({...x,v:2}),null);});
