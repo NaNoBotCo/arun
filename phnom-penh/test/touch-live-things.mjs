@@ -14,7 +14,7 @@ await page.waitForFunction(() => (window.__ready && window.__ready.full) || wind
 await page.waitForFunction(() => window.__error || (!window.__S.opening && __touch.shade()), null, { timeout: 60000 });
 const f = await page.evaluate(() => ({ what: __touch.what, day: document.getElementById('t-day').textContent, icons: [...document.querySelectorAll('.cchip .ci')].filter(e => e.getBoundingClientRect().width > 8).length, cut: [...document.querySelectorAll('.cchip b')].filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent) }));
 check('live: the page opens on the real day, and its date line says Now', f.what === 'today' && /^Now · /.test(f.day), f.day);
-check('live: a picture on each of the four readings, no value cut short', f.icons === 4 && f.cut.length === 0, `${f.icons} pictures; cut: ${f.cut.join(' ') || 'none'}`);
+check('live: a picture on each of the three readings (air, water, traffic), no value cut short', f.icons === 3 && f.cut.length === 0, `${f.icons} pictures; cut: ${f.cut.join(' ') || 'none'}`);
 // traffic, asked of Mapbox by the page itself as it opened (four real requests)
 await page.waitForFunction(() => __touch.flowSum() && !__touch.flow().busy, null, { timeout: 30000 }).catch(() => {});
 const tr = await page.evaluate(() => ({ chip: document.querySelector('.cchip[data-k="traffic"] b').textContent, shown: __touch.flow().shown, sum: __touch.flowSum() && __touch.flowSum().sum }));

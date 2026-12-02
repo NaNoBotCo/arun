@@ -29,11 +29,11 @@ check('live route: answers with a dated bulletin and no failure flag', feed.ok =
   check('live page: shadows are on', await page.evaluate(() => __world.shadows === true));
   await page.evaluate(() => __touch.open({ kind: 'river' }));
   await page.waitForFunction(() => /^Checked /.test((document.querySelector('#rv-state') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
-  const st = await txt(page, '#rv-state'), v = await txt(page, '#rv-v'), tag = await txt(page, '#card-body .sub .ev');
+  const st = await txt(page, '#rv-state'), v = await txt(page, '#rv-v'), tag = await txt(page, '#sec-river .sub .ev');
   check('live page: the river card reads the live route', /^Checked \d\d:\d\d/.test(st || ''), st);
   check('live page: the reading on the card equals the live route’s latest', v === fs.level.toFixed(2), `${v} · ${tag}`);
   check('live page: the tag is Measured or, for an old bulletin, No recent data', tag === 'Measured' || tag === 'No recent data', tag);
-  await page.locator('#card-body .sub .ev').tap(); await page.waitForTimeout(200);
+  await page.locator('#sec-river .sub .ev').tap(); await page.waitForTimeout(200);
   check('live page: the evidence box links to DHRW', await page.evaluate(() => { const a = document.querySelector('.ev-box a.ev-src'); return a && a.href; }) === 'https://www.dhrw-cam.org/bulletintbl.php');
   await page.screenshot({ path: `${out}/live-river.png` });
   const link = await page.evaluate(() => { __touch.river().day = __touch.river().latest; return __touch.link(); }), m1 = await page.evaluate(() => Math.round(__S.m));

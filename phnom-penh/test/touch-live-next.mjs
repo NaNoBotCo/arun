@@ -18,8 +18,13 @@ for (const s of [{ id: 'phone', w: 390, h: 844, touch: true }, { id: 'laptop', w
   page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
   page.on('request', q => { const h = new URL(q.url()).host; if (h !== new URL(url).host && !q.url().startsWith('data:') && !q.url().startsWith('blob:')) outside.push(h); });
   const t0 = Date.now(); await page.goto(url + '?lang=en'); await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 90000 });
-  const r = await page.evaluate(() => ({ ready: window.__ready && window.__ready.ms, err: window.__error || null, opening: window.__S && __S.opening, mode: __touch.mode() }));
-  check(`${s.id}: starts, day breaks`, !r.err && r.opening && r.mode === (s.w >= 900 ? 'wide' : 'tall'), `ready in ${r.ready} ms (page in ${Date.now() - t0} ms), ${r.mode}`);
+  // 1 Dec: a first visit opens still, with the title for a moment and the tour offered; the sunrise opening is part of
+  // "Camera moves by itself" (checked below with ?motion=cine)
+  const r = await page.evaluate(() => ({ ready: window.__ready && window.__ready.ms, err: window.__error || null, opening: window.__S && __S.opening, cine: __ready.cine, tour: __S.tour, title: !document.getElementById('title').classList.contains('gone'), mode: __touch.mode() }));
+  check(`${s.id}: starts still, with the title and the tour offered`, !r.err && !r.opening && !r.cine && r.tour && r.title && r.mode === (s.w >= 900 ? 'wide' : 'tall'), `ready in ${r.ready} ms (page in ${Date.now() - t0} ms), ${r.mode}`);
+  { const p2 = await ctx.newPage(); await p2.goto(url + '?lang=en&motion=cine'); await p2.waitForFunction(() => window.__ready || window.__error, null, { timeout: 90000 });
+    const o = await p2.evaluate(() => ({ opening: __S.opening, cine: __ready.cine })); await p2.evaluate(() => localStorage.removeItem('arun.motion')); await p2.close();
+    check(`${s.id}: with the camera moving by itself, day breaks`, o.opening && o.cine, JSON.stringify(o)); }
   await page.waitForFunction(() => !__S.opening, null, { timeout: 20000 }); await page.waitForTimeout(800);
   const ok = await page.evaluate(() => __touch.dive(0)); const landed = await page.waitForFunction(() => { const d = __dive.state(); return d.phase === 'open' && d.loaded; }, null, { timeout: 20000 }).then(() => true, () => false);
   check(`${s.id}: the street photo loads from the site`, ok && landed);

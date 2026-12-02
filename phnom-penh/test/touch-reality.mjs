@@ -126,7 +126,9 @@ const m2 = v => v.toFixed(2);
   const next = addDays(LATEST, 1), nb = structuredClone(RJ.bulletins[LATEST]); nb.observedDate = next; nb.stations.forEach(s => { s.level = Math.round((s.level - 0.05) * 100) / 100; s.forecast.forEach(f => { f.valid = addDays(f.valid, 1); }); });
   const liveOk = r => (r.request().url().endsWith('/river') ? r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ latest: next, checked_at: new Date(NOW + 864e5).toISOString(), ok: true, bulletins: { [next]: nb, [LATEST]: { ...RJ.bulletins[LATEST], stations: RJ.bulletins[LATEST].stations.map(s => ({ ...s, level: 9.99 })) } } }) }) : r.fulfill({ status: 404, body: 'x' }));
   const { ctx, page } = await open('?lang=en&nocoach&open=river', { live: liveOk, now: NOW + 864e5 });
-  await page.waitForFunction(() => __touch.river().latest > '2026-11-30', null, { timeout: 8000 }).catch(() => {});
+  await page.waitForFunction(() => __touch.river().latest > '2026-11-30', null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(150);
+  // 2 Dec: the card was open when the newer bulletin arrived; its heading moves to it without being reopened (on the live page it kept 30 Nov)
+  check('live copy with a newer day: the open card\'s heading moves to it as it arrives', await txt(page, '#rv-v') === m2(nb.stations.find(s => s.code === C).level) && /1 Dec 2026/.test(await txt(page, '#sec-river .sub')) && await page.evaluate(d => __touch.river().day === d, next), await txt(page, '#rv-v'));
   await page.evaluate(() => { __touch.close(); __touch.open({ kind: 'river' }); }); await page.waitForTimeout(300);
   check('live copy with a newer day: the card moves to it', await txt(page, '#rv-v') === m2(nb.stations.find(s => s.code === C).level) && /1 Dec 2026/.test(await txt(page, '#sec-river .sub')), await txt(page, '#rv-v'));
   check('live copy: a day already in the page is not replaced by a different version', await page.evaluate(d => __touch.river().reading(d), LATEST) === ST.level);

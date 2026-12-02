@@ -1,5 +1,5 @@
 {
- "at": "2026-12-01T15:20:47.977Z",
+ "at": "2026-12-02T00:07:21.248Z",
  "record": {
   "latest": "2026-11-30",
   "hash": "b4024e5a2dbd"
@@ -166,6 +166,11 @@
    "note": ""
   },
   {
+   "name": "live copy with a newer day: the open card's heading moves to it as it arrives",
+   "ok": true,
+   "note": "3.55"
+  },
+  {
    "name": "live copy with a newer day: the card moves to it",
    "ok": true,
    "note": "3.55"
@@ -228,7 +233,7 @@
   {
    "name": "share: the link is shown on the card with the date of the record",
    "ok": true,
-   "note": "Link copiedThe link opens this time, this place and this card, with the river record of 30 Nov 2026.\n    This place, now ›Record of this view{\n \"schema\": \"arun.view.v1\",\n \"made_at\": \"2026-12-01T15:20:22.549Z\",\n \"link\": \"http://localhost:65343/#v=1&m=300&c=900,-400,4200,0.6,0.9&k=river&w=storm&d=2026-12-02&l=en&s=b4024e5a2dbd&r=2026-11-30\",\n \"page_built\": \"2026-12-01T15:19:52.584Z\",\n \"world\": \"simulated storm\",\n \"shows\": \"Fri 27 Nov 20:00 (simulated)\",\n \"river\": {\n  \"gauge\": \"Chaktomuk\",\n  \"day\": \"2026-11-30\",\n  \"level_m\": 3.6,\n  \"label\": \"Measured\",\n  \"by\": \"DHRW\",\n  \"record_date\": \"2026-11-30\",\n  \"record_sha256\": \"b4024e5a2dbd\"\n },\n \"note\": \"Air, rain, street water and traffic on this view are simulated.\"\n}"
+   "note": "Link copiedThe link opens this time, this place and this card, with the river record of 30 Nov 2026.\n    This place, now ›Record of this view{\n \"schema\": \"arun.view.v1\",\n \"made_at\": \"2026-12-02T00:06:55.938Z\",\n \"link\": \"http://localhost:64209/#v=1&m=300&c=900,-400,4200,0.6,0.9&k=river&w=storm&d=2026-12-02&l=en&s=b4024e5a2dbd&r=2026-11-30\",\n \"page_built\": \"2026-12-02T00:06:26.862Z\",\n \"world\": \"simulated storm\",\n \"shows\": \"Fri 27 Nov 20:00 (simulated)\",\n \"river\": {\n  \"gauge\": \"Chaktomuk\",\n  \"day\": \"2026-11-30\",\n  \"level_m\": 3.6,\n  \"label\": \"Measured\",\n  \"by\": \"DHRW\",\n  \"record_date\": \"2026-11-30\",\n  \"record_sha256\": \"b4024e5a2dbd\"\n },\n \"note\": \"Air, rain, street water and traffic on this view are simulated.\"\n}"
   },
   {
    "name": "link opened in a fresh page: same minute, card, river day; no opening, no tour, no notice",
