@@ -17,6 +17,8 @@ node tools/leak-demo.mjs [kernelDir]         # does a forecast read reports from
 node tools/calibrate-camera.mjs              # remake data/camera-calibration.json from scene renders
 ```
 
+For the main browser suite, also install the root package dependencies and use `npm run test:browser` from this directory. Set `ARUN_CHROMIUM` to a compatible Chrome or Chromium binary, or use the Playwright cache. The suite reports the actual browser and platform. Software WebGL can miss the real-device frame-rate target.
+
 Editions: `--edition external` is the file to show; it leaves out team research results, and the build stops if a listed private string appears in its code or text. `--edition private` needs `private/evidence.js`, which is not in this repository.
 
 What is what, on screen and here: the storm is synthetic; sensor positions are proposed, not an inventory; camera readings come from a drawn street's pixel measurements (a table of renders) plus an assumed field error; building heights are mostly estimated (49 measured); prices, drains and the street water bucket are assumptions the driver can change; the phone's throughput is measured on the phone in hand; the laptop number is a benchmark on one 2022 M2 core; the two city labs in Two shores are simulated. The results come from synthetic storms, not field measurements.

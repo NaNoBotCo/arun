@@ -1,0 +1,25 @@
+# ARUN handoff
+
+Audit baseline December 2, 2026, main `f3d98d3`. [GitHub Pages](https://nanobotco.github.io/arun/) returned HTTP 200 and the Pages API reports a built site from main's `docs/`. A successful HTTP request does not verify every route or build artifact.
+
+## Implementation and prior work
+
+ARUN publishes an English, Khmer and Thai city front door, Observatory, offline Laboratory, Infrastructure and Evidence. Phnom Penh storm and resilience builds are separate sibling artifacts. The December 2 portal work added solar geometry, paired Monte Carlo, sensor and history instruments, shareable experiment inputs, a seeded forkable worlds engine, a 651-world choice atlas, and a shared-compute comparison. Models and actual observations have separate evidence labels. The [portal handoff](team/flagship/OBSERVATORY-PORTAL-HANDOFF-2026-12-02.md) describes earlier validation and missing production evidence.
+
+Commit credits verify Claude involvement in city publishing, region evidence, site language and navigation changes, the same-demand scale comparison and its developer harness. The latest planetary portal/world engine commits establish delivered scope. They do not establish ChatGPT or Claude authorship. No private chat/session logs were inspected.
+
+Open PRs were [#30](https://github.com/NaNoBotCo/arun/pull/30) for the planetary portal and draft [#7](https://github.com/NaNoBotCo/arun/pull/7), [#4](https://github.com/NaNoBotCo/arun/pull/4), [#3](https://github.com/NaNoBotCo/arun/pull/3), and [#2](https://github.com/NaNoBotCo/arun/pull/2) for city experiments and the strategy workbench. No open issues were listed. Compare #30 to current main before deciding which changes remain, since main already contains portal work. Outstanding work also lives in [TEAM-HANDOFF.md](TEAM-HANDOFF.md).
+
+## Verification and next work
+
+- Cloud Node 24 with locked dependencies passed 303 root kernel tests, the root build, and 91 Phnom Penh kernel tests. The public Phnom Penh artifact built.
+- The site browser run exercised the world engine, language, links and public evidence scenarios. The keyboard check failed because the expected portal control was outside the tested Tab sequence. Triage keyboard navigation and confirm the suite expectation before expanding the portal.
+- The Laboratory browser suite's required `file://` navigation was blocked by the managed Chromium policy. Run the prescribed offline test in a browser environment that permits local file navigation.
+- The Phnom Penh main browser runner now uses shared cross-platform Chromium discovery. On Linux it rendered the external artifact across four viewport sizes with WebGL. The camera message check and the greater-than-30-fps target failed in that run. Validate camera behavior and performance on real hardware. Other specialist runners still contain Mac-specific browser paths.
+- Prioritize keyboard and mobile acceptance, a production route check, real and fallback Worker checks, native Thai and Khmer review, and Safari/Firefox coverage. Keep the existing team list for the later science and accessibility tasks.
+
+## Cloud setup and private inputs
+
+Use the steps in [AGENTS.md](AGENTS.md). Cloud requires Node, npm, lockfile dependencies and a compatible Chromium. For a sandbox with an unwritable default npm cache, set `npm_config_cache` to a writable directory. GitHub repository access and Pages publishing permission are needed to release. Public builds and tests require no paid API or production credentials. External public data and source licenses are documented in the site; live upstream reachability is separate from fixture tests.
+
+MacBook source is unnecessary for public development. A Mac or Apple test service is useful for native Safari/VoiceOver acceptance. The private Phnom Penh edition requires the owner-controlled `phnom-penh/private/evidence.js` absent from Git. Recover it only if that edition is in scope, then keep it in approved private storage. Use the external edition for cloud development and public publication.
