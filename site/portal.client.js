@@ -33,7 +33,10 @@ function planet(){
  if(globe){globe.setView(cfg.viewLon,cfg.viewLat);globe.setTime(day,u);globe.setMarker({lat:cfg.lat,lon:cfg.lon});if(globeActive)globe.draw();placeMarker();}
  const elevation=solar.sunElevationDeg(cfg.lat,cfg.lon,day,u), hrs=solar.daylightHours(cfg.lat,day),flux=solar.toaFlux(cfg.lat,day,solar.localSolarHour(u,cfg.lon));
  $('p-daylight').textContent=fmt(hrs)+' h';$('p-elevation').textContent=fmt(elevation)+'°';$('p-flux').textContent=fmt(flux,0)+' W/m²';
- $('p-clock').textContent=date.toISOString().slice(0,16).replace('T',' ')+' UTC';
+ const iso=date.toISOString(),picker=$('p-date');
+ if(document.activeElement!==picker)picker.value=iso.slice(0,10);
+ picker.setAttribute('aria-label',L('Date (UTC)','วันที่ (UTC)','កាលបរិច្ឆេទ (UTC)'));
+ $('p-clock').textContent=iso.slice(11,16)+' UTC';
  $('p-offset').textContent=cfg.offset===0?(frozen?L('Saved instant','เวลาที่บันทึก','ពេលបានរក្សាទុក'):L('Now','ตอนนี้','ឥឡូវនេះ')):(cfg.offset>0?'+':'')+fmt(cfg.offset,2)+' h';
  $('p-coords').textContent=fmt(Math.abs(cfg.lat),2)+'° '+(cfg.lat>=0?'N':'S')+' · '+fmt(Math.abs(cfg.lon),2)+'° '+(cfg.lon>=0?'E':'W');
  const sh=shadowFromSolar(cfg.lat,solar.declinationDeg(day),solar.localSolarHour(u,cfg.lon));
@@ -49,7 +52,14 @@ try{
  new IntersectionObserver(es=>{globeActive=es[0].isIntersecting;if(globeActive)schedulePlanet();}).observe(el);
 }catch(e){$('p-loading').querySelector('.p-loadtext').textContent=L('Globe unavailable. Solar calculations still work.','ไม่สามารถแสดงโลก แต่ยังคำนวณแสงได้','មិនអាចបង្ហាញផែនដី ប៉ុន្តែអាចគណនាពន្លឺបាន។');console.warn(e);}
 $('p-time').value=cfg.offset;
-$('p-time').addEventListener('input',e=>{cfg.offset=Number(e.target.value);schedulePlanet();});
+$('p-time').addEventListener('input',e=>{const proposed=Number(e.target.value);const lo=(Date.UTC(2000,0,1)-cfg.epoch)/3600000,hi=(Date.UTC(2099,11,31,23,59,59,999)-cfg.epoch)/3600000;cfg.offset=clamp(proposed,lo,hi);e.target.value=cfg.offset;schedulePlanet();});
+$('p-date').addEventListener('change',e=>{
+ const picker=e.target,old=new Date(cfg.epoch+cfg.offset*3600000).toISOString(),d=picker.value;
+ const next=Date.parse(d+'T'+old.slice(11));
+ if(!picker.validity.valid||!Number.isFinite(next)||new Date(next).toISOString().slice(0,10)!==d||next<Date.UTC(2000,0,1)||next>=Date.UTC(2100,0,1)){picker.value=old.slice(0,10);return;}
+ cfg.epoch=next;cfg.offset=0;frozen=true;$('p-time').value=0;picker.value=d;schedulePlanet();
+});
+$('p-date').addEventListener('blur',()=>schedulePlanet());
 $('p-now').onclick=()=>{frozen=false;cfg.epoch=Date.now();cfg.offset=0;$('p-time').value=0;schedulePlanet();};
 $('p-region').onclick=()=>{$('p-worlds').scrollIntoView({block:'start',behavior:'auto'});};
 $('p-asia').onclick=()=>{Object.assign(cfg,{lat:11.56,lon:104.93,viewLat:14,viewLon:105});schedulePlanet();};
@@ -215,4 +225,4 @@ spectraObserver.observe(root.querySelector('.p-tabs'));
 controls();
 new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)schedule();else if(worker){worker.terminate();worker=null;request++;version++;pendingKey='';}},{rootMargin:'150px'}).observe(canvas);
 new MutationObserver(()=>{schedulePlanet();schedule();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']});
-if(frozen&&cfg.mode!=='planet'){requestAnimationFrame(()=>$('p-discovery').scrollIntoView({block:'start',behavior:'instant'}));}
+if(frozen){requestAnimationFrame(()=>$((cfg.mode==='planet'?'p-planet':'p-discovery')).scrollIntoView({block:'start',behavior:'instant'}));}
