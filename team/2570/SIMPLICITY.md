@@ -10,7 +10,7 @@ The engine may grow. The interface must become easier. This contract supersedes 
 - Direct shared experiment URLs and old specific anchors open the correct instrument, not the default collapsed state. Preserve legacy routes, locale, data qualification and accessibility.
 
 ## Permanent complexity budget
-Default home: one primary action, one fact, one secondary evidence link and one disclosure (plus global menu). Default city: one canvas, one natural time control, at most one contextual sheet. Time of knowledge is an advanced lens, not a second permanent slider. Water and rain belong in one contextual environmental surface. Related evidence, assumptions and models appear on demand. A technical user can go deep without forcing a casual visitor to see technical vocabulary.
+Default home: one primary action, one fact, one secondary evidence link and one disclosure (plus global menu). Default city: one canvas, one natural time control, at most one contextual sheet. Time of knowledge is an advanced lens, not a second permanent slider. The approved calendar exception is a native date field within an existing timeline: coarse date jump, fine scrub, same state. No separate calendar screen. Water and rain belong in one contextual environmental surface. Related evidence, assumptions and models appear on demand. A technical user can go deep without forcing a casual visitor to see technical vocabulary.
 
 Any PR adding a persistent visible control must remove or consolidate an equivalent control, or provide specific observed usability evidence and an approved exception. New capability is not justification for new furniture. No capability may become inaccessible solely to meet a visual count; use a natural contextual entry and retain direct addresses. Do not hide warnings, uncertainty, source dates, accessibility affordances or privacy/consent controls to hit the budget.
 
@@ -19,6 +19,9 @@ Any PR adding a persistent visible control must remove or consolidate an equival
 2. Verify first-screen rendering at 360x640, landscape, and desktop in English, Khmer and Thai, including native wording review. No clipping, horizontal scroll, invisible focus, confusing menu state, or unsolicited animation. Check deep links, shared query state, refresh and back.
 3. Test uncoached on Android: four of five first-time participants find the city in ten seconds, find useful evidence in thirty seconds and get back without help. Record actual failures; proposed thresholds, not measured results. Measure default startup and lazy-load costly instruments if needed.
 4. Continue evidence capture and witnessing as infrastructure work only, provided it cannot complicate the default interface. Pause any proposed extra clock, opportunity-horizon dashboard or exhibit until this gate passes.
+
+## Device readiness
+Assume eventual authorized sensor and camera control without exposing extra global UI. DEVICE-READINESS.md governs observation, simulation, private control, data provenance, privacy and command receipts. Public exploration and replay are strictly read-only.
 
 ## Implementation status
 Root source has the new arrival, folded site navigation and existing instruments behind native disclosure. Site browser assertions updated. Full build, browser/device, localization and startup performance checks remain unrun. The city and laboratory surfaces have not yet been simplified. No production publication. Existing advanced instruments still initialize under the disclosure; deferred loading is a separate performance task. Do not claim completion of the full suite.
