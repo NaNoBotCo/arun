@@ -15,6 +15,7 @@ export const PORTAL_FILES = [
   "src/kernels/e08.js",
   "src/kernels/e17.js",
   "site/region.client.js",
+  "site/discovery.mjs",
   "src/kernels/scale.js",
   "src/kernels/e19.js",
   "src/core/hash.js"
