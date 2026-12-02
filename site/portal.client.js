@@ -5,6 +5,7 @@ import * as loom from '../src/kernels/e03.js';
 import * as sense from '../src/kernels/e04.js';
 import * as garden from '../src/kernels/e12.js';
 import * as time from '../src/kernels/e11.js';
+import {shadowFromSolar,decodePublicContext} from './discovery.mjs';
 const $=id=>document.getElementById(id), root=$('home');
 const seed=20261202, schema='arun-portal/1', G=32;
 let archive={series:[]};try{archive=JSON.parse($('p-history-data').textContent);}catch{}const archiveBy=new Map(archive.series.map(x=>[x.d,x.v]));const playable=archive.series.filter(x=>Number.isFinite(x.v)&&x.f.some(y=>Number.isFinite(y.v)&&Number.isFinite(archiveBy.get(y.d))));
@@ -35,9 +36,12 @@ function planet(){
  $('p-clock').textContent=date.toISOString().slice(0,16).replace('T',' ')+' UTC';
  $('p-offset').textContent=cfg.offset===0?(frozen?L('Saved instant','เวลาที่บันทึก','ពេលបានរក្សាទុក'):L('Now','ตอนนี้','ឥឡូវនេះ')):(cfg.offset>0?'+':'')+fmt(cfg.offset,2)+' h';
  $('p-coords').textContent=fmt(Math.abs(cfg.lat),2)+'° '+(cfg.lat>=0?'N':'S')+' · '+fmt(Math.abs(cfg.lon),2)+'° '+(cfg.lon>=0?'E':'W');
- $('p-place').textContent=L('Drag Earth or scrub time. Sunlight is calculated, not a weather forecast.','ลากโลกหรือเลื่อนเวลา แสงมาจากการคำนวณ ไม่ใช่พยากรณ์อากาศ','អូសផែនដី ឬរំកិលពេលវេលា។ ពន្លឺគណនាដោយគណិតវិទ្យា មិនមែនព្យាករណ៍អាកាសធាតុ។');
+ const sh=shadowFromSolar(cfg.lat,solar.declinationDeg(day),solar.localSolarHour(u,cfg.lon));
+ const result=sh.status==='night'?L('Sun below horizon','ดวงอาทิตย์อยู่ใต้ขอบฟ้า','ព្រះអាទិត្យនៅក្រោមជើងមេឃ'):sh.status==='low-sun'?L('Sun too low for a reliable length','ดวงอาทิตย์ต่ำเกินกว่าจะประมาณความยาว','ព្រះអាទិត្យទាបពេកសម្រាប់ប៉ាន់ប្រមាណប្រវែង'):sh.status==='overhead'?L('Shadow nearly zero','เงาเกือบเป็นศูนย์','ស្រមោលជិតសូន្យ'):L('1 m upright object: ','วัตถุตั้งตรง 1 ม.: ','វត្ថុបញ្ឈរ 1 ម៉ែត្រ៖ ')+fmt(sh.metres,1)+' m · '+fmt((Math.round(sh.bearing)%360),0)+'° '+L('from north','จากทิศเหนือ','ពីទិសជើង');
+ $('p-place').textContent=result+' · '+L('Approximate solar geometry, level ground and direct sun; not a weather forecast.','คำนวณจากตำแหน่งดวงอาทิตย์โดยประมาณ พื้นราบและแดดตรง ไม่ใช่พยากรณ์อากาศ','ធរណីមាត្រព្រះអាទិត្យប្រហាក់ប្រហែល ដីរាប និងពន្លឺផ្ទាល់ មិនមែនការព្យាករណ៍អាកាសធាតុ។');
 }
 function schedulePlanet(){if(!drawReq)drawReq=requestAnimationFrame(()=>{drawReq=0;planet();});}
+window.addEventListener('arun:public-place',e=>{const place=decodePublicContext(e.detail);if(!place)return;Object.assign(cfg,{lat:place.lat,lon:place.lon,viewLat:place.lat,viewLon:place.lon});schedulePlanet();});
 try{
  globe=createGlobe(el,{lon0:cfg.viewLon,lat0:cfg.viewLat,spinDegPerSec:0,streamlines:false,particles:0,quality:.85,maxRes:640,scale:1});
  requestAnimationFrame(()=>{if(globe){globe.draw();$('p-loading').hidden=true;}});
