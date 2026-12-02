@@ -1,5 +1,5 @@
 {
-  "at": "2026-11-30T07:01:32.533Z",
+  "at": "2026-12-02T00:03:45.670Z",
   "live": "https://nanobotco.github.io/arun/",
   "browser": "149.0.7827.55",
   "results": [
@@ -16,7 +16,7 @@
     {
       "name": "front door: the river line is answered by the live feed, and the button into the city is on the first screen",
       "ok": true,
-      "detail": "{\"state\":\"ok\",\"line\":\"Checked 30 Nov, 11:15 ICT\",\"level\":\"3.60\",\"ev\":\"ev ev-measured\",\"cta\":\"city/?lang=en\",\"ctaBottom\":509.34375,\"vh\":888}"
+      "detail": "{\"state\":\"ok\",\"line\":\"Checked 1 Dec, 16:15 ICT\",\"level\":\"3.49\",\"ev\":\"ev ev-measured\",\"cta\":\"city/?lang=en\",\"ctaBottom\":509.34375,\"vh\":888}"
     },
     {
       "name": "an older address, /arun/#e02, opens the exhibit in the Laboratory",
@@ -31,12 +31,12 @@
     {
       "name": "Observatory: river, air and weather are answered live; NASA’s rain frames load",
       "ok": true,
-      "detail": "{\"river\":\"ok\",\"air\":\"4.6 µg/m³ · median of 3 sensors · Observed 30 Nov, 13:00 ICT · fetched 30 Nov, 14:01 ICT\",\"wx\":\"33 °C · 0.1 mm · 10 km/h · Observed 30 Nov, 14:00 ICT · fetched 30 Nov, 14:01 ICT\",\"rain\":\"ok\",\"frames\":6,\"note\":\"Newest frame: 30 Nov, 07:30 ICT.\"}"
+      "detail": "{\"river\":\"ok\",\"air\":\"9.9 µg/m³ · median of 2 sensors · Observed 2 Dec, 06:00 ICT · fetched 2 Dec, 07:03 ICT\",\"wx\":\"27 °C · 0 mm · 15 km/h · Observed 2 Dec, 07:00 ICT · fetched 2 Dec, 07:03 ICT\",\"rain\":\"ok\",\"frames\":6,\"note\":\"Newest frame: 2 Dec, 01:30 ICT.\"}"
     },
     {
       "name": "Observatory: cloud frames load",
       "ok": true,
-      "detail": "{\"state\":\"ok\",\"frames\":6,\"note\":\"Newest frame: 30 Nov, 13:10 ICT.\"}"
+      "detail": "{\"state\":\"ok\",\"frames\":6,\"note\":\"Newest frame: 2 Dec, 06:30 ICT.\"}"
     },
     {
       "name": "Observatory: the river toy plays",
