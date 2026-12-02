@@ -41,7 +41,7 @@ function planet(){
  $('p-place').textContent=result+' · '+L('Approximate solar geometry, level ground and direct sun; not a weather forecast.','คำนวณจากตำแหน่งดวงอาทิตย์โดยประมาณ พื้นราบและแดดตรง ไม่ใช่พยากรณ์อากาศ','ធរណីមាត្រព្រះអាទិត្យប្រហាក់ប្រហែល ដីរាប និងពន្លឺផ្ទាល់ មិនមែនការព្យាករណ៍អាកាសធាតុ។');
 }
 function schedulePlanet(){if(!drawReq)drawReq=requestAnimationFrame(()=>{drawReq=0;planet();});}
-window.addEventListener('arun:public-place',e=>{const place=decodePublicContext(e.detail);if(!place)return;Object.assign(cfg,{lat:place.lat,lon:place.lon,viewLat:place.lat,viewLon:place.lon});schedulePlanet();});
+window.addEventListener('arun:public-place',e=>{const place=decodePublicContext(e.detail);if(!place)return;Object.assign(cfg,{lat:place.lat,lon:place.lon,viewLat:place.lat,viewLon:place.lon,epoch:place.epoch,offset:0});frozen=true;$('p-time').value=0;schedulePlanet();});
 try{
  globe=createGlobe(el,{lon0:cfg.viewLon,lat0:cfg.viewLat,spinDegPerSec:0,streamlines:false,particles:0,quality:.85,maxRes:640,scale:1});
  requestAnimationFrame(()=>{if(globe){globe.draw();$('p-loading').hidden=true;}});
