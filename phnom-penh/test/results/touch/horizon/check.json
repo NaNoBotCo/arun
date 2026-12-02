@@ -1,5 +1,5 @@
 {
- "at": "2026-12-02T00:09:50.351Z",
+ "at": "2026-12-02T00:25:32.688Z",
  "browser": "Chrome for Testing (playwright chromium-1228), emulated sizes on a Mac",
  "pass": 44,
  "fail": 0,
@@ -12,7 +12,7 @@
   {
    "name": "A2 sixty seconds untouched: the camera does not move on any frame",
    "ok": true,
-   "note": "{\"frames\":3595,\"moved\":0,\"eased\":0}"
+   "note": "{\"frames\":3594,\"moved\":0,\"eased\":0}"
   },
   {
    "name": "A3 the tour never eases or turns the camera, and drops into no street by itself",
@@ -27,7 +27,7 @@
   {
    "name": "A5 opening seven cards, scrubbing time, pressing Now and tapping the river label leave the camera where it was",
    "ok": true,
-   "note": "{\"frames\":291,\"moved\":0,\"eased\":0} · gauge label not in view"
+   "note": "{\"frames\":294,\"moved\":0,\"eased\":0} · gauge label not in view"
   },
   {
    "name": "A6 north-up eases for at most 0.6 s and ends north",
@@ -47,7 +47,7 @@
   {
    "name": "B3 one card with rain, river and street water in one scroll, title and time fixed at its top",
    "ok": true,
-   "note": "[\"sec-rain\",\"sec-river\",\"sec-water\"] Wed 2 Dec · 07:10"
+   "note": "[\"sec-rain\",\"sec-river\",\"sec-water\"] Wed 2 Dec · 07:25"
   },
   {
    "name": "B4 the top rows say how often each is read and what kind of number it is",
@@ -132,7 +132,7 @@
   {
    "name": "C10 the link to this view carries the card and the loom's four settings; the evidence box says nothing was measured",
    "ok": true,
-   "note": "v=1&m=-291&c=300,-900,4100,0.7,0.8&k=whatif&hz=12,6,80,3000&w=today&at=2026-12-02T10:09&l=en&s=b4024e5a2dbd&r=2026-11-30"
+   "note": "v=1&m=-275&c=300,-900,4100,0.7,0.8&k=whatif&hz=12,6,80,3000&w=today&at=2026-12-02T10:25&l=en&s=b4024e5a2dbd&r=2026-11-30"
   },
   {
    "name": "C11 no currency sign, price or tier on the card",
@@ -142,12 +142,12 @@
   {
    "name": "C12 \"A storm crosses the city\" opens the simulated storm at the same camera, labelled, playing that stretch",
    "ok": true,
-   "note": "{\"what\":\"storm\",\"loop\":{\"a\":40,\"b\":124},\"playing\":true,\"m\":45.5,\"tour\":false,\"toast\":\"Playing 15:40 to 17:04 again and again. This storm is simulated.\",\"loopB\":true,\"place\":\"Simulated storm\",\"mode\":\"‹ Today\"}"
+   "note": "{\"what\":\"storm\",\"loop\":{\"a\":40,\"b\":124},\"playing\":true,\"m\":45.500000000000014,\"tour\":false,\"toast\":\"Playing 15:40 to 17:04 again and again. This storm is simulated.\",\"loopB\":true,\"place\":\"Simulated storm\",\"mode\":\"‹ Today\"}"
   },
   {
    "name": "C13 the stretch repeats: the warning, then the event, then back to the start, with the camera still",
    "ok": true,
-   "note": "{\"wraps\":2,\"max\":123.99999999999996,\"warn\":true,\"heavy\":true,\"dials\":28} frames moved 0"
+   "note": "{\"wraps\":2,\"max\":123.99549999999999,\"warn\":true,\"heavy\":true,\"dials\":28} frames moved 0"
   },
   {
    "name": "C14 the loop button releases the stretch",
