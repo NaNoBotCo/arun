@@ -160,6 +160,34 @@ ${extra}</head>`;
   }
 
   // ---------- front door ----------
+  // Default surface: one place, one useful fact, one primary action. Preserve all instruments
+  // behind a native disclosure, including legacy deep links and shared experiment state.
+  function simpleArrival() {
+    return `<style>
+      #arrival{background:#081522;color:#f1e8d7;padding:clamp(20px,5vw,64px) 0}
+      #arrival .arrival-inner{width:min(840px,100%);margin:auto;padding:0 clamp(16px,5vw,42px);box-sizing:border-box}
+      #arrival h1{font-size:clamp(2rem,6vw,4rem);line-height:1.08;margin:0 0 8px;color:#f8ebd3}
+      #arrival p{margin:8px 0;line-height:1.4;color:#c5d6dd}
+      #arrival .arrival-fact{border-block:1px solid #294453;padding:12px 0;margin:16px 0}
+      #arrival .arrival-value{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:700;color:#f2c579;font-variant-numeric:tabular-nums}
+      #arrival a{color:#f2c579}
+      #arrival #cta{display:inline-flex;align-items:center;min-height:44px;background:#f2c579;color:#081522;text-decoration:none;padding:8px 20px;border-radius:8px;font-weight:700}
+      #arrival .arrival-evidence{display:inline-block;margin-top:10px;font-size:.9rem;min-height:44px;line-height:1.4}
+      #advanced-tools>summary{padding:16px max(16px,calc((100% - 840px)/2));min-height:44px;box-sizing:border-box;cursor:pointer;color:var(--fg);font-weight:600}
+      #advanced-tools>summary:focus-visible,#arrival a:focus-visible{outline:2px solid #f2c579;outline-offset:4px}
+      #advanced-tools:not([open])>summary{border-block-end:1px solid var(--line)}
+      html[data-card] #arrival,html[data-card] #advanced-tools{display:none}
+      @media(max-height:420px){#arrival{padding:10px 0}#arrival .arrival-fact{margin:6px 0;padding:4px 0}#arrival p{margin:3px 0}}
+    </style>
+    <section id="arrival" aria-labelledby="arrival-title"><div class="arrival-inner">
+      <h1 id="arrival-title">Phnom Penh · ភ្នំពេញ</h1>
+      <p>${L('See the city. Explore what could happen next.','มองเมือง สำรวจสิ่งที่อาจเกิดขึ้นต่อไป','មើលទីក្រុង។ ស្វែងយល់ពីអ្វីដែលអាចកើតឡើងបន្ទាប់។')}</p>
+      <div class="arrival-fact"><p>${L('Chaktomuk river gauge','ระดับน้ำสถานีจตุมุข','កម្ពស់ទឹកនៅស្ថានីយចតុមុខ')} · ${TD(R.latest.observed,true)}</p>
+      <div class="arrival-value">${m2(R.latest.level_m)} m</div><p class="small">${L('Archived reading · DHRW','ค่าที่บันทึกไว้ · DHRW','ទិន្នន័យក្នុងបណ្ណសារ · DHRW')}</p></div>
+      <a id="cta" href="${cityLink(0)}" data-city="${cityLink(0)}">${L('Explore Phnom Penh','สำรวจพนมเปญ','ស្វែងយល់ពីភ្នំពេញ')} ↗</a>
+      ${recent?'<br><a class="arrival-evidence" href="'+href(0,'observatory','#receipt-'+recent.comparison_id)+'">'+L('How close was the forecast?','พยากรณ์แม่นแค่ไหน?','ការព្យាករណ៍ត្រឹមត្រូវកម្រិតណា?')+' · '+recent.absolute_error_cm+' cm →</a>':''}
+    </div></section>`;
+  }
   function frontDoor() {
     const r = BY_ID.home, f1 = R.latest.forecast[0];
     const riverView = cityHash(STORIES.find((s) => s.id === 'river').view);
@@ -171,7 +199,9 @@ ${extra}</head>`;
 <div class="front">
 ${header(0, 'home')}
 <main id="main">
-${portalMarkup.replace('<div class="r-grid">',ledgerPreview+'<div class="r-grid">')}
+${simpleArrival()}
+<details id="advanced-tools"><summary>${L('Explore more','สำรวจเพิ่มเติม','ស្វែងយល់បន្ថែម')}</summary>
+${portalMarkup.replace('<div class="r-grid">',ledgerPreview+'<div class="r-grid">').replace('<h1>','<h2>').replace('</h1>','</h2>')}
 <script type="application/json" id="p-history-data">${JSON.stringify({provider:R.provider,source:R.source_url,record:R.record_hash,first:R.first_day,last:R.latest_day,series:R.series.map(x=>({d:x.date,v:x.level,f:x.forecast.map(y=>({d:y.valid,v:y.level,lead:y.lead}))}))}).replace(/</g, "\\u003c")}</script>
 <section class="p-signal" id="stories"><div class="wrap">
 <div class="unknown" role="status"><b>${T('home.unknown.t', { name: '\u0001' }).replace(/\u0001/g, '<span data-unknown-name></span>')}</b><span> ${T('home.unknown.d')}</span><ul>${all}</ul></div>
@@ -182,7 +212,13 @@ ${spark()}<span class="big"><span class="lab">${T('home.river.label')}</span><sp
 ${f1 ? `<span class="sub more"><span class="ev ev-forecast">${T('ev.forecast')}</span> <span data-river="next">${T('home.river.next', { date: D(f1.valid), v: m2(f1.level) })}</span></span>` : ''}
 <span class="sub more" data-live="river" data-mode="line" role="status">${T('home.river.snap')}</span>
 </a>
-</div><div><p class="p-signal-title"><span class="l" data-l="en">Enter the city</span><span class="l" data-l="th" lang="th">เข้าสู่เมือง</span><span class="l" data-l="km" lang="km">ចូលទីក្រុង</span></p><div class="p-signal-links"><a id="cta" href="${cityLink(0)}" data-city="${cityLink(0)}">${T('cta.city')} ↗</a>${stories}<a id="how" href="${href(0, 'evidence')}">${T('home.how.more')} ↗</a></div></div></div></div></section>
+</div><div><p class="p-signal-title"><span class="l" data-l="en">Enter the city</span><span class="l" data-l="th" lang="th">เข้าสู่เมือง</span><span class="l" data-l="km" lang="km">ចូលទីក្រុង</span></p><div class="p-signal-links"><a href="${cityLink(0)}" data-city="${cityLink(0)}">${T('cta.city')} ↗</a>${stories}<a id="how" href="${href(0, 'evidence')}">${T('home.how.more')} ↗</a></div></div></div></div></section>
+</details>
+<script>(function(){
+ var fold=document.getElementById('advanced-tools');
+ function reveal(){var q=new URLSearchParams(location.search),id=location.hash.slice(1),target=document.getElementById(id);if(q.has('p')||q.has('world')||(id&&id!=='home'&&target&&fold.contains(target)))fold.open=true;}
+ reveal();window.addEventListener('hashchange',reveal);
+})();</script>
 </main></div>
 ${cardFace('hero-wide.jpg', esc(words.en['home.h1']), 'Phnom Penh · ភ្នំពេញ', 0)}
 ${footer(0, r).replace('<footer class="foot"><div class="wrap">', "<footer class=\"foot p-terminal\"><details><summary id=\"more\"><strong>ARUN</strong><span class=\"l\" data-l=\"en\">Sources · methods · all destinations</span><span class=\"l\" data-l=\"th\" lang=\"th\">แหล่งข้อมูล · วิธีการ · ทุกหน้า</span><span class=\"l\" data-l=\"km\" lang=\"km\">ប្រភព · វិធីសាស្ត្រ · គ្រប់ទំព័រ</span></summary><div class=\"wrap\">").replace('</div></footer>', '</div></details></footer>')}
