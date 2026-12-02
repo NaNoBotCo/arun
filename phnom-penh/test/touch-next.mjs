@@ -2,12 +2,13 @@
 // Major 1–7 (tour, twist, phone on its side, stray taps, loader, wheel zoom, wide screens), minor 1–3
 // (whole-city button, layers menu, header backdrop), and what was added with them (the opening, dials on
 // warned corners, press and hold, keys). Touch input goes in as real touch events.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
 const out = process.argv[2] || 'test/results/touch/next'; mkdirSync(out, { recursive: true }); const out_ = out;
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = []; const errs = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 const near = (a, b, tol) => Math.abs(a - b) <= tol;
@@ -51,11 +52,32 @@ const T = (d, h, mi = 0) => d * 1440 + h * 60 + mi - 900;
   await ctx.close();
 }
 
+// ---------- calm arrival: no automatic tour or camera motion ----------
+for(const [vp,touch] of [[{width:390,height:844},true],[{width:1366,height:768},false]]) {
+  const {ctx,page}=await open(vp,'?lang=en&motion=cine',{touch,wait:false});
+  await page.waitForTimeout(400);
+  const a=await page.evaluate(()=>({tour:__S.tour,opening:__S.opening,cine:__ready.cine,coach:document.querySelector('#coach').hidden,steps:document.querySelector('#steps').hidden,title:document.querySelector('#title').classList.contains('gone'),visible:getComputedStyle(document.querySelector('#timebar')).opacity}));
+  check('calm entry '+vp.width+': no automatic guidance even with saved cinematic preference',!a.tour&&!a.opening&&!a.cine&&a.coach&&a.steps&&a.title&&+a.visible===1,JSON.stringify(a));
+  if(!touch){
+    await page.locator('#tb-in').focus();
+    const before=await page.locator('#tb-in').evaluate(e=>({value:+e.value,max:+e.max}));
+    const ring=await page.locator('#tb-cv').evaluate(e=>getComputedStyle(e).outlineStyle);
+    await page.keyboard.press(before.value<before.max?'ArrowRight':'ArrowLeft');
+    const after=await page.locator('#tb-in').evaluate(e=>+e.value);
+    check('timeline: native keyboard focus is visible on canvas, arrow moves time',ring==='solid'&&after!==before.value&&await page.evaluate(v=>Math.abs(__S.m-v)<1,after),JSON.stringify({before,after,ring}));
+  }
+  await page.locator('#layers').click();await page.locator('.menu button').filter({hasText:/^Tour$/}).click();
+  check('calm entry '+vp.width+': tour remains available on demand',await page.evaluate(()=>__S.tour&&!document.querySelector('#coach').hidden&&!document.querySelector('#steps').hidden));
+  await page.locator('#coach-x').click();
+  check('calm entry '+vp.width+': leaving tour hides both guidance surfaces',await page.evaluate(()=>!__S.tour&&document.querySelector('#coach').hidden&&document.querySelector('#steps').hidden));
+  await ctx.close();
+}
+
 // ---------- the opening, major 1: the tour ----------
 {
-  const { ctx, page, cdp } = await open({ width: 390, height: 844 }, '?lang=en', { wait: false });
+  const { ctx, page, cdp } = await open({ width: 390, height: 844 }, '?lang=en&what=storm&tour=1&motion=cine', { wait: false });
   const o = await page.evaluate(() => ({ opening: __S.opening, m: __S.m, cine: __ready.cine }));
-  check('first visit: day breaks over the city', o.opening && o.cine && o.m < -440, `opening ${o.opening}, minute ${Math.round(o.m)}`);
+  check('explicit cinematic tour: day breaks over the city', o.opening && o.cine && o.m < -440, `opening ${o.opening}, minute ${Math.round(o.m)}`);
   await page.waitForTimeout(2600); await page.screenshot({ path: `${out}/opening.png` });
   const mid = await page.evaluate(() => ({ title: !document.querySelector('#title').classList.contains('gone'), ui: getComputedStyle(document.querySelector('#timebar')).opacity }));
   check('opening: the city and its name only', mid.title && +mid.ui < 0.2, `title ${mid.title}, time bar opacity ${mid.ui}`);
@@ -85,7 +107,7 @@ const T = (d, h, mi = 0) => d * 1440 + h * 60 + mi - 900;
   await ctx.close();
 }
 { // a touch during the opening skips it and does nothing else
-  const { ctx, page, cdp } = await open({ width: 390, height: 844 }, '?lang=en', { wait: false });
+  const { ctx, page, cdp } = await open({ width: 390, height: 844 }, '?lang=en&what=storm&tour=1&motion=cine', { wait: false });
   await page.waitForTimeout(1500);
   await touch(cdp, 'touchStart', [[200, 420]]); await touch(cdp, 'touchEnd', []); await page.waitForTimeout(1400);
   const s = await page.evaluate(() => ({ opening: __S.opening, m: __S.m, sel: __S.sel }));
@@ -205,7 +227,7 @@ for (const vp of [{ width: 844, height: 390 }, { width: 640, height: 360 }]) {
 
 // ---------- major 6, 7: laptop ----------
 {
-  const { ctx, page } = await open({ width: 1366, height: 768 }, '?lang=en', { touch: false });
+  const { ctx, page } = await open({ width: 1366, height: 768 }, '?lang=en&what=storm&tour=1&noopen', { touch: false });
   await page.waitForTimeout(800); await page.screenshot({ path: `${out}/wide.png` });
   const L = await page.evaluate(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }; return { mode: __touch.mode(), pw: __touch.panel(), panel: r('#panel'), tb: r('#timebar'), coach: r('#coach'), chips: r('#chips'), steps: r('#steps'), n: document.querySelectorAll('#steps button').length, rail: r('#rail'), al: document.querySelector('#alerts .al') ? r('#alerts .al') : null }; });
   check('wide: details in a panel at the side, a third of the screen', L.mode === 'wide' && near(L.pw, 1366 / 3, 3) && L.panel[0] === 0 && near(L.panel[2], L.pw, 2), `panel ${L.pw} px of 1366`);

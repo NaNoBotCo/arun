@@ -1,13 +1,14 @@
 // Browser checks for the draft (Chrome for Testing on a Mac, GPU on; not an Android phone).
 // node test/touch-check.mjs  → test/results/touch/check.json
+import { CHROMIUM, GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 mkdirSync('test/results/touch', { recursive: true });
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<script>window.__ARUN_MODE = "storm"</script>' + readFileSync('dist/arun-touch.html', 'utf8')); }).listen(0);
 const base = `http://localhost:${srv.address().port}/`;
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 const results = [], errs = [], outside = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail }); console.log(ok ? 'ok  ' : 'FAIL', name, detail); };
 const T = (d, h, mi = 0) => d * 1440 + h * 60 + mi - 900;

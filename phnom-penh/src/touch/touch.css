@@ -378,3 +378,11 @@ button.simtag#mode[aria-pressed="true"] { background: var(--gold); color: var(--
 .wi-hash code { font: 12px ui-monospace, Menlo, monospace; color: var(--cyan); }
 html[data-mode="side"] .wi-cv { height: 250px; }
 html[data-mode="wide"] .wi-cv { height: 360px; }
+
+/* Opt-in guidance: the desktop rule must not override the native hidden state. */
+html[data-mode="wide"] #steps[hidden] { display: none; }
+
+/* The native time range is visually transparent; put its keyboard focus on the visible canvas. */
+.tb:focus-within #tb-cv { outline: 2px solid var(--gold); outline-offset: -2px; border-radius: 4px; }
+/* Press feedback without automatic movement or new explanatory furniture. */
+.cchip:active, #rail .round:active { border-color: var(--gold); background: var(--ink2); }

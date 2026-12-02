@@ -1,5 +1,6 @@
 // The test build as a published page: node tools/site-touch.mjs <docs dir> [path]   e.g. ../../arun-publish/docs city
 // Copies dist/arun-touch.html with share tags, and makes card.jpg (1200 × 630) from the page itself.
+import { CHROMIUM, GPU_ARGS } from './chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, copyFileSync, existsSync } from 'node:fs';
@@ -46,8 +47,8 @@ for (const [src, dst, ext] of [['panos', 'pano', '.jpg'], ['panos-old', 'pano-th
   for (const f of list) copyFileSync(new URL(DATA_DIR + src + '/' + f, import.meta.url), `${docs}/${path}/${dst}/${f}`);
 }
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(html); }).listen(0);  // the card needs no photos
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 const page = await (await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 })).newPage();
 await page.goto(`http://localhost:${srv.address().port}/?shot&nocoach&lang=en`);
 await page.waitForFunction(() => window.__ready && window.__ready.full, null, { timeout: 30000 });

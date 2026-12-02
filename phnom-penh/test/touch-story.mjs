@@ -1,4 +1,5 @@
 // Walk the story button by button at phone size, one frame per step: node test/touch-story.mjs dist/arun-touch.html <outDir> [lang] [w] [h]
+import { CHROMIUM, GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -10,8 +11,8 @@ const srv = createServer((q, r) => {
   r.writeHead(200, { 'content-type': 'text/html' }); r.end('<script>window.__ARUN_MODE = "storm"</script>' + readFileSync(file, 'utf8'));
 }).listen(0);
 const base = `http://localhost:${srv.address().port}/`;
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 const ctx = await browser.newContext({ viewport: { width: +W, height: +H }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const page = await ctx.newPage(); const errs = [];
 page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });

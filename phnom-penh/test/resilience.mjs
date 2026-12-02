@@ -1,10 +1,11 @@
 // Browser check of the resilience lab on file:// in Chrome for Testing: node tools/build-resilience.mjs && node test/resilience.mjs
+import { CHROMIUM } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { fileURLToPath } from 'node:url';
 import { mkdirSync } from 'node:fs';
 const file = fileURLToPath(new URL('../dist/arun-resilience-lab.html', import.meta.url));
 const url = 'file://' + file;
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+const exe = CHROMIUM;
 const browser = await chromium.launch({ executablePath: exe });
 mkdirSync('test/results', { recursive: true });
 let fails = 0;

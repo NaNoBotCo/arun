@@ -1,11 +1,12 @@
 // The pass of 1–2 Dec on the published page: node test/touch-live-horizon.mjs [url]
 // A first visit holds still; What if opens in place with its list and loom; Water is one card; the street photo stays
 // drawn while the panel's edge is dragged (the report of 1 Dec).
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { EXE } from './touch-sizes.mjs';
 const url = process.argv[2] || 'https://nanobotco.github.io/arun/city/', out = 'test/results/touch/horizon'; mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = [], errs = []; const check = (n, ok, note = '') => { R.push({ n, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', n, note); };
 const open = async (vp, q, touch) => { const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: touch ? 2 : 1, hasTouch: touch, isMobile: touch }); const page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message)); await page.goto(url + q); await page.waitForFunction(() => window.__ready || window.__error, null, { timeout: 90000 }); return { ctx, page }; };
 {

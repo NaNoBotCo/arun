@@ -2,7 +2,7 @@
  {
   "name": "loader: on screen within a second of the first bytes",
   "ok": true,
-  "note": "first seen at 187 ms, words \"Loading the city\""
+  "note": "first seen at 188 ms, words \"Loading the city\""
  },
  {
   "name": "loader: its sun rises as the page arrives",
@@ -20,7 +20,42 @@
   "note": ""
  },
  {
-  "name": "first visit: day breaks over the city",
+  "name": "calm entry 390: no automatic guidance even with saved cinematic preference",
+  "ok": true,
+  "note": "{\"tour\":false,\"opening\":false,\"cine\":false,\"coach\":true,\"steps\":true,\"title\":true,\"visible\":\"1\"}"
+ },
+ {
+  "name": "calm entry 390: tour remains available on demand",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "calm entry 390: leaving tour hides both guidance surfaces",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "calm entry 1366: no automatic guidance even with saved cinematic preference",
+  "ok": true,
+  "note": "{\"tour\":false,\"opening\":false,\"cine\":false,\"coach\":true,\"steps\":true,\"title\":true,\"visible\":\"1\"}"
+ },
+ {
+  "name": "timeline: native keyboard focus is visible on canvas, arrow moves time",
+  "ok": true,
+  "note": "{\"before\":{\"value\":-440,\"max\":1980},\"after\":-435,\"ring\":\"solid\"}"
+ },
+ {
+  "name": "calm entry 1366: tour remains available on demand",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "calm entry 1366: leaving tour hides both guidance surfaces",
+  "ok": true,
+  "note": ""
+ },
+ {
+  "name": "explicit cinematic tour: day breaks over the city",
   "ok": true,
   "note": "opening true, minute -575"
  },
@@ -132,22 +167,22 @@
  {
   "name": "flick: the map glides on, then rests; no card",
   "ok": true,
-  "note": "1581 m after letting go"
+  "note": "1544 m after letting go"
  },
  {
   "name": "hold: light starts from the finger",
   "ok": true,
-  "note": "{\"live\":true,\"sec\":56.67999999999993,\"n\":0,\"tag\":true}"
+  "note": "{\"live\":true,\"sec\":56.479999999999926,\"n\":0,\"tag\":true}"
  },
  {
   "name": "hold: it runs farther the longer the hold; the map does not slide",
   "ok": true,
-  "note": "{\"sec\":326.6399999999997,\"n\":8690,\"tag\":\"5 min · 8,690 buildings\"}"
+  "note": "{\"sec\":326.67999999999995,\"n\":8694,\"tag\":\"5 min · 8,694 buildings\"}"
  },
  {
   "name": "hold: letting go says how far and how many",
   "ok": true,
-  "note": " 6 min by tuk-tuk from here: 12,732 buildings"
+  "note": " 6 min by tuk-tuk from here: 12,365 buildings"
  },
  {
   "name": "hold: closing the card puts the light out",
@@ -177,32 +212,32 @@
  {
   "name": "844×390: the map is most of the screen",
   "ok": true,
-  "note": "66% of the screen is map"
+  "note": "72% of the screen is map"
  },
  {
   "name": "844×390: nothing sits on anything else",
   "ok": true,
-  "note": "{\"coach\":[10,278,391,326],\"rail\":[788,56,832,250]}"
+  "note": "{\"coach\":null,\"rail\":[788,56,832,250]}"
  },
  {
   "name": "844×390: with a card open, the map keeps a third or more",
   "ok": true,
-  "note": "36% map; card from x=473"
+  "note": "43% map; card from x=473"
  },
  {
   "name": "640×360: the map is most of the screen",
   "ok": true,
-  "note": "59% of the screen is map"
+  "note": "66% of the screen is map"
  },
  {
   "name": "640×360: nothing sits on anything else",
   "ok": true,
-  "note": "{\"coach\":[10,248,343,296],\"rail\":[584,56,628,250]}"
+  "note": "{\"coach\":null,\"rail\":[584,56,628,250]}"
  },
  {
   "name": "640×360: with a card open, the map keeps a third or more",
   "ok": true,
-  "note": "33% map; card from x=358"
+  "note": "40% map; card from x=358"
  },
  {
   "name": "wide: details in a panel at the side, a third of the screen",
@@ -212,7 +247,7 @@
  {
   "name": "wide: the tour, the four readings and the list of steps live in the panel",
   "ok": true,
-  "note": "16 steps listed"
+  "note": "17 steps listed"
  },
  {
   "name": "wide: the time bar, alerts and buttons stay on the map side",

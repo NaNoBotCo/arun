@@ -1,10 +1,11 @@
 // Frames of the river card and the evidence behind its tags: node test/touch-reality-look.mjs [outDir]
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
 const out = process.argv[2] || 'test/results/touch/reality'; mkdirSync(out, { recursive: true });
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const errs = [];
 async function open(vp, q, touch = true) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: 2, hasTouch: touch, isMobile: touch && vp.width < 900 });

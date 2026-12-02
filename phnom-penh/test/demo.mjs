@@ -1,5 +1,6 @@
 // A silent demo recording at phone size, and timings with the CPU slowed 4× (a rough stand-in for a
 // mid-range Android; not a measurement on one). node test/demo.mjs
+import { CHROMIUM, GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, renameSync, readdirSync } from 'node:fs';
@@ -7,8 +8,8 @@ import { fileURLToPath } from 'node:url';
 const file = fileURLToPath(new URL('../dist/arun-phnom-penh.html', import.meta.url));
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(readFileSync(file)); }).listen(0);
 const base = `http://localhost:${srv.address().port}/`;
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 // timings, CPU 4× slower
 const timing = {};
 {

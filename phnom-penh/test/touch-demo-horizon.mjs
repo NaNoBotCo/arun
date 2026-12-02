@@ -1,6 +1,7 @@
 // Before and after, at phone size, as two recordings: node test/touch-demo-horizon.mjs before <built file> | after [built file]
 // before: a first visit to the page as published on 30 Nov (the opening, the tour's turn, What if as a jump to another page)
 // after: the same first visit on this build (nothing moves by itself), What if as a card, the loom, a storm on a loop, back
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { mkdirSync, renameSync } from 'node:fs';
 const which = process.argv[2] || 'after';
@@ -8,7 +9,7 @@ process.env.ARUN_MOTION = 'default'; process.env.ARUN_MODE = 'today'; if (proces
 const { serve, EXE } = await import('./touch-sizes.mjs');
 const out = 'test/results/touch/horizon/video'; mkdirSync(out, { recursive: true });
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, recordVideo: { dir: out, size: { width: 390, height: 844 } } });
 const page = await ctx.newPage(); const wait = ms => page.waitForTimeout(ms);
 const ready = () => page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 });

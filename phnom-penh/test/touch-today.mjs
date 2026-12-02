@@ -1,6 +1,7 @@
 // The front screen on real time, on the built page: node test/touch-today.mjs [outDir]
 // The page's clock is set to 12:00 on 30 Nov 2026 in Phnom Penh and the live route is answered from the Open-Meteo replies
 // saved that day (test/fixtures/today/), so every number on screen can be compared with its source.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
@@ -14,7 +15,7 @@ const reply = ({ sensors = [14.2, 9.8, 11.0], air = AQ, weather = WX, now = NOW 
   sensors: sensors.map((pm25, i) => ({ name: 'Sensor ' + (i + 1), lat: 11.56 + i * 0.01, lon: 104.92, pm25, at: new Date(now - (10 + i * 7) * 60000).toISOString(), by: 'AirGradient', licence: 'CC BY-SA 4.0' })), ok: {} });
 const hour = (d, key, iso) => d.hourly[key][d.hourly.time.indexOf(iso)];
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = [], errs = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 async function open(q = '?lang=en&nocoach&what=today', { live = reply(), now = NOW, vp = { width: 390, height: 844 }, touch = true, mapbox = null, init = null } = {}) {
@@ -240,7 +241,7 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
 
 // ---------- the tour of the real day; Khmer and Thai; a wide screen ----------
 {
-  const { ctx, page } = await open('?lang=en&what=today&noopen');
+  const { ctx, page } = await open('?lang=en&what=today&noopen&tour=1');
   const n = await page.evaluate(() => __touch.story()), caps = [];
   for (let i = 0; i < n; i++) { await page.evaluate(i => __touch.go(i), i); await page.waitForTimeout(200); caps.push(await txt(page, '#coach-t')); }
   check('the tour of the real day speaks of readings and forecasts, and ends at the what-if', caps.length >= 8 && /measured or forecast/.test(caps[0]) && caps.some(c => /Chaktomuk/.test(c)) && caps.some(c => /AQI/.test(c)) && caps.some(c => /^What if\?/.test(c)) && !caps.some(c => /Warned|simulated camera/i.test(c)), `${caps.length} steps`);

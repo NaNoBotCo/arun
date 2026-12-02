@@ -1,10 +1,11 @@
 // The published page, its block files and the places site together, over the real network: node test/touch-live-things.mjs [url]
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { EXE } from './touch-sizes.mjs';
 const url = process.argv[2] || 'https://nanobotco.github.io/arun/city/';
 const out = 'test/results/touch/things'; mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = [], errs = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });

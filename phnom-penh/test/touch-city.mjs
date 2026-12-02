@@ -5,6 +5,7 @@
 // a share link that opens the same view, and no request to anything outside the page. Probes (phone, storm) feed the receipt's
 // capabilities: the rise, shade, reach, the evidence trail and the three languages.
 // The page server sets nothing: the world comes from the query, as on the published page.
+import { CHROMIUM, GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, existsSync, readdirSync } from 'node:fs';
@@ -16,13 +17,13 @@ const arg = (k, d = null) => { const i = process.argv.indexOf(k); return i > 0 ?
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const ids = process.argv.includes('--all') ? readdirSync(join(ROOT, 'cities'), { withFileTypes: true }).filter(d => d.isDirectory() && existsSync(join(ROOT, `dist/arun-${d.name}.html`))).map(d => d.name) : [arg('--city')];
 if (!ids[0]) { console.error('needs --city <id> or --all'); process.exit(2); }
-const EXE = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+const EXE = CHROMIUM;
 const MIME = { '.jpg': 'image/jpeg', '.json': 'application/json', '.webp': 'image/webp' };
 const results = [], probes = {};
 let CUR = '';
 const check = (name, ok, detail = '') => { results.push({ city: CUR, name, ok: !!ok, detail: String(detail) }); console.log(ok ? 'ok  ' : 'FAIL', CUR, name, detail); };
 
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 
 async function one(id) {
   CUR = id;

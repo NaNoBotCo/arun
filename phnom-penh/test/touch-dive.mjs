@@ -1,13 +1,14 @@
 // Falling into the street (src/touch/dive.js): in from the map, the phone turns the view, the simulated hour
 // is drawn over the real photo, and every way back up. node test/touch-dive.mjs [outDir]
 // Phone upright, phone on its side, laptop; then reduced motion and Khmer. Screenshots go to outDir to look at.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
 const out = process.argv[2] || 'test/results/touch/dive';
 mkdirSync(out, { recursive: true });
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = []; const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 const T = (d, h, mi = 0) => d * 1440 + h * 60 + mi - 900;
 const lumOf = rgb => { const m = rgb.match(/[\d.]+/g).map(Number); return 0.2126 * m[0] + 0.7152 * m[1] + 0.0722 * m[2]; };

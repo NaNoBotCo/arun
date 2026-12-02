@@ -2,6 +2,7 @@
 // to a source's own page, the raised river in a link, the share box, and the region view.
 // Chrome for Testing on a Mac, GPU on; not an Android phone.
 //   node tools/build-touch.mjs && node test/touch-industrial.mjs   → test/results/touch/industrial.json
+import { CHROMIUM, GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -15,8 +16,8 @@ const srv = createServer((q, r) => {
   r.end(/^\/(observatory|laboratory|infrastructure|evidence)\/$/.test(path) ? stub(path) : HTML);
 }).listen(0);
 const origin = `http://localhost:${srv.address().port}`, base = origin + '/city/';
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 const results = [], errs = [], outside = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail: String(detail) }); console.log(ok ? 'ok  ' : 'FAIL', name, detail); };
 const LIVE = /^https:\/\/(arun-live\.nanobotco\.workers\.dev|api\.mapbox\.com)\//;
@@ -265,7 +266,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
   await ctx.close();
 }
 { // the tour reaches the region and leaves it again
-  const { ctx, page } = await open({ width: 390, height: 844 }, '?noflow&lang=en&noopen');
+  const { ctx, page } = await open({ width: 390, height: 844 }, '?noflow&lang=en&noopen&tour=1');
   const n = await page.evaluate(() => __touch.story());
   const iR = await page.evaluate(n => { __touch.go(n - 2); return /Pull out past the city/.test(document.querySelector('#coach-t').textContent) ? n - 2 : -1; }, n);
   await page.waitForTimeout(1700);

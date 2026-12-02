@@ -1,6 +1,7 @@
 // Sixty seconds with no words added: the city, the river and its forecast's range, where a number comes from, then
 // out past the city to the region, the shared service, and a stop. Phone size, driven by touch events.
 //   node tools/build-touch.mjs && node test/touch-demo-industrial.mjs [outDir] → <outDir>/industrial.webm (+ .mp4 with ffmpeg)
+import { CHROMIUM, GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { mkdirSync, renameSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,8 +9,8 @@ import { execSync } from 'node:child_process';
 const out = process.argv[2] || 'test/results/touch/video'; mkdirSync(out, { recursive: true });
 const HTML = readFileSync('dist/arun-touch.html', 'utf8');
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); r.end(HTML); }).listen(0);
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, recordVideo: { dir: out, size: { width: 390, height: 844 } } });
 const page = await ctx.newPage(), cdp = await ctx.newCDPSession(page), errs = [], marks = []; page.on('pageerror', e => errs.push(e.message));
 await ctx.route(/^https:\/\/(arun-live\.nanobotco\.workers\.dev|api\.mapbox\.com)\//, r => r.abort());     // the page stays on its saved copy

@@ -51,6 +51,9 @@ export function createTimebar(wrap, { onTime, alerts, dayNames, marks }) {
     ctx.fillStyle = '#f5c451'; ctx.fillRect(x - 1, 2, 2, H - 4);
     ctx.beginPath(); ctx.arc(x, 13, 7, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 2; ctx.stroke();
+    // A grip, not another control: make the existing playhead read as draggable.
+    ctx.strokeStyle = '#0b1220'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x - 2, 10); ctx.lineTo(x - 2, 16); ctx.moveTo(x + 2, 10); ctx.lineTo(x + 2, 16); ctx.stroke(); ctx.lineCap = 'butt';
   }
   function resize() {
     const r = cv.getBoundingClientRect(); dpr = Math.min(2, devicePixelRatio || 1);

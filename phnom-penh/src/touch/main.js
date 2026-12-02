@@ -873,7 +873,7 @@ function renderStory(animate) {
 }
 // on a wide screen the tour is also a list at the side: every step in view, any of them one click away
 function renderSteps() {
-  const ol = $('#steps'); if (!STORY.length) return;
+  const ol = $('#steps'); ol.hidden = !S.tour; if (!STORY.length) return;
   if (ol.children.length !== STORY.length) {
     ol.innerHTML = '';
     STORY.forEach((st, i) => { const li = document.createElement('li'), b = document.createElement('button'); b.innerHTML = `<i>${i + 1}</i><span></span>`; b.onclick = () => storyGo(i); li.append(b); ol.append(li); });
@@ -1284,11 +1284,11 @@ async function boot() {
   // the language: a link's own, then ?lang=, then the one the person picked on any ARUN page, then the browser's
   const picked = (() => { try { return localStorage.getItem('arun.lang'); } catch (e) { return null; } })();
   applyLang((LINK && LINK.lang) || Q.get('lang') || (WORDS[picked] ? picked : null) || (navigator.language || 'en').slice(0, 2).replace(/^(?!km|th).*/, 'en'));
-  S.tour = !(LINK || Q.has('nocoach') || store.get('arun.tour') === 'seen');
+  S.tour = Q.get('tour') === '1' && !(LINK || Q.has('nocoach') || Q.has('shot') || Q.has('m') || Q.has('open') || store.get('arun.tour') === 'seen');
   // day breaks over the city the first time; later in the same visit, and for tests and pictures, straight in
   const nightNow = REAL && nightOf(START) > 0.5;      // after dark the real day opens where it is, without the sunrise
-  const first = !(LINK || reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
-  const cine = motion.cine && !(nightNow || LINK || reduced || Q.has('shot') || Q.has('nocoach') || Q.has('m') || Q.has('open') || Q.has('noopen') || store.get('arun.tour') === 'seen');
+  const first = S.tour && !reduced && !Q.has('noopen');
+  const cine = first && motion.cine && !nightNow;
   if (cine) document.documentElement.classList.add('opening');   // under the loader, so nothing is seen to leave
   BOOT.set(0.6, 1); await frame();
   const buildings = await gunzip(DATA.buildings); BLD = buildings; T.unzip = performance.now() - t0;
@@ -1406,7 +1406,7 @@ async function boot() {
   await frame(); await frame();
   BOOT.done();
   setTimeout(flowAtLoad, 600);
-  if (cine) playOpening(); else if (S.tour) setTimeout(() => $('#coach-next').classList.add('glow'), 2500);
+  if (cine) playOpening();
   if (Q.get('open')) openCard(Q.get('open') === 'j' ? { kind: 'j', i: +(Q.get('i') || 0) } : { kind: Q.get('open') });
   if (LINK) {
     const s = LINK.sel;
