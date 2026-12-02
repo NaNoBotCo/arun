@@ -210,11 +210,11 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
  await page.waitForTimeout(300);
  const before=await resources();
  record('Startup: no instrument modules fetched on a closed arrival',before.length===0&&(await fold.getAttribute('data-load'))==='idle',before.join(' '));
- await fold.locator('summary').click();
+ await fold.locator('> summary').click();
  await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
  const after=await resources();
  record('Startup: opening instruments loads all three modules', ['portal.client.js','world-engine.client.js','region.client.js'].every(n=>after.some(x=>x.endsWith('/'+n)))&&errors.length===0,errors.join(' '));
- await fold.locator('summary').click();await fold.locator('summary').click();
+ await fold.locator('> summary').click();await fold.locator('> summary').click();
  const entryCount=xs=>xs.filter(x=>/\/(portal|world-engine|region)\.client\.js$/.test(x)).length;
  record('Startup: reopen keeps initialized instruments without a duplicate entry-module request',entryCount(await resources())===entryCount(after)&&(await fold.getAttribute('data-load'))==='ready');
  await ctx.close();

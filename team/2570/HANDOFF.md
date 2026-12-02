@@ -1,4 +1,9 @@
 # ARUN — Human Futures team handoff
+
+**2 December 2026, evening: integration finished. Developers start at [START-HERE.md](START-HERE.md).** Root tested at `a96159f`; city #43 and #44 merged into `touch-draft` at `fbd1857`; staging at https://arun-staging.nanobotco.workers.dev/arun/. Nothing published to the live site. The text below is the earlier handoff, kept as the record; its refs and "not run" notes are from before this pass.
+
+---
+
 **2 December 2026 · FOUNDER-LED DEVELOPMENT CLOSED · CLAUDE CODE OWNS FINAL INTEGRATION AND TEAM HANDOFF**
 
 NaN is handing development to the two college developers through the Human Futures Discord. This is a transfer of creative and engineering ownership, not a request for another founder-led iteration. The team should make routine product and implementation decisions, coordinate with Michael and Beer, and use AI agents as helpers rather than requiring NaN to relay messages. Proposed split: Wai Tun — experience and usability; Marcus — computational depth, evidence, performance and the partner value proposition. They can agree a different split. No assumption that either has accepted yet.

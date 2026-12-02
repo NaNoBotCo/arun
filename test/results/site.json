@@ -1,6 +1,6 @@
 {
   "browser": "149.0.7827.55",
-  "docs": "dist/site",
+  "docs": "dist/site-final",
   "results": [
     {
       "name": "A. two builds in a row give the same files",
@@ -25,7 +25,7 @@
     {
       "name": "B. every link, picture and font in the platform pages answers under /arun/",
       "ok": true,
-      "detail": "26 addresses"
+      "detail": "23 addresses"
     },
     {
       "name": "B. no link leaves the base path",
@@ -89,6 +89,26 @@
     },
     {
       "name": "E. section and story pages: no sideways scroll, one language at a time, no errors, at phone and desktop sizes",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Startup: no instrument modules fetched on a closed arrival",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Startup: opening instruments loads all three modules",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Startup: reopen keeps initialized instruments without a duplicate entry-module request",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "Startup: failed module leaves city and evidence reachable",
       "ok": true,
       "detail": ""
     },
@@ -160,7 +180,7 @@
     {
       "name": "Links: a shared past instant opens its instrument at its own date, hour, offset and place",
       "ok": true,
-      "detail": "{\"open\":true,\"date\":\"2024-02-29\",\"clock\":\"01:17 UTC\",\"time\":\"-2\",\"coords\":\"11.99° N · 105.46° E\",\"top\":-0.015625,\"vh\":844}"
+      "detail": "{\"open\":true,\"date\":\"2024-02-29\",\"clock\":\"01:17 UTC\",\"time\":\"-2\",\"coords\":\"11.99° N · 105.46° E\",\"top\":-0.046875,\"vh\":844}"
     },
     {
       "name": "Links: every older anchor inside the fold opens it and is on screen",
@@ -188,6 +208,11 @@
       "detail": ""
     },
     {
+      "name": "Temporal: technical archive summary closed by default",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "Temporal: the download link saves the evidence file the page was built with",
       "ok": true,
       "detail": "temporal-ledger.json"
@@ -195,12 +220,12 @@
     {
       "name": "Temporal: a receipt link in a fresh tab shows its own row, clear of the top bar",
       "ok": true,
-      "detail": "{\"top\":253,\"bottom\":340,\"vh\":844,\"uncovered\":true}"
+      "detail": "{\"top\":254,\"bottom\":341,\"vh\":844,\"uncovered\":true}"
     },
     {
       "name": "Temporal: a receipt link in a refresh shows its own row, clear of the top bar",
       "ok": true,
-      "detail": "{\"top\":253,\"bottom\":340,\"vh\":844,\"uncovered\":true}"
+      "detail": "{\"top\":243,\"bottom\":330,\"vh\":844,\"uncovered\":true}"
     },
     {
       "name": "Temporal: Back returns to the collapsed arrival",
@@ -288,6 +313,11 @@
       "detail": ""
     },
     {
+      "name": "H. only the first topic is expanded initially",
+      "ok": true,
+      "detail": ""
+    },
+    {
       "name": "H. every card opens its exhibit and Back returns to the catalogue",
       "ok": true,
       "detail": ""
@@ -300,12 +330,12 @@
     {
       "name": "J. river toy: hidden until asked, the days ahead are covered, keys move the guess a centimetre at a time",
       "ok": true,
-      "detail": "{\"i\":45,\"guess\":4,\"level\":4,\"pool\":51,\"veil\":true,\"future\":1,\"vb\":\"0 0 328 270\"} 3.83"
+      "detail": "{\"i\":46,\"guess\":4,\"level\":4,\"pool\":51,\"veil\":true,\"future\":1,\"vb\":\"0 0 328 270\"} 3.83"
     },
     {
       "name": "J. river toy: the reveal draws what happened and lists four misses, closest first, with the person’s own",
       "ok": true,
-      "detail": "{\"rows\":[\"0.7 cm no change\",\"1.3 cm DHRW’s forecast\",\"7.7 cm a straight line through the last three readings\",\"10.7 cm your forecast\"],\"me\":\"10.7 cm\",\"you\":10.666666666666663,\"off\":1.333333333333305,\"shown\":2,\"showHidden\":true,\"tally\":\"Closer than DHRW on 0 of 1 days.\"}"
+      "detail": "{\"rows\":[\"4.7 cm no change\",\"6.7 cm your forecast\",\"6.7 cm a straight line through the last three readings\",\"8.7 cm DHRW’s forecast\"],\"me\":\"6.7 cm\",\"you\":6.666666666666658,\"off\":8.666666666666673,\"shown\":2,\"showHidden\":true,\"tally\":\"Closer than DHRW on 1 of 1 days.\"}"
     },
     {
       "name": "K. rain: six half-hour frames ending at the newest the service names, labelled Satellite, with the frame time on Phnom Penh’s clock",
@@ -323,7 +353,7 @@
       "detail": "{\"state\":\"fail\",\"frames\":[],\"note\":\"NASA’s image service did not answer.\",\"time\":\"\",\"ctl\":\"none\",\"chip\":true,\"labels\":[\"Rain\",\"Clouds\"]}"
     },
     {
-      "name": "L. contrast: 1366 pieces of text measured against the pixels behind them, dark and light, at phone width",
+      "name": "L. contrast: 1348 pieces of text measured against the pixels behind them, dark and light, at phone width",
       "ok": true,
       "detail": ""
     },
@@ -435,17 +465,17 @@
     {
       "name": "N. the Observatory then shows “Back to the city” carrying the view",
       "ok": true,
-      "detail": "../city/?lang=en#v=1&m=140&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30&l=en"
+      "detail": "../city/?lang=en#v=1&m=325&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30&l=en"
     },
     {
       "name": "N. “Back to the city” reopens the same card, minute and camera",
       "ok": true,
-      "detail": "{\"sel\":\"river\",\"m\":140,\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8,\"lang\":\"en\"}"
+      "detail": "{\"sel\":\"river\",\"m\":325,\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8,\"lang\":\"en\"}"
     },
     {
       "name": "N. the browser’s Back reopens the same card, minute and camera",
       "ok": true,
-      "detail": "{\"sel\":\"river\",\"m\":140,\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8,\"lang\":\"en\"}"
+      "detail": "{\"sel\":\"river\",\"m\":325,\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8,\"lang\":\"en\"}"
     },
     {
       "name": "N. Thai picked on the city is Thai on the Observatory; Khmer picked there is Khmer back on the city",

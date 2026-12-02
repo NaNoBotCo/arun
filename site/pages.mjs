@@ -77,7 +77,7 @@ export function makePages({ words, city, labTests, siteTests, css, tokens, clien
       '<p class="small">'+L('Issue dates are from DHRW bulletins. Individual first-seen times and input cutoffs are unknown. The archive was retrieved on','วันที่ออกมาจากประกาศ DHRW ไม่ทราบเวลาที่พบครั้งแรกหรือเวลาตัดข้อมูล ดึงข้อมูลเมื่อ','កាលបរិច្ឆេទចេញផ្សាយពីព្រឹត្តិបត្រ DHRW ។ មិនដឹងពេលឃើញដំបូងនិងពេលបិទទិន្នន័យ។ ទាញយកនៅ')+' '+esc(ledger.source.retrieved_at)+'.</p>'+
       '<p><a href="temporal-ledger.json" download>'+L('Download all evidence and SHA-256 receipts (JSON)','ดาวน์โหลดหลักฐานและรหัส SHA-256 (JSON)','ទាញយកភស្តុតាងនិងបង្កាន់ដៃ SHA-256 (JSON)')+' ↓</a></p><p class="small muted">'+L('Archive content digest, not proof of publication time:','รหัสตรวจสอบเนื้อหา ไม่ใช่หลักฐานเวลาเผยแพร่:','ស្នាមម្រាមដៃទិន្នន័យ មិនមែនភស្តុតាងពេលផ្សាយ៖')+' <code style="overflow-wrap:anywhere">'+ledger.integrity.root+'</code></p></details><details id="temporal-rows"><summary>'+L('Every forecast and its outcome','คำพยากรณ์ทั้งหมดและผลจริง','ការព្យាករណ៍ទាំងអស់និងលទ្ធផល')+'</summary><div class="tablewrap"><table><thead><tr><th>'+L('Issue day','วันออก','ថ្ងៃចេញ')+'</th><th>'+L('Target day','วันเป้าหมาย','ថ្ងៃគោលដៅ')+'</th><th>'+L('Forecast (m)','พยากรณ์ (ม.)','ព្យាករណ៍ (ម)')+'</th><th>'+L('Observed (m)','ผลวัด (ม.)','វាស់ (ម)')+'</th><th>'+L('Error (cm)','คลาดเคลื่อน (ซม.)','កំហុស (សម)')+'</th><th>'+L('Status / receipt','สถานะ / รหัส','ស្ថានភាព / បង្កាន់ដៃ')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'+
       '<p class="small muted"><a href="'+esc(R.source_url)+'">'+L('Source','แหล่งข้อมูล','ប្រភព')+' · DHRW</a></p></section>'+
-      '<script>(function(){function openReceipt(){var h=location.hash;if(!/^#receipt-[a-f0-9]{64}$/.test(h))return;var row=document.getElementById(h.slice(1));if(row){document.getElementById("temporal-rows").open=true;row.scrollIntoView({block:"center"});row.setAttribute("tabindex","-1");row.focus({preventScroll:true});}}window.addEventListener("hashchange",openReceipt);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",openReceipt);else openReceipt();})();</script>';
+      '<script>(function(){function openReceipt(){var h=location.hash;if(!/^#receipt-[a-f0-9]{64}$/.test(h))return;var row=document.getElementById(h.slice(1));if(row){var nav=performance.getEntriesByType("navigation")[0];if(nav&&nav.type==="reload")history.scrollRestoration="manual";document.getElementById("temporal-rows").open=true;row.scrollIntoView({block:"center"});row.setAttribute("tabindex","-1");row.focus({preventScroll:true});}}window.addEventListener("hashchange",openReceipt);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",openReceipt);else openReceipt();})();</script>';
   }
   const cfg = { feed: FEED, river: { observed: R.latest.observed, level: R.latest.level_m }, words: runtime };
 
@@ -224,15 +224,17 @@ ${f1 ? `<span class="sub more"><span class="ev ev-forecast">${T('ev.forecast')}<
 </details>
 <script>(function(){
  var fold=document.getElementById('advanced-tools'),home=document.getElementById('home'),status=document.getElementById('instrument-status');
- var started=false;
+ // the instruments grow the page as they load: a linked anchor is put back on screen once, unless the person has moved
+ var started=false,moved=false,linked=false;
+ ['wheel','touchstart','keydown','pointerdown'].forEach(function(n){addEventListener(n,function(){moved=true;},{once:true,passive:true});});
  function activate(){
    if(started||!fold.open)return;started=true;fold.dataset.load='loading';home.inert=true;home.setAttribute('aria-busy','true');status.hidden=false;
    Promise.all([import('./portal/site/portal.client.js'),import('./portal/site/world-engine.client.js')])
      .then(function(){return import('./portal/site/region.client.js');})
-     .then(function(){fold.dataset.load='ready';home.inert=false;home.removeAttribute('aria-busy');status.hidden=true;var q=new URLSearchParams(location.search);if(q.has('world')&&!q.has('p'))document.getElementById('x-worlds').scrollIntoView({block:'start'});})
+     .then(function(){fold.dataset.load='ready';home.inert=false;home.removeAttribute('aria-busy');status.hidden=true;var q=new URLSearchParams(location.search),t=document.getElementById(location.hash.slice(1));if(q.has('world')&&!q.has('p'))document.getElementById('x-worlds').scrollIntoView({block:'start'});else if(!q.has('p')&&!moved&&linked&&t&&fold.contains(t))t.scrollIntoView({block:'start'});})
      .catch(function(e){fold.dataset.load='failed';home.hidden=true;home.removeAttribute('aria-busy');status.querySelector('[data-loading]').hidden=true;status.querySelector('[data-failed]').hidden=false;console.warn('ARUN instruments unavailable',e);});
  }
- function reveal(){var q=new URLSearchParams(location.search),id=location.hash.slice(1),target=document.getElementById(id);if(q.has('p')||q.has('world')||(id&&target&&fold.contains(target)))fold.open=true;activate();}
+ function reveal(){var q=new URLSearchParams(location.search),id=location.hash.slice(1),target=document.getElementById(id);linked=!!(id&&target&&fold.contains(target));if(q.has('p')||q.has('world')||linked)fold.open=true;activate();}
  fold.addEventListener('toggle',activate);reveal();window.addEventListener('hashchange',reveal);
 })();</script>
 </main></div>
