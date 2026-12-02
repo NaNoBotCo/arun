@@ -31,6 +31,7 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
   const B = { ...R.bulletins };
   const ch = R.station_charts || R.chaktomuk || {}, zero = ch.zeroMsl ?? null;
   let live = null, added = 0, root = null, sel = null;
+  let typing = false;   // a half-typed or out-of-range date stays in the field until the field is left; the day shown does not change
   const latest = () => Object.keys(B).sort().pop();
   const first = () => Object.keys(B).sort()[0];
   const lastDay = () => addDays(latest(), 3);
@@ -251,22 +252,23 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
     o.textContent = L.kind === 'obs' ? w('rvDayObs', { d: dLong(sel), v: m2(L.level) }) : L.kind === 'fc' ? w('rvDayFc', { d: dLong(sel), v: m2(L.level), i: dShort(latest()) }) : w('rvDayNone', { d: dLong(sel) });
     o.dataset.kind = L.kind;
     const inp = root.querySelector('#rv-day'); if (inp) { inp.value = String(dayDiff(sel, first())); inp.setAttribute('aria-valuetext', o.textContent); }
-    const date = root.querySelector('#rv-date'); if (date) { date.min = first(); date.max = lastDay(); date.value = sel; }
+    const date = root.querySelector('#rv-date'); if (date) { if (date.min !== first()) date.min = first(); if (date.max !== lastDay()) date.max = lastDay(); if (!typing && date.value !== sel) date.value = sel; }
     const st = root.querySelector('#rv-state');
     if (st) st.textContent = live && live.at ? w('rvFresh', { t: new Date(live.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: tz }) }) : w('rvSaved', { d: dLong((R.fetched_at || latest()).slice(0, 10)) });
   }
   function draw() { if (!root || !root.querySelector('#rv-sec')) return; drawDay(); drawSection(); drawLine(); drawScore(); drawYear(); drawOthers(); }
 
   function mount(el) {
-    root = el;
+    root = el; typing = false;
     const inp = root.querySelector('#rv-day');
-    inp.addEventListener('input', () => { sel = addDays(first(), +inp.value); draw(); if (api.onDay) api.onDay(sel); });
+    inp.addEventListener('input', () => { typing = false; sel = addDays(first(), +inp.value); draw(); if (api.onDay) api.onDay(sel); });
     const date = root.querySelector('#rv-date');
     date.addEventListener('change', () => {
       const d = date.value;
-      if (!date.validity.valid || !validArchiveDay(d, first(), lastDay())) { date.value = sel; return; }
-      sel = d; draw(); if (api.onDay) api.onDay(sel);
+      if (!date.validity.valid || !validArchiveDay(d, first(), lastDay())) { typing = true; return; }
+      typing = false; sel = d; draw(); if (api.onDay) api.onDay(sel);
     });
+    date.addEventListener('blur', () => { typing = false; if (date.value !== sel) date.value = sel; });
     draw();
   }
 
