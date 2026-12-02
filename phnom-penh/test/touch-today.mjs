@@ -240,7 +240,7 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
 
 // ---------- the tour of the real day; Khmer and Thai; a wide screen ----------
 {
-  const { ctx, page } = await open('?lang=en&what=today&noopen');
+  const { ctx, page } = await open('?lang=en&what=today&noopen&tour=1');
   const n = await page.evaluate(() => __touch.story()), caps = [];
   for (let i = 0; i < n; i++) { await page.evaluate(i => __touch.go(i), i); await page.waitForTimeout(200); caps.push(await txt(page, '#coach-t')); }
   check('the tour of the real day speaks of readings and forecasts, and ends at the what-if', caps.length >= 8 && /measured or forecast/.test(caps[0]) && caps.some(c => /Chaktomuk/.test(c)) && caps.some(c => /AQI/.test(c)) && caps.some(c => /^What if\?/.test(c)) && !caps.some(c => /Warned|simulated camera/i.test(c)), `${caps.length} steps`);
