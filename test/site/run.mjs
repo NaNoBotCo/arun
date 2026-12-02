@@ -170,7 +170,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => {
       const box = (el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, shown: getComputedStyle(el).display !== 'none' && b.width > 0 }; };
-      const h1 = box(document.querySelector('#home h1')), globe = box(document.querySelector('#x-life-canvas')), pill = document.querySelector('.city-pill'), navCity = document.querySelector('.nav a.city');
+      const h1 = box(document.querySelector('#home h1')), globe = box(document.querySelector('#r-map')), pill = document.querySelector('.city-pill'), navCity = document.querySelector('.nav a.city');
       return { globe, h1, anyCity: [pill, navCity].some((e) => e && box(e).shown && box(e).bottom <= innerHeight), href: document.querySelector('#cta').getAttribute('href'), lang: document.documentElement.lang, overflow: document.documentElement.scrollWidth > innerWidth + 1, vh: innerHeight, vw: innerWidth, text: document.querySelector('#cta').innerText.trim() };
     });
     const why = [];
@@ -185,7 +185,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     if (why.length) bad.push(`${lang}: ${why.join(', ')}`);
     await ctx.close();
   }
-  record(`E. ${label}: headline, world engine and City navigation are on the first screen in English, Khmer and Thai`, bad.length === 0, bad.join(' | '));
+  record(`E. ${label}: headline, regional schematic and City navigation are on the first screen in English, Khmer and Thai`, bad.length === 0, bad.join(' | '));
 }
 {
   const bad = [];
@@ -266,6 +266,22 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
  await page.locator('#x-net-tab').click();
  await page.waitForFunction(()=>document.querySelector('#x-viable').textContent==='302/651');
  record('World engine: 651 network worlds evaluated and selected state rendered',/%$/.test(await page.locator('#x-worst').textContent())&&errors.length===0,errors.join(' | '));
+ await ctx.close();
+}
+
+// ---------- Regional exploration
+{
+ const {page,ctx,errors}=await open('?lang=en',{width:1366,height:768});
+ await page.waitForFunction(()=>document.querySelector('#r-summary').textContent.includes('simulated requests'));
+ const initial=await page.locator('#r-many').textContent();
+ await page.locator('#r-nodes').evaluate(e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}));});
+ await page.waitForFunction(()=>document.querySelector('#r-one').textContent===document.querySelector('#r-many').textContent);
+ record('Regional: identical workloads on identical assumed capacity produce identical counts',initial!==(await page.locator('#r-many').textContent()));
+ await page.locator('[data-r-city="1"]').click();
+ record('Regional: deployed city opens its existing route',(await page.locator('#r-city-open').getAttribute('href')).includes('city/kampong-cham/'));
+ await page.locator('[data-r-city="4"]').click();
+ record('Regional: candidate city does not claim an existing app',await page.locator('#r-city-open').isHidden());
+ record('Regional: no browser errors',errors.length===0,errors.join(' | '));
  await ctx.close();
 }
 
