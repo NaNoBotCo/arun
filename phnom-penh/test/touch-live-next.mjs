@@ -1,5 +1,6 @@
 // The published page, checked where it lives: node test/touch-live-next.mjs [url] [docsDir]
 // Same bytes as the publish copy, starts on a phone and a laptop with no errors, the street photo loads.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -11,7 +12,7 @@ for (const f of ['index.html', 'card.jpg', 'pano/J-01.jpg']) {
   const live = Buffer.from(await (await fetch(url + (f === 'index.html' ? '' : f), { cache: 'no-store' })).arrayBuffer()), local = readFileSync(`${docs}/${f}`);
   check(`live ${f} is the publish copy`, sha(live) === sha(local), `${live.length} bytes, ${sha(live)}`);
 }
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 for (const s of [{ id: 'phone', w: 390, h: 844, touch: true }, { id: 'laptop', w: 1366, h: 768, touch: false }]) {
   const ctx = await browser.newContext({ viewport: { width: s.w, height: s.h }, deviceScaleFactor: s.touch ? 2 : 1, hasTouch: s.touch, isMobile: s.touch });
   const page = await ctx.newPage(); const errs = [], outside = [];

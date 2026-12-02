@@ -2,12 +2,13 @@
 // Major 1–7 (tour, twist, phone on its side, stray taps, loader, wheel zoom, wide screens), minor 1–3
 // (whole-city button, layers menu, header backdrop), and what was added with them (the opening, dials on
 // warned corners, press and hold, keys). Touch input goes in as real touch events.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
 const out = process.argv[2] || 'test/results/touch/next'; mkdirSync(out, { recursive: true }); const out_ = out;
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = []; const errs = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 const near = (a, b, tol) => Math.abs(a - b) <= tol;

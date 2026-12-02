@@ -1,5 +1,5 @@
 {
- "when": "2026-12-02T00:20:37.149Z",
+ "when": "2026-12-02T13:10:17.730Z",
  "pass": 63,
  "of": 63,
  "results": [
@@ -21,7 +21,7 @@
   {
    "name": "leaving stores the view for the other pages, in the form they accept",
    "ok": true,
-   "detail": "#v=1&m=-460&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30"
+   "detail": "#v=1&m=310&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30"
   },
   {
    "name": "Back reopens the same card",
@@ -31,7 +31,7 @@
   {
    "name": "Back reopens the same minute",
    "ok": true,
-   "detail": "-460 → -460"
+   "detail": "310 → 310"
   },
   {
    "name": "Back reopens the same camera",
@@ -126,7 +126,7 @@
   {
    "name": "\"This place, now\" is the same card and camera without the moment or the record",
    "ok": true,
-   "detail": "v=1&m=-460&c=-1700,300,11500,-0.3,0.78&k=river&w=today&l=en"
+   "detail": "v=1&m=310&c=-1700,300,11500,-0.3,0.78&k=river&w=today&l=en"
   },
   {
    "name": "the record says what the page showed, each value with its label",
@@ -256,7 +256,7 @@
   {
    "name": "a link made in the region names it and its cities",
    "ok": true,
-   "detail": "v=1&m=-460&c=-105,660,30000,-0.3,0.78&k=region&n=3&w=today&at=2026-12-02T07:20&l=en&s=b4024e5a2dbd&r=2026-11-30"
+   "detail": "v=1&m=310&c=-105,660,30000,-0.3,0.78&k=region&n=3&w=today&at=2026-12-02T20:10&l=en&s=b4024e5a2dbd&r=2026-11-30"
   },
   {
    "name": "the link opens the region with three cities",

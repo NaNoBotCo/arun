@@ -11,6 +11,8 @@
     "profile": "node tools/profile.mjs",
     "profile:stencil": "node tools/industrial/benchmark.mjs",
     "test": "node --test test/kernels/*.test.mjs",
+    "build:touch": "node tools/build-touch.mjs",
+    "test:touch": "node tools/build-touch.mjs && node test/touch-all.mjs",
     "test:browser": "node tools/build.mjs --edition external && node test/run.mjs"
   },
   "devDependencies": {

@@ -2,6 +2,7 @@
 // Stored day, day without a bulletin, forecast days, dates outside the record, impossible dates, typing by keyboard,
 // the slider and the field agreeing, a link to a day, a newer bulletin arriving, three languages, small screens.
 // ARUN_FILE=dist/arun-kampong-cham.html runs it on that city's page.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { readFileSync, mkdirSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
@@ -11,7 +12,7 @@ const other = /arun-([a-z-]+)\.html/.exec(process.env.ARUN_FILE || ''), city = o
 const RJ = JSON.parse(readFileSync(new URL(city ? `../cities/${city}/data/river.json` : '../data/river.json', import.meta.url), 'utf8'));
 const DAYS = Object.keys(RJ.bulletins).sort(), FIRST = DAYS[0], LATEST = DAYS.at(-1), END = addDays(LATEST, 3);
 const srv = serve(), base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 let n = 0, bad = 0; const errs = [];
 const check = (name, ok, note = '') => { n++; if (!ok) bad++; console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 const NOW = Date.parse(LATEST + 'T05:00:00Z');

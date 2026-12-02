@@ -1,4 +1,5 @@
 // Browser check for the notebook: node test/notebook.ui.mjs
+import { CHROMIUM } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { build } from 'esbuild';
 import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs';
@@ -36,7 +37,7 @@ await build({ entryPoints: [entry], bundle: true, format: 'iife', outfile: out, 
 const css = ['src/style.css', 'src/css/notebook.css'].map(f => readFileSync(join(root, f), 'utf8')).join('\n');
 writeFileSync(join(dir, 'index.html'), `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>${css}</style><style>html,body{height:auto!important;overflow:visible!important;position:static!important}</style></head><body style="position:static;height:auto;overflow:visible;background:#0b1220;color:#f4f1ea;padding:0 16px"><div id="root"></div><script>${readFileSync(out, 'utf8')}</script></body></html>`);
 
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+const exe = CHROMIUM;
 const browser = await chromium.launch({ executablePath: exe });
 let fails = 0, total = 0;
 const check = (name, ok, info = '') => { total++; if (!ok) fails++; console.log(ok ? 'ok  ' : 'FAIL', name, info); };

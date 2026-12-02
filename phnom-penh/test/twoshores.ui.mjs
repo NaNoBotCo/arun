@@ -1,4 +1,5 @@
 // Two shores in a browser: node test/twoshores.ui.mjs  (esbuild bundle of a small harness, Chrome for Testing)
+import { CHROMIUM } from '../tools/chromium.mjs';
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync } from 'node:fs';
@@ -16,7 +17,7 @@ const js = (await build({ entryPoints: [entry], bundle: true, format: 'iife', wr
 const css = (await import('node:fs')).readFileSync(R('src/style.css'), 'utf8') + (await import('node:fs')).readFileSync(R('src/css/twoshores.css'), 'utf8');
 const html = `<!doctype html><meta name=viewport content="width=device-width,initial-scale=1"><style>${css}
 html,body{overflow:auto!important;height:auto!important;font-family:'Kantumruy Pro','Noto Sans Thai',system-ui,sans-serif}#root{padding:12px 16px}</style><div id=root></div><script>${js}</script>`;
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+const exe = CHROMIUM;
 const browser = await chromium.launch({ executablePath: exe });
 let fails = 0; const check = (n, ok, i = '') => { if (!ok) fails++; console.log(ok ? 'ok  ' : 'FAIL', n, i); };
 for (const vp of [{ width: 360, height: 800 }, { width: 390, height: 844 }]) {

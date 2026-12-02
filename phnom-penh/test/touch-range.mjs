@@ -1,6 +1,7 @@
 // The range on the river card: node test/touch-range.mjs [outDir]
 // The band around DHRW's forecast on today's view and on a past day, the counts on the card against the kernel's,
 // a day with too few misses, a day with no forecast, Khmer and Thai, a phone and a laptop screen, no console errors.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
@@ -9,7 +10,7 @@ const out = process.argv[2] || 'test/results/touch/range'; mkdirSync(out, { recu
 const RJ = JSON.parse(readFileSync(new URL('../data/river.json', import.meta.url), 'utf8')), C = '033401', KC = '019802';
 const LATEST = Object.keys(RJ.bulletins).sort().pop();
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = [], errs = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 const NOW = Date.parse(LATEST + 'T05:00:00Z');

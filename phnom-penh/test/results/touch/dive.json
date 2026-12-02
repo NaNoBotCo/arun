@@ -62,7 +62,7 @@
  {
   "name": "phone: 20:30: the photo is darker than at 07:40",
   "ok": true,
-  "note": "light 255 → 87"
+  "note": "light 255 → 86"
  },
  {
   "name": "phone: the older photo of the same corner, with its own credit",
@@ -302,7 +302,7 @@
  {
   "name": "laptop: 20:30: the photo is darker than at 07:40",
   "ok": true,
-  "note": "light 255 → 86"
+  "note": "light 255 → 87"
  },
  {
   "name": "laptop: the older photo of the same corner, with its own credit",

@@ -1,11 +1,12 @@
 // Pictures of the 1 Dec pass at phone and laptop sizes: node test/touch-horizon-look.mjs [outDir]
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
 process.env.ARUN_MOTION = 'default'; process.env.ARUN_MODE = 'today';
 const { serve, EXE } = await import('./touch-sizes.mjs');
 const out = process.argv[2] || 'test/results/touch/horizon/look'; mkdirSync(out, { recursive: true });
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const errs = [];
 async function open(vp, q, touch = true) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: touch ? 2 : 1, hasTouch: touch, isMobile: touch && vp.width < 900 });

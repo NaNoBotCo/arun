@@ -1,6 +1,7 @@
 // Public copy for GitHub Pages: the external file plus share-card tags → ../docs/phnom-penh/index.html,
 // with card.jpg (the city at 1200×630). Run after `node tools/build.mjs --edition external`.
 // node tools/site.mjs [--docs ../docs/phnom-penh]
+import { CHROMIUM, GPU_ARGS } from './chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -29,8 +30,8 @@ mkdirSync(DOCS, { recursive: true });
 writeFileSync(join(DOCS, 'index.html'), out);
 // card: the city with its sensors, no sheet
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(out); }).listen(0);
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 const p = await ctx.newPage();
 await p.goto(`http://localhost:${srv.address().port}/?nointro&fresh&t=58`);
