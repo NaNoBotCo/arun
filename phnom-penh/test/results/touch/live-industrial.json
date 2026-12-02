@@ -1,5 +1,5 @@
 {
- "when": "2026-12-02T00:16:08.600Z",
+ "when": "2026-12-02T00:33:06.160Z",
  "site": "https://nanobotco.github.io/arun/",
  "pass": 11,
  "of": 11,
@@ -7,12 +7,12 @@
   {
    "name": "the city's menu leads to the Observatory, which offers the way back with the view",
    "ok": true,
-   "detail": "../city/?lang=en#v=1&m=-465&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-12-01&s=b4024e5a2dbd&r=2026-11-30&l=en"
+   "detail": "../city/?lang=en#v=1&m=-445&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-12-01&s=b4024e5a2dbd&r=2026-11-30&l=en"
   },
   {
    "name": "\"Back to the city\" reopens the same card, minute and camera distance",
    "ok": true,
-   "detail": "{\"sel\":\"river\",\"m\":-465,\"dist\":4300}"
+   "detail": "{\"sel\":\"river\",\"m\":-445,\"dist\":4300}"
   },
   {
    "name": "a reading's source opens on the Evidence page, in view",
@@ -47,7 +47,7 @@
   {
    "name": "Kampong Cham's card is served",
    "ok": true,
-   "detail": "200 image/jpeg 125119 bytes"
+   "detail": "200 image/jpeg 129895 bytes"
   },
   {
    "name": "Infrastructure shows the laptop's timings and the night's arithmetic",
