@@ -1,11 +1,12 @@
 // The way in and the way out as a video, cut into frames to look at: node test/dive-film.mjs [outDir] [w] [h] [corner]
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { mkdirSync, readdirSync, renameSync, rmSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { serve, EXE } from './touch-sizes.mjs';
 const out = process.argv[2] || 'test/results/touch/dive/film'; rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
 const w = +(process.argv[3] || 390), h = +(process.argv[4] || 844), i = +(process.argv[5] || 9);
-const srv = serve(); const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const srv = serve(); const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 1, hasTouch: true, isMobile: w < 900, recordVideo: { dir: out, size: { width: w, height: h } } });
 const page = await ctx.newPage(); const t0 = Date.now();
 await page.goto(`http://localhost:${srv.address().port}/?nocoach`);

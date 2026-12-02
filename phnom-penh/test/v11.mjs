@@ -1,5 +1,6 @@
 // ARUN 11 acceptance checks on the built files: node test/v11.mjs
 // Chrome for Testing on this Mac (GPU via Metal). Not an Android phone: timings here are this machine's.
+import { CHROMIUM, GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -7,8 +8,8 @@ const EXT = 'dist/arun-phnom-penh.html', PRIV = 'dist/arun-phnom-penh-private.ht
 const files = { '/': EXT, '/private': PRIV };
 const srv = createServer((q, r) => { const f = files[q.url.split('?')[0]]; if (!f) { r.writeHead(404); r.end(); return; } r.writeHead(200, { 'content-type': 'text/html' }); r.end(readFileSync(f)); }).listen(0);
 const base = `http://localhost:${srv.address().port}/`;
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 mkdirSync('test/results/v11', { recursive: true });
 const results = []; let fails = 0;
 const check = (name, ok, info = '') => { results.push({ name, ok: !!ok, info: String(info).slice(0, 300) }); if (!ok) fails++; console.log(ok ? 'ok  ' : 'FAIL', name, String(info).slice(0, 160)); };

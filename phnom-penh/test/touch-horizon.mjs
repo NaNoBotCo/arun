@@ -6,13 +6,14 @@
 // E · the device's reduce-motion setting; cinematic mode when the person turns it on
 // The page is served as a visitor gets it (ARUN_MOTION=default), on the real day. Camera poses are read from the
 // page's own camera, not from pictures.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync } from 'node:fs';
 process.env.ARUN_MOTION = 'default'; process.env.ARUN_MODE = 'today';
 const { serve, EXE } = await import('./touch-sizes.mjs');
 const out = process.argv[2] || 'test/results/touch/horizon'; mkdirSync(out, { recursive: true });
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = [], errs = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 const PHONE = { width: 390, height: 844 }, LAPTOP = { width: 1440, height: 900 };
@@ -35,7 +36,7 @@ const watched = page => page.evaluate(() => { const W = window.__watch; W.on = f
 {
   const { ctx, page } = await open(PHONE);
   const r0 = await page.evaluate(() => ({ cine: __ready.cine, opening: __S.opening, mode: __touch.motion.mode, tour: __S.tour }));
-  check('A1 a first visit opens with no cinematic opening, tour offered', r0.cine === false && r0.opening === false && r0.mode === 'still' && r0.tour === true, JSON.stringify(r0));
+  check('A1 a first visit opens with no cinematic opening and no tour', r0.cine === false && r0.opening === false && r0.mode === 'still' && r0.tour === false, JSON.stringify(r0));
   await watch(page); await page.waitForTimeout(60000); const w1 = await watched(page);
   check('A2 sixty seconds untouched: the camera does not move on any frame', w1.frames > 600 && w1.moved === 0 && w1.eased === 0, JSON.stringify(w1));
   await page.screenshot({ path: `${out}/a-first-visit.png` });

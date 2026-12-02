@@ -1,10 +1,11 @@
 // The real-data pieces on the live page, with real replies (one Mapbox isochrone, the live worker): node test/touch-real-live.mjs <url> <outDir>
+import { CHROMIUM, GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { mkdirSync } from 'node:fs';
 const [url, out] = process.argv.slice(2);
 mkdirSync(out, { recursive: true });
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true });
 const page = await ctx.newPage(); const errs = [], calls = { mapbox: 0, live: 0 };
 page.on('pageerror', e => errs.push(e.message));

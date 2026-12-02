@@ -2,6 +2,7 @@
 // Picks a tall building with clear ground downwind of its shadow at three times of day, then compares the
 // built page's picture with shadows on and off along the shadow's axis. The last darkened step on that line is
 // the drawn shadow's far edge; it has to sit where the kernel's shadow tip is. Frames go to the out folder.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
@@ -45,7 +46,7 @@ const P = pick();
 console.log(`building ${P.b}: ${P.B.h} m at ${P.cx.toFixed(0)}, ${P.cy.toFixed(0)}; tips ${P.axes.map(a => a.tip.toFixed(1)).join(' / ')} m`);
 
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1 });
 const page = await ctx.newPage(); const errs = [];
 page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/net::ERR|Failed to load resource/.test(m.text())) errs.push(m.text()); });

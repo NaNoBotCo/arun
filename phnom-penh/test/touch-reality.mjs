@@ -1,6 +1,7 @@
 // The reality layer on the built page: node test/touch-reality.mjs [outDir]
 // The river card against the stored DHRW payload (data/river.json), reading and forecast told apart, a day with no
 // bulletin, an old record, the live copy arriving / failing / malformed, the evidence behind a tag, and links to one view.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
@@ -9,7 +10,7 @@ const out = process.argv[2] || 'test/results/touch/reality'; mkdirSync(out, { re
 const RJ = JSON.parse(readFileSync(new URL('../data/river.json', import.meta.url), 'utf8')), C = '033401';
 const LATEST = Object.keys(RJ.bulletins).sort().pop(), ST = RJ.bulletins[LATEST].stations.find(s => s.code === C);
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = [], errs = [], outside = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 // the page is opened as if it were the day after the stored record, unless a check says otherwise

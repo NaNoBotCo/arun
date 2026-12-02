@@ -2,6 +2,7 @@
 // rates, day and night, and record the rain the camera measures from its own pixels. A second set of
 // conditions, never used to build the table, checks it. Writes data/camera-calibration.json.
 // node tools/calibrate-camera.mjs        (Chrome for Testing, about a minute)
+import { CHROMIUM } from './chromium.mjs';
 import { build } from 'esbuild';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
@@ -10,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const js = (await build({ stdin: { contents: "import { createFaceShieldScene } from './src/lenses/faceshield/scene.js'; window.createFaceShieldScene = createFaceShieldScene;", resolveDir: fileURLToPath(new URL('..', import.meta.url)) }, bundle: true, format: 'iife', write: false })).outputFiles[0].text;
 const html = `<!doctype html><meta charset=utf-8><body style="margin:0;background:#000"><canvas id=c width=716 height=448 style="width:358px;height:224px"></canvas><script>${js}</script>`;
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(html); }).listen(0);
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+const exe = CHROMIUM;
 const browser = await chromium.launch({ executablePath: exe });
 const page = await browser.newPage({ viewport: { width: 400, height: 300 }, deviceScaleFactor: 2 });
 await page.goto(`http://localhost:${srv.address().port}/`);

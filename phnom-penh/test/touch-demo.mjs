@@ -1,12 +1,13 @@
 // A captioned walk-through recording: node test/touch-demo.mjs → test/results/touch/demo.webm (+ .mp4 with ffmpeg)
+import { CHROMIUM, GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, mkdirSync, renameSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 const out = 'test/results/touch/video'; mkdirSync(out, { recursive: true });
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<script>window.__ARUN_MODE = "storm"</script>' + readFileSync('dist/arun-touch.html', 'utf8')); }).listen(0);
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, recordVideo: { dir: out, size: { width: 390, height: 844 } } });
 const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page);
 await page.goto(`http://localhost:${srv.address().port}/?lang=en&nocoach`);

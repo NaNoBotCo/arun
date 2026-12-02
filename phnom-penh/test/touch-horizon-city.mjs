@@ -1,10 +1,11 @@
 // The Water card in a city with no river gauge (Siem Reap): rain stays, the river part says there is no gauge, nothing is made up.
 // node test/touch-horizon-city.mjs   (needs node tools/build-touch.mjs --city siem-reap first)
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 process.env.ARUN_MOTION = 'default'; process.env.ARUN_MODE = 'today'; process.env.ARUN_FILE = 'dist/arun-siem-reap.html';
 const { serve, EXE } = await import('./touch-sizes.mjs');
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }); const page = await ctx.newPage(); const errs = [];
 page.on('pageerror', e => errs.push(e.message));
 await page.goto(base + '?lang=en&noflow=1&nocoach=1'); await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 }); await page.waitForTimeout(600);

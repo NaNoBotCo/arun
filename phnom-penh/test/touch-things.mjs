@@ -1,6 +1,7 @@
 // What a tap on each kind of thing opens on the real day, on the built page: node test/touch-things.mjs [outDir]
 // The clock is set to 12:00 on 30 Nov 2026 in Phnom Penh. Places, street names, parks and places of worship are read from
 // the same per-block files the page fetches (data/things/), so each card can be compared with its source.
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { serve, EXE } from './touch-sizes.mjs';
@@ -9,7 +10,7 @@ const NOW = Date.parse('2026-11-30T05:00:00Z');
 const T00 = JSON.parse(readFileSync(new URL('../data/things/0_0.json', import.meta.url), 'utf8'));
 const INFO = JSON.parse(readFileSync(new URL('../data/things.json', import.meta.url), 'utf8'));
 const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = [], errs = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 async function open(q = '?lang=en&nocoach&what=today&noopen', { tiles = true, vp = { width: 390, height: 844 } } = {}) {

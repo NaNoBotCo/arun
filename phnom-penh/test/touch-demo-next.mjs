@@ -1,12 +1,13 @@
 // A captioned recording of the build after the 30 Nov review, at phone size, driven by real touch events:
 // node test/touch-demo-next.mjs [outDir] → <outDir>/next.webm and, with ffmpeg, next.mp4
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { mkdirSync, renameSync, readdirSync } from 'node:fs';
 import { execSync } from 'node:child_process';
 import { serve, EXE } from './touch-sizes.mjs';
 const out = process.argv[2] || 'test/results/touch/video'; mkdirSync(out, { recursive: true });
 const srv = serve();
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true, recordVideo: { dir: out, size: { width: 390, height: 844 } } });
 const page = await ctx.newPage(); const cdp = await ctx.newCDPSession(page); const errs = []; page.on('pageerror', e => errs.push(e.message));
 await page.addInitScript(() => { document.addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#cap{position:fixed;left:10px;right:10px;bottom:calc(env(safe-area-inset-bottom) + 150px);z-index:99;padding:8px 12px;border-radius:12px;background:rgba(245,196,81,.96);color:#0b1220;font:600 14px/1.35 Kantumruy Pro,system-ui;pointer-events:none;transition:opacity .3s;text-align:center} #cap.top{bottom:auto;top:calc(env(safe-area-inset-top) + 70px)}'; document.head.append(s); }); });

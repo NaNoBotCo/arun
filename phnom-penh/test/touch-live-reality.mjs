@@ -1,10 +1,11 @@
 // The published page and the live river route together, over the real network: node test/touch-live-reality.mjs [url]
+import { GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync } from 'node:fs';
 import { EXE } from './touch-sizes.mjs';
 const url = process.argv[2] || 'https://nanobotco.github.io/arun/city/';
 const out = 'test/results/touch/reality'; mkdirSync(out, { recursive: true });
-const browser = await chromium.launch({ executablePath: EXE, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = [], errs = [], hosts = new Set();
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
 async function open(q, vp = { width: 390, height: 844 }, touch = true) {

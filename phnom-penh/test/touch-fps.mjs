@@ -1,10 +1,11 @@
 // Frames per second of one or more builds on a heavy picture (2560 × 1600 drawn, the screen's cap off), so a
 // costlier shader shows: node test/touch-fps.mjs <build.html> [<other.html> ...] [--rounds 3]
 // Noon, the storm and night at the opening view and close in; builds take turns so drift cancels.
+import { CHROMIUM } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
-const EXE = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+const EXE = CHROMIUM;
 const files = process.argv.slice(2).filter(a => a.endsWith('.html'));
 const ri = process.argv.indexOf('--rounds'), rounds = ri > 0 ? +process.argv[ri + 1] : 3;
 const oi = process.argv.indexOf('--only'), onlyScenes = oi > 0 ? process.argv[oi + 1].split(',') : null;   // --only close-storm,open-night

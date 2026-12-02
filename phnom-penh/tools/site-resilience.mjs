@@ -1,6 +1,7 @@
 // Public copy for GitHub Pages: dist/arun-resilience-lab.html plus share-card tags → ../docs/resilience/index.html,
 // with card.jpg (the lab at 1200×630). Run after `node tools/build-resilience.mjs`.
 // node tools/site-resilience.mjs [--docs ../docs/resilience]
+import { CHROMIUM } from './chromium.mjs';
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
@@ -28,7 +29,7 @@ const out = page.slice(0, end) + '\n' + tags + page.slice(end);
 mkdirSync(DOCS, { recursive: true });
 writeFileSync(join(DOCS, 'index.html'), out);
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(out); }).listen(0);
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
+const exe = CHROMIUM;
 const browser = await chromium.launch({ executablePath: exe });
 const ctx = await browser.newContext({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 const p = await ctx.newPage();

@@ -1,14 +1,15 @@
 // The published pages, over the real network: the way out and back, the region, another city's page, the film.
 //   node test/touch-live-industrial.mjs [https://nanobotco.github.io/arun/]   → test/results/touch/live-industrial.json
 // Mapbox is refused here, so no traffic is asked for; everything else is the live site as a visitor gets it.
+import { CHROMIUM, GPU_ARGS } from '../tools/chromium.mjs';
 import { chromium } from 'playwright-core';
 import { writeFileSync, mkdirSync, readFileSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { compare, at } from '../src/kernels/region.js';
 const SITE = (process.argv[2] || 'https://nanobotco.github.io/arun/').replace(/\/?$/, '/'), CITY = SITE + 'city/';
 mkdirSync('test/results/touch', { recursive: true });
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const exe = CHROMIUM;
+const browser = await chromium.launch({ executablePath: exe, args: GPU_ARGS });
 const results = [], errs = [];
 const check = (name, ok, detail = '') => { results.push({ name, ok: !!ok, detail: String(detail) }); console.log(ok ? 'ok  ' : 'FAIL', name, detail); };
 const sha = b => createHash('sha256').update(b).digest('hex');
