@@ -277,7 +277,10 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
  await page.locator('#r-nodes').evaluate(e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.waitForFunction(()=>document.querySelector('#r-one').textContent===document.querySelector('#r-many').textContent);
  record('Regional: identical workloads on identical assumed capacity produce identical counts',initial!==(await page.locator('#r-many').textContent()));
+ record('Regional: first-stage physical proof is present and labelled calculated',(await page.locator('#r-shadow-proof').textContent()).includes('Calculated'));
  await page.locator('[data-r-city="1"]').click();
+ await page.waitForFunction(()=>document.querySelector('#p-coords').textContent.includes('105.46'));
+ record('Regional: city selection changes planetary coordinates',(await page.locator('#r-shadow-proof').textContent()).includes('Kampong Cham'));
  record('Regional: deployed city opens its existing route',(await page.locator('#r-city-open').getAttribute('href')).includes('city/kampong-cham/'));
  await page.locator('[data-r-city="4"]').click();
  record('Regional: candidate city does not claim an existing app',await page.locator('#r-city-open').isHidden());
