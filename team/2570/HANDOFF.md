@@ -1,6 +1,27 @@
 # ARUN handoff — current pickup point
 
-Status: READY FOR INTEGRATION (not production release). Next owner: Claude Code or an equivalent repo-capable coding agent. Do not interpret this as a scheduled or automatic invocation.
+Status: READY FOR REVIEW (not production release). Next owner: the reviewer of #41 and #42. Do not interpret this as a scheduled or automatic invocation.
+
+Updated 2 December 2026 by Claude Code (NaN's session). Work packages 1 and 2 below are done on two branches, apart from what "Not done" lists. Status: READY FOR REVIEW (not production release).
+
+## Result, 2 December
+- Root: [#41](https://github.com/NaNoBotCo/arun/pull/41), branch `integrate/2570`, code tested at 9da652e (main 11a5f9d merged in). City: [#42](https://github.com/NaNoBotCo/arun/pull/42), branch `integrate/river-calendar`, 135930c, from `touch-draft` ba70b9a. Neither is merged. Nothing is published.
+- Root, on macOS, Node 24.7.0: `npm test` 326 pass; `npm run test:site` 93 pass, 0 fail. `npm run build` and `npm run test:browser` (15 pass) ran before the typed-date fix and before main's docs-only CLAUDE.md was merged in.
+- City: `npm test` 252 pass, 1 skipped. `test/touch-river-date.mjs` (new): 25 of 25 on Phnom Penh, 23 of 23 on Kampong Cham (no live feed there). touch-reality 62, touch-range 26, touch-horizon 44, touch-horizon-city 6, touch-today 57, touch-check 28, touch-industrial 63, touch-next 65, all pass. touch-today needs a build with the Mapbox token. The other touch suites were not run.
+
+Fixed:
+1. The front page's instruments did not start in the test server: `site/discovery.mjs` was sent as a download type. It is `site/discovery.js` now, like the other published modules. Not checked on GitHub Pages.
+2. The river trace was drawn across the headline at every size. No check covered it; section E does now.
+3. "Explore more" had 1.11:1 contrast in light mode.
+4. An unknown `#name` was no longer named on screen: its notice was inside the closed fold.
+5. A receipt link put its row at the top edge of the screen. It now lands lower, outlined.
+6. Typing a date digit by digit could not reach another year on the front page: the field reset after the first year digit. The city's field had a similar fault.
+
+New root checks: a shared link to 29 February 2024 opens at its date, hour, offset and place; older anchors inside the fold open it; the menu by keyboard; the evidence download; refresh and Back on a receipt.
+
+Not done: simplifying the city, Observatory and Laboratory defaults (item 3 below); native English, Khmer and Thai review; a real Android phone; slow network; Safari and Firefox; startup cost of the folded instruments; independent witness. `docs/` was not rebuilt.
+
+Next action: review #41 and #42. Then NaN decides on merge and publication.
 
 ## Start here
 - Draft PR #39: https://github.com/NaNoBotCo/arun/pull/39
