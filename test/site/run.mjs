@@ -202,10 +202,36 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 }
 
 
+// ---------- Startup: heavy modules are not requested until intentional exploration
+{
+ const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
+ const fold=page.locator('#advanced-tools');
+ const resources=()=>page.evaluate(()=>performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/portal/')));
+ await page.waitForTimeout(300);
+ const before=await resources();
+ record('Startup: no instrument modules fetched on a closed arrival',before.length===0&&(await fold.getAttribute('data-load'))==='idle',before.join(' '));
+ await fold.locator('summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
+ const after=await resources();
+ record('Startup: opening instruments loads all three modules', ['portal.client.js','world-engine.client.js','region.client.js'].every(n=>after.some(x=>x.endsWith('/'+n)))&&errors.length===0,errors.join(' '));
+ await fold.locator('summary').click();await fold.locator('summary').click();
+ record('Startup: reopen keeps initialized instruments without a duplicate request',(await resources()).length===after.length&&(await fold.getAttribute('data-load'))==='ready');
+ await ctx.close();
+}
+{
+ const {page,ctx}=await open('?lang=en',{width:390,height:844,mobile:true});
+ await page.route('**/portal/site/portal.client.js',r=>r.abort());
+ await page.locator('#advanced-tools > summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='failed');
+ record('Startup: failed module leaves city and evidence reachable',await page.locator('#cta').isVisible()&&await page.locator('.arrival-evidence').isVisible()&&await page.locator('#instrument-status [data-failed]').isVisible());
+ await ctx.close();
+}
+
 // ---------- Portal: real kernel-driven discoveries and replay
 {
   const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true,reducedMotion:'reduce'});
  await page.locator('#advanced-tools > summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
   await page.waitForFunction(()=>document.querySelector('#p-daylight').textContent.includes(' h'));
   const before=await page.locator('#p-elevation').textContent();
   await page.locator('#p-time').evaluate(e=>{e.value=12;e.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -266,6 +292,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 {
  const {page,ctx,errors}=await open('?lang=en',{width:1366,height:768});
  await page.locator('#advanced-tools > summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
  await page.locator('#p-discovery').scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('positive net benefit'));
  const state=await page.evaluate(()=>({old:document.querySelectorAll('.sheet#stories,.sheet#how,.sheet#more').length,previews:document.querySelectorAll('[data-p-preview]').length,links:document.querySelectorAll('[data-story]').length,closed:!document.querySelector('.p-terminal details').open}));
@@ -280,6 +307,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 {
  const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
  await page.locator('#advanced-tools > summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
  await page.waitForFunction(()=>document.querySelector('#x-life-d').textContent==='0.1790');
  await page.locator('#x-life-time').evaluate(e=>{e.value=100;e.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.waitForFunction(()=>document.querySelector('#x-life-d').textContent==='0.0000');
@@ -299,7 +327,7 @@ const settled=(page)=>page.evaluate(()=>new Promise((res)=>{let y=scrollY,t0=per
 {
  const p=encodeURIComponent(JSON.stringify({schema:'arun-portal/1',mode:'planet',epoch:Date.UTC(2024,1,29,3,17),offset:-2,lat:11.99,lon:105.46,viewLat:11.99,viewLon:105.46}));
  const {page,ctx,errors}=await open('?lang=en&p='+p+'#home',{width:390,height:844,mobile:true});
- await page.waitForFunction(()=>document.querySelector('#p-date').value!=='');
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready'&&document.querySelector('#p-date').value!=='');
  await settled(page);
  const s=await page.evaluate(()=>({open:document.querySelector('#advanced-tools').open,date:document.querySelector('#p-date').value,clock:document.querySelector('#p-clock').textContent,time:document.querySelector('#p-time').value,coords:document.querySelector('#p-coords').textContent,top:document.querySelector('#p-planet').getBoundingClientRect().top,vh:innerHeight}));
  record('Links: a shared past instant opens its instrument at its own date, hour, offset and place',s.open&&s.date==='2024-02-29'&&s.clock==='01:17 UTC'&&s.time==='-2'&&s.coords.includes('105.46')&&s.top>=-1&&s.top<s.vh&&errors.length===0,JSON.stringify(s)+errors.join(' | '));
@@ -333,6 +361,8 @@ const settled=(page)=>page.evaluate(()=>new Promise((res)=>{let y=scrollY,t0=per
  await page.waitForFunction(id=>document.getElementById(id)&&document.getElementById('temporal-rows').open,id);
  const json=await get(BASE+'observatory/temporal-ledger.json'), a=JSON.parse(json.text);
  record('Temporal: deep link opens exact receipt and export carries it',json.status===200&&a.entries.some(e=>'receipt-'+e.comparison_id===id)&&a.integrity.witness===null);
+ record('Temporal: technical archive summary closed by default',!(await page.locator('#temporal-summary').evaluate(e=>e.open)));
+ await page.locator('#temporal-summary > summary').click();
  const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#temporal-ledger a[download]').click()]);
  const saved=JSON.parse(readFileSync(await dl.path(),'utf8'));
  record('Temporal: the download link saves the evidence file the page was built with',saved.integrity.root===a.integrity.root&&(await page.locator('#temporal-ledger').textContent()).includes(saved.integrity.root),dl.suggestedFilename());
@@ -357,6 +387,7 @@ const settled=(page)=>page.evaluate(()=>new Promise((res)=>{let y=scrollY,t0=per
 {
  const {page,ctx,errors}=await open('?lang=en',{width:1366,height:768});
  await page.locator('#advanced-tools > summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
  await page.waitForFunction(()=>document.querySelector('#r-summary').textContent.includes('simulated requests'));
  const initial=await page.locator('#r-many').textContent();
  await page.locator('#r-nodes').evaluate(e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}));});
