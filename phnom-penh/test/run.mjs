@@ -1,13 +1,12 @@
-// Browser checks on the built file: node test/run.mjs   (Chromium for Testing, GPU via Metal on this Mac)
-import { chromium } from 'playwright-core';
+// Browser checks on the built file with Chromium and WebGL.
+import { launchChromium } from '../../tools/chromium.mjs';
 import { createServer } from 'node:http';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const file = fileURLToPath(new URL('../dist/arun-phnom-penh.html', import.meta.url));
+const { browser, version } = await launchChromium({ gpu: true });
 const srv = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(readFileSync(file)); }).listen(0);
 const base = `http://localhost:${srv.address().port}/`;
-const exe = `${process.env.HOME}/Library/Caches/ms-playwright/chromium-1228/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`;
-const browser = await chromium.launch({ executablePath: exe, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
 mkdirSync('test/results', { recursive: true });
 const results = []; let fails = 0;
 const check = (name, ok, info = '') => { results.push({ name, ok: !!ok, info }); if (!ok) fails++; console.log(ok ? 'ok  ' : 'FAIL', name, info); };
@@ -94,7 +93,7 @@ for (const vp of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { wi
     const s1 = await page.evaluate(() => window.__S.seed); await page.click('text=Another storm'); await page.waitForTimeout(300);
     check('another storm', (await page.evaluate(() => window.__S.seed)) === s1 + 1);
     const fps = await page.evaluate(() => window.__world.fps);
-    check('frame rate on this Mac (GPU)', fps > 30, `${fps.toFixed(0)} fps, ready ${ready.ms} ms`);
+    check('frame rate above 30 fps (WebGL)', fps > 30, `${fps.toFixed(0)} fps, ready ${ready.ms} ms`);
   }
   await ctx.close();
 }
@@ -139,7 +138,7 @@ for (const vp of [{ width: 360, height: 800 }, { width: 390, height: 844 }, { wi
   await b.ctx.close();
 }
 
-writeFileSync('test/results/browser.json', JSON.stringify({ ranAt: new Date().toISOString(), browser: 'Chrome for Testing (playwright chromium-1228), Apple M2, Metal', results }, null, 1));
+writeFileSync('test/results/browser.json', JSON.stringify({ ranAt: new Date().toISOString(), browser: `Chromium ${version} (${process.platform}/${process.arch})`, results }, null, 1));
 console.log(`\n${results.length - fails} of ${results.length} checks pass`);
 await browser.close(); srv.close();
 process.exit(fails ? 1 : 0);
