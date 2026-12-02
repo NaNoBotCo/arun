@@ -15,7 +15,7 @@ export const HASH_MOVES = {
   ...Object.fromEntries(LAB_PAGES.map((p) => [p, `laboratory/#${p}`])),
 };
 // fragments the front door answers itself
-export const HASH_HERE = ['', 'home', 'top', 'stories', 'how', 'more', 'main'];
+export const HASH_HERE = ['', 'home', 'top', 'stories', 'how', 'more', 'main', 'p-worlds', 'p-discovery'];
 
 // Runs first thing in the front door's <head>. Kept tiny and free of imports: it is inlined as text.
 export function legacyScript() {

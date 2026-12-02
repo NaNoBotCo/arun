@@ -170,12 +170,12 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => {
       const box = (el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, shown: getComputedStyle(el).display !== 'none' && b.width > 0 }; };
-      const cta = box(document.querySelector('#cta')), h1 = box(document.querySelector('.hero h1')), place = box(document.querySelector('.place')), pill = document.querySelector('.city-pill'), navCity = document.querySelector('.nav a.city');
-      return { cta, h1, place, anyCity: [pill, navCity].some((e) => e && box(e).shown && box(e).bottom <= innerHeight), href: document.querySelector('#cta').getAttribute('href'), lang: document.documentElement.lang, overflow: document.documentElement.scrollWidth > innerWidth + 1, vh: innerHeight, vw: innerWidth, text: document.querySelector('#cta').innerText.trim() };
+      const h1 = box(document.querySelector('#home h1')), globe = box(document.querySelector('#p-globe')), pill = document.querySelector('.city-pill'), navCity = document.querySelector('.nav a.city');
+      return { globe, h1, anyCity: [pill, navCity].some((e) => e && box(e).shown && box(e).bottom <= innerHeight), href: document.querySelector('#cta').getAttribute('href'), lang: document.documentElement.lang, overflow: document.documentElement.scrollWidth > innerWidth + 1, vh: innerHeight, vw: innerWidth, text: document.querySelector('#cta').innerText.trim() };
     });
     const why = [];
-    if (!(r.cta.shown && r.cta.top >= 0 && r.cta.bottom <= r.vh && r.cta.right <= r.vw)) why.push(`button at ${Math.round(r.cta.top)}–${Math.round(r.cta.bottom)} of ${r.vh}`);
-    if (!(r.h1.bottom <= r.vh && r.place.top >= 0)) why.push('city name or headline off the first screen');
+    if (!(r.globe.shown && r.globe.top < r.vh && r.globe.right <= r.vw && r.globe.bottom > 0)) why.push('no planet in first viewport');
+    if (!(r.h1.bottom <= r.vh && r.h1.top >= 0)) why.push('planetary headline off first screen');
     if (!r.anyCity) why.push('no City link in the bar');
     if (r.lang !== lang) why.push('lang ' + r.lang);
     if (!r.href.includes('city/') || !r.href.includes('lang=' + lang)) why.push('href ' + r.href);
@@ -185,7 +185,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     if (why.length) bad.push(`${lang}: ${why.join(', ')}`);
     await ctx.close();
   }
-  record(`E. ${label}: city name, headline and the button into the city are on the first screen in English, Khmer and Thai`, bad.length === 0, bad.join(' | '));
+  record(`E. ${label}: planetary headline, globe and City navigation are on the first screen in English, Khmer and Thai`, bad.length === 0, bad.join(' | '));
 }
 {
   const bad = [];
@@ -197,6 +197,43 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     await ctx.close();
   }
   record('E. section and story pages: no sideways scroll, one language at a time, no errors, at phone and desktop sizes', bad.length === 0, bad.slice(0, 5).join(' | '));
+}
+
+
+// ---------- Portal: real kernel-driven discoveries and replay
+{
+  const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true,reducedMotion:'reduce'});
+  await page.waitForFunction(()=>document.querySelector('#p-daylight').textContent.includes(' h'));
+  const before=await page.locator('#p-elevation').textContent();
+  await page.locator('#p-time').evaluate(e=>{e.value=12;e.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForFunction(v=>document.querySelector('#p-elevation').textContent!==v,before);
+  record('Portal: solar geometry changes when time changes',before!==(await page.locator('#p-elevation').textContent()));
+  await page.locator('#p-now').click();
+  await page.locator('#p-discovery').scrollIntoViewIfNeeded();
+  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('positive net benefit'));
+  const base=await page.locator('#p-result').textContent();
+  await page.locator('#p-param').evaluate(e=>{e.value=0;e.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.startsWith('0.0%'));
+  record('Portal: actual paired Monte Carlo responds to efficacy',base!==(await page.locator('#p-result').textContent()));
+  await page.locator('[data-p-mode=sense]').click();
+  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('held-out error'));
+  const sensorBefore=await page.locator('#p-detail').textContent();
+  await page.locator('#p-action').click();
+  await page.waitForFunction(v=>document.querySelector('#p-detail').textContent!==v,sensorBefore);
+  record('Portal: adding a sensor recomputes held-out evidence',(await page.locator('#p-detail').textContent()).includes('3/12'));
+  await page.locator('[data-p-mode=garden]').click();
+  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('137.508'));
+  await page.locator('#p-param').evaluate(e=>{e.value=120;e.dispatchEvent(new Event('input',{bubbles:true}));});
+  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('120.000'));
+  await page.locator('#p-share').click();
+  const link=await page.locator('#p-share-url').inputValue();
+  await page.goto(link,{waitUntil:'load'});
+  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('120.000'));
+  record('Portal: replay of a shared experiment preserves its input',(await page.locator('#p-param').inputValue())==='120');
+  await page.locator('[data-p-mode=time]').click();
+  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('Lyapunov'));
+  record('Portal: classical temporal experiment operates; no browser errors',errors.length===0,errors.join(' | '));
+  await ctx.close();
 }
 
 // ---------- F. language and motion carry across pages
@@ -222,8 +259,8 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
   const k = await open('', { width: 390, height: 844, mobile: true });
   await k.page.keyboard.press('Tab'); await k.page.keyboard.press('Tab');
   const order = [];
-  for (let i = 0; i < 6; i++) { order.push(await k.page.evaluate(() => (document.activeElement.id || document.activeElement.className || document.activeElement.tagName).toString().split(' ')[0])); await k.page.keyboard.press('Tab'); }
-  record('F. keyboard: Tab reaches the City link, the menu and the button into the city', order.includes('city-pill') && order.includes('menu-btn') && (order.includes('cta') || order.includes('river-line')), order.join(' → '));
+  for (let i = 0; i < 14; i++) { order.push(await k.page.evaluate(() => (document.activeElement.id || document.activeElement.className || document.activeElement.tagName).toString().split(' ')[0])); await k.page.keyboard.press('Tab'); }
+  record('F. keyboard: Tab reaches City, menu and a portal control', order.includes('city-pill') && order.includes('menu-btn') && (order.includes('p-globe') || order.includes('p-share-planet') || order.includes('p-time')), order.join(' → '));
   await k.ctx.close();
 }
 
