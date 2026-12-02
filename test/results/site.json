@@ -145,12 +145,12 @@
     {
       "name": "J. river toy: hidden until asked, the days ahead are covered, keys move the guess a centimetre at a time",
       "ok": true,
-      "detail": "{\"i\":55,\"guess\":3.53,\"level\":3.53,\"pool\":51,\"veil\":true,\"future\":1,\"vb\":\"0 0 328 270\"} 3.36"
+      "detail": "{\"i\":26,\"guess\":4.99,\"level\":4.99,\"pool\":51,\"veil\":true,\"future\":1,\"vb\":\"0 0 328 270\"} 4.82"
     },
     {
       "name": "J. river toy: the reveal draws what happened and lists four misses, closest first, with the person’s own",
       "ok": true,
-      "detail": "{\"rows\":[\"3.3 cm no change\",\"9.3 cm DHRW’s forecast\",\"12.7 cm a straight line through the last three readings\",\"14.7 cm your forecast\"],\"me\":\"14.7 cm\",\"you\":14.66666666666668,\"off\":9.333333333333327,\"shown\":2,\"showHidden\":true,\"tally\":\"Closer than DHRW on 0 of 1 days.\"}"
+      "detail": "{\"rows\":[\"5.3 cm your forecast\",\"6.0 cm a straight line through the last three readings\",\"9.7 cm DHRW’s forecast\",\"16.7 cm no change\"],\"me\":\"5.3 cm\",\"you\":5.3333333333333375,\"off\":9.66666666666664,\"shown\":2,\"showHidden\":true,\"tally\":\"Closer than DHRW on 1 of 1 days.\"}"
     },
     {
       "name": "K. rain: six half-hour frames ending at the newest the service names, labelled Satellite, with the frame time on Phnom Penh’s clock",
@@ -280,17 +280,17 @@
     {
       "name": "N. the Observatory then shows “Back to the city” carrying the view",
       "ok": true,
-      "detail": "../city/?lang=en#v=1&m=-480&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30&l=en"
+      "detail": "../city/?lang=en#v=1&m=-465&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30&l=en"
     },
     {
       "name": "N. “Back to the city” reopens the same card, minute and camera",
       "ok": true,
-      "detail": "{\"sel\":\"river\",\"m\":-480,\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8,\"lang\":\"en\"}"
+      "detail": "{\"sel\":\"river\",\"m\":-465,\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8,\"lang\":\"en\"}"
     },
     {
       "name": "N. the browser’s Back reopens the same card, minute and camera",
       "ok": true,
-      "detail": "{\"sel\":\"river\",\"m\":-480,\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8,\"lang\":\"en\"}"
+      "detail": "{\"sel\":\"river\",\"m\":-465,\"x\":900,\"y\":-400,\"dist\":4300,\"az\":0.6,\"el\":0.8,\"lang\":\"en\"}"
     },
     {
       "name": "N. Thai picked on the city is Thai on the Observatory; Khmer picked there is Khmer back on the city",
