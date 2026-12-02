@@ -143,10 +143,7 @@ ${extra}</head>`;
   function frontDoor() {
     const r = BY_ID.home, f1 = R.latest.forecast[0];
     const riverView = cityHash(STORIES.find((s) => s.id === 'river').view);
-    const stories = STORIES.map((s) => `<a class="card" href="${cityLink(0, cityHash(s.view))}" data-city="${cityLink(0, cityHash(s.view))}" data-story="${s.id}">
-<img src="assets/${s.still}" width="960" height="600" alt="" loading="lazy" decoding="async">
-<span class="in">${ev(s.kind)}<h3>${T(`home.story.${s.id}.t`)}</h3><p>${T(`home.story.${s.id}.d`, { lights: N(city.counts.traffic_lights.n) })}</p><span class="go">${T('open.city')} →</span></span></a>`).join('\n');
-    const doors = ['observatory', 'laboratory', 'infrastructure', 'evidence'].map((id) => `<a class="card door" href="${href(0, id)}"><span class="in"><span class="mark ${id.slice(0, 3)}" aria-hidden="true"></span><h3>${TL(BY_ID[id].label)}</h3><p>${id === 'laboratory' ? `${T('line.2')} ` : ''}${T('home.door.' + id)}</p></span></a>`).join('\n');
+    const stories = STORIES.map((s) => `<a href="${cityLink(0, cityHash(s.view))}" data-city="${cityLink(0, cityHash(s.view))}" data-story="${s.id}">${ev(s.kind)} <span>${T(`home.story.${s.id}.t`)}</span> ↗</a>`).join('\n');
     const all = NAV.map((n) => `<li><a href="${n.id === 'city' ? cityLink(0) : href(0, n.id)}">${TL(n.label)}</a></li>`).join('');
     return head({ route: r, depth: 0, title: r.title, desc: r.description, card: r.card, cardAlt: r.cardAlt, front: true, extra: '<link rel="preload" as="image" href="assets/hero-wide.jpg" media="(min-width: 901px), (orientation: landscape)">\n<link rel="preload" as="image" href="assets/hero-tall.jpg" media="(max-width: 900px) and (orientation: portrait)">\n' }) + `
 <body>
@@ -156,32 +153,19 @@ ${header(0, 'home')}
 <main id="main">
 ${portalMarkup}
 <script type="application/json" id="p-history-data">${JSON.stringify({provider:R.provider,source:R.source_url,record:R.record_hash,first:R.first_day,last:R.latest_day,series:R.series.map(x=>({d:x.date,v:x.level,f:x.forecast.map(y=>({d:y.valid,v:y.level,lead:y.lead}))}))}).replace(/</g, "\\u003c")}</script>
-<section class="hero"><div class="wrap"><div class="hero-in">
-<p class="place"><span>${T('home.place')}</span><span class="alt">${TL({ en: 'ភ្នំពេញ', km: 'Phnom Penh', th: 'ភ្នំពេញ' })}</span></p>
-<h2>${T('home.h1')}</h2>
+<section class="p-signal" id="stories"><div class="wrap">
 <div class="unknown" role="status"><b>${T('home.unknown.t', { name: '\u0001' }).replace(/\u0001/g, '<span data-unknown-name></span>')}</b><span> ${T('home.unknown.d')}</span><ul>${all}</ul></div>
+<div class="p-signal-grid"><div><p class="p-signal-title"><span class="l" data-l="en">Observed / Phnom Penh</span><span class="l" data-l="th" lang="th">ข้อมูลวัด / พนมเปญ</span><span class="l" data-l="km" lang="km">ការវាស់ / ភ្នំពេញ</span></p>
 <a class="river-line" href="${cityLink(0, riverView)}" data-city="${cityLink(0, riverView)}">
 ${spark()}<span class="big"><span class="lab">${T('home.river.label')}</span><span class="v"><span data-river="level">${m2(R.latest.level_m)}</span> m</span><span data-river="ev" class="ev ev-measured">${T('ev.measured')}</span></span>
 <span class="sub"><span data-river="date">${T('home.river.on', { date: D(R.latest.observed) })}</span> · ${T('home.river.src')}</span>
 ${f1 ? `<span class="sub more"><span class="ev ev-forecast">${T('ev.forecast')}</span> <span data-river="next">${T('home.river.next', { date: D(f1.valid), v: m2(f1.level) })}</span></span>` : ''}
 <span class="sub more" data-live="river" data-mode="line" role="status">${T('home.river.snap')}</span>
 </a>
-<div class="ctas"><a class="btn gold" id="cta" href="${cityLink(0)}" data-city="${cityLink(0)}">${T('cta.city')}</a><a class="btn quiet" href="#how">${T('cta.how')}</a></div>
-</div></div></section>
-<p class="cap wrap">${T('home.hero.cap', { n: N(city.counts.buildings.n) })}</p>
-</main>
-</div>
-<section class="sheet" id="stories"><div class="wrap"><h2>${T('home.stories')}</h2><div class="grid">${stories}</div></div></section>
-<section class="sheet dawn" id="how"><div class="wrap"><h2>${T('home.how')}</h2>
-<ol class="steps">
-<li>${ev('measured')}<h3>${T('home.how.1.t')}</h3><p>${T('home.how.1.d')}</p></li>
-<li>${ev('calculated')}<h3>${T('home.how.2.t')}</h3><p>${T('home.how.2.d')}</p></li>
-<li>${ev('whatif')} ${ev('simulated')}<h3>${T('home.how.3.t')}</h3><p>${T('home.how.3.d')}</p></li>
-</ol>
-<p><a href="${href(0, 'evidence')}">${T('home.how.more')} →</a></p></div></section>
-<section class="sheet" id="more"><div class="wrap"><h2>${T('home.more')}</h2><div class="grid">${doors}</div></div></section>
+</div><div><p class="p-signal-title"><span class="l" data-l="en">Enter the city</span><span class="l" data-l="th" lang="th">เข้าสู่เมือง</span><span class="l" data-l="km" lang="km">ចូលទីក្រុង</span></p><div class="p-signal-links"><a id="cta" href="${cityLink(0)}" data-city="${cityLink(0)}">${T('cta.city')} ↗</a>${stories}<a id="how" href="${href(0, 'evidence')}">${T('home.how.more')} ↗</a></div></div></div></div></section>
+</main></div>
 ${cardFace('hero-wide.jpg', esc(words.en['home.h1']), 'Phnom Penh · ភ្នំពេញ', 0)}
-${footer(0, r)}
+${footer(0, r).replace('<footer class="foot"><div class="wrap">', "<footer class=\"foot p-terminal\"><details><summary id=\"more\"><strong>ARUN</strong><span class=\"l\" data-l=\"en\">Sources · methods · all destinations</span><span class=\"l\" data-l=\"th\" lang=\"th\">แหล่งข้อมูล · วิธีการ · ทุกหน้า</span><span class=\"l\" data-l=\"km\" lang=\"km\">ប្រភព · វិធីសាស្ត្រ · គ្រប់ទំព័រ</span></summary><div class=\"wrap\">").replace('</div></footer>', '</div></details></footer>')}
 </body></html>
 `;
   }

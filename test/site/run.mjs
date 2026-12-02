@@ -241,6 +241,19 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
   await ctx.close();
 }
 
+// ---------- Portal 2570: no brochure grids; every preview selects its matching instrument
+{
+ const {page,ctx,errors}=await open('?lang=en',{width:1366,height:768});
+ await page.locator('#p-discovery').scrollIntoViewIfNeeded();
+ await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('positive net benefit'));
+ const state=await page.evaluate(()=>({old:document.querySelectorAll('.sheet#stories,.sheet#how,.sheet#more').length,previews:document.querySelectorAll('[data-p-preview]').length,links:document.querySelectorAll('[data-story]').length,closed:!document.querySelector('.p-terminal details').open}));
+ record('2570: no brochure panels; five instrument previews; four city deep links; compact footer',state.old===0&&state.previews===5&&state.links===4&&state.closed,JSON.stringify(state));
+ await page.locator('#p-next').click();
+ await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('held-out error'));
+ record('2570: next discovery changes actual computation',errors.length===0,errors.join(' | '));
+ await ctx.close();
+}
+
 // ---------- F. language and motion carry across pages
 {
   const { page, ctx } = await open('', { width: 390, height: 844, mobile: true });
