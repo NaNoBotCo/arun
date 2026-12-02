@@ -21,6 +21,11 @@ function size(cv) {
   return { c, W, H };
 }
 const m2 = v => (Math.abs(v) < 0.005 ? 0 : v).toFixed(2);
+export function validArchiveDay(day, first, last) {
+  if (typeof day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(day) || day < first || day > last) return false;
+  const t = Date.parse(day + 'T00:00:00Z');
+  return Number.isFinite(t) && new Date(t).toISOString().slice(0,10) === day;
+}
 
 export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
   const B = { ...R.bulletins };
@@ -67,7 +72,7 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
       <p class="fine" id="rv-state"></p>
       <h3 class="sec">${esc(w('rvSecT'))} ${tag(w, 'measured', 'rv-sec')}</h3>
       <canvas class="chart rv-sec" id="rv-sec" role="img" aria-label="${esc(w('rvSecT'))}"></canvas>
-      <div class="rv-day"><output id="rv-day-o" aria-live="polite"></output>
+      <div class="rv-day"><input id="rv-date" type="date" min="${first()}" max="${lastDay()}" value="${sel}" aria-label="${esc(w('rvDay'))}" style="font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;min-height:44px;max-width:100%;color-scheme:dark"><output id="rv-day-o" aria-live="polite"></output>
         <input id="rv-day" type="range" min="0" max="${nDays() - 1}" step="1" value="${dayDiff(sel, first())}" aria-label="${esc(w('rvDay'))}"></div>
       <p class="fine" id="rv-sec-n"></p>
       <p class="fine">${esc(w('rvDrag'))}</p>
@@ -246,6 +251,7 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
     o.textContent = L.kind === 'obs' ? w('rvDayObs', { d: dLong(sel), v: m2(L.level) }) : L.kind === 'fc' ? w('rvDayFc', { d: dLong(sel), v: m2(L.level), i: dShort(latest()) }) : w('rvDayNone', { d: dLong(sel) });
     o.dataset.kind = L.kind;
     const inp = root.querySelector('#rv-day'); if (inp) { inp.value = String(dayDiff(sel, first())); inp.setAttribute('aria-valuetext', o.textContent); }
+    const date = root.querySelector('#rv-date'); if (date) { date.min = first(); date.max = lastDay(); date.value = sel; }
     const st = root.querySelector('#rv-state');
     if (st) st.textContent = live && live.at ? w('rvFresh', { t: new Date(live.at).toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', timeZone: tz }) }) : w('rvSaved', { d: dLong((R.fetched_at || latest()).slice(0, 10)) });
   }
@@ -255,6 +261,12 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
     root = el;
     const inp = root.querySelector('#rv-day');
     inp.addEventListener('input', () => { sel = addDays(first(), +inp.value); draw(); if (api.onDay) api.onDay(sel); });
+    const date = root.querySelector('#rv-date');
+    date.addEventListener('change', () => {
+      const d = date.value;
+      if (!date.validity.valid || !validArchiveDay(d, first(), lastDay())) { date.value = sel; return; }
+      sel = d; draw(); if (api.onDay) api.onDay(sel);
+    });
     draw();
   }
 
@@ -298,7 +310,7 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
 
   const api = {
     html, mount, draw, evidence, merge, onDay: null,
-    get day() { return sel ?? latest(); }, set day(d) { if (d >= first() && d <= lastDay()) { sel = d; draw(); } },
+    get day() { return sel ?? latest(); }, set day(d) { if (validArchiveDay(d, first(), lastDay())) { sel = d; draw(); } },
     get latest() { return latest(); }, get first() { return first(); }, get added() { return added; },
     head, levelOn, reading: d => { const s = stOf(d); return s ? s.level : null; },
     get hash() { return (R.hash || '').slice(0, 12); }, get recordDate() { return (R.fetched_at || '').slice(0, 10); },
