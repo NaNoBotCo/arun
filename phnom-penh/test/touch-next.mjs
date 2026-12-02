@@ -57,6 +57,14 @@ for(const [vp,touch] of [[{width:390,height:844},true],[{width:1366,height:768},
   await page.waitForTimeout(400);
   const a=await page.evaluate(()=>({tour:__S.tour,opening:__S.opening,cine:__ready.cine,coach:document.querySelector('#coach').hidden,steps:document.querySelector('#steps').hidden,title:document.querySelector('#title').classList.contains('gone'),visible:getComputedStyle(document.querySelector('#timebar')).opacity}));
   check('calm entry '+vp.width+': no automatic guidance even with saved cinematic preference',!a.tour&&!a.opening&&!a.cine&&a.coach&&a.steps&&a.title&&+a.visible===1,JSON.stringify(a));
+  if(!touch){
+    await page.locator('#tb-in').focus();
+    const before=await page.locator('#tb-in').evaluate(e=>({value:+e.value,max:+e.max}));
+    const ring=await page.locator('#tb-cv').evaluate(e=>getComputedStyle(e).outlineStyle);
+    await page.keyboard.press(before.value<before.max?'ArrowRight':'ArrowLeft');
+    const after=await page.locator('#tb-in').evaluate(e=>+e.value);
+    check('timeline: native keyboard focus is visible on canvas, arrow moves time',ring==='solid'&&after!==before.value&&await page.evaluate(v=>Math.abs(__S.m-v)<1,after),JSON.stringify({before,after,ring}));
+  }
   await page.locator('#layers').click();await page.locator('.menu button').filter({hasText:/^Tour$/}).click();
   check('calm entry '+vp.width+': tour remains available on demand',await page.evaluate(()=>__S.tour&&!document.querySelector('#coach').hidden&&!document.querySelector('#steps').hidden));
   await page.locator('#coach-x').click();
