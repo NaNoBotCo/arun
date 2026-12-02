@@ -1,47 +1,36 @@
-# ARUN handoff — current pickup point
+# ARUN — Human Futures team handoff
+**2 December 2026 · FOUNDER-LED DEVELOPMENT CLOSED · READY FOR TEAM PICKUP, NOT RELEASE**
 
-Status: READY FOR INTEGRATION (pitch-readiness source pass; not production release). Next owner: Claude Code or equivalent repo-capable reviewer. Do not interpret this as a scheduled or automatic invocation.
-
-Updated 2 December 2026 by Claude Code (NaN's session). Work packages 1 and 2 below are done on two branches, apart from what "Not done" lists. Status: READY FOR REVIEW (not production release).
-
-## Latest handoff — pitch readiness, 2 December
-Base: cdf6aaa03909b8788b0c7c1026e284b3dad36e79 after #41. City calendar #42 merged at 09aa9b0; city not changed in this pass.
-Read PITCH-READINESS.md first, alongside SIMPLICITY.md. New source: deferred home instrument imports, failure fallback, no eager hero preload, compact Observatory ledger summary, lab topic disclosure. Updated startup/evidence/catalogue tests, not run. Source consistency checked only. Previous green tests are evidence about earlier snapshots, not the current branch.
-Next: Claude claim and fetch latest #39 head, inspect diff from cdf6aaa, run full clean build and tests, fix issues, complete city/Observatory simplicity and measure startup; follow release gates. No new visible features. Do not merge to main or publish without authorization and actual release acceptance.
-## Previous result, 2 December
-- Root: [#41](https://github.com/NaNoBotCo/arun/pull/41), branch `integrate/2570`, code tested at 9da652e (main 11a5f9d merged in). City: [#42](https://github.com/NaNoBotCo/arun/pull/42), branch `integrate/river-calendar`, 135930c, from `touch-draft` ba70b9a. NaN approved both merges on 2 December: #42 is in `touch-draft` at 09aa9b0, #41 in `arun-2570/continuity` (this branch). Nothing is merged to main and nothing is published.
-- Root, on macOS, Node 24.7.0: `npm test` 326 pass; `npm run test:site` 93 pass, 0 fail. `npm run build` and `npm run test:browser` (15 pass) ran before the typed-date fix and before main's docs-only CLAUDE.md was merged in.
-- City: `npm test` 252 pass, 1 skipped. `test/touch-river-date.mjs` (new): 25 of 25 on Phnom Penh, 23 of 23 on Kampong Cham (no live feed there). touch-reality 62, touch-range 26, touch-horizon 44, touch-horizon-city 6, touch-today 57, touch-check 28, touch-industrial 63, touch-next 65, all pass. touch-today needs a build with the Mapbox token. The other touch suites were not run.
-
-Fixed:
-1. The front page's instruments did not start in the test server: `site/discovery.mjs` was sent as a download type. It is `site/discovery.js` now, like the other published modules. Not checked on GitHub Pages.
-2. The river trace was drawn across the headline at every size. No check covered it; section E does now.
-3. "Explore more" had 1.11:1 contrast in light mode.
-4. An unknown `#name` was no longer named on screen: its notice was inside the closed fold.
-5. A receipt link put its row at the top edge of the screen. It now lands lower, outlined.
-6. Typing a date digit by digit could not reach another year on the front page: the field reset after the first year digit. The city's field had a similar fault.
-
-New root checks: a shared link to 29 February 2024 opens at its date, hour, offset and place; older anchors inside the fold open it; the menu by keyboard; the evidence download; refresh and Back on a receipt.
-
-Not done: simplifying the city, Observatory and Laboratory defaults (item 3 below); native English, Khmer and Thai review; a real Android phone; slow network; Safari and Firefox; startup cost of the folded instruments; independent witness. `docs/` was not rebuilt.
-
-Previous next action superseded by pitch-readiness gate above.
+NaN is handing development to the two college developers through the Human Futures Discord. This is a transfer of creative and engineering ownership, not a request for another founder-led iteration. The team should make routine product and implementation decisions, coordinate with Michael and Beer, and use AI agents as helpers rather than requiring NaN to relay messages. Proposed split: Wai Tun — experience and usability; Marcus — computational depth, evidence, performance and the partner value proposition. They can agree a different split. No assumption that either has accepted yet.
 
 ## Start here
-- Draft PR #39: https://github.com/NaNoBotCo/arun/pull/39
-- Root implementation branch: arun-2570/continuity, implementation head 81aa21ce865c19871c627446271dff9fc2dab43c (before this coordination document).
-- City source branch: touch-draft, river calendar commit ba70b9a642d847d94905f75c00291ee47d1bd365. Integrate this specific change with the current city source; do not blindly merge the entire city branch into main.
-- Read team/2570/SIMPLICITY.md first; it supersedes prior interface ambitions. Then PLAN.md, TEMPORAL-LEDGER.md, DEVICE-READINESS.md. Do not resurrect discarded UI or add new instruments.
+- Live, **previously published** baseline: https://nanobotco.github.io/arun/ and https://nanobotco.github.io/arun/city/
+- Repository: https://github.com/NaNoBotCo/arun
+- Root draft [PR #39](https://github.com/NaNoBotCo/arun/pull/39), branch `arun-2570/continuity`, implementation checkpoint `815b672c2188d01fb42d1402b45198516858c2c1` (before this handoff). Base main `11a5f9ddab5fb47e977d6cf9c29f7800552f3f20`.
+- City draft [PR #43](https://github.com/NaNoBotCo/arun/pull/43), branch `arun-2570/city-calm`, checkpoint `cbae37e6f115238e0a4336a19c48766d8e61eb17`; base `touch-draft` at `09aa9b06b25970ceb8d944beee334e5483c212fc` (includes tested calendar #42). Do not merge the entire city branch into main.
+- Both PRs verified open, draft, unmerged and mergeable at handoff. Fetch actual heads before starting; no active ChatGPT claim remains. Existing public site does not contain these unpublished changes.
+- Earlier integration evidence and six fixes: [previous handoff at 815b672c](https://github.com/NaNoBotCo/arun/blob/815b672c2188d01fb42d1402b45198516858c2c1/team/2570/HANDOFF.md).
 
-## Next work package
-1. Fetch all relevant refs, inspect current main and both branch heads, preserve uncommitted work, identify conflicts and existing newer implementation. Use an integration branch or worktree. Claim work by commenting on PR #39 with agent, base SHA and scope; avoid overlapping writers.
-2. Run existing full build and tests; resolve regressions in simplified arrival, menu and collapsed advanced instruments, date picker and deep links, archived evidence download. Verify a historical shared URL opens its exact state and date. Test the river date picker on the city branch independently, including missing dates, invalid date and forecast limits. Fix keyboard navigation, stale feed, layout and localizations. Maintain native dates and the one-time-control principle.
-3. Simplify city and lab defaults; no new visible features beyond the approved calendar. Native EN/KM/TH review and low-end Android checks remain human gates. If full suite fails, report failing commands and do not claim success.
-4. Preserve all evidence categories; no fabricated live feeds, no operational device control, no deployment of a public camera control surface. Independent witness and prospective collection are infrastructure backlog, not added UI.
-5. Hand back on PR with commit SHA, actual commands and results, regressions, screenshot links where available, and remaining blockers. No silent production publish or merge without existing authorization/release process. Never overwrite generated pages by hand.
+## What you inherit
+A city-intelligence and possible-futures laboratory, not just a weather dashboard. Phnom Penh is the primary experience; three city deployments and 21 scientific exhibits exist. Source work includes dated river readings, calendar exploration, regional computation, a temporal evidence ledger with matched forecast/outcome receipts, simple home and folded instruments, opt-in city tour, consolidated water/rain, keyboard time affordances. Root startup imports are deferred; technical Observatory details and four lab topics are folded. The city companion adds calm arrival, playhead grip, focus and press feedback. The two source lines must be integrated and tested before publication. No claim that independent witnessing, continuous prospective capture or physical device control is operational.
 
-## Current evidence and caveats
-Temporal pure module tests and archive projection checks were reported in prior handoff; independently rerun them against repo files. Browser acceptance assertions exist but have not been run in this ChatGPT session. Full build, native Android and locale review outstanding. The old PR description is obsolete: ledger code, simplified home, date picker and device readiness document exist. The city calendar is a separate branch commit. No independent witness/continuous production collector or actual control plane is deployed.
+## Principles that survive the handoff
+1. [SIMPLICITY.md](SIMPLICITY.md): complexity in the engine, not in the interface. One city canvas, one time control, contextual details. No compulsory tutorial. Respect reduced motion, accessibility and optional help.
+2. [TEMPORAL-LEDGER.md](TEMPORAL-LEDGER.md): preserve what was known when; never confuse historical evidence, prediction and simulation. No fabricated feeds, retrospective timestamp claims or silent substitutions. Time and evidence are core, not optional decorations.
+3. [DEVICE-READINESS.md](DEVICE-READINESS.md): assume future authorized sensors and cameras; observation and simulation separate from private control. No identity tracking, public device commands or live claims without actual evidence. No new device control enabled in this handoff.
+4. [PITCH-READINESS.md](PITCH-READINESS.md) and [UNCOACHED-USABILITY.md](UNCOACHED-USABILITY.md): the app should explain itself to a Phnom Penh infrastructure partner and to ordinary users. Measure rather than guess. No visible feature expansion before the basic experience works.
 
-## Shared coordination rules
-At start: fetch, read latest handoff and PR comments; establish actual state, do not rely on remembered chat. Mark CLAIMED with agent and scope. At end: mark READY FOR REVIEW, READY FOR HANDOFF or BLOCKED with exact refs, verified checks and one next action. Do not use READY TO RELEASE without release gates. Update this handoff on the active branch and link the updated location in PR discussion; use PR thread as notification log. If work changes branches/PRs, update default-branch CLAUDE.md pointer via a docs-only change after coordination. Treat concurrent claims as a conflict to resolve, not permission to overwrite.
+## First independently owned milestone
+1. Both devs explore existing live baseline and build the development branches in separate worktrees. Claim scopes on #39/#43; read CLAUDE.md, this file and relevant contracts. Agree who owns integration. Preserve local changes. Ask Claude Code/Codex to run the actual suites rather than assume previous passes.
+2. Root: npm ci, npm test, npm run build, npm run test:site, npm run test:browser, inspect publisher instructions and stage generated output. City: use phnom-penh/tools/build-touch.mjs and existing city scripts (no token in chat or logs); run kernel and relevant touch suites, especially touch-next, touch-today, touch-river-date; exercise Phnom Penh, Kampong Cham and Siem Reap. See actual package scripts, don't invent commands. Run root tests again against integrated source. Preserve sibling outputs; no hand-edited generated docs.
+3. Fix failures; test real Android, slower network, native EN/KM/TH, keyboard, light/dark, Back, calendar, direct receipts and links, optional tour, stale or missing sources. Verify no advanced module requests before intentional exploration, loading failure fallback and no involuntary camera motion. Measure startup, do not claim speed from source alone.
+4. Have Michael or a teammate run the five-person uncoached protocol with Beer helping recruit and coordinate language review. Triage actual confusion; fix affordances before adding instructions. Prepare a staging URL and short demonstration of commercial value: regional compute, credible evidence and future authorized sensing. Keep the first experience simple.
+5. Once those gates pass, make this your own. Choose the next computational experiment or discovery, develop it, show it to the team and document why it matters. You have latitude to replace poor design choices, change architecture and propose novel work within the safety/evidence/simplicity boundaries. Do not wait for founder approval on ordinary reversible design choices. Use normal repository maintainers' review and release authorization for protected merges/publication, paid resources, sensitive data and physical equipment; coordinate via Michael rather than treating NaN as default approver. If no authorized release owner exists, stage and flag that organizational blocker. No production release was performed here.
+
+## Test truth, not promises
+Claude's earlier root integration: 326 core passes, 93 site passes, 15 browser passes (browser/build before final typed-date fix). City earlier: 252 kernel passes, one skip; river calendar 25/25 Phnom Penh and 23/23 Kampong Cham; eight other touch suites passed. Those results are for earlier snapshots, not the current root and city PR heads. New deferred-loading, Observatory/lab and city calm/affordance assertions were added but not run in ChatGPT. Source consistency checks only. Real Android, native-language, cross-browser, startup measurement, human testing, generated output and publication remain open.
+
+## Team rhythm
+Use GitHub as source of truth; Discord is for short updates and discoveries. On starting, claim scope and exact base in the relevant PR; on stopping, report exact commit, tests actually run, one demo link if available, blockers and next step. Update this handoff if the branch/PR changes. Agents must not start overlapping work or silently merge/publish. The next human owners choose their own direction after integration. No further work by NaN is required for the pickup itself.
+
+**Make it more extraordinary, not more complicated.**
