@@ -6,8 +6,9 @@ export const digest = value => createHash('sha256').update(canonical(value),'utf
 export function sealArchive(r){
   const archive=archiveRecords(r);
   const entries=archive.entries.map(e=>{
+    // Identity survives unrelated additions to the archive. The enclosing root binds source revision.
     const forecast_id=digest(e.forecast), observation_id=e.observation?digest(e.observation):null;
-    return {...e,forecast_id,observation_id,comparison_id:digest({forecast_id,observation_id,status:e.status,source_revision:archive.source.archive_revision,absolute_error_cm:e.absolute_error_cm,persistence_error_cm:e.persistence_error_cm})};
+    return {...e,forecast_id,observation_id,comparison_id:digest({forecast_id,observation_id,status:e.status,absolute_error_cm:e.absolute_error_cm,persistence_error_cm:e.persistence_error_cm})};
   });
   const body={...archive,entries,summary:summarizeArchive(archive)};
   return {...body,integrity:{algorithm:'sha256',canonicalization:'arun-sorted-json/1',root:digest(body),witness:null}};
@@ -18,6 +19,6 @@ export function verifyArchive(envelope,expectedRoot){
   try{
     const {integrity,...body}=envelope;
     if(integrity.algorithm!=='sha256'||integrity.canonicalization!=='arun-sorted-json/1'||integrity.witness!==null||integrity.root!==expectedRoot||digest(body)!==expectedRoot)return false;
-    return body.entries.every(e=>e.forecast_id===digest(e.forecast)&&e.observation_id===(e.observation?digest(e.observation):null)&&e.comparison_id===digest({forecast_id:e.forecast_id,observation_id:e.observation_id,status:e.status,source_revision:body.source.archive_revision,absolute_error_cm:e.absolute_error_cm,persistence_error_cm:e.persistence_error_cm}));
+    return body.entries.every(e=>e.forecast_id===digest(e.forecast)&&e.observation_id===(e.observation?digest(e.observation):null)&&e.comparison_id===digest({forecast_id:e.forecast_id,observation_id:e.observation_id,status:e.status,absolute_error_cm:e.absolute_error_cm,persistence_error_cm:e.persistence_error_cm}));
   }catch{return false;}
 }
