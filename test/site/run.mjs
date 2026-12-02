@@ -170,13 +170,14 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => {
       const box = (el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, shown: getComputedStyle(el).display !== 'none' && b.width > 0 }; };
-      const h1 = box(document.querySelector('#home h1')), globe = box(document.querySelector('#r-map')), pill = document.querySelector('.city-pill'), navCity = document.querySelector('.nav a.city');
-      return { globe, h1, anyCity: [pill, navCity].some((e) => e && box(e).shown && box(e).bottom <= innerHeight), href: document.querySelector('#cta').getAttribute('href'), lang: document.documentElement.lang, overflow: document.documentElement.scrollWidth > innerWidth + 1, vh: innerHeight, vw: innerWidth, text: document.querySelector('#cta').innerText.trim() };
+      const h1 = box(document.querySelector('#arrival h1')), city = box(document.querySelector('#cta')), fact = box(document.querySelector('#arrival .arrival-value'));
+      return { h1, city, fact, collapsed: !document.querySelector('#advanced-tools').open, href: document.querySelector('#cta').getAttribute('href'), lang: document.documentElement.lang, overflow: document.documentElement.scrollWidth > innerWidth + 1, vh: innerHeight, vw: innerWidth, text: document.querySelector('#cta').innerText.trim() };
     });
     const why = [];
-    if (!(r.globe.shown && r.globe.top < r.vh && r.globe.right <= r.vw && r.globe.bottom > 0)) why.push('no world engine in first viewport');
+    if (!(r.fact.shown && r.fact.bottom <= r.vh)) why.push('no dated fact in first viewport');
+    if (!r.collapsed) why.push('advanced instruments open by default');
     if (!(r.h1.bottom <= r.vh && r.h1.top >= 0)) why.push('planetary headline off first screen');
-    if (!r.anyCity) why.push('no City link in the bar');
+    if (!(r.city.shown && r.city.bottom <= r.vh)) why.push('no primary city action in first viewport');
     if (r.lang !== lang) why.push('lang ' + r.lang);
     if (!r.href.includes('city/') || !r.href.includes('lang=' + lang)) why.push('href ' + r.href);
     if (r.overflow) why.push('scrolls sideways');
@@ -185,7 +186,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     if (why.length) bad.push(`${lang}: ${why.join(', ')}`);
     await ctx.close();
   }
-  record(`E. ${label}: headline, regional schematic and City navigation are on the first screen in English, Khmer and Thai`, bad.length === 0, bad.join(' | '));
+  record(`E. ${label}: one headline, dated fact and primary city action are on the first screen in English, Khmer and Thai`, bad.length === 0, bad.join(' | '));
 }
 {
   const bad = [];
@@ -203,6 +204,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 // ---------- Portal: real kernel-driven discoveries and replay
 {
   const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true,reducedMotion:'reduce'});
+ await page.locator('#advanced-tools > summary').click();
   await page.waitForFunction(()=>document.querySelector('#p-daylight').textContent.includes(' h'));
   const before=await page.locator('#p-elevation').textContent();
   await page.locator('#p-time').evaluate(e=>{e.value=12;e.dispatchEvent(new Event('input',{bubbles:true}));});
@@ -244,6 +246,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 // ---------- Portal 2570: no brochure grids; every preview selects its matching instrument
 {
  const {page,ctx,errors}=await open('?lang=en',{width:1366,height:768});
+ await page.locator('#advanced-tools > summary').click();
  await page.locator('#p-discovery').scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('positive net benefit'));
  const state=await page.evaluate(()=>({old:document.querySelectorAll('.sheet#stories,.sheet#how,.sheet#more').length,previews:document.querySelectorAll('[data-p-preview]').length,links:document.querySelectorAll('[data-story]').length,closed:!document.querySelector('.p-terminal details').open}));
@@ -257,6 +260,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 // ---------- World engine first view and interaction
 {
  const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
+ await page.locator('#advanced-tools > summary').click();
  await page.waitForFunction(()=>document.querySelector('#x-life-d').textContent==='0.1790');
  await page.locator('#x-life-time').evaluate(e=>{e.value=100;e.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.waitForFunction(()=>document.querySelector('#x-life-d').textContent==='0.0000');
@@ -272,11 +276,11 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 // ---------- Temporal evidence discovery and deep-link continuity
 {
  const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
- const preview=page.locator('#temporal-preview');
- record('Temporal: home has a real archived comparison with honest trust label',(await preview.textContent()).includes('not independently timestamped'));
- const link=preview.locator('a');const href=await link.getAttribute('href');
+ const link=page.locator('#arrival .arrival-evidence');
+ record('Temporal: dated evidence link is visible without opening advanced tools',await link.isVisible()&&!(await page.locator('#advanced-tools').evaluate(e=>e.open)));const href=await link.getAttribute('href');
  await link.click();
  await page.waitForSelector('#temporal-ledger');
+ record('Temporal: archive has honest trust label',(await page.locator('#temporal-ledger').textContent()).includes('not independently timestamped'));
  const id=new URL(href,site.origin+BASE).hash.slice(1);
  await page.waitForFunction(id=>document.getElementById(id)&&document.getElementById('temporal-rows').open,id);
  const json=await get(BASE+'observatory/temporal-ledger.json'), a=JSON.parse(json.text);
@@ -289,6 +293,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 // ---------- Regional exploration
 {
  const {page,ctx,errors}=await open('?lang=en',{width:1366,height:768});
+ await page.locator('#advanced-tools > summary').click();
  await page.waitForFunction(()=>document.querySelector('#r-summary').textContent.includes('simulated requests'));
  const initial=await page.locator('#r-many').textContent();
  await page.locator('#r-nodes').evaluate(e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}));});
