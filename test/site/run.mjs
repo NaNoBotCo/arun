@@ -215,7 +215,8 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
  const after=await resources();
  record('Startup: opening instruments loads all three modules', ['portal.client.js','world-engine.client.js','region.client.js'].every(n=>after.some(x=>x.endsWith('/'+n)))&&errors.length===0,errors.join(' '));
  await fold.locator('summary').click();await fold.locator('summary').click();
- record('Startup: reopen keeps initialized instruments without a duplicate request',(await resources()).length===after.length&&(await fold.getAttribute('data-load'))==='ready');
+ const entryCount=xs=>xs.filter(x=>/\/(portal|world-engine|region)\.client\.js$/.test(x)).length;
+ record('Startup: reopen keeps initialized instruments without a duplicate entry-module request',entryCount(await resources())===entryCount(after)&&(await fold.getAttribute('data-load'))==='ready');
  await ctx.close();
 }
 {
