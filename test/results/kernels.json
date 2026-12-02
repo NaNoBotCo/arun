@@ -1,137 +1,155 @@
 {
-  "ranAt": "2026-11-30T08:30:43.516Z",
+  "ranAt": "2026-12-02T10:17:20.913Z",
   "node": "v24.7.0",
   "files": {
+    "discovery.test.mjs": {
+      "pass": 7,
+      "fail": 0,
+      "ms": 948,
+      "failed": []
+    },
     "e01.test.mjs": {
       "pass": 13,
       "fail": 0,
-      "ms": 918,
+      "ms": 999,
       "failed": []
     },
     "e02.test.mjs": {
       "pass": 14,
       "fail": 0,
-      "ms": 11862,
+      "ms": 12563,
       "failed": []
     },
     "e03.test.mjs": {
       "pass": 13,
       "fail": 0,
-      "ms": 924,
+      "ms": 921,
       "failed": []
     },
     "e04.test.mjs": {
       "pass": 10,
       "fail": 0,
-      "ms": 922,
+      "ms": 885,
       "failed": []
     },
     "e05.test.mjs": {
       "pass": 10,
       "fail": 0,
-      "ms": 1110,
+      "ms": 865,
       "failed": []
     },
     "e06.test.mjs": {
       "pass": 8,
       "fail": 0,
-      "ms": 932,
+      "ms": 1015,
       "failed": []
     },
     "e07.test.mjs": {
       "pass": 7,
       "fail": 0,
-      "ms": 925,
+      "ms": 899,
       "failed": []
     },
     "e08.test.mjs": {
       "pass": 13,
       "fail": 0,
-      "ms": 945,
+      "ms": 1043,
       "failed": []
     },
     "e09.test.mjs": {
       "pass": 11,
       "fail": 0,
-      "ms": 1259,
+      "ms": 896,
       "failed": []
     },
     "e10.test.mjs": {
       "pass": 16,
       "fail": 0,
-      "ms": 2027,
+      "ms": 2126,
       "failed": []
     },
     "e11.test.mjs": {
       "pass": 20,
       "fail": 0,
-      "ms": 921,
+      "ms": 1008,
       "failed": []
     },
     "e12.test.mjs": {
       "pass": 11,
       "fail": 0,
-      "ms": 1317,
+      "ms": 876,
       "failed": []
     },
     "e13.test.mjs": {
       "pass": 13,
       "fail": 0,
-      "ms": 933,
+      "ms": 1021,
       "failed": []
     },
     "e14.test.mjs": {
       "pass": 13,
       "fail": 0,
-      "ms": 1448,
+      "ms": 1504,
       "failed": []
     },
     "e15.test.mjs": {
       "pass": 19,
       "fail": 0,
-      "ms": 929,
+      "ms": 961,
       "failed": []
     },
     "e16.test.mjs": {
       "pass": 20,
       "fail": 0,
-      "ms": 929,
+      "ms": 903,
       "failed": []
     },
     "e17.test.mjs": {
       "pass": 18,
       "fail": 0,
-      "ms": 926,
+      "ms": 1034,
       "failed": []
     },
     "e18.test.mjs": {
       "pass": 19,
       "fail": 0,
-      "ms": 919,
+      "ms": 865,
       "failed": []
     },
     "e19.test.mjs": {
       "pass": 19,
       "fail": 0,
-      "ms": 893,
+      "ms": 1021,
       "failed": []
     },
     "e20.test.mjs": {
       "pass": 13,
       "fail": 0,
-      "ms": 917,
+      "ms": 899,
       "failed": []
     },
     "e21.test.mjs": {
       "pass": 16,
       "fail": 0,
-      "ms": 897,
+      "ms": 885,
       "failed": []
     },
     "scale.test.mjs": {
       "pass": 7,
       "fail": 0,
-      "ms": 947,
+      "ms": 867,
+      "failed": []
+    },
+    "temporal-capture.test.mjs": {
+      "pass": 5,
+      "fail": 0,
+      "ms": 1019,
+      "failed": []
+    },
+    "temporal-ledger.test.mjs": {
+      "pass": 11,
+      "fail": 0,
+      "ms": 1092,
       "failed": []
     }
   }

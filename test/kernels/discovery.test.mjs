@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {shadowFromSolar, publicContext, decodePublicContext} from '../../site/discovery.mjs';
+import {shadowFromSolar, publicContext, decodePublicContext} from '../../site/discovery.js';
 const near=(x,y,t=1e-8)=>assert.ok(Math.abs(x-y)<t,`${x} != ${y}`);
 test('equator equinox 09:00: one metre westward shadow',()=>{const x=shadowFromSolar(0,0,9);near(x.metres,1);near(x.bearing,270);});
 test('equator equinox 15:00: one metre eastward shadow',()=>{const x=shadowFromSolar(0,0,15);near(x.metres,1);near(x.bearing,90);});

@@ -6,7 +6,7 @@
       "path": "/arun/",
       "built": "platform",
       "source": "tools/site.mjs",
-      "updated": "2026-11-30",
+      "updated": "2026-12-02",
       "card": "/arun/card.jpg",
       "aliases": []
     },
@@ -42,7 +42,7 @@
       "path": "/arun/observatory/",
       "built": "platform",
       "source": "tools/site.mjs",
-      "updated": "2026-11-30",
+      "updated": "2026-12-02",
       "card": "/arun/observatory/card.jpg",
       "aliases": []
     },

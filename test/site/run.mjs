@@ -170,11 +170,12 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => {
       const box = (el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, shown: getComputedStyle(el).display !== 'none' && b.width > 0 }; };
-      const h1 = box(document.querySelector('#arrival h1')), city = box(document.querySelector('#cta')), fact = box(document.querySelector('#arrival .arrival-value'));
-      return { h1, city, fact, collapsed: !document.querySelector('#advanced-tools').open, href: document.querySelector('#cta').getAttribute('href'), lang: document.documentElement.lang, overflow: document.documentElement.scrollWidth > innerWidth + 1, vh: innerHeight, vw: innerWidth, text: document.querySelector('#cta').innerText.trim() };
+      const h1 = box(document.querySelector('#arrival h1')), city = box(document.querySelector('#cta')), fact = box(document.querySelector('#arrival .arrival-value')), trace = box(document.querySelector('#arrival .spark')), row = box(document.querySelector('#arrival .arrival-fact'));
+      return { h1, city, fact, trace, row, collapsed: !document.querySelector('#advanced-tools').open, href: document.querySelector('#cta').getAttribute('href'), lang: document.documentElement.lang, overflow: document.documentElement.scrollWidth > innerWidth + 1, vh: innerHeight, vw: innerWidth, text: document.querySelector('#cta').innerText.trim() };
     });
     const why = [];
     if (!(r.fact.shown && r.fact.bottom <= r.vh)) why.push('no dated fact in first viewport');
+    if (!(r.trace.shown && r.trace.top >= r.row.top - 1 && r.trace.bottom <= r.row.bottom + 1 && r.trace.right <= r.row.right + 1)) why.push('river trace outside its row');
     if (!r.collapsed) why.push('advanced instruments open by default');
     if (!(r.h1.bottom <= r.vh && r.h1.top >= 0)) why.push('planetary headline off first screen');
     if (!(r.city.shown && r.city.bottom <= r.vh)) why.push('no primary city action in first viewport');
@@ -215,9 +216,18 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
   await page.locator('#p-date').dispatchEvent('change');
   await page.waitForFunction(()=>document.querySelector('#p-offset').textContent==='Saved instant');
   record('Portal: date jump preserves selected UTC hour and resets fine scrub',(await page.locator('#p-date').inputValue())==='2035-06-21'&&(await page.locator('#p-clock').textContent())===hour&&(await page.locator('#p-time').inputValue())==='0');
+  const kept=await page.locator('#p-elevation').textContent();
   await page.locator('#p-date').fill('1999-01-01');
   await page.locator('#p-date').dispatchEvent('change');
-  record('Portal: out-of-range date does not silently change selected instant',(await page.locator('#p-date').inputValue())==='2035-06-21');
+  const during=await page.locator('#p-elevation').textContent();
+  await page.locator('#p-date').blur();
+  await page.waitForFunction(()=>document.querySelector('#p-date').value==='2035-06-21').catch(()=>{});
+  record('Portal: out-of-range date does not silently change selected instant',during===kept&&(await page.locator('#p-date').inputValue())==='2035-06-21'&&(await page.locator('#p-elevation').textContent())===kept);
+  await page.focus('#p-date');
+  for(const k of '02292024')await page.keyboard.press(k);
+  await page.locator('#p-date').blur();
+  await page.waitForTimeout(100);
+  record('Portal: a date typed digit by digit is reached, year included',(await page.locator('#p-date').inputValue())==='2024-02-29'&&(await page.locator('#p-clock').textContent())===hour,await page.locator('#p-date').inputValue());
   await page.locator('#p-now').click();
   await page.waitForFunction(()=>document.querySelector('#p-offset').textContent==='Now');
   await page.locator('#p-discovery').scrollIntoViewIfNeeded();
@@ -282,6 +292,35 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
  await ctx.close();
 }
 
+// a smooth scroll has stopped when the page has been at the same height for 400 ms
+const settled=(page)=>page.evaluate(()=>new Promise((res)=>{let y=scrollY,t0=performance.now(),start=t0;const f=()=>{const n=performance.now();if(scrollY!==y){y=scrollY;t0=n;}if(n-t0>400||n-start>6000)res();else requestAnimationFrame(f);};requestAnimationFrame(f);}));
+
+// ---------- A shared link to a past instant; older anchors; the folded menu
+{
+ const p=encodeURIComponent(JSON.stringify({schema:'arun-portal/1',mode:'planet',epoch:Date.UTC(2024,1,29,3,17),offset:-2,lat:11.99,lon:105.46,viewLat:11.99,viewLon:105.46}));
+ const {page,ctx,errors}=await open('?lang=en&p='+p+'#home',{width:390,height:844,mobile:true});
+ await page.waitForFunction(()=>document.querySelector('#p-date').value!=='');
+ await settled(page);
+ const s=await page.evaluate(()=>({open:document.querySelector('#advanced-tools').open,date:document.querySelector('#p-date').value,clock:document.querySelector('#p-clock').textContent,time:document.querySelector('#p-time').value,coords:document.querySelector('#p-coords').textContent,top:document.querySelector('#p-planet').getBoundingClientRect().top,vh:innerHeight}));
+ record('Links: a shared past instant opens its instrument at its own date, hour, offset and place',s.open&&s.date==='2024-02-29'&&s.clock==='01:17 UTC'&&s.time==='-2'&&s.coords.includes('105.46')&&s.top>=-1&&s.top<s.vh&&errors.length===0,JSON.stringify(s)+errors.join(' | '));
+ await ctx.close();
+ const bad=[];
+ for(const h of ['home','stories','how','p-worlds','p-discovery','p-planet','x-worlds','r-region']){
+  const o=await open('?lang=en#'+h,{width:390,height:844,mobile:true});
+  await settled(o.page);
+  const v=await o.page.evaluate(id=>{const e=document.getElementById(id),b=e.getBoundingClientRect();return document.querySelector('#advanced-tools').open&&e.checkVisibility()&&b.top>=-1&&b.top<innerHeight;},h);
+  if(!v)bad.push(h);await o.ctx.close();
+ }
+ record('Links: every older anchor inside the fold opens it and is on screen',bad.length===0,bad.join(', '));
+ const m=await open('?lang=en',{width:1366,height:768});
+ const links=()=>m.page.evaluate(()=>[...document.querySelectorAll('#drawer a')].filter(e=>e.checkVisibility()).length);
+ const shut=await links();await m.page.focus('.menu-btn');await m.page.keyboard.press('Enter');const opened=await links();
+ await m.page.keyboard.press('Tab');const inside=await m.page.evaluate(()=>document.querySelector('#drawer').contains(document.activeElement));
+ await m.page.keyboard.press('Escape');const after=await m.page.evaluate(()=>[document.activeElement.className,document.querySelector('.menu-btn').getAttribute('aria-expanded')].join(' '));
+ record('Menu: on a desktop it opens with Enter, Tab goes into it, Escape closes it and returns to the button',shut===0&&opened>=5&&inside&&after==='menu-btn false'&&(await links())===0,`${shut} ${opened} ${inside} ${after}`);
+ await m.ctx.close();
+}
+
 // ---------- Temporal evidence discovery and deep-link continuity
 {
  const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
@@ -294,6 +333,21 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
  await page.waitForFunction(id=>document.getElementById(id)&&document.getElementById('temporal-rows').open,id);
  const json=await get(BASE+'observatory/temporal-ledger.json'), a=JSON.parse(json.text);
  record('Temporal: deep link opens exact receipt and export carries it',json.status===200&&a.entries.some(e=>'receipt-'+e.comparison_id===id)&&a.integrity.witness===null);
+ const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#temporal-ledger a[download]').click()]);
+ const saved=JSON.parse(readFileSync(await dl.path(),'utf8'));
+ record('Temporal: the download link saves the evidence file the page was built with',saved.integrity.root===a.integrity.root&&(await page.locator('#temporal-ledger').textContent()).includes(saved.integrity.root),dl.suggestedFilename());
+ for(const how of ['a fresh tab','a refresh']){
+  const q=how==='a refresh'?page:await ctx.newPage();
+  if(q===page){await page.evaluate(()=>document.getElementById(location.hash.slice(1)).scrollIntoView({behavior:'instant'}));await page.reload();}else await q.goto(page.url());
+  await q.waitForFunction(()=>document.getElementById('temporal-rows').open);
+  await settled(q);
+  const row=await q.evaluate(()=>{const e=document.getElementById(location.hash.slice(1)),b=e.getBoundingClientRect(),c=e.firstElementChild.getBoundingClientRect();return{top:Math.round(b.top),bottom:Math.round(b.bottom),vh:innerHeight,uncovered:e.contains(document.elementFromPoint(c.left+4,b.top+4))};});
+  record(`Temporal: a receipt link in ${how} shows its own row, clear of the top bar`,row.uncovered&&row.bottom<=row.vh,JSON.stringify(row));
+  if(q!==page)await q.close();
+ }
+ await page.goBack();
+ await page.waitForSelector('#arrival');
+ record('Temporal: Back returns to the collapsed arrival',!(await page.locator('#advanced-tools').evaluate(e=>e.open)));
  record('Temporal: archive statuses partition forecasts',a.summary.total===a.summary.resolved+a.summary.pending+a.summary.missing);
  record('Temporal: no browser errors',errors.length===0,errors.join(' | '));
  await ctx.close();

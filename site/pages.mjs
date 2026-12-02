@@ -71,7 +71,7 @@ export function makePages({ words, city, labTests, siteTests, css, tokens, clien
     const s=ledger.summary, numrow=(n,t)=>'<div class="tile"><span class="v">'+n+'</span><span class="k">'+t+'</span></div>';
     const status=e=>e.status==='resolved'?L('Matched','มีผลวัด','មានទិន្នន័យវាស់'):e.status==='missing-observation'?L('Missing observation','ไม่มีผลวัด','ខ្វះទិន្នន័យវាស់'):L('Pending at archive cutoff','ยังไม่ถึงวันวัด ณ วันสิ้นสุดข้อมูล','មិនទាន់ដល់ថ្ងៃវាស់នៅចុងបណ្ណសារ');
     const rows=[...ledger.entries].reverse().map(e=>'<tr id="receipt-'+e.comparison_id+'"><td>'+TD(e.forecast.issue_day)+'</td><td>'+TD(e.forecast.target_day)+'</td><td class="num">'+m2(e.forecast.estimate)+'</td><td class="num">'+m2(e.observation?.value)+'</td><td class="num">'+(e.absolute_error_cm??'—')+'</td><td>'+status(e)+'<br><code>'+e.comparison_id.slice(0,12)+'</code> <a href="#receipt-'+e.comparison_id+'" aria-label="Receipt">#</a></td></tr>').join('');
-    return '<section class="wrap" id="temporal-ledger"><h2>'+ledgerTitle+'</h2><p>'+archiveLabel+' · Chaktomuk · '+TD(R.first_day)+' – '+TD(R.latest_day)+'</p>'+
+    return '<style>#temporal-rows tr[id]{scroll-margin-top:30vh}#temporal-rows tr:target{outline:2px solid var(--dawn);outline-offset:-2px}</style><section class="wrap" id="temporal-ledger"><h2>'+ledgerTitle+'</h2><p>'+archiveLabel+' · Chaktomuk · '+TD(R.first_day)+' – '+TD(R.latest_day)+'</p>'+
       (recent?'<p id="temporal-recent"><strong>'+TD(recent.forecast.issue_day)+' → '+TD(recent.forecast.target_day)+'</strong> · '+comparison(recent)+'</p>':'')+
       '<div class="tiles">'+numrow(s.total,L('Forecasts','คำพยากรณ์','ការព្យាករណ៍'))+numrow(s.resolved,L('Matched to readings','จับคู่ผลวัดได้','ផ្គូផ្គងនឹងលទ្ធផលវាស់'))+numrow(s.pending,L('Pending at archive cutoff','ยังไม่ถึงวันวัด ณ วันสิ้นสุดข้อมูล','មិនទាន់ដល់ថ្ងៃវាស់នៅចុងបណ្ណសារ'))+numrow(s.missing,L('Missing observations','ไม่มีผลวัด','ខ្វះទិន្នន័យវាស់'))+'</div>'+
       '<p class="small">'+L('Issue dates are from DHRW bulletins. Individual first-seen times and input cutoffs are unknown. The archive was retrieved on','วันที่ออกมาจากประกาศ DHRW ไม่ทราบเวลาที่พบครั้งแรกหรือเวลาตัดข้อมูล ดึงข้อมูลเมื่อ','កាលបរិច្ឆេទចេញផ្សាយពីព្រឹត្តិបត្រ DHRW ។ មិនដឹងពេលឃើញដំបូងនិងពេលបិទទិន្នន័យ។ ទាញយកនៅ')+' '+esc(ledger.source.retrieved_at)+'.</p>'+
@@ -168,12 +168,12 @@ ${extra}</head>`;
       #arrival h1{font-size:clamp(2rem,6vw,4rem);line-height:1.08;margin:0 0 8px;color:#f8ebd3}
       #arrival p{margin:8px 0;line-height:1.4;color:#c5d6dd}
       #arrival .arrival-fact{border-block:1px solid #294453;padding:12px 0;margin:16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,28%);align-items:center;gap:12px}
-      #arrival .spark{width:100%;height:auto;fill:none;stroke:#7dd7df;stroke-width:2}#arrival .spark .fc{stroke:#f2c579;stroke-dasharray:3 3}#arrival .spark .now{fill:#7dd7df;stroke:none}
+      #arrival .spark{position:static;width:100%;height:auto;fill:none;stroke:#7dd7df;stroke-width:2}#arrival .spark .fc{stroke:#f2c579;stroke-dasharray:3 3}#arrival .spark .now{fill:#7dd7df;stroke:none;animation:none!important}
       #arrival .arrival-value{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:700;color:#f2c579;font-variant-numeric:tabular-nums}
       #arrival a{color:#f2c579}
-      #arrival #cta{display:inline-flex;align-items:center;min-height:44px;background:#f2c579;color:#081522;text-decoration:none;padding:8px 20px;border-radius:8px;font-weight:700}
+      #arrival #cta{display:inline-flex;align-items:center;gap:.4em;min-height:44px;background:#f2c579;color:#081522;text-decoration:none;padding:8px 20px;border-radius:8px;font-weight:700}
       #arrival .arrival-evidence{display:inline-block;margin-top:10px;font-size:.9rem;min-height:44px;line-height:1.4}
-      #advanced-tools>summary{padding:16px max(16px,calc((100% - 840px)/2));min-height:44px;box-sizing:border-box;cursor:pointer;color:var(--fg);font-weight:600}
+      #advanced-tools>summary{padding:16px max(16px,calc((100% - 840px)/2));min-height:44px;box-sizing:border-box;cursor:pointer;color:#f1e8d7;background:#080f1b;font-weight:600}
       .arrival-top .city-pill{display:none}
       .arrival-top .menu-btn{display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
       .arrival-top .drawer{display:none;position:absolute;left:0;right:0;top:100%;background:var(--panel-solid);padding:12px 16px;border-bottom:1px solid var(--line);max-height:calc(100dvh - 56px);overflow:auto}
@@ -181,7 +181,8 @@ ${extra}</head>`;
       .arrival-top .nav{flex-direction:column;align-items:stretch}
       .arrival-top .nav a.city{display:block}
       #advanced-tools>summary:focus-visible,#arrival a:focus-visible{outline:2px solid #f2c579;outline-offset:4px}
-      #advanced-tools:not([open])>summary{border-block-end:1px solid var(--line)}
+      #advanced-tools:not([open])>summary{border-block-end:1px solid #294453}
+      .arrival-unknown{margin:12px auto;color:#f1f2ff;width:min(840px,calc(100% - 32px));max-width:none;box-sizing:border-box}.arrival-unknown a{color:#ffc670}
       html[data-card] #arrival,html[data-card] #advanced-tools{display:none}
       @media(max-height:420px){#arrival{padding:10px 0}#arrival .arrival-fact{margin:6px 0;padding:4px 0}#arrival p{margin:3px 0}}
     </style>
@@ -205,12 +206,12 @@ ${extra}</head>`;
 <div class="front">
 ${header(0, 'home').replace('<header class="top">','<header class="top arrival-top">')}
 <main id="main">
+<div class="unknown arrival-unknown" role="status"><b>${T('home.unknown.t', { name: '\u0001' }).replace(/\u0001/g, '<span data-unknown-name></span>')}</b><span> ${T('home.unknown.d')}</span><ul>${all}</ul></div>
 ${simpleArrival()}
 <details id="advanced-tools"><summary>${L('Explore more','สำรวจเพิ่มเติม','ស្វែងយល់បន្ថែម')}</summary>
 ${portalMarkup.replace('<h1>','<h2>').replace('</h1>','</h2>')}
 <script type="application/json" id="p-history-data">${JSON.stringify({provider:R.provider,source:R.source_url,record:R.record_hash,first:R.first_day,last:R.latest_day,series:R.series.map(x=>({d:x.date,v:x.level,f:x.forecast.map(y=>({d:y.valid,v:y.level,lead:y.lead}))}))}).replace(/</g, "\\u003c")}</script>
 <section class="p-signal" id="stories"><div class="wrap">
-<div class="unknown" role="status"><b>${T('home.unknown.t', { name: '\u0001' }).replace(/\u0001/g, '<span data-unknown-name></span>')}</b><span> ${T('home.unknown.d')}</span><ul>${all}</ul></div>
 <div class="p-signal-grid"><div><p class="p-signal-title"><span class="l" data-l="en">Observed / Phnom Penh</span><span class="l" data-l="th" lang="th">ข้อมูลวัด / พนมเปญ</span><span class="l" data-l="km" lang="km">ការវាស់ / ភ្នំពេញ</span></p>
 <a class="river-line" href="${cityLink(0, riverView)}" data-city="${cityLink(0, riverView)}">
 ${spark()}<span class="big"><span class="lab">${T('home.river.label')}</span><span class="v"><span data-river="level">${m2(R.latest.level_m)}</span> m</span><span data-river="ev" class="ev ev-measured">${T('ev.measured')}</span></span>
