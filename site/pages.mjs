@@ -232,7 +232,7 @@ ${f1 ? `<span class="sub more"><span class="ev ev-forecast">${T('ev.forecast')}<
      .then(function(){fold.dataset.load='ready';home.inert=false;home.removeAttribute('aria-busy');status.hidden=true;var q=new URLSearchParams(location.search);if(q.has('world')&&!q.has('p'))document.getElementById('x-worlds').scrollIntoView({block:'start'});})
      .catch(function(e){fold.dataset.load='failed';home.hidden=true;home.removeAttribute('aria-busy');status.querySelector('[data-loading]').hidden=true;status.querySelector('[data-failed]').hidden=false;console.warn('ARUN instruments unavailable',e);});
  }
- function reveal(){var q=new URLSearchParams(location.search),id=location.hash.slice(1),target=document.getElementById(id);if(q.has('p')||q.has('world')||(id&&id!=='home'&&target&&fold.contains(target)))fold.open=true;activate();}
+ function reveal(){var q=new URLSearchParams(location.search),id=location.hash.slice(1),target=document.getElementById(id);if(q.has('p')||q.has('world')||(id&&target&&fold.contains(target)))fold.open=true;activate();}
  fold.addEventListener('toggle',activate);reveal();window.addEventListener('hashchange',reveal);
 })();</script>
 </main></div>
