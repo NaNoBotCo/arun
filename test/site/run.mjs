@@ -170,11 +170,11 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => {
       const box = (el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, shown: getComputedStyle(el).display !== 'none' && b.width > 0 }; };
-      const h1 = box(document.querySelector('#home h1')), globe = box(document.querySelector('#p-globe')), pill = document.querySelector('.city-pill'), navCity = document.querySelector('.nav a.city');
+      const h1 = box(document.querySelector('#home h1')), globe = box(document.querySelector('#x-life-canvas')), pill = document.querySelector('.city-pill'), navCity = document.querySelector('.nav a.city');
       return { globe, h1, anyCity: [pill, navCity].some((e) => e && box(e).shown && box(e).bottom <= innerHeight), href: document.querySelector('#cta').getAttribute('href'), lang: document.documentElement.lang, overflow: document.documentElement.scrollWidth > innerWidth + 1, vh: innerHeight, vw: innerWidth, text: document.querySelector('#cta').innerText.trim() };
     });
     const why = [];
-    if (!(r.globe.shown && r.globe.top < r.vh && r.globe.right <= r.vw && r.globe.bottom > 0)) why.push('no planet in first viewport');
+    if (!(r.globe.shown && r.globe.top < r.vh && r.globe.right <= r.vw && r.globe.bottom > 0)) why.push('no world engine in first viewport');
     if (!(r.h1.bottom <= r.vh && r.h1.top >= 0)) why.push('planetary headline off first screen');
     if (!r.anyCity) why.push('no City link in the bar');
     if (r.lang !== lang) why.push('lang ' + r.lang);
@@ -185,7 +185,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     if (why.length) bad.push(`${lang}: ${why.join(', ')}`);
     await ctx.close();
   }
-  record(`E. ${label}: planetary headline, globe and City navigation are on the first screen in English, Khmer and Thai`, bad.length === 0, bad.join(' | '));
+  record(`E. ${label}: headline, world engine and City navigation are on the first screen in English, Khmer and Thai`, bad.length === 0, bad.join(' | '));
 }
 {
   const bad = [];
@@ -251,6 +251,19 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
  await page.locator('#p-next').click();
  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('held-out error'));
  record('2570: next discovery changes actual computation',errors.length===0,errors.join(' | '));
+ await ctx.close();
+}
+
+// ---------- World engine first view and interaction
+{
+ const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
+ await page.waitForFunction(()=>document.querySelector('#x-life-d').textContent==='0.0000');
+ await page.locator('#x-plant').click();
+ await page.waitForFunction(()=>Number(document.querySelector('#x-life-d').textContent)>0);
+ record('World engine: seeded twin worlds diverge after a perturbation',true);
+ await page.locator('#x-net-tab').click();
+ await page.waitForFunction(()=>/^\d+\/651$/.test(document.querySelector('#x-viable').textContent));
+ record('World engine: 651 network worlds evaluated and selected state rendered',/%$/.test(await page.locator('#x-worst').textContent())&&errors.length===0,errors.join(' | '));
  await ctx.close();
 }
 
