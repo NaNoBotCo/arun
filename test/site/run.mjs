@@ -257,12 +257,14 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 // ---------- World engine first view and interaction
 {
  const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
+ await page.waitForFunction(()=>document.querySelector('#x-life-d').textContent==='0.1790');
+ await page.locator('#x-life-time').evaluate(e=>{e.value=100;e.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.waitForFunction(()=>document.querySelector('#x-life-d').textContent==='0.0000');
  await page.locator('#x-plant').click();
  await page.waitForFunction(()=>Number(document.querySelector('#x-life-d').textContent)>0);
  record('World engine: seeded twin worlds diverge after a perturbation',true);
  await page.locator('#x-net-tab').click();
- await page.waitForFunction(()=>/^\d+\/651$/.test(document.querySelector('#x-viable').textContent));
+ await page.waitForFunction(()=>document.querySelector('#x-viable').textContent==='302/651');
  record('World engine: 651 network worlds evaluated and selected state rendered',/%$/.test(await page.locator('#x-worst').textContent())&&errors.length===0,errors.join(' | '));
  await ctx.close();
 }
