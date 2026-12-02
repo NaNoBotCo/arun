@@ -1,6 +1,6 @@
 # ARUN handoff
 
-Audit baseline December 2, 2026, main `f3d98d3`. [GitHub Pages](https://nanobotco.github.io/arun/) returned HTTP 200 and the Pages API reports a built site from main's `docs/`. A successful HTTP request does not verify every route or build artifact.
+Audit baseline December 2, 2026, main `f3d98d3`. [GitHub Pages](https://nanobotco.github.io/arun/) returned HTTP 200 and the Pages API reports a built site from main's `docs/`. The live root matched the tracked index byte for byte. Other deployed routes were outside this byte comparison.
 
 ## Implementation and prior work
 
@@ -13,7 +13,7 @@ Open PRs were [#30](https://github.com/NaNoBotCo/arun/pull/30) for the planetary
 ## Verification and next work
 
 - Cloud Node 24 with locked dependencies passed 303 root kernel tests, the root build, and 91 Phnom Penh kernel tests. The public Phnom Penh artifact built.
-- The site browser run exercised the world engine, language, links and public evidence scenarios. The keyboard check failed because the expected portal control was outside the tested Tab sequence. Triage keyboard navigation and confirm the suite expectation before expanding the portal.
+- The site browser run passed 74 of 76 checks. The expected portal control was outside the tested Tab sequence, and the river story link reached the city with the expected hash but did not open the river card. Triage both before expanding the portal.
 - The Laboratory browser suite's required `file://` navigation was blocked by the managed Chromium policy. Run the prescribed offline test in a browser environment that permits local file navigation.
 - The Phnom Penh main browser runner now uses shared cross-platform Chromium discovery. On Linux it rendered the external artifact across four viewport sizes with WebGL. 32 of 35 checks passed. The camera message, greater-than-30-fps, and opening-within-17-seconds checks failed in that run. Validate camera behavior and performance on real hardware. Other specialist runners still contain Mac-specific browser paths.
 - Prioritize keyboard and mobile acceptance, a production route check, real and fallback Worker checks, native Thai and Khmer review, and Safari/Firefox coverage. Keep the existing team list for the later science and accessibility tasks.
