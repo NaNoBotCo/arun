@@ -1,0 +1,33 @@
+{
+ "at": "2026-12-02T00:17:09.783Z",
+ "url": "https://nanobotco.github.io/arun/city/",
+ "pass": 5,
+ "fail": 0,
+ "checks": [
+  {
+   "n": "live: a first visit holds still for 15 s",
+   "ok": true,
+   "note": "{\"frames\":894,\"moved\":0}"
+  },
+  {
+   "n": "live: What if opens in place with its list and the loom (1 → 4)",
+   "ok": true,
+   "note": "{\"sel\":\"whatif\",\"rows\":6,\"a\":\"1\",\"b\":\"4\",\"what\":\"today\"}"
+  },
+  {
+   "n": "live: three readings, and Water as one card with rain, river and streets",
+   "ok": true,
+   "note": "{\"chips\":3,\"secs\":3,\"river\":\"3.49 m · 2 Dec ›\"}"
+  },
+  {
+   "n": "live: dragging the panel's edge leaves the street photo drawn, the simulated camera hidden",
+   "ok": true,
+   "note": "{\"frames\":49,\"blank\":0,\"on\":false,\"sim\":\"hidden\"}"
+  },
+  {
+   "n": "live: no page errors",
+   "ok": true,
+   "note": ""
+  }
+ ]
+}

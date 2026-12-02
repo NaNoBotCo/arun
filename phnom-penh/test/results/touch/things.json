@@ -1,5 +1,5 @@
 {
- "at": "2026-12-01T15:15:02.612Z",
+ "at": "2026-12-02T00:22:55.417Z",
  "checks": [
   {
    "name": "a place from the block file sits inside a building",
@@ -194,7 +194,7 @@
   {
    "name": "bus line: the ride moves the view along the line, at a pace the eye can follow",
    "ok": true,
-   "note": "159 m in 0.9 s"
+   "note": "153 m in 0.9 s"
   },
   {
    "name": "bus line: a touch on the map ends the ride",

@@ -129,6 +129,14 @@ const m2 = v => v.toFixed(2);
   await page.waitForFunction(() => __touch.river().latest > '2026-11-30', null, { timeout: 8000 }).catch(() => {}); await page.waitForTimeout(150);
   // 2 Dec: the card was open when the newer bulletin arrived; its heading moves to it without being reopened (on the live page it kept 30 Nov)
   check('live copy with a newer day: the open card\'s heading moves to it as it arrives', await txt(page, '#rv-v') === m2(nb.stations.find(s => s.code === C).level) && /1 Dec 2026/.test(await txt(page, '#sec-river .sub')) && await page.evaluate(d => __touch.river().day === d, next), await txt(page, '#rv-v'));
+  // on the real day the page asks for the newest bulletin as it opens: the Water reading under the map shows it before any card is opened,
+  // and the Water card's river row shows it for today (2 Dec: both stayed on the saved copy's forecast)
+  { const want = m2(nb.stations.find(s => s.code === C).level), r = await open('?lang=en&nocoach&what=today&noflow=1', { live: liveOk, now: NOW + 864e5 });
+    await r.page.waitForFunction(() => __touch.river().latest > '2026-11-30', null, { timeout: 8000 }).catch(() => {}); await r.page.waitForTimeout(200);
+    const chip = await txt(r.page, '#c-water'); await r.page.evaluate(() => __touch.open({ kind: 'water' })); await r.page.waitForTimeout(300);
+    const row = await txt(r.page, '#river-v');
+    check('live copy with a newer day, on the real day: the Water reading and the card\'s river row show it with no card opened first', chip.endsWith(want + ' m') && row.startsWith(want + ' m'), `${chip} · ${row}`);
+    await r.ctx.close(); }
   await page.evaluate(() => { __touch.close(); __touch.open({ kind: 'river' }); }); await page.waitForTimeout(300);
   check('live copy with a newer day: the card moves to it', await txt(page, '#rv-v') === m2(nb.stations.find(s => s.code === C).level) && /1 Dec 2026/.test(await txt(page, '#sec-river .sub')), await txt(page, '#rv-v'));
   check('live copy: a day already in the page is not replaced by a different version', await page.evaluate(d => __touch.river().reading(d), LATEST) === ST.level);

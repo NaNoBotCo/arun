@@ -1078,7 +1078,8 @@ function openRiver(fly) {
 let riverAsked = false;
 async function loadRiver() {
   if (riverAsked || !river) return; riverAsked = true;
-  try { if (river.merge(await fetchRiver())) labelText(); } catch (e) { if (e && e.why === 'offline') riverAsked = false; }
+  // a newer bulletin: the map label, the Water reading and the open card's rows are written again from it (2 Dec: they stayed on the saved copy until time moved)
+  try { if (river.merge(await fetchRiver())) { labelText(); if (S.ready) setTime(S.m, 'force'); } } catch (e) { if (e && e.why === 'offline') riverAsked = false; }
 }
 // sun and shade at a touched spot: the index over the building outlines is made the first time it is asked for
 function shadeOf() { if (!shade && BLD) { try { shade = createShade(BLD, { w, esc, dur, dateText: d => (river ? river.dShort(d) : d) }); } catch (e) { BLD = null; } } return shade; }
@@ -1360,7 +1361,8 @@ async function boot() {
   motion.on(() => { reduced = motion.reduced; if (!motion.cine) { S.orbit = null; world.ctrl.anim = null; if (pano) pano.stop(); } if (reduced) { tween = null; setPlaying(false); if (whatIf) whatIf.stop(); } });
   makeLabels(); if (!REAL) makeEtas(); tbar.resize();
   STORY = REAL ? makeStoryToday() : makeStory(); renderStory();
-  if (REAL) loadToday();
+  // on the real day the newest river bulletin is asked for with the page, not only when the Water card opens (2 Dec)
+  if (REAL) { loadToday(); loadRiver(); }
   $('#coach').hidden = !S.tour;
   S.ready = true; $('#app').classList.add('ready');
   if (cine) startOpening(); else { setTime(S.m, 'force'); if (Q.has('shot') || first) $('#title').classList.remove('gone'); if (first && !Q.has('shot')) titleT = setTimeout(hideTitle, 4200); }
