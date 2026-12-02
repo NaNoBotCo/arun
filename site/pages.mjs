@@ -73,10 +73,10 @@ export function makePages({ words, city, labTests, siteTests, css, tokens, clien
     const rows=[...ledger.entries].reverse().map(e=>'<tr id="receipt-'+e.comparison_id+'"><td>'+TD(e.forecast.issue_day)+'</td><td>'+TD(e.forecast.target_day)+'</td><td class="num">'+m2(e.forecast.estimate)+'</td><td class="num">'+m2(e.observation?.value)+'</td><td class="num">'+(e.absolute_error_cm??'—')+'</td><td>'+status(e)+'<br><code>'+e.comparison_id.slice(0,12)+'</code> <a href="#receipt-'+e.comparison_id+'" aria-label="Receipt">#</a></td></tr>').join('');
     return '<style>#temporal-rows tr[id]{scroll-margin-top:30vh}#temporal-rows tr:target{outline:2px solid var(--dawn);outline-offset:-2px}</style><section class="wrap" id="temporal-ledger"><h2>'+ledgerTitle+'</h2><p>'+archiveLabel+' · Chaktomuk · '+TD(R.first_day)+' – '+TD(R.latest_day)+'</p>'+
       (recent?'<p id="temporal-recent"><strong>'+TD(recent.forecast.issue_day)+' → '+TD(recent.forecast.target_day)+'</strong> · '+comparison(recent)+'</p>':'')+
-      '<div class="tiles">'+numrow(s.total,L('Forecasts','คำพยากรณ์','ការព្យាករណ៍'))+numrow(s.resolved,L('Matched to readings','จับคู่ผลวัดได้','ផ្គូផ្គងនឹងលទ្ធផលវាស់'))+numrow(s.pending,L('Pending at archive cutoff','ยังไม่ถึงวันวัด ณ วันสิ้นสุดข้อมูล','មិនទាន់ដល់ថ្ងៃវាស់នៅចុងបណ្ណសារ'))+numrow(s.missing,L('Missing observations','ไม่มีผลวัด','ខ្វះទិន្នន័យវាស់'))+'</div>'+
+      '<details id="temporal-summary"><summary>'+L('Archive details and download','รายละเอียดบันทึกและดาวน์โหลด','ព័ត៌មានបណ្ណសារ និងទាញយក')+'</summary><div class="tiles">'+numrow(s.total,L('Forecasts','คำพยากรณ์','ការព្យាករណ៍'))+numrow(s.resolved,L('Matched to readings','จับคู่ผลวัดได้','ផ្គូផ្គងនឹងលទ្ធផលវាស់'))+numrow(s.pending,L('Pending at archive cutoff','ยังไม่ถึงวันวัด ณ วันสิ้นสุดข้อมูล','មិនទាន់ដល់ថ្ងៃវាស់នៅចុងបណ្ណសារ'))+numrow(s.missing,L('Missing observations','ไม่มีผลวัด','ខ្វះទិន្នន័យវាស់'))+'</div>'+
       '<p class="small">'+L('Issue dates are from DHRW bulletins. Individual first-seen times and input cutoffs are unknown. The archive was retrieved on','วันที่ออกมาจากประกาศ DHRW ไม่ทราบเวลาที่พบครั้งแรกหรือเวลาตัดข้อมูล ดึงข้อมูลเมื่อ','កាលបរិច្ឆេទចេញផ្សាយពីព្រឹត្តិបត្រ DHRW ។ មិនដឹងពេលឃើញដំបូងនិងពេលបិទទិន្នន័យ។ ទាញយកនៅ')+' '+esc(ledger.source.retrieved_at)+'.</p>'+
-      '<p><a href="temporal-ledger.json" download>'+L('Download all evidence and SHA-256 receipts (JSON)','ดาวน์โหลดหลักฐานและรหัส SHA-256 (JSON)','ទាញយកភស្តុតាងនិងបង្កាន់ដៃ SHA-256 (JSON)')+' ↓</a></p><details id="temporal-rows"><summary>'+L('Every forecast and its outcome','คำพยากรณ์ทั้งหมดและผลจริง','ការព្យាករណ៍ទាំងអស់និងលទ្ធផល')+'</summary><div class="tablewrap"><table><thead><tr><th>'+L('Issue day','วันออก','ថ្ងៃចេញ')+'</th><th>'+L('Target day','วันเป้าหมาย','ថ្ងៃគោលដៅ')+'</th><th>'+L('Forecast (m)','พยากรณ์ (ม.)','ព្យាករណ៍ (ម)')+'</th><th>'+L('Observed (m)','ผลวัด (ม.)','វាស់ (ម)')+'</th><th>'+L('Error (cm)','คลาดเคลื่อน (ซม.)','កំហុស (សម)')+'</th><th>'+L('Status / receipt','สถานะ / รหัส','ស្ថានភាព / បង្កាន់ដៃ')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'+
-      '<p class="small muted">'+L('Archive content digest, not proof of publication time:','รหัสตรวจสอบเนื้อหา ไม่ใช่หลักฐานเวลาเผยแพร่:','ស្នាមម្រាមដៃទិន្នន័យ មិនមែនភស្តុតាងពេលផ្សាយ៖')+' <code style="overflow-wrap:anywhere">'+ledger.integrity.root+'</code> · <a href="'+esc(R.source_url)+'">'+L('Source','แหล่งข้อมูล','ប្រភព')+'</a></p></section>'+
+      '<p><a href="temporal-ledger.json" download>'+L('Download all evidence and SHA-256 receipts (JSON)','ดาวน์โหลดหลักฐานและรหัส SHA-256 (JSON)','ទាញយកភស្តុតាងនិងបង្កាន់ដៃ SHA-256 (JSON)')+' ↓</a></p><p class="small muted">'+L('Archive content digest, not proof of publication time:','รหัสตรวจสอบเนื้อหา ไม่ใช่หลักฐานเวลาเผยแพร่:','ស្នាមម្រាមដៃទិន្នន័យ មិនមែនភស្តុតាងពេលផ្សាយ៖')+' <code style="overflow-wrap:anywhere">'+ledger.integrity.root+'</code></p></details><details id="temporal-rows"><summary>'+L('Every forecast and its outcome','คำพยากรณ์ทั้งหมดและผลจริง','ការព្យាករណ៍ទាំងអស់និងលទ្ធផល')+'</summary><div class="tablewrap"><table><thead><tr><th>'+L('Issue day','วันออก','ថ្ងៃចេញ')+'</th><th>'+L('Target day','วันเป้าหมาย','ថ្ងៃគោលដៅ')+'</th><th>'+L('Forecast (m)','พยากรณ์ (ม.)','ព្យាករណ៍ (ម)')+'</th><th>'+L('Observed (m)','ผลวัด (ม.)','វាស់ (ម)')+'</th><th>'+L('Error (cm)','คลาดเคลื่อน (ซม.)','កំហុស (សម)')+'</th><th>'+L('Status / receipt','สถานะ / รหัส','ស្ថានភាព / បង្កាន់ដៃ')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'+
+      '<p class="small muted"><a href="'+esc(R.source_url)+'">'+L('Source','แหล่งข้อมูล','ប្រភព')+' · DHRW</a></p></section>'+
       '<script>(function(){function openReceipt(){var h=location.hash;if(!/^#receipt-[a-f0-9]{64}$/.test(h))return;var row=document.getElementById(h.slice(1));if(row){document.getElementById("temporal-rows").open=true;row.scrollIntoView({block:"center"});row.setAttribute("tabindex","-1");row.focus({preventScroll:true});}}window.addEventListener("hashchange",openReceipt);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",openReceipt);else openReceipt();})();</script>';
   }
   const cfg = { feed: FEED, river: { observed: R.latest.observed, level: R.latest.level_m }, words: runtime };
@@ -200,15 +200,16 @@ ${extra}</head>`;
     const riverView = cityHash(STORIES.find((s) => s.id === 'river').view);
     const stories = STORIES.map((s) => `<a href="${cityLink(0, cityHash(s.view))}" data-city="${cityLink(0, cityHash(s.view))}" data-story="${s.id}">${ev(s.kind)} <span>${T(`home.story.${s.id}.t`)}</span> ↗</a>`).join('\n');
     const all = NAV.map((n) => `<li><a href="${n.id === 'city' ? cityLink(0) : href(0, n.id)}">${TL(n.label)}</a></li>`).join('');
-    return head({ route: r, depth: 0, title: r.title, desc: r.description, card: r.card, cardAlt: r.cardAlt, front: true, extra: '<link rel="preload" as="image" href="assets/hero-wide.jpg" media="(min-width: 901px), (orientation: landscape)">\n<link rel="preload" as="image" href="assets/hero-tall.jpg" media="(max-width: 900px) and (orientation: portrait)">\n' }) + `
+    return head({ route: r, depth: 0, title: r.title, desc: r.description, card: r.card, cardAlt: r.cardAlt, front: true }) + `
 <body>
-<div class="hero-pic" aria-hidden="true"><picture><source media="(max-width: 900px) and (orientation: portrait)" srcset="assets/hero-tall.jpg" width="900" height="1300"><img src="assets/hero-wide.jpg" width="1600" height="900" alt="" fetchpriority="high" decoding="async"></picture></div>
+<div class="hero-pic" aria-hidden="true"><picture><source media="(max-width: 900px) and (orientation: portrait)" srcset="assets/hero-tall.jpg" width="900" height="1300"><img src="assets/hero-wide.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async"></picture></div>
 <div class="front">
 ${header(0, 'home').replace('<header class="top">','<header class="top arrival-top">')}
 <main id="main">
 <div class="unknown arrival-unknown" role="status"><b>${T('home.unknown.t', { name: '\u0001' }).replace(/\u0001/g, '<span data-unknown-name></span>')}</b><span> ${T('home.unknown.d')}</span><ul>${all}</ul></div>
 ${simpleArrival()}
-<details id="advanced-tools"><summary>${L('Explore more','สำรวจเพิ่มเติม','ស្វែងយល់បន្ថែម')}</summary>
+<details id="advanced-tools" data-load="idle"><summary>${L('Explore more','สำรวจเพิ่มเติม','ស្វែងយល់បន្ថែម')}</summary>
+<p class="wrap small" id="instrument-status" role="status" hidden><span data-loading>${L('Loading instruments…','กำลังโหลดเครื่องมือ…','កំពុងផ្ទុកឧបករណ៍…')}</span><span data-failed hidden>${L('Instruments unavailable. The city and archived evidence still work. Reload to try again.','เครื่องมือไม่พร้อมใช้งาน ยังเข้าถึงเมืองและหลักฐานได้ โหลดหน้าใหม่เพื่อลองอีกครั้ง','ឧបករណ៍មិនអាចប្រើបាន។ ទីក្រុងនិងភស្តុតាងនៅតែអាចប្រើបាន។ ផ្ទុកទំព័រឡើងវិញ។')}</span></p>
 ${portalMarkup.replace('<h1>','<h2>').replace('</h1>','</h2>')}
 <script type="application/json" id="p-history-data">${JSON.stringify({provider:R.provider,source:R.source_url,record:R.record_hash,first:R.first_day,last:R.latest_day,series:R.series.map(x=>({d:x.date,v:x.level,f:x.forecast.map(y=>({d:y.valid,v:y.level,lead:y.lead}))}))}).replace(/</g, "\\u003c")}</script>
 <section class="p-signal" id="stories"><div class="wrap">
@@ -222,9 +223,17 @@ ${f1 ? `<span class="sub more"><span class="ev ev-forecast">${T('ev.forecast')}<
 </div><div><p class="p-signal-title"><span class="l" data-l="en">Enter the city</span><span class="l" data-l="th" lang="th">เข้าสู่เมือง</span><span class="l" data-l="km" lang="km">ចូលទីក្រុង</span></p><div class="p-signal-links"><a href="${cityLink(0)}" data-city="${cityLink(0)}">${T('cta.city')} ↗</a>${stories}<a id="how" href="${href(0, 'evidence')}">${T('home.how.more')} ↗</a></div></div></div></div></section>
 </details>
 <script>(function(){
- var fold=document.getElementById('advanced-tools');
- function reveal(){var q=new URLSearchParams(location.search),id=location.hash.slice(1),target=document.getElementById(id);if(q.has('p')||q.has('world')||(id&&id!=='home'&&target&&fold.contains(target)))fold.open=true;}
- reveal();window.addEventListener('hashchange',reveal);
+ var fold=document.getElementById('advanced-tools'),home=document.getElementById('home'),status=document.getElementById('instrument-status');
+ var started=false;
+ function activate(){
+   if(started||!fold.open)return;started=true;fold.dataset.load='loading';home.inert=true;home.setAttribute('aria-busy','true');status.hidden=false;
+   Promise.all([import('./portal/site/portal.client.js'),import('./portal/site/world-engine.client.js')])
+     .then(function(){return import('./portal/site/region.client.js');})
+     .then(function(){fold.dataset.load='ready';home.inert=false;home.removeAttribute('aria-busy');status.hidden=true;var q=new URLSearchParams(location.search);if(q.has('world')&&!q.has('p'))document.getElementById('x-worlds').scrollIntoView({block:'start'});})
+     .catch(function(e){fold.dataset.load='failed';home.hidden=true;home.removeAttribute('aria-busy');status.querySelector('[data-loading]').hidden=true;status.querySelector('[data-failed]').hidden=false;console.warn('ARUN instruments unavailable',e);});
+ }
+ function reveal(){var q=new URLSearchParams(location.search),id=location.hash.slice(1),target=document.getElementById(id);if(q.has('p')||q.has('world')||(id&&id!=='home'&&target&&fold.contains(target)))fold.open=true;activate();}
+ fold.addEventListener('toggle',activate);reveal();window.addEventListener('hashchange',reveal);
 })();</script>
 </main></div>
 ${cardFace('hero-wide.jpg', esc(words.en['home.h1']), 'Phnom Penh · ភ្នំពេញ', 0)}
