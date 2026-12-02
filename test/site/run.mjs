@@ -269,6 +269,23 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
  await ctx.close();
 }
 
+// ---------- Temporal evidence discovery and deep-link continuity
+{
+ const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
+ const preview=page.locator('#temporal-preview');
+ record('Temporal: home has a real archived comparison with honest trust label',(await preview.textContent()).includes('not independently timestamped'));
+ const link=preview.locator('a');const href=await link.getAttribute('href');
+ await link.click();
+ await page.waitForSelector('#temporal-ledger');
+ const id=new URL(href,site.origin+BASE).hash.slice(1);
+ await page.waitForFunction(id=>document.getElementById(id)&&document.getElementById('temporal-rows').open,id);
+ const json=await get(BASE+'observatory/temporal-ledger.json'), a=JSON.parse(json.text);
+ record('Temporal: deep link opens exact receipt and export carries it',json.status===200&&a.entries.some(e=>'receipt-'+e.comparison_id===id)&&a.integrity.witness===null);
+ record('Temporal: archive statuses partition forecasts',a.summary.total===a.summary.resolved+a.summary.pending+a.summary.missing);
+ record('Temporal: no browser errors',errors.length===0,errors.join(' | '));
+ await ctx.close();
+}
+
 // ---------- Regional exploration
 {
  const {page,ctx,errors}=await open('?lang=en',{width:1366,height:768});
