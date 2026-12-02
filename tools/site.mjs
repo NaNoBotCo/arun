@@ -21,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE, ROUTES, BY_ID, STORIES, url, cityHash } from '../site/routes.mjs';
 import { HASH_MOVES, KEEP } from '../site/legacy.mjs';
 import { makePages } from '../site/pages.mjs';
+import { PORTAL_FILES } from '../site/portal.mjs';
 import { TOPICS, EXHIBIT_TOPICS, exhibitsByTopic, auditTaxonomy } from '../src/taxonomy.js';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -103,6 +104,8 @@ const { files } = makePages({
   profile,
 });
 for (const [rel, html] of Object.entries(files)) write(rel, html);
+// Copy the exact local ES modules used by the portal; no dependency or CDN required.
+for (const f of PORTAL_FILES) write('portal/' + f, readFileSync(join(ROOT, f), 'utf8'));
 
 // ----- assets: the committed stills and the fonts the pages name
 mkdirSync(join(DOCS, 'assets/fonts'), { recursive: true });

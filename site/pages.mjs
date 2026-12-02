@@ -6,6 +6,7 @@ import { SITE, ROUTES, BY_ID, NAV, STORIES, cityHash } from './routes.mjs';
 import { legacyScript, HASH_MOVES } from './legacy.mjs';
 import { SOURCES, NOT_USED, CORRECTIONS } from './data/sources.mjs';
 import { riverMath } from './river-math.mjs';
+import { portalMarkup } from './portal.mjs';
 
 const LANGS = SITE.locales;
 const LOC = { en: 'en-GB', km: 'km', th: 'th' };
@@ -70,7 +71,7 @@ export function makePages({ words, city, labTests, siteTests, css, tokens, clien
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:${hosts}; font-src 'self'; connect-src ${FEED.slice(0, -1)}${hosts}; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'${front ? " 'self'; worker-src 'self'" : ''}; style-src 'unsafe-inline'; img-src 'self' data:${hosts}; font-src 'self'; connect-src ${FEED.slice(0, -1)}${hosts}; base-uri 'none'; form-action 'none'">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
 <meta name="arun-title-en" content="${esc(title)}">${titles}
@@ -153,9 +154,10 @@ ${extra}</head>`;
 <div class="front">
 ${header(0, 'home')}
 <main id="main">
+${portalMarkup}
 <section class="hero"><div class="wrap"><div class="hero-in">
 <p class="place"><span>${T('home.place')}</span><span class="alt">${TL({ en: 'ភ្នំពេញ', km: 'Phnom Penh', th: 'ភ្នំពេញ' })}</span></p>
-<h1>${T('home.h1')}</h1>
+<h2>${T('home.h1')}</h2>
 <div class="unknown" role="status"><b>${T('home.unknown.t', { name: '\u0001' }).replace(/\u0001/g, '<span data-unknown-name></span>')}</b><span> ${T('home.unknown.d')}</span><ul>${all}</ul></div>
 <a class="river-line" href="${cityLink(0, riverView)}" data-city="${cityLink(0, riverView)}">
 ${spark()}<span class="big"><span class="lab">${T('home.river.label')}</span><span class="v"><span data-river="level">${m2(R.latest.level_m)}</span> m</span><span data-river="ev" class="ev ev-measured">${T('ev.measured')}</span></span>

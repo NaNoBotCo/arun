@@ -1,0 +1,2 @@
+import {runLoom} from '../src/kernels/e03.js';
+self.onmessage=e=>{try{const r=runLoom(e.data.input,e.data.seed);self.postMessage({result:r},[r.cum.buffer,r.nb.buffer,r.pvBase.buffer,r.pvAlt.buffer]);}catch(err){self.postMessage({error:String(err.message||err)});}};

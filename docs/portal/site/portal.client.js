@@ -1,0 +1,149 @@
+// ARUN planetary portal. Existing, independently tested kernels; no fake live readings.
+import {createGlobe} from '../src/viz/globe.js';
+import * as solar from '../src/kernels/e01.js';
+import * as loom from '../src/kernels/e03.js';
+import * as sense from '../src/kernels/e04.js';
+import * as garden from '../src/kernels/e12.js';
+import * as time from '../src/kernels/e11.js';
+const $=id=>document.getElementById(id), root=$('home');
+const seed=20261202, schema='arun-portal/1', G=32;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const defaults=()=>({schema,mode:'loom',epoch:Date.now(),offset:0,lat:11.56,lon:104.93,viewLat:14,viewLon:105,eff:40,year:30,path:0,noise:5,sensors:[9*G+8,22*G+20],angle:garden.GOLDEN_ANGLE_DEG,petals:0,r:3.52,iteration:180});
+const cfg=defaults();
+const numeric={epoch:[Date.UTC(2000,0,1),Date.UTC(2100,0,1)],offset:[-24,24],lat:[-90,90],lon:[-180,180],viewLat:[-80,80],viewLon:[-180,180],eff:[0,100],year:[0,30],path:[0,999],noise:[0,30],angle:[0,360],petals:[0,90],r:[2.5,4],iteration:[0,300]};
+let frozen=false;
+try{const raw=new URL(location.href).searchParams.get('p');if(raw&&raw.length<2200){const p=JSON.parse(raw);if(p.schema===schema){for(const [k,[lo,hi]] of Object.entries(numeric))if(typeof p[k]==='number'&&Number.isFinite(p[k]))cfg[k]=clamp(p[k],lo,hi);for(const k of ['year','path','iteration','eff','noise','petals'])cfg[k]=Math.round(cfg[k]);if(['loom','sense','garden','time','planet'].includes(p.mode))cfg.mode=p.mode;if(Array.isArray(p.sensors))cfg.sensors=[...new Set(p.sensors.filter(x=>Number.isInteger(x)&&x>=0&&x<G*G))].slice(0,12);frozen=true;}}}catch{}
+const lang=()=>document.documentElement.dataset.lang||'en';
+const L=(en,th,km)=>({en,th,km})[lang()]||en;
+const fmt=(x,n=1)=>Number(x).toLocaleString(lang(),{maximumFractionDigits:n,minimumFractionDigits:n});
+const usd=x=>new Intl.NumberFormat('en',{style:'currency',currency:'USD',notation:'compact',maximumFractionDigits:2}).format(x);
+let globe=null, drawReq=0, globeActive=true;
+const el=$('p-globe'), sky=el.parentElement;
+function placeMarker(){
+ const w=el.clientWidth,h=el.clientHeight,rad=Math.min(w,h)*.46, d=Math.PI/180;
+ const a=cfg.lat*d, b=(cfg.lon-cfg.viewLon)*d, c=cfg.viewLat*d;
+ const x=Math.cos(a)*Math.sin(b), y=Math.sin(a)*Math.cos(c)-Math.cos(a)*Math.cos(b)*Math.sin(c), z=Math.sin(a)*Math.sin(c)+Math.cos(a)*Math.cos(b)*Math.cos(c);
+ const m=$('p-marker');m.hidden=z<=0||!globe;if(!m.hidden){m.style.left=(w/2+x*rad)+'px';m.style.top=(h/2-y*rad)+'px';}
+}
+function planet(){
+ const date=new Date(cfg.epoch+cfg.offset*3600000),day=Math.min(365,solar.dayOfYearUTC(date)),u=date.getUTCHours()+date.getUTCMinutes()/60+date.getUTCSeconds()/3600;
+ if(globe){globe.setView(cfg.viewLon,cfg.viewLat);globe.setTime(day,u);globe.setMarker({lat:cfg.lat,lon:cfg.lon});if(globeActive)globe.draw();placeMarker();}
+ const elevation=solar.sunElevationDeg(cfg.lat,cfg.lon,day,u), hrs=solar.daylightHours(cfg.lat,day),flux=solar.toaFlux(cfg.lat,day,solar.localSolarHour(u,cfg.lon));
+ $('p-daylight').textContent=fmt(hrs)+' h';$('p-elevation').textContent=fmt(elevation)+'°';$('p-flux').textContent=fmt(flux,0)+' W/m²';
+ $('p-clock').textContent=date.toISOString().slice(0,16).replace('T',' ')+' UTC';
+ $('p-offset').textContent=cfg.offset===0?(frozen?L('Saved instant','เวลาที่บันทึก','ពេលបានរក្សាទុក'):L('Now','ตอนนี้','ឥឡូវនេះ')):(cfg.offset>0?'+':'')+fmt(cfg.offset,2)+' h';
+ $('p-coords').textContent=fmt(Math.abs(cfg.lat),2)+'° '+(cfg.lat>=0?'N':'S')+' · '+fmt(Math.abs(cfg.lon),2)+'° '+(cfg.lon>=0?'E':'W');
+ $('p-place').textContent=L('Drag Earth or scrub time. Sunlight is calculated, not a weather forecast.','ลากโลกหรือเลื่อนเวลา แสงมาจากการคำนวณ ไม่ใช่พยากรณ์อากาศ','អូសផែនដី ឬរំកិលពេលវេលា។ ពន្លឺគណនាដោយគណិតវិទ្យា មិនមែនព្យាករណ៍អាកាសធាតុ។');
+}
+function schedulePlanet(){if(!drawReq)drawReq=requestAnimationFrame(()=>{drawReq=0;planet();});}
+try{
+ globe=createGlobe(el,{lon0:cfg.viewLon,lat0:cfg.viewLat,spinDegPerSec:0,streamlines:false,particles:0,quality:.85,maxRes:640,scale:1});
+ $('p-loading').hidden=true;
+ new ResizeObserver(()=>schedulePlanet()).observe(el);
+ new IntersectionObserver(es=>{globeActive=es[0].isIntersecting;if(globeActive)schedulePlanet();}).observe(el);
+}catch(e){$('p-loading').textContent=L('Globe unavailable. Solar calculations still work.','ไม่สามารถแสดงโลก แต่ยังคำนวณแสงได้','មិនអាចបង្ហាញផែនដី ប៉ុន្តែអាចគណនាពន្លឺបាន។');console.warn(e);}
+$('p-time').value=cfg.offset;
+$('p-time').addEventListener('input',e=>{cfg.offset=Number(e.target.value);schedulePlanet();});
+$('p-now').onclick=()=>{frozen=false;cfg.epoch=Date.now();cfg.offset=0;$('p-time').value=0;schedulePlanet();};
+$('p-asia').onclick=()=>{Object.assign(cfg,{lat:11.56,lon:104.93,viewLat:14,viewLon:105});schedulePlanet();};
+function rotate(dx,dy=0){cfg.viewLon=solar.wrapLon(cfg.viewLon+dx);cfg.viewLat=clamp(cfg.viewLat+dy,-80,80);schedulePlanet();}
+$('p-left').onclick=()=>rotate(-15);$('p-right').onclick=()=>rotate(15);
+let drag=null;
+el.addEventListener('pointerdown',e=>{if(!globe||!e.isPrimary||e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,lon:cfg.viewLon,lat:cfg.viewLat,moved:false};try{el.setPointerCapture(e.pointerId);}catch{}});
+el.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>5)drag.moved=true;if(drag.moved){const scale=150/Math.max(150,el.clientWidth);cfg.viewLon=solar.wrapLon(drag.lon-dx*scale);cfg.viewLat=clamp(drag.lat+dy*scale,-80,80);schedulePlanet();}});
+el.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;if(!drag.moved){const p=globe.pick(e.clientX,e.clientY);if(p){cfg.lat=p.lat;cfg.lon=p.lon;schedulePlanet();}}drag=null;});
+el.addEventListener('pointercancel',()=>drag=null);
+el.addEventListener('keydown',e=>{const d={ArrowLeft:[-10,0],ArrowRight:[10,0],ArrowUp:[0,10],ArrowDown:[0,-10]};if(d[e.key]){e.preventDefault();rotate(...d[e.key]);}else if(e.key==='Enter'||e.key===' '){e.preventDefault();cfg.lat=cfg.viewLat;cfg.lon=cfg.viewLon;schedulePlanet();}});
+setInterval(()=>{if(!frozen&&cfg.offset===0&&!document.hidden){cfg.epoch=Date.now();schedulePlanet();}},60000);
+planet();
+const canvas=$('p-canvas'), ctx=canvas.getContext('2d'), W=canvas.width,H=canvas.height;
+let active=cfg.mode==='planet'?'loom':cfg.mode, visible=false, pending=0, result=null, lastLoomKey='', loomResult=null, worker=null, version=0, request=0;
+const baseLoom=()=>({paths:1000,horizon_y:30,freq_per_y:2,severity:1,variability:.65,correlation:.35,efficacy:cfg.eff/100,capex_usd:400000,opex_usd_y:12000,discount:.05,exposedValue_usd:500000,downtime_usd_h:1500});
+const sCfg=()=>({G,L:5,sigmaB:12,sigmaAssumed:cfg.noise,sigmaActual:5,bias:-8,errAmp:12,hour:8,sensors:cfg.sensors,method:'oi'});
+function field(id,name,val,min,max,step,display){$(id+'-name').textContent=name;$(id).min=min;$(id).max=max;$(id).step=step;$(id).value=val;$(id+'-value').textContent=display;}
+const setText=(id,x)=>$(id).textContent=x;
+function controls(){
+ for(const b of root.querySelectorAll('[data-p-mode]'))b.setAttribute('aria-pressed',String(b.dataset.pMode===active));
+ $('p-field2').hidden=false;$('p-action').hidden=false;
+ const e=$('p-evidence');
+ if(active==='loom'){
+ setText('p-exp-title',L('Probability Loom','กี่ทอความน่าจะเป็น','ត្បាញប្រូបាប៊ីលីតេ'));setText('p-exp-intro',L('One thousand paired futures. Change how effective a protective investment is; touch a thread to inspect its storms.','อนาคตคู่เปรียบเทียบหนึ่งพันแบบ ปรับประสิทธิผลการป้องกัน แตะเส้นเพื่อดูพายุ','អនាគតប្រៀបធៀបមួយពាន់។ ប្តូរប្រសិទ្ធភាពការពារ និងប៉ះខ្សែដើម្បីមើលព្យុះ។'));
+ field('p-param',L('Intervention efficacy','ประสิทธิผล','ប្រសិទ្ធភាព'),cfg.eff,0,100,1,cfg.eff+'%');field('p-param2',L('Inspect year','เลือกปี','ជ្រើសឆ្នាំ'),cfg.year,0,30,1,String(cfg.year));setText('p-action',L('Next future','อนาคตถัดไป','អនាគតបន្ទាប់'));$('p-deeper').href='laboratory/#e03';e.textContent=L('Synthetic · paired Monte Carlo · fictional USD','จำลอง · มอนติคาร์โล · เงินสมมติ','ក្លែងធ្វើ · Monte Carlo · ប្រាក់ប្រឌិត');
+ }else if(active==='sense'){
+ setText('p-exp-title',L('The Invisible World','โลกที่มองไม่เห็น','ពិភពមើលមិនឃើញ'));setText('p-exp-intro',L('Tap the map to place or remove a rain gauge. Watch the estimated field and its uncertainty change.','แตะแผนที่เพื่อเพิ่มหรือลบเซนเซอร์ฝน ดูการประมาณและความไม่แน่นอน','ប៉ះផែនទីដើម្បីដាក់ ឬដកឧបករណ៍វាស់ភ្លៀង។ មើលការប៉ាន់ស្មាន និងភាពមិនប្រាកដ។'));
+ field('p-param',L('Assumed sensor noise (mm)','สัญญาณรบกวนที่สมมติ (มม.)','សំឡេងរំខានសន្មត (មម)'),cfg.noise,0,30,1,String(cfg.noise));$('p-field2').hidden=true;setText('p-action',L('Add gauge','เพิ่มเซนเซอร์','បន្ថែមឧបករណ៍'));$('p-deeper').href='laboratory/#e04';e.textContent=L('Synthetic · optimal interpolation · held-out scoring','จำลอง · การประมาณค่า · ตรวจด้วยข้อมูลที่กันไว้','ក្លែងធ្វើ · អន្តរប៉ូល · វាស់លើទិន្នន័យមិនបានប្រើ');
+ }else if(active==='garden'){
+ setText('p-exp-title',L('Mathematical Blossoms','ดอกไม้คณิตศาสตร์','ផ្កាគណិតវិទ្យា'));setText('p-exp-intro',L('Change the angle between successive seeds. Order emerges or breaks apart.','เปลี่ยนมุมระหว่างเมล็ด ลวดลายจะเกิดขึ้นหรือสลาย','ប្តូរមុំរវាងគ្រាប់។ លំនាំកើតឡើង ឬបែកចេញ។'));
+ field('p-param',L('Golden angle','มุมทองคำ','មុំមាស'),cfg.angle,0,360,.001,fmt(cfg.angle,3)+'°');field('p-param2',L('Petal modulation','การปรับกลีบ','កែសម្រួលផ្កា'),cfg.petals,0,90,1,cfg.petals+'%');setText('p-action',L('Find golden angle','หามุมทองคำ','រកមុំមាស'));$('p-deeper').href='laboratory/#e12';e.textContent=L('Mathematical · phyllotaxis · 1,600 points','คณิตศาสตร์ · การเรียงเมล็ด · 1,600 จุด','គណិតវិទ្យា · លំនាំគ្រាប់ · 1,600 ចំណុច');
+ }else{
+ setText('p-exp-title',L('The Chamber of Time','ห้องแห่งเวลา','បន្ទប់ពេលវេលា'));setText('p-exp-intro',L('Move the growth parameter through stable cycles and chaos. The same rule produces radically different behavior.','ปรับพารามิเตอร์ผ่านวงจรคงที่และความโกลาหล กฎเดียวให้พฤติกรรมต่างกัน','ប្តូរប៉ារ៉ាម៉ែត្រឆ្លងកាត់វដ្ត និងភាពវឹកវរ។ ច្បាប់ដូចគ្នាផ្តល់លទ្ធផលខុសគ្នា។'));
+ field('p-param','r',cfg.r,2.5,4,.001,fmt(cfg.r,3));field('p-param2',L('Iteration','รอบ','ជុំ'),cfg.iteration,0,300,1,String(cfg.iteration));setText('p-action',L('Next regime','รูปแบบถัดไป','ទម្រង់បន្ទាប់'));$('p-deeper').href='laboratory/#e11';e.textContent=L('Mathematical · logistic map · not a physical time crystal','คณิตศาสตร์ · แผนที่ลอจิสติก · ไม่ใช่ผลึกเวลาจริง','គណិតវិទ្យា · ផែនទី logistic · មិនមែនគ្រីស្តាល់ពេលវេលាពិត');
+ }
+}
+function clear(){ctx.fillStyle='#091624';ctx.fillRect(0,0,W,H);ctx.lineWidth=1;ctx.strokeStyle='#203747';for(let x=30;x<W;x+=60){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}for(let y=30;y<H;y+=60){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}}
+function label(x,y,s,color='#a5becb',size=15){ctx.fillStyle=color;ctx.font=size+'px system-ui';ctx.fillText(s,x,y);}
+function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+let loomScale=null;
+function showLoom(r){
+ if(!r)return;result={model:loom.METHOD_VERSION,inputs:baseLoom(),summary:r.stats,selectedPath:cfg.path,selectedYear:cfg.year};
+ clear();const stride=r.horizon+1;let lo=0,hi=0;for(const v of r.cum){lo=Math.min(lo,v);hi=Math.max(hi,v);}const pad=Math.max(1,(hi-lo)*.05);lo-=pad;hi+=pad;
+ const X=t=>54+t*(W-84)/30,Y=v=>H-40-(v-lo)/(hi-lo)*(H-70);loomScale={X,Y};
+ line(54,Y(0),W-30,Y(0),'#8c9ca6',1);label(8,Y(0)-6,'$0');
+ const path=(i,color,width)=>{ctx.beginPath();for(let j=0;j<stride;j++){const x=X(j),y=Y(r.cum[i*stride+j]);if(j===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);}ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();};
+ for(let i=0;i<r.paths;i++)path(i,r.nb[i]>0?'rgba(101,213,190,.075)':'rgba(235,126,148,.075)',.8);
+ ctx.beginPath();r.band.forEach((b,i)=>{if(!i)ctx.moveTo(X(b[0]),Y(b[2]));else ctx.lineTo(X(b[0]),Y(b[2]));});ctx.strokeStyle='#ffd48c';ctx.lineWidth=2;ctx.stroke();
+ path(cfg.path,'#f8d790',2.5);line(X(cfg.year),20,X(cfg.year),H-40,'#f4cc8e',1.4);
+ const yv=r.cum[cfg.path*stride+cfg.year];ctx.fillStyle='#fff3ce';ctx.beginPath();ctx.arc(X(cfg.year),Y(yv),5,0,7);ctx.fill();
+ label(54,H-12,'0');label(W-91,H-12,'30 y');label(60,25,'1,000 × 30 years','#b8e2dc');
+ const inspect=loom.simulatePath(baseLoom(),seed,cfg.path,null,true),event=inspect.events[cfg.year-1];result.selectedValue=inspect.cum[cfg.year];result.selectedEvent=event||null;
+ setText('p-result',fmt(100*r.stats.pPositive,1)+'% '+L('positive net benefit','ผลตอบแทนสุทธิเป็นบวก','ផលចំណេញសុទ្ធវិជ្ជមាន'));
+ setText('p-detail',L('Median at year 30: ','ค่ากลางปี 30: ','មេដ្យានឆ្នាំ 30: ')+usd(r.stats.median)+' · #'+(cfg.path+1)+' / '+L('year ','ปี ','ឆ្នាំ ')+cfg.year+': '+usd(yv)+(event?' · '+event.storms.length+' '+L('storms','พายุ','ព្យុះ')+' · '+L('avoided loss ','ลดความเสียหาย ','ការខាតបង់ដែលជៀសបាន ')+usd(event.lossBase-event.lossAlt):''));
+}
+function requestLoom(){
+ const key=String(cfg.eff);if(loomResult&&lastLoomKey===key){showLoom(loomResult);return;}
+ const id=++request,v=++version,input=baseLoom();setText('p-result',L('Computing 1,000 futures…','กำลังคำนวณ 1,000 อนาคต…','កំពុងគណនាអនាគត 1,000…'));
+ if(worker){worker.terminate();worker=null;}
+ const accept=r=>{if(id!==request||v!==version||active!=='loom')return;lastLoomKey=key;loomResult=r;showLoom(r);};
+ const fallback=()=>{setTimeout(()=>{if(id!==request||v!==version||active!=='loom')return;try{accept(loom.runLoom(input,seed));}catch(err){setText('p-result',String(err.message));}},0);};
+ try{worker=new Worker(new URL('./portal.worker.js',import.meta.url),{type:'module'});worker.onmessage=e=>{if(id!==request)return;worker.terminate();worker=null;if(e.data.error){setText('p-result',e.data.error);return;}accept(e.data.result);};worker.onerror=()=>{if(id!==request)return;if(worker)worker.terminate();worker=null;fallback();};worker.postMessage({input,seed});}catch{fallback();}
+}
+function showSense(){
+ const c=sCfg(),r=sense.run(c,seed);result={model:sense.METHOD_VERSION,inputs:c,summary:{rmseBackground:r.rmseBackground,rmseAnalysis:r.rmseAnalysis,heldOut:r.heldOut}};
+ clear();const size=12,ox=40,oy=34;for(let j=0;j<G;j++)for(let i=0;i<G;i++){const k=j*G+i,v=clamp(r.xa[k]/65,0,1),sd=clamp(r.sd[k]/12,0,1);ctx.fillStyle='hsl('+(204-v*145)+' '+(55+v*22)+'% '+(18+v*43)+'%)';ctx.fillRect(ox+i*size,oy+j*size,size+1,size+1);ctx.fillStyle='hsl('+(215-sd*42)+' '+(40+sd*26)+'% '+(18+sd*38)+'%)';ctx.fillRect(ox+430+i*size,oy+j*size,size+1,size+1);}
+ for(const k of c.sensors){const x=ox+(k%G+.5)*size,y=oy+(Math.floor(k/G)+.5)*size;for(const dx of [0,430]){ctx.fillStyle='#ffe0a0';ctx.beginPath();ctx.arc(x+dx,y,4.8,0,7);ctx.fill();ctx.strokeStyle='#172537';ctx.stroke();}}
+ label(ox,23,L('Estimated rain (mm)','ฝนที่ประมาณ (มม.)','ភ្លៀងប៉ាន់ស្មាន (មម)'),'#b5dfe5');label(ox+430,23,L('Uncertainty (brighter = higher)','ความไม่แน่นอน (สว่าง = สูง)','ភាពមិនប្រាកដ (ភ្លឺ = ខ្ពស់)'),'#b5dfe5');
+ setText('p-result',fmt(r.rmseAnalysis,2)+' mm '+L('held-out error','ความคลาดเคลื่อน','កំហុស'));
+ setText('p-detail',L('Before sensors: ','ก่อนเซนเซอร์: ','មុនឧបករណ៍: ')+fmt(r.rmseBackground,2)+' mm · '+c.sensors.length+'/12 '+L('gauges · tap either field','เซนเซอร์ · แตะแผนที่','ឧបករណ៍ · ប៉ះផែនទី')+'.');
+}
+function showGarden(){
+ const input={N:1600,angle_deg:cfg.angle,amp:cfg.petals/100,sym:5,jitter:0,scale_mm:1},r=garden.phyllotaxis(input,seed);result={model:'E12 phyllotaxis',inputs:input};
+ clear();let max=1;for(let i=0;i<r.N;i++)max=Math.max(max,Math.hypot(r.x[i],r.y[i]));const scale=H*.43/max;
+ for(let i=0;i<r.N;i++){const x=W/2+r.x[i]*scale,y=H/2+r.y[i]*scale;ctx.fillStyle='hsl('+(35+i%8*5+cfg.petals*.3)+' 75% '+(48+35*i/r.N)+'%)';ctx.beginPath();ctx.arc(x,y,1.6+1.1*i/r.N,0,7);ctx.fill();}
+ ctx.strokeStyle='#a5becb33';ctx.beginPath();ctx.arc(W/2,H/2,H*.44,0,7);ctx.stroke();
+ setText('p-result',fmt(cfg.angle,3)+'°');setText('p-detail',L('Golden angle: ','มุมทองคำ: ','មុំមាស: ')+fmt(garden.GOLDEN_ANGLE_DEG,6)+'° · '+L('1,600 generated points. Tap the pattern to restore natural packing.','1,600 จุด แตะเพื่อคืนมุมทองคำ','1,600 ចំណុច។ ប៉ះដើម្បីត្រឡប់ទៅមុំមាស។'));
+}
+function showTime(){
+ const input={r:cfg.r,x0:.4,n:420},a=time.logisticOrbit(cfg.r,.4,420),period=time.logisticPeriod(cfg.r,.4),ly=time.logisticLyapunov(cfg.r,.4,2500,500);result={model:'E11 logistic map',inputs:input,summary:{period,lyapunov:ly}};
+ clear();const X=i=>40+i*820/119,Y=v=>H-35-v*(H-70);const start=clamp(cfg.iteration,0,300);ctx.beginPath();for(let i=0;i<120;i++){if(!i)ctx.moveTo(X(i),Y(a[start+i]));else ctx.lineTo(X(i),Y(a[start+i]));}ctx.strokeStyle='#a6dce8';ctx.lineWidth=1.6;ctx.stroke();for(let i=0;i<120;i++){ctx.fillStyle='#f9d38d';ctx.beginPath();ctx.arc(X(i),Y(a[start+i]),2,0,7);ctx.fill();}
+ label(40,24,'x(n+1) = r · x(n) · (1 − x(n))','#d1c5ef');label(40,H-10,'n = '+start);label(W-110,H-10,'n = '+(start+119));
+ setText('p-result',L('Lyapunov exponent: ','เลขชี้กำลังไลอาพูนอฟ: ','និទស្សន្ត Lyapunov: ')+fmt(ly,3));setText('p-detail',L('Positive exponent indicates sensitivity to initial conditions. Classical mathematics, not a physical time crystal.','ค่าบวกแสดงความไวต่อค่าเริ่มต้น เป็นคณิตศาสตร์คลาสสิก ไม่ใช่ผลึกเวลาจริง','តម្លៃវិជ្ជមានបង្ហាញភាពរសើបនឹងលក្ខខណ្ឌដំបូង។ គណិតវិទ្យាបុរាណ មិនមែនគ្រីស្តាល់ពេលវេលាពិត។'));
+}
+function render(){controls();if(!visible||!ctx)return;try{if(active==='loom')requestLoom();else if(active==='sense')showSense();else if(active==='garden')showGarden();else showTime();}catch(e){setText('p-result',String(e.message));}}
+function schedule(){if(pending)cancelAnimationFrame(pending);pending=requestAnimationFrame(()=>{pending=0;render();});}
+function choose(mode){if(mode===active)return;if(worker){worker.terminate();worker=null;}request++;version++;active=mode;cfg.mode=mode;result=null;clear();schedule();}
+for(const b of root.querySelectorAll('[data-p-mode]'))b.onclick=()=>choose(b.dataset.pMode);
+$('p-param').oninput=e=>{const v=Number(e.target.value);if(active==='loom')cfg.eff=v;else if(active==='sense')cfg.noise=v;else if(active==='garden')cfg.angle=v;else cfg.r=v;schedule();};
+$('p-param2').oninput=e=>{const v=Number(e.target.value);if(active==='loom')cfg.year=v;else if(active==='garden')cfg.petals=v;else if(active==='time')cfg.iteration=v;schedule();};
+function addSensor(){if(cfg.sensors.length>=12)return;let i=0;while(cfg.sensors.includes((i*137+431)%1024))i++;cfg.sensors.push((i*137+431)%1024);}
+$('p-action').onclick=()=>{if(active==='loom')cfg.path=(cfg.path+1)%1000;else if(active==='sense')addSensor();else if(active==='garden')cfg.angle=garden.GOLDEN_ANGLE_DEG;else{const a=[2.8,3.2,3.52,3.57,3.9];cfg.r=a.find(x=>x>cfg.r+.0001)||a[0];}schedule();};
+$('p-reset').onclick=()=>{const d=defaults();for(const k of ['eff','year','path','noise','sensors','angle','petals','r','iteration'])cfg[k]=d[k];schedule();};
+canvas.addEventListener('pointerup',e=>{const b=canvas.getBoundingClientRect(),x=(e.clientX-b.left)*W/b.width,y=(e.clientY-b.top)*H/b.height;if(active==='loom'&&loomResult&&loomScale&&lastLoomKey===String(cfg.eff)){const t=clamp(Math.round((x-54)*30/(W-84)),0,30);let best=0,dist=Infinity;for(let i=0;i<loomResult.paths;i++){const d=Math.abs(loomScale.Y(loomResult.cum[i*31+t])-y);if(d<dist){dist=d;best=i;}}cfg.path=best;cfg.year=t;}else if(active==='sense'){const xx=x>=470?x-470:x-40,yy=y-34;if(xx<0||xx>=384||yy<0||yy>=384)return;const k=Math.floor(yy/12)*G+Math.floor(xx/12),i=cfg.sensors.indexOf(k);if(i>=0)cfg.sensors.splice(i,1);else if(cfg.sensors.length<12)cfg.sensors.push(k);}else if(active==='garden')cfg.angle=garden.GOLDEN_ANGLE_DEG;else if(active==='time')cfg.r=clamp(2.5+x/W*1.5,2.5,4);schedule();});
+canvas.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('p-action').click();}});
+function shareURL(mode){const u=new URL(location.href);u.searchParams.set('lang',lang());u.searchParams.set('p',JSON.stringify({...cfg,mode,epoch:Math.round(cfg.epoch)}));u.hash='home';return u.href;}
+async function share(mode){const url=shareURL(mode),box=$('p-share-url');box.value=url;box.hidden=false;try{await navigator.clipboard.writeText(url);setText('p-share-status',L('Discovery link copied.','คัดลอกลิงก์แล้ว','បានចម្លងតំណ។'));}catch{box.focus();box.select();setText('p-share-status',L('Copy this link.','คัดลอกลิงก์นี้','ចម្លងតំណនេះ។'));}if(mode==='planet'){$('p-share-url').scrollIntoView({block:'nearest',behavior:'instant'});}}
+$('p-share').onclick=()=>share(active);$('p-share-planet').onclick=()=>share('planet');
+$('p-export').onclick=()=>{if(!result)return;const data={schema,state:{...cfg,mode:active},seed,result,qualification:active==='loom'||active==='sense'?'synthetic; not a real-world forecast':'mathematical experiment',url:shareURL(active)};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='arun-discovery.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+controls();
+new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)schedule();else if(worker){worker.terminate();worker=null;request++;version++;}},{rootMargin:'150px'}).observe(canvas);
+new MutationObserver(()=>{schedulePlanet();schedule();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']});
+if(frozen&&cfg.mode!=='planet'){requestAnimationFrame(()=>$('p-discovery').scrollIntoView({block:'start',behavior:'instant'}));}
