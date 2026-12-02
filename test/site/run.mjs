@@ -477,14 +477,18 @@ const settled=(page)=>page.evaluate(()=>new Promise((res)=>{let y=scrollY,t0=per
 {
   const { page, ctx, errors } = await open('laboratory/#lab');
   await page.waitForSelector('.lab-grid .ex-card');
-  const cards = await page.evaluate(() => [...document.querySelectorAll('.lab-grid .ex-card')].map((a) => ({ href: a.getAttribute('href'), topic: a.dataset.topic, q: (a.querySelector('.ex-card-q') || {}).innerText || '', id: a.querySelector('.ex-id').innerText })));
+  const cards = await page.evaluate(() => [...document.querySelectorAll('.lab-grid .ex-card')].map((a) => ({ href: a.getAttribute('href'), topic: a.dataset.topic, q: (a.querySelector('.ex-card-q') || {}).textContent || '', id: a.querySelector('.ex-id').textContent })));
   const heads = await page.evaluate(() => [...document.querySelectorAll('.lab-h')].map((h) => h.id));
   const wrong = cards.filter((c) => EXHIBIT_TOPICS_HAS(c));
   function EXHIBIT_TOPICS_HAS(c) { const x = EXHIBIT_TOPICS[c.id]; return !x || x.topic !== c.topic || x.q.en !== c.q || c.href !== '#' + c.id.toLowerCase(); }
   record('H. catalogue: 21 cards under five topics, each led by its question, none sorted by priority', cards.length === 21 && new Set(cards.map((c) => c.id)).size === 21 && wrong.length === 0 && heads.length === TOPICS.length && !(await page.locator('.lab-grid.core').count()), wrong.map((c) => c.id).join(', '));
+  record('H. only the first topic is expanded initially',await page.locator('.lab-topic').count()===5&&await page.locator('.lab-topic[open]').count()===1);
   const bad = [];
   for (const c of cards) {
-    await page.click(`.lab-grid .ex-card[href="${c.href}"]`);
+    const link=page.locator(`.lab-grid .ex-card[href="${c.href}"]`);
+    const group=page.locator('.lab-topic').filter({has:link});
+    if(!(await group.evaluate(e=>e.open)))await group.locator('summary').click();
+    await link.click();
     await page.waitForSelector(`.ex[data-ex="${c.id}"] [role=tab]`, { timeout: 10000 }).catch(() => bad.push(c.id));
     await page.goBack();
     await page.waitForSelector('.lab-grid .ex-card');
