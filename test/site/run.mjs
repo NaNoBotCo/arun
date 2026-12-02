@@ -232,7 +232,12 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
   record('Portal: replay of a shared experiment preserves its input',(await page.locator('#p-param').inputValue())==='120');
   await page.locator('[data-p-mode=time]').click();
   await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('Lyapunov'));
-  record('Portal: classical temporal experiment operates; no browser errors',errors.length===0,errors.join(' | '));
+  record('Portal: classical temporal experiment operates',errors.length===0,errors.join(' | '));
+  await page.locator('[data-p-mode=history]').click();
+  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes(' m · '));
+  await page.locator('#p-action').click();
+  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('mean absolute miss'));
+  record('Portal: archived forecast is compared only with its subsequent measurements; no browser errors',errors.length===0,errors.join(' | '));
   await ctx.close();
 }
 

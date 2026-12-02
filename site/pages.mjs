@@ -155,6 +155,7 @@ ${extra}</head>`;
 ${header(0, 'home')}
 <main id="main">
 ${portalMarkup}
+<script type="application/json" id="p-history-data">${JSON.stringify({provider:R.provider,source:R.source_url,record:R.record_hash,first:R.first_day,last:R.latest_day,series:R.series.map(x=>({d:x.date,v:x.level,f:x.forecast.map(y=>({d:y.valid,v:y.level,lead:y.lead}))}))}).replace(/</g, "\\u003c")}</script>
 <section class="hero"><div class="wrap"><div class="hero-in">
 <p class="place"><span>${T('home.place')}</span><span class="alt">${TL({ en: 'ភ្នំពេញ', km: 'Phnom Penh', th: 'ភ្នំពេញ' })}</span></p>
 <h2>${T('home.h1')}</h2>
