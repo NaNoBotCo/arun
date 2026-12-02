@@ -1,8 +1,8 @@
 {
  "from": {
-  "ref": "origin/touch-draft",
-  "commit": "6958a90a255a27e21f9949a2d7aec830d729c11d",
-  "committed": "2026-11-30",
+  "ref": "90988df",
+  "commit": "90988df68b5ab2b598a807f4a4bdcbb6f12662ba",
+  "committed": "2026-12-02",
   "repo_path": "phnom-penh/"
  },
  "river": {
@@ -1477,6 +1477,11 @@
    "at": null,
    "pass": 17,
    "total": 17
+  },
+  "reality": {
+   "at": "2026-12-01T15:20:47.977Z",
+   "pass": 60,
+   "total": 60
   }
  }
 }
