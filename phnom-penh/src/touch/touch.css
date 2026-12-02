@@ -378,3 +378,6 @@ button.simtag#mode[aria-pressed="true"] { background: var(--gold); color: var(--
 .wi-hash code { font: 12px ui-monospace, Menlo, monospace; color: var(--cyan); }
 html[data-mode="side"] .wi-cv { height: 250px; }
 html[data-mode="wide"] .wi-cv { height: 360px; }
+
+/* Opt-in guidance: the desktop rule must not override the native hidden state. */
+html[data-mode="wide"] #steps[hidden] { display: none; }
