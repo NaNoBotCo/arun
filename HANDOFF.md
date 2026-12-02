@@ -10,6 +10,14 @@ Commit credits verify Claude involvement in city publishing, region evidence, si
 
 Open PRs were [#30](https://github.com/NaNoBotCo/arun/pull/30) for the planetary portal and draft [#7](https://github.com/NaNoBotCo/arun/pull/7), [#4](https://github.com/NaNoBotCo/arun/pull/4), [#3](https://github.com/NaNoBotCo/arun/pull/3), and [#2](https://github.com/NaNoBotCo/arun/pull/2) for city experiments and the strategy workbench. No open issues were listed. Compare #30 to current main before deciding which changes remain, since main already contains portal work. GitHub reported merge conflicts for #30, #7 and #3, a clean merge state for #4, and an unknown state for #2. Outstanding work also lives in [TEAM-HANDOFF.md](TEAM-HANDOFF.md).
 
+## City pages: the source is on touch-draft
+
+Added 2 December from the Mac side. `/arun/city/`, `/arun/city/kampong-cham/` and `/arun/city/siem-reap/` are built from branch `touch-draft` (`6a0296d`). `main` has the built output in `docs/city` and no `phnom-penh/src/touch`. [#7](https://github.com/NaNoBotCo/arun/pull/7) is the draft PR for that branch; deleting the branch would remove the live pages' source from GitHub. City work has been merged in pairs, first into `touch-draft`, then the rebuilt pages into `main` (#31 and #32, #33 and #34, #35 and #36).
+
+To publish: pull `touch-draft` and `main` first, since a build from an older branch takes newer work off the live page. From `phnom-penh/` on `touch-draft`, Phnom Penh is `node tools/site-touch.mjs <docs> city`. Another city is `ARUN_NO_MAPBOX=1 node tools/build-touch.mjs --city <id> --out dist/arun-<id>.live.html`, then `node tools/site-touch.mjs <docs> city/<id> --city <id>`. A new city also needs a sibling route in `site/routes.mjs` and `tools/make-region.mjs`. Then on `main`: extract-city, extract-profile, `npm run site`, tests, PR.
+
+Phnom Penh's live build uses a public Mapbox token supplied outside Git. `tools/make-region.mjs` reads `phnom-penh/cities/_cache/region-rivers.json`, which Git ignores; a copy is in the owner's private storage.
+
 ## Verification and next work
 
 - Cloud Node 24 with locked dependencies passed 303 root kernel tests, the root build, and 91 Phnom Penh kernel tests. The public Phnom Penh artifact built.
