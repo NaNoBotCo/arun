@@ -1,7 +1,7 @@
 // Regional compute instrument. Counts represent an invented workload, never real customer demand.
 import {compare,publicArm} from '../src/kernels/scale.js';
 import * as solar from '../src/kernels/e01.js';
-import {CITY_POINTS,publicContext,shadowFromSolar} from './discovery.mjs';
+import {CITY_POINTS,publicContext,shadowFromSolar} from './discovery.js';
 const $=id=>document.getElementById(id),root=$('r-region'),L=(en,th,km)=>({en,th,km})[document.documentElement.dataset.lang]||en;
 const canvas=$('r-queue'),ctx=canvas.getContext('2d');
 let n=3,nodes=8,selected=0,frame=0;
