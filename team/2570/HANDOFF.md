@@ -1,11 +1,11 @@
 # ARUN handoff — current pickup point
 
-Status: READY FOR REVIEW (not production release). Next owner: the reviewer of #41 and #42. Do not interpret this as a scheduled or automatic invocation.
+Status: READY FOR REVIEW (not production release). Next owner: the reviewer of #39. Do not interpret this as a scheduled or automatic invocation.
 
 Updated 2 December 2026 by Claude Code (NaN's session). Work packages 1 and 2 below are done on two branches, apart from what "Not done" lists. Status: READY FOR REVIEW (not production release).
 
 ## Result, 2 December
-- Root: [#41](https://github.com/NaNoBotCo/arun/pull/41), branch `integrate/2570`, code tested at 9da652e (main 11a5f9d merged in). City: [#42](https://github.com/NaNoBotCo/arun/pull/42), branch `integrate/river-calendar`, 135930c, from `touch-draft` ba70b9a. Neither is merged. Nothing is published.
+- Root: [#41](https://github.com/NaNoBotCo/arun/pull/41), branch `integrate/2570`, code tested at 9da652e (main 11a5f9d merged in). City: [#42](https://github.com/NaNoBotCo/arun/pull/42), branch `integrate/river-calendar`, 135930c, from `touch-draft` ba70b9a. NaN approved both merges on 2 December: #42 is in `touch-draft` at 09aa9b0, #41 in `arun-2570/continuity` (this branch). Nothing is merged to main and nothing is published.
 - Root, on macOS, Node 24.7.0: `npm test` 326 pass; `npm run test:site` 93 pass, 0 fail. `npm run build` and `npm run test:browser` (15 pass) ran before the typed-date fix and before main's docs-only CLAUDE.md was merged in.
 - City: `npm test` 252 pass, 1 skipped. `test/touch-river-date.mjs` (new): 25 of 25 on Phnom Penh, 23 of 23 on Kampong Cham (no live feed there). touch-reality 62, touch-range 26, touch-horizon 44, touch-horizon-city 6, touch-today 57, touch-check 28, touch-industrial 63, touch-next 65, all pass. touch-today needs a build with the Mapbox token. The other touch suites were not run.
 
@@ -21,7 +21,7 @@ New root checks: a shared link to 29 February 2024 opens at its date, hour, offs
 
 Not done: simplifying the city, Observatory and Laboratory defaults (item 3 below); native English, Khmer and Thai review; a real Android phone; slow network; Safari and Firefox; startup cost of the folded instruments; independent witness. `docs/` was not rebuilt.
 
-Next action: review #41 and #42. Then NaN decides on merge and publication.
+Next action: NaN decides on merging #39 to main and on publication.
 
 ## Start here
 - Draft PR #39: https://github.com/NaNoBotCo/arun/pull/39
