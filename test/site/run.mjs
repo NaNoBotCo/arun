@@ -210,7 +210,16 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
   await page.locator('#p-time').evaluate(e=>{e.value=12;e.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.waitForFunction(v=>document.querySelector('#p-elevation').textContent!==v,before);
   record('Portal: solar geometry changes when time changes',before!==(await page.locator('#p-elevation').textContent()));
+  const hour=await page.locator('#p-clock').textContent();
+  await page.locator('#p-date').fill('2035-06-21');
+  await page.locator('#p-date').dispatchEvent('change');
+  await page.waitForFunction(()=>document.querySelector('#p-offset').textContent==='Saved instant');
+  record('Portal: date jump preserves selected UTC hour and resets fine scrub',(await page.locator('#p-date').inputValue())==='2035-06-21'&&(await page.locator('#p-clock').textContent())===hour&&(await page.locator('#p-time').inputValue())==='0');
+  await page.locator('#p-date').fill('1999-01-01');
+  await page.locator('#p-date').dispatchEvent('change');
+  record('Portal: out-of-range date does not silently change selected instant',(await page.locator('#p-date').inputValue())==='2035-06-21');
   await page.locator('#p-now').click();
+  await page.waitForFunction(()=>document.querySelector('#p-offset').textContent==='Now');
   await page.locator('#p-discovery').scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('positive net benefit'));
   const base=await page.locator('#p-result').textContent();
@@ -334,7 +343,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
   await k.page.keyboard.press('Tab'); await k.page.keyboard.press('Tab');
   const order = [];
   for (let i = 0; i < 14; i++) { order.push(await k.page.evaluate(() => (document.activeElement.id || document.activeElement.className || document.activeElement.tagName).toString().split(' ')[0])); await k.page.keyboard.press('Tab'); }
-  record('F. keyboard: Tab reaches City, menu and a portal control', order.includes('city-pill') && order.includes('menu-btn') && (order.includes('p-globe') || order.includes('p-share-planet') || order.includes('p-time')), order.join(' → '));
+  record('F. keyboard: Tab reaches primary city action and menu, without hidden instrument controls', order.includes('cta') && order.includes('menu-btn') && !order.includes('p-time') && !order.includes('p-date'), order.join(' → '));
   await k.ctx.close();
 }
 
