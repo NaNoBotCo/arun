@@ -286,10 +286,13 @@ export function createRiver(R, { w, esc, locale, now = () => Date.now() }) {
   // newer bulletins from the live copy; a day already stored here is left as first fetched
   function merge(d) {
     if (!d || !d.bulletins) return 0;
-    let n = 0;
+    let n = 0; const was = latest();
     for (const [day, b] of Object.entries(d.bulletins)) if (!B[day] && b && Array.isArray(b.stations) && b.observedDate === day) { B[day] = b; n++; }
     live = { at: d.checked_at || d.fetched_at || null }; added += n;
-    if (root && root.querySelector('#rv-day')) { const inp = root.querySelector('#rv-day'); inp.max = String(nDays() - 1); draw(); }
+    // a newer bulletin: a card that was on the newest day moves to the new one, and its heading (the number, its tag and
+    // date) is written again; before 2 Dec only the charts were redrawn, so the heading kept the saved copy's reading
+    if (n && (sel === null || sel === was)) sel = latest();
+    if (root && root.isConnected && root.querySelector('#rv-day')) { if (n) { root.innerHTML = html(); mount(root); } else { const inp = root.querySelector('#rv-day'); inp.max = String(nDays() - 1); draw(); } }
     return n;
   }
 

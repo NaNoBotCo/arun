@@ -2,8 +2,8 @@
  "schema": "arun.city.published.v1",
  "city": "kampong-cham",
  "address": "https://nanobotco.github.io/arun/city/kampong-cham/",
- "published_page_sha256": "1a900d57316d70fd8e4e2fa911d0381b907ad9521e9ed50b387c558648ced381",
- "engine_commit": "c62611bdd65cd7e656440cb4a1ecfe8fc508ad63",
+ "published_page_sha256": "a53836cd06d2e76a650826d2cdb1294f9c02389b3bdb37bb5cf4fcdb439970c9",
+ "engine_commit": "e506ca9e2913f66d51d1629a4a3c47ea304977c8",
  "receipt_page_sha256": "3eb235342f44952ac23ede3039f97488ff2410f9b90b4df8446ebaa31b8b028a",
  "receipt_engine_commit": "5ffa12445a99033719cc6b692245611ff1fc06f1",
  "note": "The published page is built from the data of the timed build with a later engine. The receipt stands for the timed build, not for this file."
