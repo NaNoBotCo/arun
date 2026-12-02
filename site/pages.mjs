@@ -7,6 +7,7 @@ import { legacyScript, HASH_MOVES } from './legacy.mjs';
 import { SOURCES, NOT_USED, CORRECTIONS } from './data/sources.mjs';
 import { riverMath } from './river-math.mjs';
 import { portalMarkup } from './portal.mjs';
+import { sealArchive } from './temporal-receipt.mjs';
 
 const LANGS = SITE.locales;
 const LOC = { en: 'en-GB', km: 'km', th: 'th' };
@@ -60,6 +61,25 @@ export function makePages({ words, city, labTests, siteTests, css, tokens, clien
   const runtime = {};
   for (const l of LANGS) runtime[l] = Object.fromEntries(RUNTIME_KEYS.map((k) => [k, text(k, l)]));
   const R = city.river;
+  const ledger = sealArchive(R);
+  const L = (en, th, km) => TL({en,th,km});
+  const recent = [...ledger.entries].reverse().find(e => e.status === 'resolved' && e.forecast.lead_days === 3) || [...ledger.entries].reverse().find(e => e.status === 'resolved');
+  const ledgerTitle = L('What did we know before it happened?', 'เรารู้อะไรก่อนที่จะเกิดขึ้น?', 'តើយើងបានដឹងអ្វីមុនពេលវាកើតឡើង?');
+  const archiveLabel = L('Archived bulletin · not independently timestamped', 'ประกาศย้อนหลัง · ไม่มีเวลารับรองโดยอิสระ', 'ព្រឹត្តិបត្រប្រវត្តិសាស្ត្រ · គ្មានត្រាពេលឯករាជ្យ');
+  const comparison = e => '<span class="num">'+m2(e.forecast.estimate)+' m → '+m2(e.observation.value)+' m</span> · '+L('miss','คลาดเคลื่อน','កំហុស')+' '+e.absolute_error_cm+' cm';
+  const ledgerPreview = recent ? '<div id="temporal-preview" class="r-city"><div><strong>'+ledgerTitle+'</strong><p>Chaktomuk · '+TD(recent.forecast.issue_day,true)+' → '+TD(recent.forecast.target_day,true)+' · '+comparison(recent)+'</p><p class="small">'+archiveLabel+'</p></div><a href="'+href(0,'observatory','#receipt-'+recent.comparison_id)+'">'+L('Open evidence','ดูหลักฐาน','មើលភស្តុតាង')+' ↗</a></div>' : '';
+  function temporalLedger() {
+    const s=ledger.summary, numrow=(n,t)=>'<div class="tile"><span class="v">'+n+'</span><span class="k">'+t+'</span></div>';
+    const status=e=>e.status==='resolved'?L('Matched','มีผลวัด','មានទិន្នន័យវាស់'):e.status==='missing-observation'?L('Missing observation','ไม่มีผลวัด','ខ្វះទិន្នន័យវាស់'):L('Pending at archive cutoff','ยังไม่ถึงวันวัด ณ วันสิ้นสุดข้อมูล','មិនទាន់ដល់ថ្ងៃវាស់នៅចុងបណ្ណសារ');
+    const rows=[...ledger.entries].reverse().map(e=>'<tr id="receipt-'+e.comparison_id+'"><td>'+TD(e.forecast.issue_day)+'</td><td>'+TD(e.forecast.target_day)+'</td><td class="num">'+m2(e.forecast.estimate)+'</td><td class="num">'+m2(e.observation?.value)+'</td><td class="num">'+(e.absolute_error_cm??'—')+'</td><td>'+status(e)+'<br><code>'+e.comparison_id.slice(0,12)+'</code> <a href="#receipt-'+e.comparison_id+'" aria-label="Receipt">#</a></td></tr>').join('');
+    return '<section class="wrap" id="temporal-ledger"><h2>'+ledgerTitle+'</h2><p>'+archiveLabel+' · Chaktomuk · '+TD(R.first_day)+' – '+TD(R.latest_day)+'</p>'+
+      (recent?'<p id="temporal-recent"><strong>'+TD(recent.forecast.issue_day)+' → '+TD(recent.forecast.target_day)+'</strong> · '+comparison(recent)+'</p>':'')+
+      '<div class="tiles">'+numrow(s.total,L('Forecasts','คำพยากรณ์','ការព្យាករណ៍'))+numrow(s.resolved,L('Matched to readings','จับคู่ผลวัดได้','ផ្គូផ្គងនឹងលទ្ធផលវាស់'))+numrow(s.pending,L('Pending at archive cutoff','ยังไม่ถึงวันวัด ณ วันสิ้นสุดข้อมูล','មិនទាន់ដល់ថ្ងៃវាស់នៅចុងបណ្ណសារ'))+numrow(s.missing,L('Missing observations','ไม่มีผลวัด','ខ្វះទិន្នន័យវាស់'))+'</div>'+
+      '<p class="small">'+L('Issue dates are from DHRW bulletins. Individual first-seen times and input cutoffs are unknown. The archive was retrieved on','วันที่ออกมาจากประกาศ DHRW ไม่ทราบเวลาที่พบครั้งแรกหรือเวลาตัดข้อมูล ดึงข้อมูลเมื่อ','កាលបរិច្ឆេទចេញផ្សាយពីព្រឹត្តិបត្រ DHRW ។ មិនដឹងពេលឃើញដំបូងនិងពេលបិទទិន្នន័យ។ ទាញយកនៅ')+' '+esc(ledger.source.retrieved_at)+'.</p>'+
+      '<p><a href="temporal-ledger.json" download>'+L('Download all evidence and SHA-256 receipts (JSON)','ดาวน์โหลดหลักฐานและรหัส SHA-256 (JSON)','ទាញយកភស្តុតាងនិងបង្កាន់ដៃ SHA-256 (JSON)')+' ↓</a></p><details id="temporal-rows"><summary>'+L('Every forecast and its outcome','คำพยากรณ์ทั้งหมดและผลจริง','ការព្យាករណ៍ទាំងអស់និងលទ្ធផល')+'</summary><div class="tablewrap"><table><thead><tr><th>'+L('Issue day','วันออก','ថ្ងៃចេញ')+'</th><th>'+L('Target day','วันเป้าหมาย','ថ្ងៃគោលដៅ')+'</th><th>'+L('Forecast (m)','พยากรณ์ (ม.)','ព្យាករណ៍ (ម)')+'</th><th>'+L('Observed (m)','ผลวัด (ม.)','វាស់ (ម)')+'</th><th>'+L('Error (cm)','คลาดเคลื่อน (ซม.)','កំហុស (សម)')+'</th><th>'+L('Status / receipt','สถานะ / รหัส','ស្ថានភាព / បង្កាន់ដៃ')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'+
+      '<p class="small muted">'+L('Archive content digest, not proof of publication time:','รหัสตรวจสอบเนื้อหา ไม่ใช่หลักฐานเวลาเผยแพร่:','ស្នាមម្រាមដៃទិន្នន័យ មិនមែនភស្តុតាងពេលផ្សាយ៖')+' <code style="overflow-wrap:anywhere">'+ledger.integrity.root+'</code> · <a href="'+esc(R.source_url)+'">'+L('Source','แหล่งข้อมูล','ប្រភព')+'</a></p></section>'+
+      '<script>(function(){function openReceipt(){var h=location.hash;if(!/^#receipt-[a-f0-9]{64}$/.test(h))return;var row=document.getElementById(h.slice(1));if(row){document.getElementById("temporal-rows").open=true;row.scrollIntoView({block:"center"});row.setAttribute("tabindex","-1");row.focus({preventScroll:true});}}window.addEventListener("hashchange",openReceipt);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",openReceipt);else openReceipt();})();</script>';
+  }
   const cfg = { feed: FEED, river: { observed: R.latest.observed, level: R.latest.level_m }, words: runtime };
 
   function head({ route, depth, title, desc, card, cardAlt, canonical, extra = '', front = false, noindex = false, hosts = '' }) {
@@ -151,7 +171,7 @@ ${extra}</head>`;
 <div class="front">
 ${header(0, 'home')}
 <main id="main">
-${portalMarkup}
+${portalMarkup.replace('<div class="r-grid">',ledgerPreview+'<div class="r-grid">')}
 <script type="application/json" id="p-history-data">${JSON.stringify({provider:R.provider,source:R.source_url,record:R.record_hash,first:R.first_day,last:R.latest_day,series:R.series.map(x=>({d:x.date,v:x.level,f:x.forecast.map(y=>({d:y.valid,v:y.level,lead:y.lead}))}))}).replace(/</g, "\\u003c")}</script>
 <section class="p-signal" id="stories"><div class="wrap">
 <div class="unknown" role="status"><b>${T('home.unknown.t', { name: '\u0001' }).replace(/\u0001/g, '<span data-unknown-name></span>')}</b><span> ${T('home.unknown.d')}</span><ul>${all}</ul></div>
@@ -248,6 +268,7 @@ s.addEventListener('pointermove',at);s.addEventListener('pointerdown',at);s.addE
 ${header(1, 'observatory')}
 <main id="main">
 ${pageHead(T('obs.h1'), T('obs.lede'), 1)}
+${temporalLedger()}
 <section class="wrap" id="river"><h2>${T('obs.river')}</h2>
 <p>${T('obs.river.lede', { n: R.bulletins, total: R.days_expected, first: D(R.first_day), last: D(R.latest_day) })}</p>
 <div class="tiles">
@@ -493,6 +514,7 @@ ${css404}
   const files = {
     'index.html': frontDoor(),
     'observatory/index.html': observatory(),
+    'observatory/temporal-ledger.json': JSON.stringify(ledger,null,2)+'\n',
     'infrastructure/index.html': infrastructure(),
     'evidence/index.html': evidence(),
     '404.html': notFound(),
