@@ -10,7 +10,7 @@ For Marcus and Wai Tun. 2 December 2026. ARUN is yours from here: code, design, 
 | Live, the earlier version | https://nanobotco.github.io/arun/ |
 | Repository | https://github.com/NaNoBotCo/arun |
 
-Staging shows saved readings: the live feed `arun-live` answers only the live site and localhost. Traffic is off there because it was built without a Mapbox token. Search engines are told not to index it.
+Staging reads the live feed `arun-live`. Traffic is off there because it was built without a Mapbox token. Search engines are told not to index it.
 
 ## Two branches
 
@@ -143,7 +143,7 @@ npx wrangler deploy -c wrangler.own.toml     # in your own free Cloudflare accou
 
 Then put its address in `site/pages.mjs` (`FEED`), and on the city branch in `phnom-penh/src/touch/city.js` and `phnom-penh/cities/phnom-penh/city.json`. Tests name the old address too: search for `arun-live`. Air sensors need a free OpenAQ key. Keeping past river days needs a KV namespace; `wrangler.own.toml` says how, and https://arun-live.nanobotco.workers.dev/river gives up to the last 14 days.
 
-The feed answers the live site and `localhost`. `live-worker/wrangler.toml` also lists `arun-staging` and your two GitHub Pages addresses; that list is not deployed yet, so a staging page shows saved readings until then. Keys do not go in Discord or Git.
+The feed answers the live site, `localhost`, `arun-staging`, https://martinsolo.github.io and https://myatkaungthant-jpg.github.io (deployed 3 December). A page at any other address shows saved readings. Keys do not go in Discord or Git.
 
 ## မြန်မာ
 
