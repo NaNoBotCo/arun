@@ -7,6 +7,7 @@ import { legacyScript, HASH_MOVES } from './legacy.mjs';
 import { SOURCES, NOT_USED, CORRECTIONS } from './data/sources.mjs';
 import { riverMath } from './river-math.mjs';
 import { portalMarkup } from './portal.mjs';
+import { sealArchive } from './temporal-receipt.mjs';
 
 const LANGS = SITE.locales;
 const LOC = { en: 'en-GB', km: 'km', th: 'th' };
@@ -60,6 +61,24 @@ export function makePages({ words, city, labTests, siteTests, css, tokens, clien
   const runtime = {};
   for (const l of LANGS) runtime[l] = Object.fromEntries(RUNTIME_KEYS.map((k) => [k, text(k, l)]));
   const R = city.river;
+  const ledger = sealArchive(R);
+  const L = (en, th, km) => TL({en,th,km});
+  const recent = [...ledger.entries].reverse().find(e => e.status === 'resolved' && e.forecast.lead_days === 3) || [...ledger.entries].reverse().find(e => e.status === 'resolved');
+  const ledgerTitle = L('What did we know before it happened?', 'เรารู้อะไรก่อนที่จะเกิดขึ้น?', 'តើយើងបានដឹងអ្វីមុនពេលវាកើតឡើង?');
+  const archiveLabel = L('Archived bulletin · not independently timestamped', 'ประกาศย้อนหลัง · ไม่มีเวลารับรองโดยอิสระ', 'ព្រឹត្តិបត្រប្រវត្តិសាស្ត្រ · គ្មានត្រាពេលឯករាជ្យ');
+  const comparison = e => '<span class="num">'+m2(e.forecast.estimate)+' m → '+m2(e.observation.value)+' m</span> · '+L('miss','คลาดเคลื่อน','កំហុស')+' '+e.absolute_error_cm+' cm';
+  function temporalLedger() {
+    const s=ledger.summary, numrow=(n,t)=>'<div class="tile"><span class="v">'+n+'</span><span class="k">'+t+'</span></div>';
+    const status=e=>e.status==='resolved'?L('Matched','มีผลวัด','មានទិន្នន័យវាស់'):e.status==='missing-observation'?L('Missing observation','ไม่มีผลวัด','ខ្វះទិន្នន័យវាស់'):L('Pending at archive cutoff','ยังไม่ถึงวันวัด ณ วันสิ้นสุดข้อมูล','មិនទាន់ដល់ថ្ងៃវាស់នៅចុងបណ្ណសារ');
+    const rows=[...ledger.entries].reverse().map(e=>'<tr id="receipt-'+e.comparison_id+'"><td>'+TD(e.forecast.issue_day)+'</td><td>'+TD(e.forecast.target_day)+'</td><td class="num">'+m2(e.forecast.estimate)+'</td><td class="num">'+m2(e.observation?.value)+'</td><td class="num">'+(e.absolute_error_cm??'—')+'</td><td>'+status(e)+'<br><code>'+e.comparison_id.slice(0,12)+'</code> <a href="#receipt-'+e.comparison_id+'" aria-label="Receipt">#</a></td></tr>').join('');
+    return '<style>#temporal-rows tr[id]{scroll-margin-top:30vh}#temporal-rows tr:target{outline:2px solid var(--dawn);outline-offset:-2px}</style><section class="wrap" id="temporal-ledger"><h2>'+ledgerTitle+'</h2><p>'+archiveLabel+' · Chaktomuk · '+TD(R.first_day)+' – '+TD(R.latest_day)+'</p>'+
+      (recent?'<p id="temporal-recent"><strong>'+TD(recent.forecast.issue_day)+' → '+TD(recent.forecast.target_day)+'</strong> · '+comparison(recent)+'</p>':'')+
+      '<details id="temporal-summary"><summary>'+L('Archive details and download','รายละเอียดบันทึกและดาวน์โหลด','ព័ត៌មានបណ្ណសារ និងទាញយក')+'</summary><div class="tiles">'+numrow(s.total,L('Forecasts','คำพยากรณ์','ការព្យាករណ៍'))+numrow(s.resolved,L('Matched to readings','จับคู่ผลวัดได้','ផ្គូផ្គងនឹងលទ្ធផលវាស់'))+numrow(s.pending,L('Pending at archive cutoff','ยังไม่ถึงวันวัด ณ วันสิ้นสุดข้อมูล','មិនទាន់ដល់ថ្ងៃវាស់នៅចុងបណ្ណសារ'))+numrow(s.missing,L('Missing observations','ไม่มีผลวัด','ខ្វះទិន្នន័យវាស់'))+'</div>'+
+      '<p class="small">'+L('Issue dates are from DHRW bulletins. Individual first-seen times and input cutoffs are unknown. The archive was retrieved on','วันที่ออกมาจากประกาศ DHRW ไม่ทราบเวลาที่พบครั้งแรกหรือเวลาตัดข้อมูล ดึงข้อมูลเมื่อ','កាលបរិច្ឆេទចេញផ្សាយពីព្រឹត្តិបត្រ DHRW ។ មិនដឹងពេលឃើញដំបូងនិងពេលបិទទិន្នន័យ។ ទាញយកនៅ')+' '+esc(ledger.source.retrieved_at)+'.</p>'+
+      '<p><a href="temporal-ledger.json" download>'+L('Download all evidence and SHA-256 receipts (JSON)','ดาวน์โหลดหลักฐานและรหัส SHA-256 (JSON)','ទាញយកភស្តុតាងនិងបង្កាន់ដៃ SHA-256 (JSON)')+' ↓</a></p><p class="small muted">'+L('Archive content digest, not proof of publication time:','รหัสตรวจสอบเนื้อหา ไม่ใช่หลักฐานเวลาเผยแพร่:','ស្នាមម្រាមដៃទិន្នន័យ មិនមែនភស្តុតាងពេលផ្សាយ៖')+' <code style="overflow-wrap:anywhere">'+ledger.integrity.root+'</code></p></details><details id="temporal-rows"><summary>'+L('Every forecast and its outcome','คำพยากรณ์ทั้งหมดและผลจริง','ការព្យាករណ៍ទាំងអស់និងលទ្ធផល')+'</summary><div class="tablewrap"><table><thead><tr><th>'+L('Issue day','วันออก','ថ្ងៃចេញ')+'</th><th>'+L('Target day','วันเป้าหมาย','ថ្ងៃគោលដៅ')+'</th><th>'+L('Forecast (m)','พยากรณ์ (ม.)','ព្យាករណ៍ (ម)')+'</th><th>'+L('Observed (m)','ผลวัด (ม.)','វាស់ (ម)')+'</th><th>'+L('Error (cm)','คลาดเคลื่อน (ซม.)','កំហុស (សម)')+'</th><th>'+L('Status / receipt','สถานะ / รหัส','ស្ថានភាព / បង្កាន់ដៃ')+'</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'+
+      '<p class="small muted"><a href="'+esc(R.source_url)+'">'+L('Source','แหล่งข้อมูล','ប្រភព')+' · DHRW</a></p></section>'+
+      '<script>(function(){function openReceipt(){var h=location.hash;if(!/^#receipt-[a-f0-9]{64}$/.test(h))return;var row=document.getElementById(h.slice(1));if(row){var nav=performance.getEntriesByType("navigation")[0];if(nav&&nav.type==="reload")history.scrollRestoration="manual";document.getElementById("temporal-rows").open=true;row.scrollIntoView({block:"center"});row.setAttribute("tabindex","-1");row.focus({preventScroll:true});}}window.addEventListener("hashchange",openReceipt);if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",openReceipt);else openReceipt();})();</script>';
+  }
   const cfg = { feed: FEED, river: { observed: R.latest.observed, level: R.latest.level_m }, words: runtime };
 
   function head({ route, depth, title, desc, card, cardAlt, canonical, extra = '', front = false, noindex = false, hosts = '' }) {
@@ -140,21 +159,60 @@ ${extra}</head>`;
   }
 
   // ---------- front door ----------
+  // Default surface: one place, one useful fact, one primary action. Preserve all instruments
+  // behind a native disclosure, including legacy deep links and shared experiment state.
+  function simpleArrival() {
+    return `<style>
+      #arrival{background:#081522;color:#f1e8d7;padding:clamp(20px,5vw,64px) 0}
+      #arrival .arrival-inner{width:min(840px,100%);margin:auto;padding:0 clamp(16px,5vw,42px);box-sizing:border-box}
+      #arrival h1{font-size:clamp(2rem,6vw,4rem);line-height:1.08;margin:0 0 8px;color:#f8ebd3}
+      #arrival p{margin:8px 0;line-height:1.4;color:#c5d6dd}
+      #arrival .arrival-fact{border-block:1px solid #294453;padding:12px 0;margin:16px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(70px,28%);align-items:center;gap:12px}
+      #arrival .spark{position:static;width:100%;height:auto;fill:none;stroke:#7dd7df;stroke-width:2}#arrival .spark .fc{stroke:#f2c579;stroke-dasharray:3 3}#arrival .spark .now{fill:#7dd7df;stroke:none;animation:none!important}
+      #arrival .arrival-value{font-size:clamp(1.8rem,5vw,2.8rem);font-weight:700;color:#f2c579;font-variant-numeric:tabular-nums}
+      #arrival a{color:#f2c579}
+      #arrival #cta{display:inline-flex;align-items:center;gap:.4em;min-height:44px;background:#f2c579;color:#081522;text-decoration:none;padding:8px 20px;border-radius:8px;font-weight:700}
+      #arrival .arrival-evidence{display:inline-block;margin-top:10px;font-size:.9rem;min-height:44px;line-height:1.4}
+      #advanced-tools>summary{padding:16px max(16px,calc((100% - 840px)/2));min-height:44px;box-sizing:border-box;cursor:pointer;color:#f1e8d7;background:#080f1b;font-weight:600}
+      .arrival-top .city-pill{display:none}
+      .arrival-top .menu-btn{display:inline-flex;align-items:center;justify-content:center;margin-left:auto}
+      .arrival-top .drawer{display:none;position:absolute;left:0;right:0;top:100%;background:var(--panel-solid);padding:12px 16px;border-bottom:1px solid var(--line);max-height:calc(100dvh - 56px);overflow:auto}
+      body.open .arrival-top .drawer{display:block}
+      .arrival-top .nav{flex-direction:column;align-items:stretch}
+      .arrival-top .nav a.city{display:block}
+      #advanced-tools>summary:focus-visible,#arrival a:focus-visible{outline:2px solid #f2c579;outline-offset:4px}
+      #advanced-tools:not([open])>summary{border-block-end:1px solid #294453}
+      .arrival-unknown{margin:12px auto;color:#f1f2ff;width:min(840px,calc(100% - 32px));max-width:none;box-sizing:border-box}.arrival-unknown a{color:#ffc670}
+      html[data-card] #arrival,html[data-card] #advanced-tools{display:none}
+      @media(max-height:420px){#arrival{padding:10px 0}#arrival .arrival-fact{margin:6px 0;padding:4px 0}#arrival p{margin:3px 0}}
+    </style>
+    <section id="arrival" aria-labelledby="arrival-title"><div class="arrival-inner">
+      <h1 id="arrival-title">Phnom Penh · ភ្នំពេញ</h1>
+      <p>${L('See the city. Explore what could happen next.','มองเมือง สำรวจสิ่งที่อาจเกิดขึ้นต่อไป','មើលទីក្រុង។ ស្វែងយល់ពីអ្វីដែលអាចកើតឡើងបន្ទាប់។')}</p>
+      <div class="arrival-fact"><div><p>${L('Chaktomuk river gauge','ระดับน้ำสถานีจตุมุข','កម្ពស់ទឹកនៅស្ថានីយចតុមុខ')} · ${TD(R.latest.observed,true)}</p>
+      <div class="arrival-value">${m2(R.latest.level_m)} m</div><p class="small">${L('Archived reading · DHRW','ค่าที่บันทึกไว้ · DHRW','ទិន្នន័យក្នុងបណ្ណសារ · DHRW')}</p></div>${spark()}</div>
+      <a id="cta" href="${cityLink(0)}" data-city="${cityLink(0)}">${L('Explore Phnom Penh','สำรวจพนมเปญ','ស្វែងយល់ពីភ្នំពេញ')} ↗</a>
+      ${recent?'<br><a class="arrival-evidence" href="'+href(0,'observatory','#receipt-'+recent.comparison_id)+'">'+L('How close was the forecast?','พยากรณ์แม่นแค่ไหน?','ការព្យាករណ៍ត្រឹមត្រូវកម្រិតណា?')+' · '+TD(recent.forecast.issue_day,true)+' → '+TD(recent.forecast.target_day,true)+' · '+recent.absolute_error_cm+' cm →</a>':''}
+    </div></section>`;
+  }
   function frontDoor() {
     const r = BY_ID.home, f1 = R.latest.forecast[0];
     const riverView = cityHash(STORIES.find((s) => s.id === 'river').view);
     const stories = STORIES.map((s) => `<a href="${cityLink(0, cityHash(s.view))}" data-city="${cityLink(0, cityHash(s.view))}" data-story="${s.id}">${ev(s.kind)} <span>${T(`home.story.${s.id}.t`)}</span> ↗</a>`).join('\n');
     const all = NAV.map((n) => `<li><a href="${n.id === 'city' ? cityLink(0) : href(0, n.id)}">${TL(n.label)}</a></li>`).join('');
-    return head({ route: r, depth: 0, title: r.title, desc: r.description, card: r.card, cardAlt: r.cardAlt, front: true, extra: '<link rel="preload" as="image" href="assets/hero-wide.jpg" media="(min-width: 901px), (orientation: landscape)">\n<link rel="preload" as="image" href="assets/hero-tall.jpg" media="(max-width: 900px) and (orientation: portrait)">\n' }) + `
+    return head({ route: r, depth: 0, title: r.title, desc: r.description, card: r.card, cardAlt: r.cardAlt, front: true }) + `
 <body>
-<div class="hero-pic" aria-hidden="true"><picture><source media="(max-width: 900px) and (orientation: portrait)" srcset="assets/hero-tall.jpg" width="900" height="1300"><img src="assets/hero-wide.jpg" width="1600" height="900" alt="" fetchpriority="high" decoding="async"></picture></div>
+<div class="hero-pic" aria-hidden="true"><picture><source media="(max-width: 900px) and (orientation: portrait)" srcset="assets/hero-tall.jpg" width="900" height="1300"><img src="assets/hero-wide.jpg" width="1600" height="900" alt="" loading="lazy" decoding="async"></picture></div>
 <div class="front">
-${header(0, 'home')}
+${header(0, 'home').replace('<header class="top">','<header class="top arrival-top">')}
 <main id="main">
-${portalMarkup}
+<div class="unknown arrival-unknown" role="status"><b>${T('home.unknown.t', { name: '\u0001' }).replace(/\u0001/g, '<span data-unknown-name></span>')}</b><span> ${T('home.unknown.d')}</span><ul>${all}</ul></div>
+${simpleArrival()}
+<details id="advanced-tools" data-load="idle"><summary>${L('Explore more','สำรวจเพิ่มเติม','ស្វែងយល់បន្ថែម')}</summary>
+<p class="wrap small" id="instrument-status" role="status" hidden><span data-loading>${L('Loading instruments…','กำลังโหลดเครื่องมือ…','កំពុងផ្ទុកឧបករណ៍…')}</span><span data-failed hidden>${L('Instruments unavailable. The city and archived evidence still work. Reload to try again.','เครื่องมือไม่พร้อมใช้งาน ยังเข้าถึงเมืองและหลักฐานได้ โหลดหน้าใหม่เพื่อลองอีกครั้ง','ឧបករណ៍មិនអាចប្រើបាន។ ទីក្រុងនិងភស្តុតាងនៅតែអាចប្រើបាន។ ផ្ទុកទំព័រឡើងវិញ។')}</span></p>
+${portalMarkup.replace('<h1>','<h2>').replace('</h1>','</h2>')}
 <script type="application/json" id="p-history-data">${JSON.stringify({provider:R.provider,source:R.source_url,record:R.record_hash,first:R.first_day,last:R.latest_day,series:R.series.map(x=>({d:x.date,v:x.level,f:x.forecast.map(y=>({d:y.valid,v:y.level,lead:y.lead}))}))}).replace(/</g, "\\u003c")}</script>
 <section class="p-signal" id="stories"><div class="wrap">
-<div class="unknown" role="status"><b>${T('home.unknown.t', { name: '\u0001' }).replace(/\u0001/g, '<span data-unknown-name></span>')}</b><span> ${T('home.unknown.d')}</span><ul>${all}</ul></div>
 <div class="p-signal-grid"><div><p class="p-signal-title"><span class="l" data-l="en">Observed / Phnom Penh</span><span class="l" data-l="th" lang="th">ข้อมูลวัด / พนมเปญ</span><span class="l" data-l="km" lang="km">ការវាស់ / ភ្នំពេញ</span></p>
 <a class="river-line" href="${cityLink(0, riverView)}" data-city="${cityLink(0, riverView)}">
 ${spark()}<span class="big"><span class="lab">${T('home.river.label')}</span><span class="v"><span data-river="level">${m2(R.latest.level_m)}</span> m</span><span data-river="ev" class="ev ev-measured">${T('ev.measured')}</span></span>
@@ -162,7 +220,23 @@ ${spark()}<span class="big"><span class="lab">${T('home.river.label')}</span><sp
 ${f1 ? `<span class="sub more"><span class="ev ev-forecast">${T('ev.forecast')}</span> <span data-river="next">${T('home.river.next', { date: D(f1.valid), v: m2(f1.level) })}</span></span>` : ''}
 <span class="sub more" data-live="river" data-mode="line" role="status">${T('home.river.snap')}</span>
 </a>
-</div><div><p class="p-signal-title"><span class="l" data-l="en">Enter the city</span><span class="l" data-l="th" lang="th">เข้าสู่เมือง</span><span class="l" data-l="km" lang="km">ចូលទីក្រុង</span></p><div class="p-signal-links"><a id="cta" href="${cityLink(0)}" data-city="${cityLink(0)}">${T('cta.city')} ↗</a>${stories}<a id="how" href="${href(0, 'evidence')}">${T('home.how.more')} ↗</a></div></div></div></div></section>
+</div><div><p class="p-signal-title"><span class="l" data-l="en">Enter the city</span><span class="l" data-l="th" lang="th">เข้าสู่เมือง</span><span class="l" data-l="km" lang="km">ចូលទីក្រុង</span></p><div class="p-signal-links"><a href="${cityLink(0)}" data-city="${cityLink(0)}">${T('cta.city')} ↗</a>${stories}<a id="how" href="${href(0, 'evidence')}">${T('home.how.more')} ↗</a></div></div></div></div></section>
+</details>
+<script>(function(){
+ var fold=document.getElementById('advanced-tools'),home=document.getElementById('home'),status=document.getElementById('instrument-status');
+ // the instruments grow the page as they load: a linked anchor is put back on screen once, unless the person has moved
+ var started=false,moved=false,linked=false;
+ ['wheel','touchstart','keydown','pointerdown'].forEach(function(n){addEventListener(n,function(){moved=true;},{once:true,passive:true});});
+ function activate(){
+   if(started||!fold.open)return;started=true;fold.dataset.load='loading';home.inert=true;home.setAttribute('aria-busy','true');status.hidden=false;
+   Promise.all([import('./portal/site/portal.client.js'),import('./portal/site/world-engine.client.js')])
+     .then(function(){return import('./portal/site/region.client.js');})
+     .then(function(){fold.dataset.load='ready';home.inert=false;home.removeAttribute('aria-busy');status.hidden=true;var q=new URLSearchParams(location.search),t=document.getElementById(location.hash.slice(1));if(q.has('world')&&!q.has('p'))document.getElementById('x-worlds').scrollIntoView({block:'start'});else if(!q.has('p')&&!moved&&linked&&t&&fold.contains(t))t.scrollIntoView({block:'start'});})
+     .catch(function(e){fold.dataset.load='failed';home.hidden=true;home.removeAttribute('aria-busy');status.querySelector('[data-loading]').hidden=true;status.querySelector('[data-failed]').hidden=false;console.warn('ARUN instruments unavailable',e);});
+ }
+ function reveal(){var q=new URLSearchParams(location.search),id=location.hash.slice(1),target=document.getElementById(id);linked=!!(id&&target&&fold.contains(target));if(q.has('p')||q.has('world')||linked)fold.open=true;activate();}
+ fold.addEventListener('toggle',activate);reveal();window.addEventListener('hashchange',reveal);
+})();</script>
 </main></div>
 ${cardFace('hero-wide.jpg', esc(words.en['home.h1']), 'Phnom Penh · ភ្នំពេញ', 0)}
 ${footer(0, r).replace('<footer class="foot"><div class="wrap">', "<footer class=\"foot p-terminal\"><details><summary id=\"more\"><strong>ARUN</strong><span class=\"l\" data-l=\"en\">Sources · methods · all destinations</span><span class=\"l\" data-l=\"th\" lang=\"th\">แหล่งข้อมูล · วิธีการ · ทุกหน้า</span><span class=\"l\" data-l=\"km\" lang=\"km\">ប្រភព · វិធីសាស្ត្រ · គ្រប់ទំព័រ</span></summary><div class=\"wrap\">").replace('</div></footer>', '</div></details></footer>')}
@@ -248,6 +322,7 @@ s.addEventListener('pointermove',at);s.addEventListener('pointerdown',at);s.addE
 ${header(1, 'observatory')}
 <main id="main">
 ${pageHead(T('obs.h1'), T('obs.lede'), 1)}
+${temporalLedger()}
 <section class="wrap" id="river"><h2>${T('obs.river')}</h2>
 <p>${T('obs.river.lede', { n: R.bulletins, total: R.days_expected, first: D(R.first_day), last: D(R.latest_day) })}</p>
 <div class="tiles">
@@ -493,6 +568,7 @@ ${css404}
   const files = {
     'index.html': frontDoor(),
     'observatory/index.html': observatory(),
+    'observatory/temporal-ledger.json': JSON.stringify(ledger,null,2)+'\n',
     'infrastructure/index.html': infrastructure(),
     'evidence/index.html': evidence(),
     '404.html': notFound(),

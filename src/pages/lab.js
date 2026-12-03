@@ -22,11 +22,14 @@ export function exhibitCard(m) {
 }
 
 export function labGrid() {
-  return h('div', { class: 'lab-grid-wrap' }, exhibitsByTopic().map((tp) => [
-    h('h2', { class: 'lab-h', id: 'topic-' + tp.id }, tl(tp.label), h('span', { class: 'count' }, ` ${tp.ids.length}`)),
-    h('p', { class: 'topic-lede' }, tl(tp.lede)),
-    h('div', { class: 'lab-grid' }, tp.ids.filter((id) => BY_ID[id]).map((id) => exhibitCard(BY_ID[id]))),
-  ]));
+  // One immediately playable topic; the remaining catalogue is available in four
+  // native disclosures. All 21 exhibit URLs and qualifications stay intact.
+  return h('div', { class: 'lab-grid-wrap' }, exhibitsByTopic().map((tp, i) =>
+    h('details', { class: 'lab-topic', open: i === 0 },
+      h('summary', {}, h('h2', { class: 'lab-h', id: 'topic-' + tp.id }, tl(tp.label), h('span', { class: 'count' }, ` ${tp.ids.length}`))),
+      h('p', { class: 'topic-lede' }, tl(tp.lede)),
+      h('div', { class: 'lab-grid' }, tp.ids.filter((id) => BY_ID[id]).map((id) => exhibitCard(BY_ID[id]))),
+    )));
 }
 
 export function lab(main) {

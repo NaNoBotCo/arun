@@ -5,6 +5,7 @@ import * as loom from '../src/kernels/e03.js';
 import * as sense from '../src/kernels/e04.js';
 import * as garden from '../src/kernels/e12.js';
 import * as time from '../src/kernels/e11.js';
+import {shadowFromSolar,decodePublicContext} from './discovery.js';
 const $=id=>document.getElementById(id), root=$('home');
 const seed=20261202, schema='arun-portal/1', G=32;
 let archive={series:[]};try{archive=JSON.parse($('p-history-data').textContent);}catch{}const archiveBy=new Map(archive.series.map(x=>[x.d,x.v]));const playable=archive.series.filter(x=>Number.isFinite(x.v)&&x.f.some(y=>Number.isFinite(y.v)&&Number.isFinite(archiveBy.get(y.d))));
@@ -13,6 +14,7 @@ const defaults=()=>({schema,mode:'loom',epoch:Date.now(),offset:0,lat:11.56,lon:
 const cfg=defaults();
 const numeric={epoch:[Date.UTC(2000,0,1),Date.UTC(2100,0,1)],offset:[-24,24],lat:[-90,90],lon:[-180,180],viewLat:[-80,80],viewLon:[-180,180],eff:[0,100],year:[0,30],path:[0,999],noise:[0,30],angle:[0,360],petals:[0,90],r:[2.5,4],iteration:[0,300],historyIndex:[0,Math.max(0,playable.length-1)],reveal:[0,1]};
 let frozen=false;
+let dateTyping=false; // a half-typed or out-of-range date is left alone until the field is left; the instant does not change
 try{const raw=new URL(location.href).searchParams.get('p');if(raw&&raw.length<2200){const p=JSON.parse(raw);if(p.schema===schema){for(const [k,[lo,hi]] of Object.entries(numeric))if(typeof p[k]==='number'&&Number.isFinite(p[k]))cfg[k]=clamp(p[k],lo,hi);for(const k of ['year','path','iteration','eff','noise','petals'])cfg[k]=Math.round(cfg[k]);if(['loom','sense','garden','time','history','planet'].includes(p.mode))cfg.mode=p.mode;if(typeof p.historyDate==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.historyDate)){const i=playable.findIndex(x=>x.d===p.historyDate);if(i>=0){cfg.historyIndex=i;cfg.historyDate=p.historyDate;}else if(p.mode==='history'){cfg.historyDate=p.historyDate;cfg.historyMissing=true;}}if(Array.isArray(p.sensors))cfg.sensors=[...new Set(p.sensors.filter(x=>Number.isInteger(x)&&x>=0&&x<G*G))].slice(0,12);frozen=true;}}}catch{}
 const lang=()=>document.documentElement.dataset.lang||'en';
 const L=(en,th,km)=>({en,th,km})[lang()]||en;
@@ -32,12 +34,18 @@ function planet(){
  if(globe){globe.setView(cfg.viewLon,cfg.viewLat);globe.setTime(day,u);globe.setMarker({lat:cfg.lat,lon:cfg.lon});if(globeActive)globe.draw();placeMarker();}
  const elevation=solar.sunElevationDeg(cfg.lat,cfg.lon,day,u), hrs=solar.daylightHours(cfg.lat,day),flux=solar.toaFlux(cfg.lat,day,solar.localSolarHour(u,cfg.lon));
  $('p-daylight').textContent=fmt(hrs)+' h';$('p-elevation').textContent=fmt(elevation)+'°';$('p-flux').textContent=fmt(flux,0)+' W/m²';
- $('p-clock').textContent=date.toISOString().slice(0,16).replace('T',' ')+' UTC';
+ const iso=date.toISOString(),picker=$('p-date');
+ if(!dateTyping&&picker.value!==iso.slice(0,10))picker.value=iso.slice(0,10);
+ picker.setAttribute('aria-label',L('Date (UTC)','วันที่ (UTC)','កាលបរិច្ឆេទ (UTC)'));
+ $('p-clock').textContent=iso.slice(11,16)+' UTC';
  $('p-offset').textContent=cfg.offset===0?(frozen?L('Saved instant','เวลาที่บันทึก','ពេលបានរក្សាទុក'):L('Now','ตอนนี้','ឥឡូវនេះ')):(cfg.offset>0?'+':'')+fmt(cfg.offset,2)+' h';
  $('p-coords').textContent=fmt(Math.abs(cfg.lat),2)+'° '+(cfg.lat>=0?'N':'S')+' · '+fmt(Math.abs(cfg.lon),2)+'° '+(cfg.lon>=0?'E':'W');
- $('p-place').textContent=L('Drag Earth or scrub time. Sunlight is calculated, not a weather forecast.','ลากโลกหรือเลื่อนเวลา แสงมาจากการคำนวณ ไม่ใช่พยากรณ์อากาศ','អូសផែនដី ឬរំកិលពេលវេលា។ ពន្លឺគណនាដោយគណិតវិទ្យា មិនមែនព្យាករណ៍អាកាសធាតុ។');
+ const sh=shadowFromSolar(cfg.lat,solar.declinationDeg(day),solar.localSolarHour(u,cfg.lon));
+ const result=sh.status==='night'?L('Sun below horizon','ดวงอาทิตย์อยู่ใต้ขอบฟ้า','ព្រះអាទិត្យនៅក្រោមជើងមេឃ'):sh.status==='low-sun'?L('Sun too low for a reliable length','ดวงอาทิตย์ต่ำเกินกว่าจะประมาณความยาว','ព្រះអាទិត្យទាបពេកសម្រាប់ប៉ាន់ប្រមាណប្រវែង'):sh.status==='overhead'?L('Shadow nearly zero','เงาเกือบเป็นศูนย์','ស្រមោលជិតសូន្យ'):L('1 m upright object: ','วัตถุตั้งตรง 1 ม.: ','វត្ថុបញ្ឈរ 1 ម៉ែត្រ៖ ')+fmt(sh.metres,1)+' m · '+fmt((Math.round(sh.bearing)%360),0)+'° '+L('from north','จากทิศเหนือ','ពីទិសជើង');
+ $('p-place').textContent=result+' · '+L('Approximate solar geometry, level ground and direct sun; not a weather forecast.','คำนวณจากตำแหน่งดวงอาทิตย์โดยประมาณ พื้นราบและแดดตรง ไม่ใช่พยากรณ์อากาศ','ធរណីមាត្រព្រះអាទិត្យប្រហាក់ប្រហែល ដីរាប និងពន្លឺផ្ទាល់ មិនមែនការព្យាករណ៍អាកាសធាតុ។');
 }
 function schedulePlanet(){if(!drawReq)drawReq=requestAnimationFrame(()=>{drawReq=0;planet();});}
+window.addEventListener('arun:public-place',e=>{const place=decodePublicContext(e.detail);if(!place)return;Object.assign(cfg,{lat:place.lat,lon:place.lon,viewLat:place.lat,viewLon:place.lon,epoch:place.epoch,offset:0});frozen=true;$('p-time').value=0;schedulePlanet();});
 try{
  globe=createGlobe(el,{lon0:cfg.viewLon,lat0:cfg.viewLat,spinDegPerSec:0,streamlines:false,particles:0,quality:.85,maxRes:640,scale:1});
  requestAnimationFrame(()=>{if(globe){globe.draw();$('p-loading').hidden=true;}});
@@ -45,7 +53,14 @@ try{
  new IntersectionObserver(es=>{globeActive=es[0].isIntersecting;if(globeActive)schedulePlanet();}).observe(el);
 }catch(e){$('p-loading').querySelector('.p-loadtext').textContent=L('Globe unavailable. Solar calculations still work.','ไม่สามารถแสดงโลก แต่ยังคำนวณแสงได้','មិនអាចបង្ហាញផែនដី ប៉ុន្តែអាចគណនាពន្លឺបាន។');console.warn(e);}
 $('p-time').value=cfg.offset;
-$('p-time').addEventListener('input',e=>{cfg.offset=Number(e.target.value);schedulePlanet();});
+$('p-time').addEventListener('input',e=>{dateTyping=false;const proposed=Number(e.target.value);const lo=(Date.UTC(2000,0,1)-cfg.epoch)/3600000,hi=(Date.UTC(2099,11,31,23,59,59,999)-cfg.epoch)/3600000;cfg.offset=clamp(proposed,lo,hi);e.target.value=cfg.offset;schedulePlanet();});
+$('p-date').addEventListener('change',e=>{
+ const picker=e.target,old=new Date(cfg.epoch+cfg.offset*3600000).toISOString(),d=picker.value;
+ const next=Date.parse(d+'T'+old.slice(11));
+ if(!picker.validity.valid||!Number.isFinite(next)||new Date(next).toISOString().slice(0,10)!==d||next<Date.UTC(2000,0,1)||next>=Date.UTC(2100,0,1)){dateTyping=true;return;}
+ dateTyping=false;cfg.epoch=next;cfg.offset=0;frozen=true;$('p-time').value=0;schedulePlanet();
+});
+$('p-date').addEventListener('blur',()=>{dateTyping=false;schedulePlanet();});
 $('p-now').onclick=()=>{frozen=false;cfg.epoch=Date.now();cfg.offset=0;$('p-time').value=0;schedulePlanet();};
 $('p-region').onclick=()=>{$('p-worlds').scrollIntoView({block:'start',behavior:'auto'});};
 $('p-asia').onclick=()=>{Object.assign(cfg,{lat:11.56,lon:104.93,viewLat:14,viewLon:105});schedulePlanet();};
@@ -211,4 +226,4 @@ spectraObserver.observe(root.querySelector('.p-tabs'));
 controls();
 new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible)schedule();else if(worker){worker.terminate();worker=null;request++;version++;pendingKey='';}},{rootMargin:'150px'}).observe(canvas);
 new MutationObserver(()=>{schedulePlanet();schedule();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-lang']});
-if(frozen&&cfg.mode!=='planet'){requestAnimationFrame(()=>$('p-discovery').scrollIntoView({block:'start',behavior:'instant'}));}
+if(frozen){requestAnimationFrame(()=>$((cfg.mode==='planet'?'p-planet':'p-discovery')).scrollIntoView({block:'start',behavior:'instant'}));}

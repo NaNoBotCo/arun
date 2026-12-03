@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {sealArchive} from '../../site/temporal-receipt.mjs';
+import {captureRecord,verifyCaptures,firstSeenForecasts} from '../../site/temporal-capture.mjs';
+const river={station:{code:'033401'},source_url:'https://example.invalid/',record_hash:'a'.repeat(64),file_sha256:'b'.repeat(64),fetched_at:'2026-10-01T01:00:00Z',parser:'fixture',first_day:'2026-10-01',latest_day:'2026-10-01',series:[{date:'2026-10-01',level:5,forecast:[{lead:1,valid:'2026-10-02',level:4.8}]}]};
+const archive=sealArchive(river), archives=new Map([[archive.integrity.root,archive]]);
+const a=captureRecord(null,archive,'2026-10-01T02:00:00.000Z'), b=captureRecord(a,archive,'2026-10-02T02:00:00.000Z');
+test('local captures link and verify against a separately held checkpoint',()=>{assert.equal(b.previous,a.id);assert.equal(verifyCaptures([a,b],archives,b.id),true);assert.equal(verifyCaptures([a,b],archives,a.id),false);assert.equal(verifyCaptures([a],archives,b.id),false);});
+test('editing or dropping a capture breaks known head verification',()=>{assert.equal(verifyCaptures([{...a,captured_at:'2026-10-01T03:00:00.000Z'},b],archives,b.id),false);assert.equal(verifyCaptures([b],archives,b.id),false);assert.equal(verifyCaptures([a,b],new Map(),b.id),false);});
+test('forecast identity first seen once; no independent witness',()=>{const f=firstSeenForecasts([a,b],archives,b.id);assert.equal(f.length,1);assert.equal(f[0].first_seen_at,a.captured_at);assert.equal(f[0].before_target_by_operator_clock,true);assert.equal(f[0].witness,null);});
+test('local midnight in Cambodia is the strict target boundary',()=>{const c=captureRecord(null,archive,'2026-10-01T17:00:00.000Z');assert.equal(firstSeenForecasts([c],archives,c.id)[0].before_target_by_operator_clock,false);});
+test('cannot capture before fetch, or with reversed clock',()=>{assert.throws(()=>captureRecord(null,archive,'2026-10-01T00:00:00.000Z'));assert.throws(()=>captureRecord(b,archive,a.captured_at));});

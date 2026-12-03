@@ -40,3 +40,10 @@
 .ex-card[data-topic]:hover .ex-card-glyph, .ex-card[data-topic]:active .ex-card-glyph { transform: scale(1.12) rotate(-6deg); }
 .ex-card[data-topic]:hover, .ex-card[data-topic]:focus-visible { border-color: var(--tc); }
 .lab-h { display: flex; align-items: baseline; gap: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+
+/* Lab topic disclosures replace the initial wall of 21 cards. */
+.lab-topic{border-top:1px solid var(--line);padding:8px 0 12px}
+.lab-topic>summary{cursor:pointer;min-height:44px;padding:6px 0;color:var(--fg)}
+.lab-topic>summary .lab-h{display:inline-flex;flex-wrap:wrap;border:0;padding:0;margin:0;vertical-align:middle;max-width:calc(100% - 28px)}
+.lab-topic>summary:focus-visible{outline:2px solid var(--dawn);outline-offset:4px}
+.lab-topic[open]>summary{margin-bottom:8px}

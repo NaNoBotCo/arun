@@ -170,13 +170,15 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     await page.waitForTimeout(300);
     const r = await page.evaluate(() => {
       const box = (el) => { const b = el.getBoundingClientRect(); return { top: b.top, bottom: b.bottom, left: b.left, right: b.right, shown: getComputedStyle(el).display !== 'none' && b.width > 0 }; };
-      const h1 = box(document.querySelector('#home h1')), globe = box(document.querySelector('#r-map')), pill = document.querySelector('.city-pill'), navCity = document.querySelector('.nav a.city');
-      return { globe, h1, anyCity: [pill, navCity].some((e) => e && box(e).shown && box(e).bottom <= innerHeight), href: document.querySelector('#cta').getAttribute('href'), lang: document.documentElement.lang, overflow: document.documentElement.scrollWidth > innerWidth + 1, vh: innerHeight, vw: innerWidth, text: document.querySelector('#cta').innerText.trim() };
+      const h1 = box(document.querySelector('#arrival h1')), city = box(document.querySelector('#cta')), fact = box(document.querySelector('#arrival .arrival-value')), trace = box(document.querySelector('#arrival .spark')), row = box(document.querySelector('#arrival .arrival-fact'));
+      return { h1, city, fact, trace, row, collapsed: !document.querySelector('#advanced-tools').open, href: document.querySelector('#cta').getAttribute('href'), lang: document.documentElement.lang, overflow: document.documentElement.scrollWidth > innerWidth + 1, vh: innerHeight, vw: innerWidth, text: document.querySelector('#cta').innerText.trim() };
     });
     const why = [];
-    if (!(r.globe.shown && r.globe.top < r.vh && r.globe.right <= r.vw && r.globe.bottom > 0)) why.push('no world engine in first viewport');
+    if (!(r.fact.shown && r.fact.bottom <= r.vh)) why.push('no dated fact in first viewport');
+    if (!(r.trace.shown && r.trace.top >= r.row.top - 1 && r.trace.bottom <= r.row.bottom + 1 && r.trace.right <= r.row.right + 1)) why.push('river trace outside its row');
+    if (!r.collapsed) why.push('advanced instruments open by default');
     if (!(r.h1.bottom <= r.vh && r.h1.top >= 0)) why.push('planetary headline off first screen');
-    if (!r.anyCity) why.push('no City link in the bar');
+    if (!(r.city.shown && r.city.bottom <= r.vh)) why.push('no primary city action in first viewport');
     if (r.lang !== lang) why.push('lang ' + r.lang);
     if (!r.href.includes('city/') || !r.href.includes('lang=' + lang)) why.push('href ' + r.href);
     if (r.overflow) why.push('scrolls sideways');
@@ -185,7 +187,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
     if (why.length) bad.push(`${lang}: ${why.join(', ')}`);
     await ctx.close();
   }
-  record(`E. ${label}: headline, regional schematic and City navigation are on the first screen in English, Khmer and Thai`, bad.length === 0, bad.join(' | '));
+  record(`E. ${label}: one headline, dated fact and primary city action are on the first screen in English, Khmer and Thai`, bad.length === 0, bad.join(' | '));
 }
 {
   const bad = [];
@@ -200,15 +202,61 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 }
 
 
+// ---------- Startup: heavy modules are not requested until intentional exploration
+{
+ const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
+ const fold=page.locator('#advanced-tools');
+ const resources=()=>page.evaluate(()=>performance.getEntriesByType('resource').map(e=>e.name).filter(n=>n.includes('/portal/')));
+ await page.waitForTimeout(300);
+ const before=await resources();
+ record('Startup: no instrument modules fetched on a closed arrival',before.length===0&&(await fold.getAttribute('data-load'))==='idle',before.join(' '));
+ await fold.locator('> summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
+ const after=await resources();
+ record('Startup: opening instruments loads all three modules', ['portal.client.js','world-engine.client.js','region.client.js'].every(n=>after.some(x=>x.endsWith('/'+n)))&&errors.length===0,errors.join(' '));
+ await fold.locator('> summary').click();await fold.locator('> summary').click();
+ const entryCount=xs=>xs.filter(x=>/\/(portal|world-engine|region)\.client\.js$/.test(x)).length;
+ record('Startup: reopen keeps initialized instruments without a duplicate entry-module request',entryCount(await resources())===entryCount(after)&&(await fold.getAttribute('data-load'))==='ready');
+ await ctx.close();
+}
+{
+ const {page,ctx}=await open('?lang=en',{width:390,height:844,mobile:true});
+ await page.route('**/portal/site/portal.client.js',r=>r.abort());
+ await page.locator('#advanced-tools > summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='failed');
+ record('Startup: failed module leaves city and evidence reachable',await page.locator('#cta').isVisible()&&await page.locator('.arrival-evidence').isVisible()&&await page.locator('#instrument-status [data-failed]').isVisible());
+ await ctx.close();
+}
+
 // ---------- Portal: real kernel-driven discoveries and replay
 {
   const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true,reducedMotion:'reduce'});
+ await page.locator('#advanced-tools > summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
   await page.waitForFunction(()=>document.querySelector('#p-daylight').textContent.includes(' h'));
   const before=await page.locator('#p-elevation').textContent();
   await page.locator('#p-time').evaluate(e=>{e.value=12;e.dispatchEvent(new Event('input',{bubbles:true}));});
   await page.waitForFunction(v=>document.querySelector('#p-elevation').textContent!==v,before);
   record('Portal: solar geometry changes when time changes',before!==(await page.locator('#p-elevation').textContent()));
+  const hour=await page.locator('#p-clock').textContent();
+  await page.locator('#p-date').fill('2035-06-21');
+  await page.locator('#p-date').dispatchEvent('change');
+  await page.waitForFunction(()=>document.querySelector('#p-offset').textContent==='Saved instant');
+  record('Portal: date jump preserves selected UTC hour and resets fine scrub',(await page.locator('#p-date').inputValue())==='2035-06-21'&&(await page.locator('#p-clock').textContent())===hour&&(await page.locator('#p-time').inputValue())==='0');
+  const kept=await page.locator('#p-elevation').textContent();
+  await page.locator('#p-date').fill('1999-01-01');
+  await page.locator('#p-date').dispatchEvent('change');
+  const during=await page.locator('#p-elevation').textContent();
+  await page.locator('#p-date').blur();
+  await page.waitForFunction(()=>document.querySelector('#p-date').value==='2035-06-21').catch(()=>{});
+  record('Portal: out-of-range date does not silently change selected instant',during===kept&&(await page.locator('#p-date').inputValue())==='2035-06-21'&&(await page.locator('#p-elevation').textContent())===kept);
+  await page.focus('#p-date');
+  for(const k of '02292024')await page.keyboard.press(k);
+  await page.locator('#p-date').blur();
+  await page.waitForTimeout(100);
+  record('Portal: a date typed digit by digit is reached, year included',(await page.locator('#p-date').inputValue())==='2024-02-29'&&(await page.locator('#p-clock').textContent())===hour,await page.locator('#p-date').inputValue());
   await page.locator('#p-now').click();
+  await page.waitForFunction(()=>document.querySelector('#p-offset').textContent==='Now');
   await page.locator('#p-discovery').scrollIntoViewIfNeeded();
   await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('positive net benefit'));
   const base=await page.locator('#p-result').textContent();
@@ -244,6 +292,8 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 // ---------- Portal 2570: no brochure grids; every preview selects its matching instrument
 {
  const {page,ctx,errors}=await open('?lang=en',{width:1366,height:768});
+ await page.locator('#advanced-tools > summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
  await page.locator('#p-discovery').scrollIntoViewIfNeeded();
  await page.waitForFunction(()=>document.querySelector('#p-result').textContent.includes('positive net benefit'));
  const state=await page.evaluate(()=>({old:document.querySelectorAll('.sheet#stories,.sheet#how,.sheet#more').length,previews:document.querySelectorAll('[data-p-preview]').length,links:document.querySelectorAll('[data-story]').length,closed:!document.querySelector('.p-terminal details').open}));
@@ -257,6 +307,8 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 // ---------- World engine first view and interaction
 {
  const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
+ await page.locator('#advanced-tools > summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
  await page.waitForFunction(()=>document.querySelector('#x-life-d').textContent==='0.1790');
  await page.locator('#x-life-time').evaluate(e=>{e.value=100;e.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.waitForFunction(()=>document.querySelector('#x-life-d').textContent==='0.0000');
@@ -269,15 +321,83 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
  await ctx.close();
 }
 
+// a smooth scroll has stopped when the page has been at the same height for 400 ms
+const settled=(page)=>page.evaluate(()=>new Promise((res)=>{let y=scrollY,t0=performance.now(),start=t0;const f=()=>{const n=performance.now();if(scrollY!==y){y=scrollY;t0=n;}if(n-t0>400||n-start>6000)res();else requestAnimationFrame(f);};requestAnimationFrame(f);}));
+
+// ---------- A shared link to a past instant; older anchors; the folded menu
+{
+ const p=encodeURIComponent(JSON.stringify({schema:'arun-portal/1',mode:'planet',epoch:Date.UTC(2024,1,29,3,17),offset:-2,lat:11.99,lon:105.46,viewLat:11.99,viewLon:105.46}));
+ const {page,ctx,errors}=await open('?lang=en&p='+p+'#home',{width:390,height:844,mobile:true});
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready'&&document.querySelector('#p-date').value!=='');
+ await settled(page);
+ const s=await page.evaluate(()=>({open:document.querySelector('#advanced-tools').open,date:document.querySelector('#p-date').value,clock:document.querySelector('#p-clock').textContent,time:document.querySelector('#p-time').value,coords:document.querySelector('#p-coords').textContent,top:document.querySelector('#p-planet').getBoundingClientRect().top,vh:innerHeight}));
+ record('Links: a shared past instant opens its instrument at its own date, hour, offset and place',s.open&&s.date==='2024-02-29'&&s.clock==='01:17 UTC'&&s.time==='-2'&&s.coords.includes('105.46')&&s.top>=-1&&s.top<s.vh&&errors.length===0,JSON.stringify(s)+errors.join(' | '));
+ await ctx.close();
+ const bad=[];
+ for(const h of ['home','stories','how','p-worlds','p-discovery','p-planet','x-worlds','r-region']){
+  const o=await open('?lang=en#'+h,{width:390,height:844,mobile:true});
+  await settled(o.page);
+  const v=await o.page.evaluate(id=>{const e=document.getElementById(id),b=e.getBoundingClientRect();return document.querySelector('#advanced-tools').open&&e.checkVisibility()&&b.top>=-1&&b.top<innerHeight;},h);
+  if(!v)bad.push(h);await o.ctx.close();
+ }
+ record('Links: every older anchor inside the fold opens it and is on screen',bad.length===0,bad.join(', '));
+ const m=await open('?lang=en',{width:1366,height:768});
+ const links=()=>m.page.evaluate(()=>[...document.querySelectorAll('#drawer a')].filter(e=>e.checkVisibility()).length);
+ const shut=await links();await m.page.focus('.menu-btn');await m.page.keyboard.press('Enter');const opened=await links();
+ await m.page.keyboard.press('Tab');const inside=await m.page.evaluate(()=>document.querySelector('#drawer').contains(document.activeElement));
+ await m.page.keyboard.press('Escape');const after=await m.page.evaluate(()=>[document.activeElement.className,document.querySelector('.menu-btn').getAttribute('aria-expanded')].join(' '));
+ record('Menu: on a desktop it opens with Enter, Tab goes into it, Escape closes it and returns to the button',shut===0&&opened>=5&&inside&&after==='menu-btn false'&&(await links())===0,`${shut} ${opened} ${inside} ${after}`);
+ await m.ctx.close();
+}
+
+// ---------- Temporal evidence discovery and deep-link continuity
+{
+ const {page,ctx,errors}=await open('?lang=en',{width:390,height:844,mobile:true});
+ const link=page.locator('#arrival .arrival-evidence');
+ record('Temporal: dated evidence link is visible without opening advanced tools',await link.isVisible()&&!(await page.locator('#advanced-tools').evaluate(e=>e.open)));const href=await link.getAttribute('href');
+ await link.click();
+ await page.waitForSelector('#temporal-ledger');
+ record('Temporal: archive has honest trust label',(await page.locator('#temporal-ledger').textContent()).includes('not independently timestamped'));
+ const id=new URL(href,site.origin+BASE).hash.slice(1);
+ await page.waitForFunction(id=>document.getElementById(id)&&document.getElementById('temporal-rows').open,id);
+ const json=await get(BASE+'observatory/temporal-ledger.json'), a=JSON.parse(json.text);
+ record('Temporal: deep link opens exact receipt and export carries it',json.status===200&&a.entries.some(e=>'receipt-'+e.comparison_id===id)&&a.integrity.witness===null);
+ record('Temporal: technical archive summary closed by default',!(await page.locator('#temporal-summary').evaluate(e=>e.open)));
+ await page.locator('#temporal-summary > summary').click();
+ const [dl]=await Promise.all([page.waitForEvent('download'),page.locator('#temporal-ledger a[download]').click()]);
+ const saved=JSON.parse(readFileSync(await dl.path(),'utf8'));
+ record('Temporal: the download link saves the evidence file the page was built with',saved.integrity.root===a.integrity.root&&(await page.locator('#temporal-ledger').textContent()).includes(saved.integrity.root),dl.suggestedFilename());
+ for(const how of ['a fresh tab','a refresh']){
+  const q=how==='a refresh'?page:await ctx.newPage();
+  if(q===page){await page.evaluate(()=>document.getElementById(location.hash.slice(1)).scrollIntoView({behavior:'instant'}));await page.reload();}else await q.goto(page.url());
+  await q.waitForFunction(()=>document.getElementById('temporal-rows').open);
+  await settled(q);
+  const row=await q.evaluate(()=>{const e=document.getElementById(location.hash.slice(1)),b=e.getBoundingClientRect(),c=e.firstElementChild.getBoundingClientRect();return{top:Math.round(b.top),bottom:Math.round(b.bottom),vh:innerHeight,uncovered:e.contains(document.elementFromPoint(c.left+4,b.top+4))};});
+  record(`Temporal: a receipt link in ${how} shows its own row, clear of the top bar`,row.uncovered&&row.bottom<=row.vh,JSON.stringify(row));
+  if(q!==page)await q.close();
+ }
+ await page.goBack();
+ await page.waitForSelector('#arrival');
+ record('Temporal: Back returns to the collapsed arrival',!(await page.locator('#advanced-tools').evaluate(e=>e.open)));
+ record('Temporal: archive statuses partition forecasts',a.summary.total===a.summary.resolved+a.summary.pending+a.summary.missing);
+ record('Temporal: no browser errors',errors.length===0,errors.join(' | '));
+ await ctx.close();
+}
+
 // ---------- Regional exploration
 {
  const {page,ctx,errors}=await open('?lang=en',{width:1366,height:768});
+ await page.locator('#advanced-tools > summary').click();
+ await page.waitForFunction(()=>document.querySelector('#advanced-tools').dataset.load==='ready');
  await page.waitForFunction(()=>document.querySelector('#r-summary').textContent.includes('simulated requests'));
  const initial=await page.locator('#r-many').textContent();
  await page.locator('#r-nodes').evaluate(e=>{e.value=1;e.dispatchEvent(new Event('input',{bubbles:true}));});
  await page.waitForFunction(()=>document.querySelector('#r-one').textContent===document.querySelector('#r-many').textContent);
  record('Regional: identical workloads on identical assumed capacity produce identical counts',initial!==(await page.locator('#r-many').textContent()));
+ record('Regional: first-stage physical proof is present and labelled calculated',(await page.locator('#r-shadow-proof').textContent()).includes('Calculated'));
  await page.locator('[data-r-city="1"]').click();
+ await page.waitForFunction(()=>document.querySelector('#p-coords').textContent.includes('105.46'));
+ record('Regional: city selection changes planetary coordinates',(await page.locator('#r-shadow-proof').textContent()).includes('Kampong Cham'));
  record('Regional: deployed city opens its existing route',(await page.locator('#r-city-open').getAttribute('href')).includes('city/kampong-cham/'));
  await page.locator('[data-r-city="4"]').click();
  record('Regional: candidate city does not claim an existing app',await page.locator('#r-city-open').isHidden());
@@ -309,7 +429,7 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
   await k.page.keyboard.press('Tab'); await k.page.keyboard.press('Tab');
   const order = [];
   for (let i = 0; i < 14; i++) { order.push(await k.page.evaluate(() => (document.activeElement.id || document.activeElement.className || document.activeElement.tagName).toString().split(' ')[0])); await k.page.keyboard.press('Tab'); }
-  record('F. keyboard: Tab reaches City, menu and a portal control', order.includes('city-pill') && order.includes('menu-btn') && (order.includes('p-globe') || order.includes('p-share-planet') || order.includes('p-time')), order.join(' → '));
+  record('F. keyboard: Tab reaches primary city action and menu, without hidden instrument controls', order.includes('cta') && order.includes('menu-btn') && !order.includes('p-time') && !order.includes('p-date'), order.join(' → '));
   await k.ctx.close();
 }
 
@@ -357,14 +477,18 @@ for (const [w, h, mobile, label] of [[360, 640, true, 'phone 360×640'], [1366, 
 {
   const { page, ctx, errors } = await open('laboratory/#lab');
   await page.waitForSelector('.lab-grid .ex-card');
-  const cards = await page.evaluate(() => [...document.querySelectorAll('.lab-grid .ex-card')].map((a) => ({ href: a.getAttribute('href'), topic: a.dataset.topic, q: (a.querySelector('.ex-card-q') || {}).innerText || '', id: a.querySelector('.ex-id').innerText })));
+  const cards = await page.evaluate(() => [...document.querySelectorAll('.lab-grid .ex-card')].map((a) => ({ href: a.getAttribute('href'), topic: a.dataset.topic, q: (a.querySelector('.ex-card-q') || {}).textContent || '', id: a.querySelector('.ex-id').textContent })));
   const heads = await page.evaluate(() => [...document.querySelectorAll('.lab-h')].map((h) => h.id));
   const wrong = cards.filter((c) => EXHIBIT_TOPICS_HAS(c));
   function EXHIBIT_TOPICS_HAS(c) { const x = EXHIBIT_TOPICS[c.id]; return !x || x.topic !== c.topic || x.q.en !== c.q || c.href !== '#' + c.id.toLowerCase(); }
   record('H. catalogue: 21 cards under five topics, each led by its question, none sorted by priority', cards.length === 21 && new Set(cards.map((c) => c.id)).size === 21 && wrong.length === 0 && heads.length === TOPICS.length && !(await page.locator('.lab-grid.core').count()), wrong.map((c) => c.id).join(', '));
+  record('H. only the first topic is expanded initially',await page.locator('.lab-topic').count()===5&&await page.locator('.lab-topic[open]').count()===1);
   const bad = [];
   for (const c of cards) {
-    await page.click(`.lab-grid .ex-card[href="${c.href}"]`);
+    const link=page.locator(`.lab-grid .ex-card[href="${c.href}"]`);
+    const group=page.locator('.lab-topic').filter({has:link});
+    if(!(await group.evaluate(e=>e.open)))await group.locator('summary').click();
+    await link.click();
     await page.waitForSelector(`.ex[data-ex="${c.id}"] [role=tab]`, { timeout: 10000 }).catch(() => bad.push(c.id));
     await page.goBack();
     await page.waitForSelector('.lab-grid .ex-card');

@@ -49,10 +49,10 @@ export const ROUTES = [
     description: 'Siem Reap, made by the engine behind the Phnom Penh page from Siem Reap’s own data in a timed build of 54 minutes with no step by hand: buildings, streets, ground heights, the satellite water record, traffic lights and 360° street photos at 23 corners. DHRW publishes no river gauge for Siem Reap, so the page has no river reading and no river-rise what-if.',
   },
   {
-    id: 'observatory', path: 'observatory/', built: 'platform', nav: true, category: 'platform', updated: '2026-11-30', card: 'observatory/card.jpg',
+    id: 'observatory', path: 'observatory/', built: 'platform', nav: true, category: 'platform', updated: '2026-12-02', card: 'observatory/card.jpg',
     label: { en: 'Observatory', km: 'អង្កេតដ្ឋាន', th: 'หอสังเกตการณ์' },
     title: 'ARUN Observatory · Phnom Penh by the numbers that have a source',
-    description: 'The river at Chaktomuk day by day since 1 October 2026, forecasts scored against the readings that followed, counts from the mapped city, the gaps in the data, and corrections. Each number names its source and date.',
+    description: 'The river at Chaktomuk day by day since 1 October 2026, forecasts scored against the readings that followed, a retrospective temporal evidence ledger and downloadable receipts, counts from the mapped city, the gaps in the data, and corrections. Each number names its source and date.',
     cardAlt: 'A chart of the river level at Chaktomuk from 1 October to 30 November 2026, falling from the wet season.',
   },
   {

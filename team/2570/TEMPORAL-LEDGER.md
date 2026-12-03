@@ -1,0 +1,36 @@
+# TEMPORAL EVIDENCE LEDGER — P0 / December 2, 2026
+
+## North star
+A general-purpose memory for what was knowable when: predictions, observations, revisions, decisions and alternatives. ARUN is the first application. A timestamp is not truth; a hash is not time; a simulation is not an observation; a counterfactual is not an observed outcome. Protect the ability to challenge and correct the ledger.
+
+## Current working slice
+- site/temporal-archive.mjs projects the Chaktomuk DHRW archive into point forecasts, observations and comparisons; explicitly labels date precision, unknown first-seen, unknown issue clock, unknown input cutoff. 180 forecasts, 171 matched, six pending at Nov 30 archive cutoff, three missing. Score paired observations with no-change baseline; no cherry-picking, no inference of uncertainty from point forecasts.
+- site/temporal-receipt.mjs makes SHA-256 forecast/observation/comparison IDs and an archive root. Unchanged comparisons survive unrelated archive revisions. Verification needs a separately obtained expected root; it is not an independent witness.
+- site/temporal-capture.mjs makes local operator-clock capture chains, first-seen projections and strict pre-target-day eligibility (ICT midnight). tools/ledger-capture.mjs provides one-writer local storage and checkpoint verification. No live collector or external time witness is running.
+- site/pages.mjs inserts a first-screen real comparison and exact receipt deep link, expanded Observatory archive and JSON export. Rebuild through the existing publisher. This UI is source-wired but untested in browser. Do not hand-edit docs.
+- Tests: exact GitHub blob versions of three modules, CLI and two test files reproduced locally; 16/16 Node tests pass with a reconstructed river-only subset of the actual committed archive. Ten earlier pure projection checks ran directly on fetched archive. Local CLI smoke verified a single temporary capture and deduplication, then discarded the store. No independent timestamp or deployed receipt exists as a result.
+
+## Temporal semantics (normative)
+Preserve these separately: source issue date/time and precision, data cutoff, first seen by our collector, external witness receipt time, target interval, outcome time/precision, ingestion/revision time. UTC instants with explicit calendar zone. Date-only DHRW bulletins are not assigned a made-up time. Missing is not zero, pending is relative to a snapshot, and unknown is not false.
+Forecast identity is based on immutable normalized claim. Observation identity is immutable. Comparison identity binds both, status and metrics, not unrelated snapshot revision; archive root binds source revision and all entries. Preserve corrections as new records with references; old receipts must remain resolvable. Current same-snapshot anchors cannot resolve a changed or removed comparison after a later rebuild: persistent history/resolver is a P0 release blocker.
+Hash profile arun-sorted-json/1 uses recursively sorted JS object keys, JSON scalar serialization, arrays in given order, UTF-8; no non-finite values. Use a standardized canonicalization profile before external multi-language interop; version migration explicitly. Never expose raw personal location, secrets or personal surveillance data in public commitments.
+
+## P0 next, in order
+1. **Prospective capture today** (engineering): poll permitted DHRW source, store immutable raw responses/parser version/clock and outage events, record forecast IDs as first seen; no silently replacing inputs. Use managed single writer or transactional append, secure clock, backup, explicit retention, safe retries and recovery. Respect source licence and access limits; archive attribution is not permission to resell raw data. Existing local CLI is only a prototype.
+2. **Independent witness** (Marcus + engineering): submit a Merkle/checkpoint digest to independently controlled signed timestamp/transparency service; store signed receipt, key identity, verification result and inclusion proof. Independent verification of pre-target witness time required before any UI can label a forecast witnessed in advance. Witness proves commitment existed, not claim truth or lack of hidden prior information. Preserve failed submissions and late receipts. No blockchain requirement.
+3. **Persistent receipt resolver** (engineering): immutable snapshots retained under roots; old links resolve exact old content or explicit unavailable state, never silently substitute newer numbers. City #v=1, root state, lab run and source record use adapters; exact private GPS stays local. Show actual city evidence versus related laboratory model, not implied shared math.
+4. **Zero-instruction experience** (Wai Tun/Beer): one time ribbon with naturally discoverable past/now/future. Home shows one resolved receipt; city object reveals what was known then; tap outcome opens comparable forecast; tap details reveals receipt. Native English/Khmer/Thai review, low-end Android, reduced motion, no forced animation. Distinguish witnessed, source-attributed, local-captured, simulated and unknown in plain language.
+5. **Honest scoring** (Marcus): prospective and retrospective cohorts separate; score by horizon/metric/provider. Record version, input snapshot, missing outcomes, denominator and comparator before outcomes. Point errors plus proper probability scores and calibration once distributions actually exist. Blind replay hides future until reveal, never call it prospective. Capture late and contradictory forecasts; audit selection bias.
+6. **Release gates** (Michael): full repository tests, site build and browser acceptance, exact mobile screenshot and no-clipping test, deep-link refresh and back/forward, stale/missing feeds, old receipt recovery, correction and witness failure. Add negative tests for clock skew, forked log, key rotation, omitted forecast and data leakage. Validate rollback. Draft PR only until gates clear.
+
+## Long-range platform
+Temporal query interface: as-of(known time, target time, place, source policy). Branching scenario graph with explicit assumptions, evidence IDs, intervention times, model versions and seeds. Decision records document choices, constraints, alternatives and uncertainty before action; do not infer individual motives or claim causal attribution from mere sequence. Future experiments can be pre-registered and scored on held-out outcomes. Market: verified forecast exchange, institutional incident learning, AI output provenance/observability, climate adaptation, infrastructure operator receipts and auditable public-private pilots. Open verifier and export; sell capture reliability, compute, monitoring, retention, integration and governance instead of control over truth.
+
+## Commands
+node --test test/kernels/temporal*.test.mjs
+node tools/ledger-capture.mjs capture <private-dir> site/data/city.json
+node tools/ledger-capture.mjs verify <private-dir> <independently-held-head>
+npm test && npm run build && npm run test:site && npm run test:browser
+npm run site
+
+Capture and verify only against a locally asserted clock until the witness is integrated. Never commit private capture directories. Local chain head supplied by the same store is self-consistency only. Do not publish until reviewed. Human owners are proposed assignments, not accepted commitments.
