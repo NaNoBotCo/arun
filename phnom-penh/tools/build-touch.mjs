@@ -28,7 +28,15 @@ const fonts = `
 @font-face{font-family:'Kantumruy Pro';font-weight:300 700;font-display:swap;src:url(data:font/woff2;base64,${font('KantumruyPro-400-khmer')}) format('woff2');unicode-range:${KM}}
 @font-face{font-family:'Noto Sans Thai';font-weight:300 700;font-display:swap;src:url(data:font/woff2;base64,${font('NotoSansThai-400-thai')}) format('woff2');unicode-range:${TH}}`;
 const MBF = `${process.env.HOME}/.tokens/MAPBOX_TOKEN`;
-const MBT = process.env.ARUN_NO_MAPBOX ? '' : (process.env.ARUN_MAPBOX_TOKEN || (existsSync(MBF) ? readFileSync(MBF, 'utf8').trim() : ''));
+// --live-token: the public token the live page already carries, so a release build needs no Mapbox account
+const LIVE = 'https://nanobotco.github.io/arun/city/';
+const liveToken = async () => {
+  const r = await fetch(LIVE), m = r.ok && (await r.text()).match(/pk\.[\w-]+\.[\w-]+/);
+  if (!m) { console.error(`no Mapbox token found in ${LIVE} (HTTP ${r.status}); set ARUN_MAPBOX_TOKEN`); process.exit(2); }
+  return m[0];
+};
+const MBT = process.argv.includes('--live-token') ? await liveToken()
+  : process.env.ARUN_NO_MAPBOX ? '' : (process.env.ARUN_MAPBOX_TOKEN || (existsSync(MBF) ? readFileSync(MBF, 'utf8').trim() : ''));
 if (MBT && !MBT.startsWith('pk.')) { console.error('MAPBOX token must be a public pk. token'); process.exit(2); }
 const landmarks = (hasD('landmarks.json') ? rdD('landmarks.json') : []).map(({ id, lat, lng, en, km, th, t_en, t_km, t_th }) => ({ id, lat, lng, en, km, th, t_en, t_km, t_th }));
 const geoJ = rdD('geo.json');
