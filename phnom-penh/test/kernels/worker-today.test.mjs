@@ -64,3 +64,12 @@ test('GET /today: JSON for the page, cached only when a model answered', async (
   assert.equal((await r2.json()).ok.weather, true);
   assert.equal(globalThis.caches.default.m.size, 1);
 });
+
+test('the feed answers the live site, this computer and the listed staging pages, and nobody else', async () => {
+  upstream();
+  const env = { ALLOW_ORIGINS: 'https://one.github.io, https://two.github.io' };
+  const got = async (origin, e = env) => (await worker.fetch(new Request('https://x/none', { headers: { origin } }), e, {})).headers.get('access-control-allow-origin');
+  for (const o of ['https://nanobotco.github.io', 'http://localhost:8790', 'http://127.0.0.1:8790', 'https://one.github.io', 'https://two.github.io']) assert.equal(await got(o), o);
+  for (const o of ['https://three.github.io', 'http://127.0.0.1.evil.example', '']) assert.equal(await got(o), 'https://nanobotco.github.io');
+  assert.equal(await got('https://one.github.io', {}), 'https://nanobotco.github.io');
+});

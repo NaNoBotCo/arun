@@ -3,6 +3,7 @@
 // GET /today → { at, weather: { current, hourly, units }, air: { current, hourly, units }, sensors, ok }: the weather model's and the air model's
 //              hours from yesterday to two days ahead (Open-Meteo; CAMS for air) and the PM2.5 sensors reporting now (OpenAQ), cached 10 minutes
 // GET /river → { latest, checked_at, ok, bulletins: { 'YYYY-MM-DD': bulletin }, source_url }: DHRW's river bulletins as parsed by src/live/dhrw.js
+// Pages allowed to read it: the live site, localhost, and the addresses in ALLOW_ORIGINS (comma separated, wrangler.toml).
 // The OpenAQ key stays here as a secret (OPENAQ_KEY); OpenAQ's terms say not to share it.
 // With a KV namespace bound as RIVER, each day's bulletin is stored once under its date and a later, different
 // version of the same day goes beside it; without one, /river serves today's bulletin from the edge cache.
@@ -16,7 +17,8 @@ const DAYS = 14;
 export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url), origin = req.headers.get('origin') || '';
-    const allow = origin === SITE || /^http:\/\/localhost(:\d+)?$/.test(origin) ? origin : SITE;
+    const more = String((env && env.ALLOW_ORIGINS) || '').split(',').map(o => o.trim()).filter(Boolean);
+    const allow = origin === SITE || more.includes(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin) ? origin : SITE;
     const cors = { 'access-control-allow-origin': allow, vary: 'origin' };
     if (req.method === 'OPTIONS') return new Response(null, { headers: { ...cors, 'access-control-allow-methods': 'GET' } });
     if (url.pathname === '/river') {

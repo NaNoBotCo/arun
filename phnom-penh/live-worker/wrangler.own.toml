@@ -1,0 +1,17 @@
+# Your own copy of the feed, in your own free Cloudflare account. From phnom-penh/live-worker:
+#   npx wrangler dev -c wrangler.own.toml             on this computer, no account
+#   npx wrangler deploy -c wrangler.own.toml          at arun-feed.<your subdomain>.workers.dev
+# Air sensors need a free OpenAQ key: npx wrangler secret put OPENAQ_KEY -c wrangler.own.toml
+# Without a KV namespace /river serves today's bulletin only. To keep every day: npx wrangler kv namespace create RIVER,
+# then add the block it prints here, with binding = "RIVER".
+name = "arun-feed"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+preview_urls = false
+
+[vars]
+ALLOW_ORIGINS = "https://martinsolo.github.io,https://myatkaungthant-jpg.github.io"
+
+[triggers]
+crons = ["15 1 * * *", "15 4 * * *", "15 9 * * *"]
