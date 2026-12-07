@@ -13,7 +13,7 @@ const open = async (vp, q, touch) => { const ctx = await browser.newContext({ vi
   const { ctx, page } = await open({ width: 390, height: 844 }, '?lang=en&noflow=1', true);
   const moved = await page.evaluate(() => new Promise(res => { let n = 0, f = 0, last = null; const t0 = performance.now(); const tick = () => { const c = __world.ctrl, p = [c.target.x, c.target.z, c.dist, c.az, c.el].map(v => v.toFixed(3)).join(); if (last !== null && p !== last) n++; last = p; f++; if (performance.now() - t0 < 15000) requestAnimationFrame(tick); else res({ frames: f, moved: n }); }; tick(); }));
   check('live: a first visit holds still for 15 s', moved.frames > 200 && moved.moved === 0, JSON.stringify(moved));
-  await page.evaluate(() => { __touch.tourOff(true); document.getElementById('mode').click(); }); await page.waitForTimeout(500);
+  await page.evaluate(() => { __touch.tourOff(true); document.querySelector('#modes [data-mode="sim"]').click(); }); await page.waitForTimeout(500);
   const w = await page.evaluate(() => ({ sel: __S.sel && __S.sel.kind, rows: document.querySelectorAll('.wi-row').length, a: document.querySelector('#wi-a').textContent, b: document.querySelector('#wi-b').textContent, what: __touch.what }));
   check('live: What if opens in place with its list and the loom (1 → 4)', w.sel === 'whatif' && w.what === 'today' && w.rows === 6 && w.a === '1' && w.b === '4', JSON.stringify(w));
   await page.evaluate(() => __touch.open({ kind: 'water' })); await page.waitForTimeout(600);

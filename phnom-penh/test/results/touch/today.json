@@ -1,5 +1,5 @@
 {
- "at": "2026-12-02T13:04:39.407Z",
+ "at": "2026-12-07T15:07:10.441Z",
  "checks": [
   {
    "name": "the page opens on the real day, at now",
@@ -109,17 +109,17 @@
   {
    "name": "an air forecast over 100 in the next day raises one alert, worded as a forecast with its hour",
    "ok": true,
-   "note": "!Air forecast: Unhealthy for somefrom 19:00 · Forecast"
+   "note": "Air forecast: Unhealthy for some\nfrom 19:00 · Forecast"
   },
   {
    "name": "sensors reading unhealthy now raise an alert worded as measured",
    "ok": true,
-   "note": "●Bad air nowAQI 156 · 3 sensors · Measured"
+   "note": "Bad air now\nAQI 156 · 3 sensors · Measured"
   },
   {
    "name": "rain of 6.4 mm at 80% at 17:00 raises a rain alert with hour, amount and chance",
    "ok": true,
-   "note": "!Rain likely17:00 · 6.4 mm · 80% · Forecast"
+   "note": "Rain likely\n17:00 · 6.4 mm · 80% · Forecast"
   },
   {
    "name": "live route down: the copy saved with the page is used and named as saved",
@@ -137,7 +137,7 @@
    "note": "{\"air\":\"·\",\"water\":\"Dry · 3.60 m\",\"traffic\":\"Tap\"}"
   },
   {
-   "name": "the button at the top offers the what-if",
+   "name": "the Simulate tab offers the what-if",
    "ok": true,
    "note": ""
   },
@@ -149,7 +149,7 @@
   {
    "name": "“Bad air builds”: the simulated Friday opens, labelled, with its warnings",
    "ok": true,
-   "note": "Fri 27 Nov · ‹ Today · !Bad air comingin the next 3 hours"
+   "note": "Fri 27 Nov · Simulated · Bad air coming\nin the next 3 hours"
   },
   {
    "name": "and back to today",
@@ -269,12 +269,12 @@
   {
    "name": "km: the air and rain cards have no empty or unfilled words",
    "ok": true,
-   "note": "គុណភាព​ខ្យល់វាស់​បានឧបករណ៍​វាស"
+   "note": "ខ្យល់ភ្លៀងទឹកចរាចរណ៍គុណភាព​ខ្យ"
   },
   {
    "name": "th: the air and rain cards have no empty or unfilled words",
    "ok": true,
-   "note": "คุณภาพอากาศวัดได้เซนเซอร์ 3 ตั"
+   "note": "อากาศฝนน้ำจราจรคุณภาพอากาศวัดไ"
   },
   {
    "name": "wide screen: the air chart fits the panel",

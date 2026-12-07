@@ -73,7 +73,7 @@ const near = (a, b, tol) => Math.abs(a - b) <= tol;
 { // ---------- 2. language ----------
   const { ctx, page } = await open({ width: 390, height: 844 }, '?nocoach&noflow', { locale: 'en-US' });
   check('with nothing stored the browser\'s language is used', (await page.evaluate(() => document.documentElement.lang)) === 'en');
-  await page.click('#lang'); await page.waitForTimeout(120); await page.click('.menu button:nth-child(2)'); await page.waitForTimeout(200);
+  await page.click('#layers'); await page.waitForTimeout(120); await page.click('.menu button:has-text("ខ្មែរ")'); await page.waitForTimeout(200);   // 7 Dec: on a phone the language is in the layers menu
   check('picking a language stores it for all ARUN pages', (await page.evaluate(() => localStorage.getItem('arun.lang'))) === 'km');
   await page.goto(base + '?nocoach&noflow'); await ready(page);
   check('the stored language is used on the next visit', (await page.evaluate(() => document.documentElement.lang)) === 'km', await page.locator('#brand').getAttribute('aria-label'));

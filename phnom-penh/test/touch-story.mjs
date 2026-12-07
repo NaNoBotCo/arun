@@ -25,7 +25,7 @@ const n = await page.evaluate(() => __touch.story());
 for (let i = 1; i <= n; i++) {
   await page.tap('#coach-next'); await page.waitForTimeout(2800);
   await page.screenshot({ path: `${out}/${String(i).padStart(2, '0')}.png` });
-  console.log(i, await page.evaluate(() => document.querySelector('#coach-t').textContent + ' | ' + document.querySelector('#alerts').innerText.replace(/\n/g, ' / ') + ' | ' + [...document.querySelectorAll('.cchip')].map(c => c.innerText.replace(/\n/g, ':')).join(' ')));
+  console.log(i, await page.evaluate(() => document.querySelector('#coach-t').textContent + ' | ' + __touch.alertText().join(' / ').replace(/\n/g, ' ') + ' | ' + [...document.querySelectorAll('.cchip')].map(c => c.innerText.replace(/\n/g, ':')).join(' ')));
 }
 // back button closes an open card
 await page.evaluate(() => __touch.open({ kind: 'air' })); await page.waitForTimeout(300); await page.goBack().catch(() => {}); await page.waitForTimeout(400);

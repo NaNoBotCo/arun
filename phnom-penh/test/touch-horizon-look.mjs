@@ -17,13 +17,13 @@ async function open(vp, q, touch = true) {
 const P = { width: 390, height: 844 }, L = { width: 1366, height: 768 };
 const lang = process.argv[3] || 'en';
 { const { ctx, page } = await open(P, `?lang=${lang}&noflow=1`); await page.screenshot({ path: `${out}/1-open-${lang}.png` });
-  await page.click('#coach-x'); await page.click('#mode'); await page.waitForTimeout(500); await page.screenshot({ path: `${out}/2-whatif-${lang}.png` });
+  await page.click('#coach-x'); await page.click('#modes [data-mode="sim"]'); await page.waitForTimeout(500); await page.screenshot({ path: `${out}/2-whatif-${lang}.png` });
   await page.evaluate(() => { document.querySelector('#card').scrollTop = document.querySelector('#wi-loom-h').offsetTop - 8; }); await page.waitForTimeout(300); await page.screenshot({ path: `${out}/3-loom-${lang}.png` });
   await page.evaluate(() => __touch.whatIf().state = { late: 18, lead: 0 }); await page.waitForTimeout(200); await page.screenshot({ path: `${out}/4-loom-nolead-${lang}.png` });
   await page.evaluate(() => __touch.open({ kind: 'water' })); await page.waitForTimeout(700); await page.screenshot({ path: `${out}/5-water-${lang}.png` });
   await page.evaluate(() => __touch.open({ kind: 'river' })); await page.waitForTimeout(900); await page.screenshot({ path: `${out}/6-water-river-${lang}.png` });
   await ctx.close(); }
-{ const { ctx, page } = await open(L, `?lang=${lang}&noflow=1&nocoach=1`, false); await page.click('#mode'); await page.waitForTimeout(600); await page.screenshot({ path: `${out}/7-wide-whatif-${lang}.png` });
+{ const { ctx, page } = await open(L, `?lang=${lang}&noflow=1&nocoach=1`, false); await page.click('#modes [data-mode="sim"]'); await page.waitForTimeout(600); await page.screenshot({ path: `${out}/7-wide-whatif-${lang}.png` });
   await ctx.close(); }
 { const { ctx, page } = await open(P, `?lang=${lang}&what=storm&nocoach=1#v=1&m=40&lp=40,104&w=storm`); await page.waitForTimeout(2500); await page.screenshot({ path: `${out}/8-storm-loop-${lang}.png` });
   await page.evaluate(() => __touch.open({ kind: 'water' })); await page.waitForTimeout(700); await page.screenshot({ path: `${out}/9-storm-water-${lang}.png` }); await ctx.close(); }

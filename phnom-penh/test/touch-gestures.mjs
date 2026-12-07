@@ -37,7 +37,7 @@ check('pinch out zooms in, no tilt', b.dist < a.dist * 0.5 && Math.abs(b.el - a.
 a = b; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 400 }] });
 for (let s = 1; s <= 10; s++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200 + 8 * s, y: 400 + 5 * s }] }); await page.waitForTimeout(16); }
 await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(250); b = await cam();
-check('one finger pans, no card opens', Math.hypot(b.x - a.x, b.z - a.z) > 20 && !(await page.evaluate(() => __S.sel)), `moved ${Math.hypot(b.x - a.x, b.z - a.z).toFixed(0)} m`);
+check('one finger pans, no card opens', Math.hypot(b.x - a.x, b.z - a.z) > 20 && !(await page.evaluate(() => __S.sel && __S.sel.kind !== 'map')), `moved ${Math.hypot(b.x - a.x, b.z - a.z).toFixed(0)} m`);
 // compass back to north; 360° spins until touched
 await page.tap('#compass'); await page.waitForTimeout(900); b = await cam();
 check('compass turns north up', Math.abs(b.az) < 0.01, `az ${b.az.toFixed(3)}`);

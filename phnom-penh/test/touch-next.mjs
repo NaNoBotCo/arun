@@ -23,7 +23,7 @@ async function open(vp, q = '?lang=en', { touch = true, wait = true, state } = {
 }
 const cam = page => page.evaluate(() => { const c = __world.ctrl; return { az: c.az, el: c.el, dist: c.dist, x: c.target.x, y: -c.target.z }; });
 const ground = (page, x, y) => page.evaluate(([x, y]) => __world.pickGround(x, y), [x, y]);
-const sel = page => page.evaluate(() => __S.sel && __S.sel.kind);
+const sel = page => page.evaluate(() => __S.sel && __S.sel.kind !== 'map' && __S.sel.kind);   // 7 Dec: the Map panel is the resting state, not a card
 const touch = (cdp, type, pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
 async function two(cdp, page, from, to, steps = 14) {
   await touch(cdp, 'touchStart', from);
@@ -112,7 +112,7 @@ for(const [vp,touch] of [[{width:390,height:844},true],[{width:1366,height:768},
   await touch(cdp, 'touchStart', [[200, 420]]); await touch(cdp, 'touchEnd', []); await page.waitForTimeout(1400);
   const s = await page.evaluate(() => ({ opening: __S.opening, m: __S.m, sel: __S.sel }));
   const c = await cam(page), P = await page.evaluate(() => __touch.pose());
-  check('opening: one touch skips it, opens nothing', !s.opening && !s.sel && near(s.m, -440, 0.5) && near(c.dist, P.dist, P.dist * 0.03), `minute ${s.m}, card ${s.sel}, dist ${Math.round(c.dist)}`);
+  check('opening: one touch skips it, opens nothing', !s.opening && !(s.sel && s.sel.kind !== 'map') && near(s.m, -440, 0.5) && near(c.dist, P.dist, P.dist * 0.03), `minute ${s.m}, card ${s.sel && s.sel.kind}, dist ${Math.round(c.dist)}`);
   await ctx.close();
 }
 
@@ -208,7 +208,7 @@ for (const vp of [{ width: 844, height: 390 }, { width: 640, height: 360 }]) {
   const { ctx, page } = await open(vp, '?lang=en');
   const area = () => page.evaluate(() => {
     const vis = e => e && e.offsetParent !== null && getComputedStyle(e).visibility !== 'hidden' && +getComputedStyle(e).opacity > 0.1;
-    const els = [document.querySelector('.brand'), document.querySelector('#lang'), ...document.querySelectorAll('#alerts .al'), ...document.querySelectorAll('#rail .round'), document.querySelector('#coach'), document.querySelector('#timebar'), document.querySelector('#card'), document.querySelector('#title span')].filter(vis);
+    const els = [document.querySelector('.brand'), document.querySelector('#modes'), document.querySelector('#status'), ...document.querySelectorAll('#rail .round'), document.querySelector('#coach'), document.querySelector('#timebar'), document.querySelector('#card'), document.querySelector('#title span')].filter(vis);
     const W = innerWidth, H = innerHeight, g = 4, cov = new Uint8Array(Math.ceil(W / g) * Math.ceil(H / g)); const cw = Math.ceil(W / g);
     for (const e of els) { const r = e.getBoundingClientRect(); for (let y = Math.max(0, Math.floor(r.top / g)); y < Math.min(Math.ceil(H / g), Math.ceil(r.bottom / g)); y++) for (let x = Math.max(0, Math.floor(r.left / g)); x < Math.min(cw, Math.ceil(r.right / g)); x++) cov[y * cw + x] = 1; }
     const rect = s => { const e = document.querySelector(s); if (!vis(e)) return null; const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
@@ -229,28 +229,29 @@ for (const vp of [{ width: 844, height: 390 }, { width: 640, height: 360 }]) {
 {
   const { ctx, page } = await open({ width: 1366, height: 768 }, '?lang=en&what=storm&tour=1&noopen', { touch: false });
   await page.waitForTimeout(800); await page.screenshot({ path: `${out}/wide.png` });
-  const L = await page.evaluate(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }; return { mode: __touch.mode(), pw: __touch.panel(), panel: r('#panel'), tb: r('#timebar'), coach: r('#coach'), chips: r('#chips'), steps: r('#steps'), n: document.querySelectorAll('#steps button').length, rail: r('#rail'), al: document.querySelector('#alerts .al') ? r('#alerts .al') : null }; });
-  check('wide: details in a panel at the side, a third of the screen', L.mode === 'wide' && near(L.pw, 1366 / 3, 3) && L.panel[0] === 0 && near(L.panel[2], L.pw, 2), `panel ${L.pw} px of 1366`);
-  check('wide: the tour, the four readings and the list of steps live in the panel', L.coach[2] <= L.pw && L.chips[2] <= L.pw && L.steps[2] <= L.pw + 1 && L.n >= 10, `${L.n} steps listed`);
-  check('wide: the time bar, alerts and buttons stay on the map side', L.tb[0] >= L.pw - 1 && (!L.al || L.al[0] >= L.pw) && L.rail[0] > L.pw);
+  const L = await page.evaluate(() => { const r = s => { const b = document.querySelector(s).getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom].map(Math.round); }; return { mode: __touch.mode(), pw: __touch.panel(), rl: r('#modes')[2], panel: r('#panel'), tb: r('#timebar'), coach: r('#coach'), chips: r('#chips'), steps: r('#steps'), n: document.querySelectorAll('#steps button').length, rail: r('#rail'), al: document.querySelector('#alerts .al') ? r('#alerts .al') : null }; });
+  const E = L.rl + L.pw;   // 7 Dec: the mode rail sits at the left, the panel after it
+  check('wide: details in a panel beside the mode rail, a third of the rest', L.mode === 'wide' && near(L.pw, (1366 - L.rl) / 3, 3) && near(L.panel[0], L.rl, 2) && near(L.panel[2], E, 2), `rail ${L.rl} px, panel ${L.pw} px of 1366`);
+  check('wide: the tour, the four readings and the list of steps live in the panel', L.coach[2] <= E && L.chips[2] <= E && L.steps[2] <= E + 1 && L.n >= 10, `${L.n} steps listed`);
+  check('wide: the time bar, alerts and buttons stay on the map side', L.tb[0] >= E - 1 && (!L.al || L.al[0] >= E) && L.rail[0] > E);
   const P = await page.evaluate(() => __touch.pose()), pc = await page.evaluate(p => __touch.project(p.x, p.y, 0), P);
-  check('wide: the city is centred in the part of the screen left open', near(pc.x, L.pw + (1366 - L.pw) / 2, 30), `city centre at x=${Math.round(pc.x)}, open area centre ${Math.round(L.pw + (1366 - L.pw) / 2)}`);
+  check('wide: the city is centred in the part of the screen left open', near(pc.x, E + (1366 - E) / 2, 30), `city centre at x=${Math.round(pc.x)}, open area centre ${Math.round(E + (1366 - E) / 2)}`);
   await page.click('.cchip[data-k="air"]'); await page.waitForTimeout(400);
   const C = await page.evaluate(() => { const b = document.querySelector('#card').getBoundingClientRect(); return { l: b.left, r: b.right, t: b.top, b: b.bottom, hidden: document.querySelector('#card').hidden, tbTop: document.querySelector('#timebar').getBoundingClientRect().top }; });
   await page.screenshot({ path: `${out}/wide-card.png` });
-  check('wide: a card opens in the panel, the map is untouched', !C.hidden && C.r <= L.pw + 1 && C.l >= 0 && C.b <= 768, `card x ${Math.round(C.l)}–${Math.round(C.r)}`);
-  await page.click('.cchip[data-k="air"]'); await page.waitForTimeout(300);
-  check('wide: the same reading pressed again closes it', await page.evaluate(() => document.querySelector('#card').hidden));
+  check('wide: a card opens in the panel, the map is untouched', !C.hidden && C.r <= E + 1 && C.l >= L.rl - 1 && C.b <= 768, `card x ${Math.round(C.l)}–${Math.round(C.r)}`);
+  await page.click('#modes [data-mode="map"]'); await page.waitForTimeout(300);   // 7 Dec: the readings live in the Map panel; the Map tab leads back to them
+  check('wide: the Map tab leads back from a reading to the Map panel', await page.evaluate(() => __S.sel && __S.sel.kind === 'map' && !!document.querySelector('#card .cchip[data-k="air"]')));
   await page.click('#steps li:nth-child(6) button'); await page.waitForTimeout(600);
   check('wide: any step of the tour is one click away', await page.evaluate(() => __S.story === 5 && document.querySelector('#steps li:nth-child(6) button').getAttribute('aria-current') === 'step'));
   // the panel's edge
   const gy = 384, drag = async x => { const b = await page.evaluate(() => { const r = document.querySelector('#grip').getBoundingClientRect(); return r.left + r.width / 2; }); await page.mouse.move(b, gy); await page.mouse.down(); await page.mouse.move((b + x) / 2, gy, { steps: 4 }); await page.mouse.move(x, gy, { steps: 4 }); await page.mouse.up(); await page.waitForTimeout(250); return page.evaluate(() => __touch.panel()); };
   const w50 = await drag(1366 * 0.5), w60 = await drag(1366 * 0.62), w25 = await drag(1366 * 0.2);
-  check('wide: drag the panel edge between a quarter and half of the screen', near(w50, 683, 4) && near(w60, 683, 4) && near(w25, 1366 / 4, 4), `${w50}, ${w60}, ${w25} px`);
+  check('wide: drag the panel edge between a quarter and half of the space beside the rail', near(w50, 683 - L.rl, 4) && near(w60, (1366 - L.rl) / 2, 4) && near(w25, (1366 - L.rl) / 4, 4), `${w50}, ${w60}, ${w25} px`);
   const off = await drag(40); const tbL = await page.evaluate(() => document.querySelector('#timebar').getBoundingClientRect().left);
-  check('wide: dragged to the edge, the panel folds away', off === 0 && tbL < 2, `panel ${off} px`);
+  check('wide: dragged to the edge, the panel folds away', off === 0 && tbL < L.rl + 2, `panel ${off} px, time bar from x=${tbL}`);
   await page.click('#grip'); await page.waitForTimeout(300);
-  check('wide: a click on the tab brings it back', near(await page.evaluate(() => __touch.panel()), 1366 / 4, 4));
+  check('wide: a click on the tab brings it back', near(await page.evaluate(() => __touch.panel()), (1366 - L.rl) / 4, 4));
   // major 6: the wheel zooms toward the cursor
   await page.evaluate(() => { __touch.close(); document.querySelector('#home').click(); }); await page.waitForTimeout(1300);
   const at = [1050, 250], mid = [(await page.evaluate(() => __touch.panel()) + 1366) / 2, 350];
@@ -277,10 +278,10 @@ for (const vp of [{ width: 844, height: 390 }, { width: 640, height: 360 }]) {
 for (const vp of [{ width: 1024, height: 768, touch: true }, { width: 1920, height: 1080, touch: false }, { width: 768, height: 1024, touch: true }]) {
   const { ctx, page } = await open({ width: vp.width, height: vp.height }, '?lang=km', { touch: vp.touch });
   await page.evaluate(() => __touch.open({ kind: 'j', i: 2 })); await page.waitForTimeout(900);
-  const o = await page.evaluate(() => ({ mode: __touch.mode(), pw: __touch.panel(), over: document.documentElement.scrollWidth > innerWidth + 1, card: document.querySelector('#card').getBoundingClientRect().toJSON(), tb: document.querySelector('#timebar').getBoundingClientRect().toJSON() }));
+  const o = await page.evaluate(() => ({ mode: __touch.mode(), pw: __touch.panel(), rl: document.querySelector('#modes').getBoundingClientRect().right, over: document.documentElement.scrollWidth > innerWidth + 1, card: document.querySelector('#card').getBoundingClientRect().toJSON(), tb: document.querySelector('#timebar').getBoundingClientRect().toJSON() }));
   await page.screenshot({ path: `${out}/size-${vp.width}.png` });
   const wide = vp.width >= 900;
-  check(`${vp.width}×${vp.height}: ${wide ? 'panel at the side' : 'phone layout'}, card and time bar on screen`, o.mode === (wide ? 'wide' : 'tall') && !o.over && o.tb.bottom <= vp.height + 1 && o.card.bottom <= vp.height + 1 && (wide ? o.card.right <= o.pw + 1 : true), `${o.mode}, panel ${o.pw}`);
+  check(`${vp.width}×${vp.height}: ${wide ? 'panel at the side' : 'phone layout'}, card and time bar on screen`, o.mode === (wide ? 'wide' : 'tall') && !o.over && o.tb.bottom <= vp.height + 1 && o.card.bottom <= vp.height + 1 && (wide ? o.card.right <= o.rl + o.pw + 1 : true), `${o.mode}, panel ${o.pw}`);
   await ctx.close();
 }
 // ---------- the street: keep zooming in on a camera, the card's button, the tour ----------
@@ -318,7 +319,7 @@ for (const vp of [{ width: 1024, height: 768, touch: true }, { width: 1920, heig
   const q = await page.evaluate(j => __touch.project(j.x, j.y, 0), j);
   await page.mouse.move(q.x, q.y); for (let k = 0; k < 40 && await page.evaluate(() => __dive.active) < 0; k++) { await page.mouse.wheel(0, -160); await page.waitForTimeout(50); }
   const ok = await page.waitForFunction(() => { const s = __dive.state(); return s.phase === 'open' && s.loaded; }, null, { timeout: 8000 }).then(() => true, () => false);
-  const box = await page.evaluate(() => { const r = document.querySelector('#dive').getBoundingClientRect(); return { l: Math.round(r.left), pw: __touch.panel() }; });
+  const box = await page.evaluate(() => { const r = document.querySelector('#dive').getBoundingClientRect(); return { l: Math.round(r.left), pw: __touch.panel() + Math.round(document.querySelector('#modes').getBoundingClientRect().right) }; });   // 7 Dec: beside the rail and the panel
   await page.waitForTimeout(500); await page.screenshot({ path: `${out_}/street-wide.png` });
   check('street (wide): the wheel, held on a camera, lands in its photo beside the panel', ok && await page.evaluate(() => __dive.active) === 6 && near(box.l, box.pw, 2), JSON.stringify(box));
   await ctx.close();

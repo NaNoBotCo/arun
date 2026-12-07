@@ -38,7 +38,7 @@ const m2 = v => v.toFixed(2);
   const g = await page.evaluate(() => { const e = document.querySelector('.lbl.gauge'); const r = e.getBoundingClientRect(); return { t: e.textContent, shown: e.style.display !== 'none', x: r.left + r.width / 2, y: r.top + r.height / 2, right: r.right, kind: e.dataset.kind }; });
   check('map: the gauge label carries the stored reading', g.shown && g.t.includes(m2(ST.level)) && g.kind === 'measured', g.t);
   check('map: the gauge label is whole on a 390 px screen', g.right <= 390 - 60, `right edge ${Math.round(g.right)}`);
-  const alerts = await page.evaluate(() => [...document.querySelectorAll('#alerts .al')].map(a => a.textContent));
+  const alerts = await page.evaluate(() => __touch.alertText());
   check('first screen: no river alert on a river 6.90 m under its alarm level', !alerts.some(a => /river|Chaktomuk|flood/i.test(a)), alerts.join(' | '));
   await page.touchscreen.tap(g.x, g.y); await page.waitForTimeout(700);
   check('tap the gauge label: the river card opens', await page.evaluate(() => __S.sel && __S.sel.kind) === 'river');
@@ -118,7 +118,7 @@ const m2 = v => v.toFixed(2);
   check('five days after: the last reading and its age stay on the card', await txt(page, '#rv-v') === m2(ST.level) && /Last reading 5 days ago/.test(await txt(page, '#rv-facts')), await txt(page, '#rv-facts'));
   const g = await page.evaluate(() => { const e = document.querySelector('.lbl.gauge'); return { t: e.textContent, k: e.dataset.kind }; });
   check('five days after: the map label carries the date and the no-data look', g.k === 'none' && /30 Nov/.test(g.t), g.t);
-  check('five days after: no alert appears because the feed went quiet', !(await page.evaluate(() => [...document.querySelectorAll('#alerts .al')].map(a => a.textContent))).some(a => /river|Chaktomuk/i.test(a)));
+  check('five days after: no alert appears because the feed went quiet', !(await page.evaluate(() => __touch.alertText())).some(a => /river|Chaktomuk/i.test(a)));
   await ctx.close();
 }
 
@@ -181,7 +181,7 @@ const m2 = v => v.toFixed(2);
   for (const bad of ['#v=1&m=abc&c=1,2&k=zzz&d=2026-99-99', '#v=1&k=j&i=99999', '#v=1&k=lmk&id=nowhere', '#garbage']) {
     const n0 = errs.length; await p2.goto('about:blank'); await p2.goto(base + '?lang=en&nocoach' + bad);
     await p2.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 }); await p2.waitForTimeout(300);
-    check(`malformed link ${bad}: the page opens as usual`, !(await p2.evaluate(() => window.__error)) && errs.length === n0 && (await p2.evaluate(() => __S.sel)) === null);
+    check(`malformed link ${bad}: the page opens as usual`, !(await p2.evaluate(() => window.__error)) && errs.length === n0 && (await p2.evaluate(() => !__S.sel || __S.sel.kind === "map")));   // 7 Dec: the Map panel is the resting state
   }
   await two.close();
 }

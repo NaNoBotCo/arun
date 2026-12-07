@@ -2,7 +2,7 @@
  {
   "name": "loader: on screen within a second of the first bytes",
   "ok": true,
-  "note": "first seen at 188 ms, words \"Loading the city\""
+  "note": "first seen at 198 ms, words \"Loading the city\""
  },
  {
   "name": "loader: its sun rises as the page arrives",
@@ -92,7 +92,7 @@
  {
   "name": "tour: can be started again from the layers menu",
   "ok": true,
-  "note": "Air (PM2.5), Traffic, Traffic lights, Buses, Cameras and alerts, Shadows, Camera moves by itself, Tour"
+  "note": "Air (PM2.5), Traffic, Traffic lights, Place names, Buses (zoom in), Cameras and alerts, Shadows, Camera moves by itself, English, ខ្មែរ, ไทย, Tour"
  },
  {
   "name": "tour: the last card (\"Your turn\") closes with Done",
@@ -107,12 +107,12 @@
  {
   "name": "opening: one touch skips it, opens nothing",
   "ok": true,
-  "note": "minute -440, card null, dist 11500"
+  "note": "minute -440, card map, dist 11500"
  },
  {
   "name": "twist: clockwise fingers turn the map clockwise",
   "ok": true,
-  "note": "a point right of the fingers moved 39° clockwise on screen (fingers 50°)"
+  "note": "a point right of the fingers moved 40° clockwise on screen (fingers 50°)"
  },
  {
   "name": "twist: the ground between the fingers stays there",
@@ -152,7 +152,7 @@
  {
   "name": "a touch outside the menu closes it and does not open \"Here\"",
   "ok": true,
-  "note": "card null"
+  "note": "card false"
  },
  {
   "name": "the next touch on the map is a touch again",
@@ -167,22 +167,22 @@
  {
   "name": "flick: the map glides on, then rests; no card",
   "ok": true,
-  "note": "1544 m after letting go"
+  "note": "1390 m after letting go"
  },
  {
   "name": "hold: light starts from the finger",
   "ok": true,
-  "note": "{\"live\":true,\"sec\":56.479999999999926,\"n\":0,\"tag\":true}"
+  "note": "{\"live\":true,\"sec\":56.68000000000029,\"n\":0,\"tag\":true}"
  },
  {
   "name": "hold: it runs farther the longer the hold; the map does not slide",
   "ok": true,
-  "note": "{\"sec\":326.67999999999995,\"n\":8694,\"tag\":\"5 min · 8,694 buildings\"}"
+  "note": "{\"sec\":326.66000000000025,\"n\":8435,\"tag\":\"5 min · 8,435 buildings\"}"
  },
  {
   "name": "hold: letting go says how far and how many",
   "ok": true,
-  "note": " 6 min by tuk-tuk from here: 12,365 buildings"
+  "note": " 6 min by tuk-tuk from here: 12,020 buildings"
  },
  {
   "name": "hold: closing the card puts the light out",
@@ -197,7 +197,7 @@
  {
   "name": "dials: on the corners warned and not yet rained on",
   "ok": true,
-  "note": "14 dials, 12 with minutes (2 min, 6 min, 11 min, 12 min, 11 min) at minute 73"
+  "note": "12 dials, 11 with minutes (2 min, 6 min, 11 min, 12 min, 11 min) at minute 73"
  },
  {
   "name": "dials: each shows the share of its warning time left",
@@ -212,37 +212,37 @@
  {
   "name": "844×390: the map is most of the screen",
   "ok": true,
-  "note": "72% of the screen is map"
+  "note": "84% of the screen is map"
  },
  {
   "name": "844×390: nothing sits on anything else",
   "ok": true,
-  "note": "{\"coach\":null,\"rail\":[788,56,832,250]}"
+  "note": "{\"coach\":null,\"rail\":[794,56,834,188]}"
  },
  {
   "name": "844×390: with a card open, the map keeps a third or more",
   "ok": true,
-  "note": "43% map; card from x=473"
+  "note": "41% map; card from x=473"
  },
  {
   "name": "640×360: the map is most of the screen",
   "ok": true,
-  "note": "66% of the screen is map"
+  "note": "78% of the screen is map"
  },
  {
   "name": "640×360: nothing sits on anything else",
   "ok": true,
-  "note": "{\"coach\":null,\"rail\":[584,56,628,250]}"
+  "note": "{\"coach\":null,\"rail\":[590,56,630,188]}"
  },
  {
   "name": "640×360: with a card open, the map keeps a third or more",
   "ok": true,
-  "note": "40% map; card from x=358"
+  "note": "36% map; card from x=358"
  },
  {
-  "name": "wide: details in a panel at the side, a third of the screen",
+  "name": "wide: details in a panel beside the mode rail, a third of the rest",
   "ok": true,
-  "note": "panel 455 px of 1366"
+  "note": "rail 76 px, panel 430 px of 1366"
  },
  {
   "name": "wide: the tour, the four readings and the list of steps live in the panel",
@@ -257,15 +257,15 @@
  {
   "name": "wide: the city is centred in the part of the screen left open",
   "ok": true,
-  "note": "city centre at x=910, open area centre 911"
+  "note": "city centre at x=936, open area centre 936"
  },
  {
   "name": "wide: a card opens in the panel, the map is untouched",
   "ok": true,
-  "note": "card x 0–454"
+  "note": "card x 76–505"
  },
  {
-  "name": "wide: the same reading pressed again closes it",
+  "name": "wide: the Map tab leads back from a reading to the Map panel",
   "ok": true,
   "note": ""
  },
@@ -275,14 +275,14 @@
   "note": ""
  },
  {
-  "name": "wide: drag the panel edge between a quarter and half of the screen",
+  "name": "wide: drag the panel edge between a quarter and half of the space beside the rail",
   "ok": true,
-  "note": "683, 683, 342 px"
+  "note": "607, 645, 323 px"
  },
  {
   "name": "wide: dragged to the edge, the panel folds away",
   "ok": true,
-  "note": "panel 0 px"
+  "note": "panel 0 px, time bar from x=76"
  },
  {
   "name": "wide: a click on the tab brings it back",
@@ -292,7 +292,7 @@
  {
   "name": "wheel: zooms toward the cursor",
   "ok": true,
-  "note": "dist 11500 → 3906; under the cursor moved 0 m, screen centre 1736 m"
+  "note": "dist 11500 → 3906; under the cursor moved 0 m, screen centre 1772 m"
  },
  {
   "name": "right-drag turns the city",
@@ -312,12 +312,12 @@
  {
   "name": "1024×768: panel at the side, card and time bar on screen",
   "ok": true,
-  "note": "wide, panel 341"
+  "note": "wide, panel 316"
  },
  {
   "name": "1920×1080: panel at the side, card and time bar on screen",
   "ok": true,
-  "note": "wide, panel 640"
+  "note": "wide, panel 615"
  },
  {
   "name": "768×1024: phone layout, card and time bar on screen",
@@ -352,7 +352,7 @@
  {
   "name": "street (wide): the wheel, held on a camera, lands in its photo beside the panel",
   "ok": true,
-  "note": "{\"l\":455,\"pw\":455}"
+  "note": "{\"l\":76,\"pw\":76}"
  },
  {
   "name": "no page errors",
