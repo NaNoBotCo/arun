@@ -381,7 +381,9 @@ export function createWorld(canvas, data, opts = {}) {
   const bGeoms = [], bMeshes = [], sMeshes = [];
   let addShadow = null;
   let lightsCv = null, lightsTex = null;
-  const addBlock = b => { const g = blockGeometry(b.arr); bGeoms.push(g); const m = new THREE.Mesh(g, bmat); scene.add(m); bMeshes.push(m); if (addShadow) addShadow(g); if (lightsCv) { addWindowLights(lightsCv, innerExt, b.arr); lightsTex.needsUpdate = true; } };
+  const addBlock = b => { const g = blockGeometry(b.arr); bGeoms.push(g); const m = new THREE.Mesh(g, bmat); scene.add(m); bMeshes.push(m); if (addShadow) addShadow(g); if (lightsCv) { addWindowLights(lightsCv, innerExt, b.arr); lightsDirty = true; } };
+  // the night-lights picture goes to the graphics chip at most twice a second while blocks arrive, not once per block (8 Dec: on a slow phone each upload was a dropped frame)
+  let lightsDirty = false, lightsUp = 0;
   for (const b of blocks) if (Math.hypot(b.cx, b.cy) < lazyR) addBlock(b);
   tm.blocks = performance.now() - tm.t0;
 
@@ -954,6 +956,7 @@ export function createWorld(canvas, data, opts = {}) {
     // with { lod: metres }: a block of buildings farther than that from the camera is drawn as roofs plus the walls of
     // tall buildings (a low wall is under two pixels there), and its shadows are left out beyond 1.6 times that
     if (blocksLater.length && now - lastBlock > 30) { addBlock(blocksLater.shift()); lastBlock = performance.now(); }
+    if (lightsDirty && (now - lightsUp > 500 || !blocksLater.length)) { lightsTex.needsUpdate = true; lightsDirty = false; lightsUp = now; }
     if (opts.lod) {
       const cp = camera.position, nearD = +opts.lod > 1 ? +opts.lod : 6000;
       for (let i = 0; i < bGeoms.length; i++) {

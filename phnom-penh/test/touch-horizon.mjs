@@ -16,9 +16,12 @@ const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
 const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = [], errs = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
+const NOW = Date.parse('2026-11-30T05:00:00Z');
 const PHONE = { width: 390, height: 844 }, LAPTOP = { width: 1440, height: 900 };
 async function open(vp, q = '?lang=en&noflow=1', { touch = vp.width < 900, media = null } = {}) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: touch ? 2 : 1, hasTouch: touch, isMobile: touch, reducedMotion: media || 'no-preference' });
+  // the page's clock at 12:00 on 30 Nov 2026 in Phnom Penh, the day of the river and weather copies saved with it (8 Dec: B2 failed on any later day)
+  await ctx.addInitScript(t => { const real = Date.now.bind(Date), d = t - real(); Date.now = () => real() + d; }, NOW);
   const page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/net::ERR|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.goto(base + q);
   await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 });

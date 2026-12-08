@@ -24,6 +24,7 @@ Object.assign(WORDS.en, {
   skip: 'Skip',
   lNames: 'Place names', lBusesZoom: 'Buses (zoom in)', lLang: 'Language',
   sheetA: 'Panel size',
+  lLight: 'Light version (older phones)',
 });
 
 Object.assign(WORDS.km, {
@@ -46,6 +47,7 @@ Object.assign(WORDS.km, {
   skip: 'រំលង',
   lNames: 'ឈ្មោះទីកន្លែង', lBusesZoom: 'ឡានក្រុង (ពង្រីកមើល)', lLang: 'ភាសា',
   sheetA: 'ទំហំផ្ទាំង',
+  lLight: 'កំណែស្រាល (ទូរស័ព្ទចាស់)',
 });
 
 Object.assign(WORDS.th, {
@@ -68,5 +70,6 @@ Object.assign(WORDS.th, {
   skip: 'ข้าม',
   lNames: 'ชื่อสถานที่', lBusesZoom: 'รถเมล์ (ซูมเข้า)', lLang: 'ภาษา',
   sheetA: 'ขนาดแผง',
+  lLight: 'เวอร์ชันเบา (มือถือรุ่นเก่า)',
 });
 // stylecheck: allow-end

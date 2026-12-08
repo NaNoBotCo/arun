@@ -467,6 +467,9 @@ html[data-mode="tall"] #timebar, html[data-mode="side"] #timebar { left: auto; b
 html[data-mode="side"] #timebar { top: calc(var(--st) + 6px); right: calc(var(--sr) + 10px); width: 40px; height: 40px; }
 html[data-mode="side"].carded #timebar { right: calc(var(--cardW) + 10px); }
 html[data-mode="side"] #timebar #play { width: 40px; height: 40px; }
+/* the folded bar's round button stays over a street photo too: the photo's "See 2023" sits to its left */
+html[data-mode="tall"]:not(.tb-open) #dive .dv-then { right: calc(var(--sr) + 70px); }
+html[data-mode="side"]:not(.tb-open) #dive .dv-then { right: calc(var(--sr) + 60px); }
 html:is([data-mode="tall"], [data-mode="side"]):not(.tb-open) #timebar > :not(#play) { opacity: 0; visibility: hidden; position: absolute; }
 html:is([data-mode="tall"], [data-mode="side"]) #timebar .tb, html:is([data-mode="tall"], [data-mode="side"]) #tb-x { transition: opacity .2s ease .16s; }
 html.tb-open[data-mode="tall"] #timebar { width: calc(100vw - var(--sl) - var(--sr) - 24px); height: 66px; padding: 8px 4px 8px 8px; border-radius: 18px; border: 1px solid var(--line); }

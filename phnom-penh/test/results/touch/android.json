@@ -1,0 +1,124 @@
+{
+ "checks": [
+  {
+   "name": "a 2 GB, 4-core Android phone gets the light settings",
+   "ok": true,
+   "note": "tier low"
+  },
+  {
+   "name": "sitting still, the light page leaves the processor mostly free (under 45% of one core)",
+   "ok": true,
+   "note": "9%"
+  },
+  {
+   "name": "sitting still with nothing moving but the dots, it draws at most 31 frames a second",
+   "ok": true,
+   "note": "30.0"
+  },
+  {
+   "name": "panning still draws at least 20 frames a second",
+   "ok": true,
+   "note": "29.8"
+  },
+  {
+   "name": "one screen pixel per pixel drawn",
+   "ok": true,
+   "note": "1"
+  },
+  {
+   "name": "no page errors",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "the layers menu says the light version is on",
+   "ok": true,
+   "note": "Air (PM2.5) ✓, Traffic ✓, Traffic lights ✓, Place names ✓, Buses (zoom in) ✓, Cameras and alerts ✓, Shadows ✓, Light version (older phones) ✓, Camera moves by itself, English ✓, ខ្មែរ, ไทย, Tour"
+  },
+  {
+   "name": "switched off, the old phone gets the full version at the same minute",
+   "ok": true,
+   "note": "{\"light\":false,\"tier\":\"mid\",\"px\":1.6,\"m\":-440}"
+  },
+  {
+   "name": "and keeps it the next time it opens",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "switched on again, it is light again",
+   "ok": true,
+   "note": ""
+  },
+  {
+   "name": "a newer phone keeps 60 frames a second and sharper pixels",
+   "ok": true,
+   "note": "{\"light\":false,\"px\":1.6,\"shade\":true}"
+  },
+  {
+   "name": "the light phone has every layer the newer one has, on or off the same",
+   "ok": true,
+   "note": "Air (PM2.5) ✓, Traffic ✓, Traffic lights ✓, Place names ✓, Buses (zoom in) ✓, Cameras and alerts ✓, Shadows ✓, Light version (older phones), Camera moves by itself, English ✓, ខ្មែរ, ไทย, Tour | light: Air (PM2.5) ✓, Traffic ✓, Traffic lights ✓, Place names ✓, Buses (zoom in) ✓, Cameras and alerts ✓, Shadows ✓, Light version (older phones) ✓, Camera moves by itself, English ✓, ខ្មែរ, ไทย, Tour"
+  },
+  {
+   "name": "on the newer phone the light version is offered, not on",
+   "ok": true,
+   "note": "Air (PM2.5) ✓, Traffic ✓, Traffic lights ✓, Place names ✓, Buses (zoom in) ✓, Cameras and alerts ✓, Shadows ✓, Light version (older phones), Camera moves by itself, English ✓, ខ្មែរ, ไทย, Tour"
+  }
+ ],
+ "out": {
+  "auto": {
+   "boot": 8927,
+   "settle": 20225,
+   "start": {
+    "busy": 0.40715227817745814,
+    "fps": 27.178257394084735,
+    "drawn": 136,
+    "calls": 55,
+    "tris": 312491,
+    "px": 1,
+    "heap": 212611547,
+    "tier": "low",
+    "light": true
+   },
+   "still": {
+    "busy": 0.09023150739704115,
+    "fps": 29.98800479808077,
+    "drawn": 150,
+    "calls": 55,
+    "tris": 312491,
+    "px": 1,
+    "heap": 202533851,
+    "tier": "low",
+    "light": true
+   },
+   "moving": {
+    "busy": 0.16898240703718514,
+    "fps": 29.788084766093565,
+    "drawn": 149,
+    "calls": 60,
+    "tris": 368063,
+    "px": 1,
+    "heap": 187914170,
+    "tier": "low",
+    "light": true
+   },
+   "errs": []
+  },
+  "menuLight": [
+   "Air (PM2.5) ✓",
+   "Traffic ✓",
+   "Traffic lights ✓",
+   "Place names ✓",
+   "Buses (zoom in) ✓",
+   "Cameras and alerts ✓",
+   "Shadows ✓",
+   "Light version (older phones) ✓",
+   "Camera moves by itself",
+   "English ✓",
+   "ខ្មែរ",
+   "ไทย",
+   "Tour"
+  ]
+ }
+}

@@ -2,12 +2,12 @@
  {
   "name": "loader: on screen within a second of the first bytes",
   "ok": true,
-  "note": "first seen at 198 ms, words \"Loading the city\""
+  "note": "first seen at 189 ms, words \"Loading the city\""
  },
  {
   "name": "loader: its sun rises as the page arrives",
   "ok": true,
-  "note": "20 steps of progress seen before start: 0.03 0.08 0.11 0.14 0.17 0.21 0.24 0.27 0.30 0.33 0.36 0.39"
+  "note": "20 steps of progress seen before start: -1.00 0.03 0.08 0.11 0.14 0.17 0.21 0.24 0.27 0.30 0.33 0.36"
  },
  {
   "name": "loader: names what it is doing",
@@ -92,7 +92,7 @@
  {
   "name": "tour: can be started again from the layers menu",
   "ok": true,
-  "note": "Air (PM2.5), Traffic, Traffic lights, Place names, Buses (zoom in), Cameras and alerts, Shadows, Camera moves by itself, English, ខ្មែរ, ไทย, Tour"
+  "note": "Air (PM2.5), Traffic, Traffic lights, Place names, Buses (zoom in), Cameras and alerts, Shadows, Light version (older phones), Camera moves by itself, English, ខ្មែរ, ไทย, Tour"
  },
  {
   "name": "tour: the last card (\"Your turn\") closes with Done",
@@ -167,17 +167,17 @@
  {
   "name": "flick: the map glides on, then rests; no card",
   "ok": true,
-  "note": "1390 m after letting go"
+  "note": "1031 m after letting go"
  },
  {
   "name": "hold: light starts from the finger",
   "ok": true,
-  "note": "{\"live\":true,\"sec\":56.68000000000029,\"n\":0,\"tag\":true}"
+  "note": "{\"live\":true,\"sec\":56.659999999999854,\"n\":0,\"tag\":true}"
  },
  {
   "name": "hold: it runs farther the longer the hold; the map does not slide",
   "ok": true,
-  "note": "{\"sec\":326.66000000000025,\"n\":8435,\"tag\":\"5 min · 8,435 buildings\"}"
+  "note": "{\"sec\":326.65999999999985,\"n\":8435,\"tag\":\"5 min · 8,435 buildings\"}"
  },
  {
   "name": "hold: letting go says how far and how many",

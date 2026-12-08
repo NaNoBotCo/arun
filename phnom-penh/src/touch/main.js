@@ -914,6 +914,27 @@ function regionStep() {
 // itself"), and by a tap. A tab nobody is looking at asks nothing; when it is seen again and its reading is due, it asks at once.
 const FLOW_EVERY = 15 * 60000, FLOW_OLD = 16 * 60000;
 let flowAsked = 0, flowAuto = false;
+
+// ---------- light: older phones (8 Dec) ----------
+// every layer stays, on as before; what changes is the cost of each picture: 30 frames a second instead of 60, one pixel
+// drawn per screen pixel, fewer moving dots and a softer ground picture (the low tier). An older phone gets it by itself:
+// the browser reports little memory or few cores, or the phone draws under about 22 frames a second once settled.
+// "Light version" in the layers menu switches either way at the person's word (her ask, 8 Dec); the phone keeps the choice.
+// localStorage arun.light: '1' light chosen, '0' full chosen, 'slow' found slow here, none = decide by the device
+const LIGHT = { on: false, why: '', auto: false, probe: null,
+  choice() { try { return localStorage.getItem('arun.light'); } catch (e) { return null; } },
+  save(v) { try { localStorage.setItem('arun.light', v); } catch (e) { /* private mode: for this visit only */ } } };
+function goLight(why) {
+  if (LIGHT.on) return; LIGHT.on = true; LIGHT.why = why; LIGHT.auto = false;
+  world.renderer.setPixelRatio(1); world.resize();
+  if (why === 'slow') LIGHT.save('slow');
+}
+// the menu's switch: saved, then the page opens again at the same view (the dots and ground are made at the start)
+function chooseLight(on) {
+  LIGHT.save(on ? '1' : '0'); const u = viewLink();
+  // a link that differs only after its # would not open the page again by itself
+  if (u.split('#')[0] === location.href.split('#')[0]) { history.replaceState(history.state, '', u); location.reload(); } else location.replace(u);
+}
 function flowTick() {
   if (!flowAuto || !flow || flow.busy || document.visibilityState !== 'visible') return;
   if (!flowAsked || Date.now() - flowAsked >= FLOW_EVERY) runFlow();
@@ -1412,11 +1433,17 @@ async function boot() {
   BOOT.set(0.6, 1); await frame();
   const buildings = await gunzip(DATA.buildings); BLD = buildings; T.unzip = performance.now() - t0;
   const terrain = decodeTerrain(DATA.terrain);
-  const tier = Q.get('tier') || ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ? 'low' : 'mid');
+  const lc = Q.has('tier') ? null : LIGHT.choice(), lightChosen = lc === '1' || lc === 'slow';
+  const tier = Q.get('tier') || (lc === '0' ? 'mid' : lightChosen ? 'low' : (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ? 'low' : 'mid');
   world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, look: 'city', shadows: true, lod: Q.has('lod') ? +Q.get('lod') : tier === 'low' ? 4000 : 6000, farRoofs: Q.has('far') ? +Q.get('far') : 0.5, lazyBuildings: 5200, get reducedMotion() { return reduced; }, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
     onHold: holdStart, onHoldEnd: holdEnd, onZoomLimit: zoomLimit, maxDist: FAR, onZoomOutLimit: () => { if (S.ready && !S.opening && !(dive && dive.active >= 0)) openRegion('zoom'); } });
   // every move of the camera that is not under a finger goes through the motion policy: who asked, and for how long
   { const fly = world.flyTo; world.flyTo = (pose, ms = 1600, who = 'auto') => fly(pose, motion.ms(who, ms)); }
+  // light: ?tier=low, the person's choice, the phone found slow here before, or a low tier where the browser says how much memory it has (Chrome, so Android)
+  if (Q.get('tier') === 'low') goLight('asked');
+  else if (!Q.has('tier') && lightChosen) goLight(lc === '1' ? 'chosen' : 'before');
+  else if (!Q.has('tier') && lc === null && tier === 'low' && navigator.deviceMemory) goLight('device');
+  LIGHT.auto = !LIGHT.on && !Q.has('tier') && lc === null;      // the slow-phone check runs only while nobody has chosen
   world.setStorm(REAL ? { ...SIM.storm, cells: [] } : SIM.storm); world.setRise(1); world.flyTo(LINK && LINK.cam ? LINK.cam : POSE, 0);
   world.onFlash = k => buzz(k > 0.75 ? [24, 40, 70] : [18, 30, 40]);   // lightning, felt in the hand
   window.__world = world; window.__S = S;
@@ -1487,7 +1514,13 @@ async function boot() {
   if (cine) startOpening(); else { setTime(S.m, 'force'); if (Q.has('shot') || first) $('#title').classList.remove('gone'); if (first && !Q.has('shot')) titleT = setTimeout(hideTitle, 4200); }
   let last = performance.now();
   const loop = now => {
+    if (LIGHT.on && now - last < 30) { requestAnimationFrame(loop); return; }      // light: every other frame at 60 Hz, every fourth at 120
     const dt = Math.min(0.1, (now - last) / 1000); last = now; frameNo++;
+    // once settled, 60 frames are timed; if the middle one took over 45 ms the light settings come on
+    if (LIGHT.auto && S.ready && !S.opening && !document.hidden && !world.blocksWaiting) {
+      const p = LIGHT.probe || (LIGHT.probe = { t0: now + 5000, d: [] });
+      if (now > p.t0) { p.d.push(dt); if (p.d.length >= 60) { p.d.sort((a, b) => a - b); LIGHT.auto = false; if (p.d[30] > 0.045) goLight('slow'); } }
+    }
     if (tween) { const u = Math.min(1, (now - tween.t0) / tween.ms), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; setTime(tween.from + (tween.to - tween.from) * e); if (u >= 1) tween = null; }
     if (rise) { const u = Math.max(0, Math.min(1, (now - rise.t0) / rise.ms)); world.setRise(0.02 + 0.98 * (1 - Math.pow(1 - u, 2.4))); if (u >= 1) rise = null; }
     if (sweep && scene && now > sweep.t0) { const u = Math.min(1, (now - sweep.t0) / 1800), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; S.divider = 0.92 - 0.6 * e; scene.set({ divider: S.divider }); if (u >= 1) sweep = null; }
@@ -1586,7 +1619,7 @@ $('#lang').addEventListener('click', e => menu(e.currentTarget, [['English', 'en
 // the ARUN mark: one quiet menu to the other pages
 $('#brand').addEventListener('click', e => menu(e.currentTarget, WAYS.map(([path, k]) => ({ href: SITE + path + '/' + INDEX, label: w(k), out: !SITE_HERE, go: leaveFor }))));
 const setLang = l => { applyLang(l); try { localStorage.setItem('arun.lang', l); } catch (err) { /* private mode */ } };
-$('#layers').addEventListener('click', e => menu(e.currentTarget, [...[...(REAL ? [] : [['lAir', 'air'], ['lTraffic', 'traffic']]), ['lSignals', 'signals'], ['lNames', 'names'], ['lBusesZoom', 'buses'], [REAL ? 'lPhotos' : 'lCams', 'cams'], ['lShade', 'shade']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; if (id === 'shade') world.setShadows(S.layers.shade); }]), ...(motion.os ? [] : [[w('lCine'), motion.mode === 'cine', () => motion.set(motion.mode === 'cine' ? 'still' : 'cine')]]),
+$('#layers').addEventListener('click', e => menu(e.currentTarget, [...[...(REAL ? [] : [['lAir', 'air'], ['lTraffic', 'traffic']]), ['lSignals', 'signals'], ['lNames', 'names'], ['lBusesZoom', 'buses'], [REAL ? 'lPhotos' : 'lCams', 'cams'], ['lShade', 'shade']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; if (id === 'shade') world.setShadows(S.layers.shade); }]), [w('lLight'), LIGHT.on, () => chooseLight(!LIGHT.on)], ...(motion.os ? [] : [[w('lCine'), motion.mode === 'cine', () => motion.set(motion.mode === 'cine' ? 'still' : 'cine')]]),
   { head: w('lLang') }, ...[['English', 'en'], ['ខ្មែរ', 'km'], ['ไทย', 'th']].map(([n, l]) => ({ radio: true, label: n, on: l === lang, fn: () => setLang(l) })), [w('tour'), false, tourOn, true]], true));
 document.querySelectorAll('.cchip').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.k, same = S.sel && (S.sel.kind === k || (k === 'water' && WATER.has(S.sel.kind)));
@@ -1622,7 +1655,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'n' || e.key === 'N') { if (S.tour) storyNext(); }
 });
 
-window.__touch = { region: () => region, openRegion: f => openRegion(f || 'test'), closeRegion, record: () => viewRecord(viewLink()), leaveFor, things: () => things, what: WHAT, today: () => today, flow: () => flow, flowSum: () => flowSum, runFlow: () => runFlow(), flowTick: () => flowTick(), switchWorld, shade: () => shadeOf(), river: () => river, isRiver: (x, y) => { const c = prepR ? cellAt(prepR, x, y) : -1; return c >= 0 && prepR.t.water[c] === 1; }, link: () => viewLink(), share: () => shareView(), evidence: id => evidenceFor(id), panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
+window.__touch = { cityReady: () => !!(city && city.snap(0)), light: () => LIGHT.on, lightWhy: () => LIGHT.why, goLight, chooseLight, region: () => region, openRegion: f => openRegion(f || 'test'), closeRegion, record: () => viewRecord(viewLink()), leaveFor, things: () => things, what: WHAT, today: () => today, flow: () => flow, flowSum: () => flowSum, runFlow: () => runFlow(), flowTick: () => flowTick(), switchWorld, shade: () => shadeOf(), river: () => river, isRiver: (x, y) => { const c = prepR ? cellAt(prepR, x, y) : -1; return c >= 0 && prepR.t.water[c] === 1; }, link: () => viewLink(), share: () => shareView(), evidence: id => evidenceFor(id), panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
   motion, whatIf: () => whatIf, hyp: () => hypList(), pick: id => { const h = hypList().find(x => x.id === id); if (h) pickHyp(h); }, loop: () => S.loop, setLoop, playLoop, stopMoves,
   mode: () => MODE, panel: () => PW, alertText: () => alertsNow().map(a => a.t1 + '\n' + a.t2), openTb, closeTb, sheet, pressMode, closeSheet, tourOn, tourOff, hold: (x, y, auto = 600) => holdAt(x, y, auto), holdEnd: () => holdEnd(false), eta: i => etaOf(i, S.m), endOpening: () => endOpening(true), pose: () => POSE };
 boot().catch(e => { console.error(e); window.__error = String(e && e.stack || e); BOOT.fail(w('bootFail')); });

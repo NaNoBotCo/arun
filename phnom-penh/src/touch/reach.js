@@ -63,7 +63,7 @@ export function prepareCity(graph, prep, centres, { lazy = false } = {}) {
   };
   const heap = { k: new Float64Array(2 * nE + 16), v: new Int32Array(2 * nE + 16) };
   // snap(ms): work for about that long; true when every building is tied to a street
-  const snap = (ms = Infinity) => { const t0 = performance.now(); while (done < nB && performance.now() - t0 < ms) snapTo(Math.min(nB, done + 1500)); return done >= nB; };
+  const snap = (ms = Infinity) => { const t0 = performance.now(); while (done < nB && performance.now() - t0 < ms) snapTo(Math.min(nB, done + 200)); return done >= nB; };
   if (!lazy) snap();
   return { graph, prep, nE, nN, nB, len, cls, edgeLevel, cost, centres, bNode, bSnap, bLevel, heap, snap };
 }
