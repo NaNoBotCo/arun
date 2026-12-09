@@ -28,11 +28,11 @@ export const ROUTES = [
     cardAlt: 'Phnom Penh from above at first light, where the Tonle Sap, the Mekong and the Bassac meet, with the words See your city. See what could happen next.',
   },
   {
-    id: 'city', path: 'city/', built: 'sibling', nav: true, primary: true, category: 'flagship', updated: '2026-12-02', card: 'city/card.jpg',
+    id: 'city', path: 'city/', built: 'sibling', nav: true, primary: true, category: 'flagship', updated: '2026-12-09', card: 'city/card.jpg',
     source: 'branch touch-draft · phnom-penh/tools/site-touch.mjs',
     label: { en: 'City', km: 'ទីក្រុង', th: 'เมือง' },
     title: 'ARUN · Phnom Penh, ready for tomorrow',
-    description: 'Phnom Penh as it is now, in 3D on the mapped city: the river at Chaktomuk as DHRW publishes it with a three-day forecast, air from sensors and a forecast, rain from a weather model, live traffic from Mapbox, building shadows from the sun, 360° street photos, and a card for each building, street, park or temple you tap. Behind “What if”: made-up events, each with how far ahead it is seen, and a simulated storm on the same map.',
+    description: 'Phnom Penh as it is now, in 3D on the mapped city: the river at Chaktomuk as DHRW publishes it with a three-day forecast, air from sensors and a forecast, rain from a weather model, live traffic from Mapbox, building shadows from the sun, 360° street photos, and a card for each building, street, park or temple you tap. Behind “What if”: made-up events, each with how far ahead it is seen, and a simulated storm on the same map. Older phones get a light version.',
   },
   {
     id: 'kampong-cham', path: 'city/kampong-cham/', built: 'sibling', nav: false, category: 'city', updated: '2026-12-02', card: 'city/kampong-cham/card.jpg',

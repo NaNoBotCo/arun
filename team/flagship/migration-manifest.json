@@ -6,7 +6,7 @@
       "path": "/arun/",
       "built": "platform",
       "source": "tools/site.mjs",
-      "updated": "2026-11-30",
+      "updated": "2026-12-02",
       "card": "/arun/card.jpg",
       "aliases": []
     },
@@ -15,7 +15,7 @@
       "path": "/arun/city/",
       "built": "sibling",
       "source": "branch touch-draft · phnom-penh/tools/site-touch.mjs",
-      "updated": "2026-12-02",
+      "updated": "2026-12-09",
       "card": "/arun/city/card.jpg",
       "aliases": []
     },

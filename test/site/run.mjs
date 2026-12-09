@@ -651,7 +651,10 @@ if (!skipCity) {
       await page.goBack(); await up();
       record('N. the browser’s Back reopens the same card, minute and camera', same(left, await view()), JSON.stringify(await view()));
       // language: picked on the city, it is the Observatory's; picked on the Observatory, it is the city's
-      await page.click('#lang'); await page.waitForTimeout(120); await page.click('.menu button:nth-child(3)'); await page.waitForTimeout(200);
+      // the language chip shows on wide screens; on a phone language sits in the layers menu (7 Dec layout)
+      if (await page.isVisible('#lang')) { await page.click('#lang'); await page.waitForTimeout(120); await page.click('.menu button:nth-child(3)'); }
+      else { await page.click('#layers'); await page.waitForTimeout(120); await page.locator('.menu button', { hasText: 'ไทย' }).first().click(); await page.keyboard.press('Escape'); }
+      await page.waitForTimeout(200);
       await page.click('#brand'); await page.waitForTimeout(150);
       await Promise.all([page.waitForURL(/\/arun\/observatory\/$/), page.click('.menu a[href="../observatory/"]')]); await page.waitForTimeout(300);
       const obsLang = await page.evaluate(() => document.documentElement.lang);
