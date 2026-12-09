@@ -187,7 +187,7 @@ const kinds = {};
   const n = await page.evaluate(() => __touch.story()); let at = -1, cap = '';
   for (let i = 0; i < n; i++) { await page.evaluate(i => __touch.go(i), i); await page.waitForTimeout(150); const t = await page.evaluate(() => document.getElementById('coach-t').textContent); if (/Tap anything/.test(t)) { at = i; cap = t; break; } }
   check('the tour has a step that says anything can be tapped', at >= 0, cap);
-  if (at >= 0) { await page.waitForFunction(() => __S.sel && __S.sel.kind !== 'place', null, { timeout: 6000 }).catch(() => {}); check('that step opens a thing’s own card', await page.evaluate(() => !!__S.sel && ['bld', 'park', 'wat', 'street', 'lake'].includes(__S.sel.kind)), await page.evaluate(() => __S.sel && __S.sel.kind)); await page.screenshot({ path: `${out}/tour.png` }); }
+  if (at >= 0) { await page.waitForFunction(() => __S.sel && !['place', 'map'].includes(__S.sel.kind), null, { timeout: 6000 }).catch(() => {}); check('that step opens a thing’s own card', await page.evaluate(() => !!__S.sel && ['bld', 'park', 'wat', 'street', 'lake'].includes(__S.sel.kind)), await page.evaluate(() => __S.sel && __S.sel.kind)); await page.screenshot({ path: `${out}/tour.png` }); }
   await ctx.close();
 }
 

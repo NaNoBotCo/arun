@@ -32,6 +32,7 @@ await page.waitForFunction(() => (window.__ready && window.__ready.full) || wind
 await page.waitForTimeout(800);
 ok('nothing asked of the worker or Mapbox on load', calls.live === 0 && calls.iso === 0);
 // landmarks
+await page.evaluate(() => __touch.closeSheet()); await page.waitForTimeout(400);   // 7 Dec: names under the Map panel are hidden; count them with the panel folded away
 const far = await page.evaluate(() => [...document.querySelectorAll('.lbl.tap')].filter(e => e.style.display !== 'none').length);
 await page.evaluate(() => __world.flyTo({ x: 0, y: 1500, dist: 4200, az: __world.ctrl.az, el: 0.85 }, 0)); await page.waitForTimeout(500);
 const nearN = await page.evaluate(() => [...document.querySelectorAll('.lbl.tap')].filter(e => e.style.display !== 'none').length);

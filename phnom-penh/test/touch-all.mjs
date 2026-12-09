@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const F = 'dist/arun-touch.html', O = 'test/results/touch/logs/out';
 const ARGS = { drive: [F, O], real: [F, O] };
-const ALL = ['check', 'next', 'today', 'river-date', 'gestures', 'dive', 'drive', 'reality', 'real', 'things', 'industrial', 'range', 'horizon', 'light', 'shade'];
+const ALL = ['check', 'next', 'today', 'river-date', 'gestures', 'dive', 'drive', 'reality', 'real', 'things', 'industrial', 'range', 'horizon', 'light', 'shade', 'android'];
 const names = process.argv.slice(2).length ? process.argv.slice(2) : ALL;
 mkdirSync(O, { recursive: true });
 let bad = 0;

@@ -1,5 +1,5 @@
 {
- "at": "2026-12-02T13:08:25.122Z",
+ "at": "2026-12-08T01:36:53.241Z",
  "record": {
   "latest": "2026-11-30",
   "hash": "b4024e5a2dbd"
@@ -18,7 +18,7 @@
   {
    "name": "first screen: no river alert on a river 6.90 m under its alarm level",
    "ok": true,
-   "note": "●Bad air now9 corners · warned 4 h 10 min ahead"
+   "note": "Bad air now\n9 corners · warned 4 h 10 min ahead"
   },
   {
    "name": "tap the gauge label: the river card opens",
@@ -123,7 +123,7 @@
   {
    "name": "tap the river on the map: the river card opens",
    "ok": true,
-   "note": "296,270"
+   "note": "320,234"
   },
   {
    "name": "water card on Fri 27 Nov: the river row is that day’s DHRW reading, tagged Measured",
@@ -238,7 +238,7 @@
   {
    "name": "share: the link is shown on the card with the date of the record",
    "ok": true,
-   "note": "Link copiedThe link opens this time, this place and this card, with the river record of 30 Nov 2026.\n    This place, now ›Record of this view{\n \"schema\": \"arun.view.v1\",\n \"made_at\": \"2026-12-02T13:08:08.901Z\",\n \"link\": \"http://localhost:51729/#v=1&m=300&c=900,-400,4200,0.6,0.9&k=river&w=storm&d=2026-12-02&l=en&s=b4024e5a2dbd&r=2026-11-30\",\n \"page_built\": \"2026-12-02T12:40:20.822Z\",\n \"world\": \"simulated storm\",\n \"shows\": \"Fri 27 Nov 20:00 (simulated)\",\n \"river\": {\n  \"gauge\": \"Chaktomuk\",\n  \"day\": \"2026-11-30\",\n  \"level_m\": 3.6,\n  \"label\": \"Measured\",\n  \"by\": \"DHRW\",\n  \"record_date\": \"2026-11-30\",\n  \"record_sha256\": \"b4024e5a2dbd\"\n },\n \"note\": \"Air, rain, street water and traffic on this view are simulated.\"\n}"
+   "note": "Link copiedThe link opens this time, this place and this card, with the river record of 30 Nov 2026.\n    This place, now ›Record of this view{\n \"schema\": \"arun.view.v1\",\n \"made_at\": \"2026-12-08T01:36:38.095Z\",\n \"link\": \"http://localhost:63941/#v=1&m=300&c=900,-400,4200,0.6,0.9&k=river&w=storm&d=2026-12-02&l=en&s=b4024e5a2dbd&r=2026-11-30\",\n \"page_built\": \"2026-12-08T01:29:42.078Z\",\n \"world\": \"simulated storm\",\n \"shows\": \"Fri 27 Nov 20:00 (simulated)\",\n \"river\": {\n  \"gauge\": \"Chaktomuk\",\n  \"day\": \"2026-11-30\",\n  \"level_m\": 3.6,\n  \"label\": \"Measured\",\n  \"by\": \"DHRW\",\n  \"record_date\": \"2026-11-30\",\n  \"record_sha256\": \"b4024e5a2dbd\"\n },\n \"note\": \"Air, rain, street water and traffic on this view are simulated.\"\n}"
   },
   {
    "name": "link opened in a fresh page: same minute, card, river day; no opening, no tour, no notice",
@@ -278,12 +278,12 @@
   {
    "name": "km: the river card and its evidence have no empty or unfilled words",
    "ok": true,
-   "note": "ទឹកសុក្រ ២៧ វិច្ឆិកា · 07:40\n    \n      "
+   "note": "ព្យុះក្លែងធ្វើលើផែនទីពិត។ លេខទាំងនេះត្រូ"
   },
   {
    "name": "th: the river card and its evidence have no empty or unfilled words",
    "ok": true,
-   "note": "น้ำศ. 27 พ.ย. · 07:40\n    \n      ฝน รายช"
+   "note": "พายุจำลองบนแผนที่จริง ตัวเลขเป็นค่าสมมติ"
   },
   {
    "name": "reduced motion: the river card opens and draws",
@@ -293,7 +293,7 @@
   {
    "name": "wide screen: the charts fit the panel",
    "ok": true,
-   "note": "420 px"
+   "note": "395 px"
   },
   {
    "name": "page file: no OpenAQ key, no key header, no local path",

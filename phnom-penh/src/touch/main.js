@@ -31,6 +31,7 @@ import { city as CITY, cityDay as dayInPhnomPenh, cityWords, utcOffsetMs } from 
 import './words-horizon.js';
 import { createMotion } from './motion.js';
 import { createWhatIf } from './whatif.js';
+import './words-ux.js';
 
 const $ = s => document.querySelector(s);
 const needle = document.getElementById('needle');
@@ -62,7 +63,7 @@ const RISES = !!CITY.gauge;
 const FAR = 30000;                                    // as far out as the city map goes; pull out past it for the region
 const LABELS = CITY.labels;
 
-export const S = { m: START, playing: false, sel: null, layers: { air: !REAL, traffic: !REAL, cams: true, signals: true, buses: true, shade: true }, jview: null, orbit: null, story: 0, rise: 0, divider: 0.5, ready: false, tour: false, opening: false, hold: null, touched: false, loop: null };
+export const S = { m: START, playing: false, sel: null, layers: { air: !REAL, traffic: !REAL, cams: true, signals: true, buses: true, shade: true, names: true }, dismissed: new Set(), jview: null, orbit: null, story: 0, rise: 0, divider: 0.5, ready: false, tour: false, opening: false, hold: null, touched: false, loop: null };
 const coarse = matchMedia('(pointer: coarse)').matches;
 // remembered for this visit only: the tour was seen, the panel's width
 const store = { get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } } };
@@ -79,23 +80,27 @@ const buzz = p => { try { if (S.touched && navigator.vibrate) navigator.vibrate(
 
 // ---------- three layouts: phone upright, phone on its side, wide (tablet, laptop, wall) ----------
 let MODE = 'tall', PW = 0;
+const RAIL = 76;      // the modes rail on a wide screen (touch.css --railW)
 function layout() {
   const W = innerWidth, H = innerHeight, root = document.documentElement;
   MODE = W > H && H <= 520 ? 'side' : W >= 900 ? 'wide' : 'tall';
   root.dataset.mode = MODE;
   if (Q.has('shot')) root.dataset.panel = 'off';
-  if (MODE === 'wide' && root.dataset.panel !== 'off') { const share = Math.max(0.25, Math.min(0.5, +(store.get('arun.pw') || 1 / 3))); PW = Math.round(Math.max(Math.min(300, W * 0.5), W * share)); }
+  if (!root.dataset.sheet) root.dataset.sheet = 's';
+  if (MODE === 'wide' && root.dataset.panel !== 'off') { const share = Math.max(0.25, Math.min(0.5, +(store.get('arun.pw') || 1 / 3))), Wp = W - RAIL; PW = Math.round(Math.max(Math.min(300, Wp * 0.5), Wp * share)); }
   else PW = 0;
   root.style.setProperty('--pw', PW + 'px'); areaV = null;
   if (MODE === 'wide' && PW && PW < 430) root.dataset.narrow = '1'; else delete root.dataset.narrow;
 }
 const cardOpen = () => !!S.sel && !$('#card').hidden;
+const tbIsOpen = () => MODE !== 'wide' && document.documentElement.classList.contains('tb-open');
 // the part of the screen the map can be seen in, in pixels from each edge
 let areaNo = -1, areaV = null, frameNo = 0;
 function openArea() {
   if (areaNo === frameNo && areaV) return areaV;
-  const tb = $('#timebar').offsetHeight;
-  areaV = MODE === 'wide' ? { l: PW, r: 0, t: 0, b: tb } : MODE === 'side' ? { l: 0, r: cardOpen() ? $('#card').offsetWidth : 0, t: 0, b: tb } : { l: 0, r: 0, t: 0, b: tb + (cardOpen() ? $('#card').offsetHeight : 56) };
+  // the time bar is along the bottom on a wide screen; elsewhere it folds into a button at the top and opens across the top
+  const tb = $('#timebar').offsetHeight, top = tbIsOpen() ? tb + 12 : 0;
+  areaV = MODE === 'wide' ? { l: RAIL + PW, r: 0, t: 0, b: tb } : MODE === 'side' ? { l: $('#modes').offsetWidth, r: cardOpen() ? $('#card').offsetWidth : 0, t: top, b: 0 } : { l: 0, r: 0, t: top, b: $('#modes').offsetHeight + (cardOpen() ? $('#card').offsetHeight : 0) };
   areaNo = frameNo; return areaV;
 }
 layout();
@@ -155,6 +160,7 @@ function setTime(m, user) {
   const dOff = REAL ? S.m - today.mNow() : 0, lead = !REAL ? '' : Math.abs(dOff) < 12 ? w('tdNowB') : dOff > 0 ? w('evForecast') : w('tdEarlier');
   $('#t-day').textContent = (lead ? lead + ' · ' : '') + (dayNames()[L.day] || ''); $('#t-day').dataset.when = !REAL ? '' : Math.abs(dOff) < 12 ? 'now' : dOff > 0 ? 'ahead' : 'before'; $('#t-clock').textContent = L.hhmm;
   tbar.set(S.m, `${dayNames()[L.day]} ${L.hhmm}`);
+  statusPill(C);
   const now = performance.now();
   if (S.sel && (now - lastCard > 120 || !S.playing)) { lastCard = now; updateCard(C); }
 }
@@ -174,37 +180,43 @@ function alertText(a, m) {
   if (a.kind === 'water') return a.phase === 'w' ? [w('wWater'), w('nJ', { n: a.n })] : [w('aWater'), `${w('nJ', { n: sim.J.filter(j => j.water[k] >= SIM.KERB).length })} · ${w('leadMed', { t: dur(a.lead) })}`];
   return [w('aTraffic'), w('nJ', { n: sim.J.filter(j => j.queue[k] >= SIM.QUEUE_ALERT).length })];
 }
-let lastAlertKey = '';
+let lastAlertKey = '', lastToastAt = 0;
 // on the real day: what the sensors read now and what the forecasts say is coming; nothing on a quiet day
-function renderAlertsToday() {
-  junc.alerts([]);
-  const act = today.alerts().slice(0, MODE === 'side' ? 1 : 2), box = $('#alerts');
-  const text = a => (a.kind === 'air' ? (a.phase === 'a' ? [w('aAir'), `AQI ${a.aqi} · ${w('tdSensorsN', { n: a.n })} · ${w('evMeasured')}`] : [w('tdAirSoon', { c: w(SIM.catOf(a.aqi).key) }), `${w('tdFrom', { t: today.whenOf(a.m) })} · ${w('evForecast')}`]) : [w('tdRainSoon'), `${today.whenOf(a.m)} · ${a.mm.toFixed(1)} mm · ${a.prob ?? '·'}% · ${w('evForecast')}`]);
-  const key = act.map(a => a.kind + a.phase + text(a).join()).join('|') + lang + MODE + 'T';
-  if (key === lastAlertKey) return; lastAlertKey = key; box.innerHTML = '';
-  for (const a of act) {
-    const [t1, t2] = text(a), b = document.createElement('button'); b.className = 'al ' + a.phase; b.style.setProperty('--c', HAZ_COL[a.kind]);
-    b.innerHTML = `<span class="ic">${a.phase === 'w' ? '!' : '●'}</span><span><b>${esc(t1)}</b><small>${esc(t2)}</small></span>`;
-    b.onclick = () => openCard({ kind: a.kind }); box.append(b);
-  }
-  if (act.length) $('#live').textContent = act.map(a => text(a).join(', ')).join('. ');
-}
-function renderAlerts() {
-  if (REAL) return renderAlertsToday();
+const todayText = a => (a.kind === 'air' ? (a.phase === 'a' ? [w('aAir'), `AQI ${a.aqi} · ${w('tdSensorsN', { n: a.n })} · ${w('evMeasured')}`] : [w('tdAirSoon', { c: w(SIM.catOf(a.aqi).key) }), `${w('tdFrom', { t: today.whenOf(a.m) })} · ${w('evForecast')}`]) : [w('tdRainSoon'), `${today.whenOf(a.m)} · ${a.mm.toFixed(1)} mm · ${a.prob ?? '·'}% · ${w('evForecast')}`]);
+function alertsNow() {
+  if (REAL) { junc.alerts([]); return today.alerts().map(a => { const [t1, t2] = todayText(a); return { key: a.kind + a.phase, kind: a.kind, phase: a.phase, t1, t2, col: HAZ_COL[a.kind], sel: { kind: a.kind } }; }); }
   const act = activeAlerts(S.m);
   junc.alerts(act.filter(a => a.phase === 'a').slice(0, 4).map(a => ({ x: a.x, y: a.y, col: HAZ_COL[a.kind] })));
-  const shown = act.slice(0, MODE === 'side' ? 1 : MODE === 'wide' ? 3 : S.sel ? 1 : 2);
-  const key = shown.map(a => a.kind + a.phase + alertText(a, S.m).join()).join('|') + lang + MODE;
+  return act.map(a => { const [t1, t2] = alertText(a, S.m); return { key: a.kind + a.phase, kind: a.kind, phase: a.phase, t1, t2, col: HAZ_COL[a.kind], sel: a.kind === 'traffic' ? { kind: 'j', i: Math.max(0, sim.J.findIndex(j => j.id === a.at)) } : { kind: a.kind } }; });
+}
+function renderAlerts() {
+  const list = alertsNow();
+  const key = list.map(a => a.key + a.t1 + a.t2).join('|') + lang + [...S.dismissed].join();
   if (key === lastAlertKey) return; lastAlertKey = key;
-  const box = $('#alerts'); box.innerHTML = '';
-  for (const a of shown) {
-    const [t1, t2] = alertText(a, S.m);
-    const b = document.createElement('button'); b.className = 'al ' + a.phase; b.style.setProperty('--c', HAZ_COL[a.kind]);
-    b.innerHTML = `<span class="ic">${a.phase === 'w' ? '!' : '●'}</span><span><b>${esc(t1)}</b><small>${esc(t2)}</small></span>`;
-    b.onclick = () => openCard(a.kind === 'traffic' ? { kind: 'j', i: sim.J.findIndex(j => j.id === a.at) } : { kind: a.kind });
-    box.append(b);
-  }
-  if (shown.length) $('#live').textContent = shown.map(a => alertText(a, S.m).join(', ')).join('. ');
+  const n = list.filter(a => !S.dismissed.has(a.key)).length, badge = $('#al-n');
+  badge.hidden = !n; badge.textContent = n;
+  if (S.sel && S.sel.kind === 'alerts') fillAlerts(list);
+  if (list.length) $('#live').textContent = list.map(a => a.t1 + ', ' + a.t2).join('. ');
+  // a new alert while time moves: a short note at the top, at most one every few seconds
+  const fresh = S.alertSeen && S.ready && !S.opening && !(S.sel && S.sel.kind === 'alerts') ? list.find(a => !S.alertSeen.has(a.key) && !S.dismissed.has(a.key)) : null;
+  if (fresh && performance.now() - lastToastAt > 4000) { lastToastAt = performance.now(); toast(`${fresh.t1} · ${fresh.t2}`, 5000); }
+  S.alertSeen = new Set(list.map(a => a.key));
+}
+function fillAlerts(list = alertsNow()) {
+  const box = $('#al-list'); if (!box) return;
+  const shown = list.filter(a => !S.dismissed.has(a.key)), hid = list.length - shown.length;
+  box.innerHTML = (shown.length ? shown.map(a => `<div class="alc ${a.phase}" style="--c:${a.col}"><span class="ic">${a.phase === 'w' ? '!' : '●'}</span><button class="tx" data-k="${a.key}"><b>${esc(a.t1)}</b><small>${esc(a.t2)}</small></button><button class="dx" data-x="${a.key}" aria-label="${esc(w('alDismiss'))}">×</button></div>`).join('') : `<p class="fine">${esc(w('alNone'))}</p>`)
+    + (hid ? `<button class="lab" id="al-show">${esc(w('alHidden', { n: hid }))}</button>` : '');
+  box.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const a = list.find(x => x.key === b.dataset.k); if (a) openCard(a.sel); });
+  box.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { S.dismissed.add(b.dataset.x); lastAlertKey = ''; renderAlerts(); fillAlerts(); });
+  if ($('#al-show')) $('#al-show').onclick = () => { S.dismissed.clear(); lastAlertKey = ''; renderAlerts(); fillAlerts(); };
+}
+// what is on screen, in one word or two: measured now, a forecast, earlier today, or the simulated storm and what it is doing
+function statusPill(C) {
+  const el = $('#status'), t = $('#status-t'); let k, txt;
+  if (!REAL) { k = 'sim'; const now = C.wet ? 'pillFlood' : C.rainMax >= 0.5 ? 'pillRain' : C.queues ? 'pillJam' : C.aqiMax >= SIM.AQI_ALERT ? 'pillAir' : null; txt = w('pillSim') + (now ? ' · ' + w(now) : ''); }
+  else { const when = $('#t-day').dataset.when; k = when === 'ahead' ? 'ahead' : when === 'before' ? 'before' : 'live'; txt = w(k === 'live' ? 'pillLive' : k === 'ahead' ? 'evForecast' : 'tdEarlier'); }
+  if (el.dataset.k !== k) el.dataset.k = k; if (t.textContent !== txt) t.textContent = txt;
 }
 
 // ---------- chips ----------
@@ -233,49 +245,108 @@ function chips(C) {
 function killViews() { if (scene) { scene.destroy(); scene = null; } if (panoThen) { panoThen.destroy(); panoThen = null; } if (pano) { pano.destroy(); pano = null; } }
 const mapBearing = () => -world.ctrl.az * 180 / Math.PI;
 const fmtDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
-function openCard(sel) {
+// the five modes (7 Dec, Wai Tun's review): each owns the one panel; the Map panel is the one under all the others
+const WX = new Set(['air', 'rain', 'river', 'water', 'traffic']);
+const modeOf = k => (k === 'alerts' ? 'alerts' : k === 'cams' || k === 'j' ? 'cams' : WX.has(k) ? 'weather' : k === 'whatif' ? 'sim' : 'map');
+function setModes() { const m = S.sel ? modeOf(S.sel.kind) : null; document.querySelectorAll('#modes [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m))); document.documentElement.classList.toggle('based', !!(S.sel && S.sel.kind === 'map')); }
+const sheet = k => { document.documentElement.dataset.sheet = k; areaV = null; };
+function openCard(sel, o = {}) {
+  const base = sel.kind === 'map';
   killViews(); if (drive) drive.clear(); clearReal(); if (things) things.leave(); if (whatIf) whatIf.leave();
   if (reachLayer && !(sel.kind === 'place' && sel.held)) reachLayer.visible(false);
-  hideTitle(); endOpening();
+  if (!base) { hideTitle(); endOpening(); }
   if (!(sel.kind === 'place' && sel.held)) clearHold();
   if (document.documentElement.dataset.panel === 'off') { delete document.documentElement.dataset.panel; layout(); }
-  if (!(history.state && history.state.card)) history.pushState({ card: 1 }, '');
+  if (!base && !(history.state && history.state.card)) history.pushState({ card: 1 }, '');
+  // on a phone the Map panel opens small; the others at half, or full if the panel was already full
+  sheet(o.size || (base ? 's' : document.documentElement.dataset.sheet === 'l' && cardOpen() ? 'l' : 'm'));
   S.sel = sel; document.documentElement.classList.add('carded');
+  if (WX.has(sel.kind)) S.wxLast = sel.kind;
   document.querySelectorAll('.cchip').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.k === sel.kind || (b.dataset.k === 'water' && WATER.has(sel.kind)))));
-  $('#mode').setAttribute('aria-pressed', String(sel.kind === 'whatif'));
+  setModes();
   $('#card').hidden = false; $('#card').scrollTop = 0;
   buildCard(); updateCard(cityNow(S.m));
   lastAlertKey = ''; renderAlerts();
 }
 let skipPop = false;
 function closeCard() {
-  if (!S.sel) return;
+  if (!S.sel || S.sel.kind === 'map') return;      // the Map panel is under the others; closeSheet() takes it away
   dropCard();
   if (history.state && history.state.card) { skipPop = true; history.back(); }
 }
 addEventListener('popstate', () => { if (skipPop) { skipPop = false; return; } if (region && region.active) { region.leave(true); return; } dropCard(); });
-function dropCard() {
+// the panel away altogether: the map alone
+function closeSheet() { dropCard(true); if (history.state && history.state.card) { skipPop = true; history.back(); } }
+// closing a panel goes back to the Map panel; closing the Map panel leaves the map alone
+function dropCard(alone) {
   if (!S.sel) return;
+  const was = S.sel.kind;
   killViews(); if (drive) drive.clear(); clearReal(); if (things) things.leave(); if (whatIf) whatIf.leave();
   if (reachLayer) reachLayer.visible(false);
   if (S.rise) { S.rise = 0; world.setFlood(null); if (spots) spots.clear(); }
   clearHold();
   S.sel = null; $('#card').hidden = true; document.documentElement.classList.remove('carded'); lastAlertKey = ''; renderAlerts();
-  document.querySelectorAll('.cchip').forEach(b => b.setAttribute('aria-pressed', 'false')); $('#mode').setAttribute('aria-pressed', 'false');
-  junc.set(sim.J.map((_, i) => jState(i, S.m, sim.idx(S.m))));
+  document.querySelectorAll('.cchip').forEach(b => b.setAttribute('aria-pressed', 'false')); setModes();
+  if (!REAL) junc.set(sim.J.map((_, i) => jState(i, S.m, sim.idx(S.m))));
+  if (!alone && was !== 'map' && MODE !== 'side' && S.ready && !Q.has('shot')) openCard({ kind: 'map' });      // a phone on its side keeps the map whole; the Map tab opens the panel
+  else if (MODE === 'wide' && S.ready) { document.documentElement.dataset.panel = 'off'; relayout(); }      // a wide screen folds the empty panel away
 }
 function nearName(x, y) {
   let best = null, bd = 900;
   for (const l of Object.values(LMK)) { const p = toLocal(l.lng, l.lat), d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = l; } }
   return best ? w('near', { p: (best[lang] || best.en).split(' · ')[0] }) : '';
 }
+const WX_SEG = [['air', 'tAir'], ['rain', 'wxRain'], ['river', 'tWater'], ['traffic', 'tTraffic']];
+const camState = { ok: 'camOk', warn: 'camWarn', rain: 'camRain', air: 'camAir', alert: 'camAlert' };
 function buildCard() {
+  // the readings live in the Map panel; parked while another panel is built
+  { const ch = $('#chips'); if (ch.parentNode !== $('#panel')) $('#panel').insertBefore(ch, $('#steps')); }
+  buildBody();
   const el = $('#card-body'), s = S.sel;
+  if (WX.has(s.kind)) {
+    const on = s.kind === 'water' ? 'river' : s.kind;
+    el.insertAdjacentHTML('afterbegin', `<div class="seg" role="tablist" aria-label="${esc(w('wxA'))}">${WX_SEG.map(([k, l]) => `<button role="tab" data-wx="${k}" aria-selected="${k === on}">${esc(w(l))}</button>`).join('')}</div>`);
+    el.querySelectorAll('[data-wx]').forEach(b => b.onclick = () => { if (b.getAttribute('aria-selected') !== 'true') openCard({ kind: b.dataset.wx }); });
+  }
+  if (!REAL && s.kind !== 'map') {      // the Map panel has the status pill above it
+    el.insertAdjacentHTML('afterbegin', `<div class="simband"><span>${esc(w('simBand'))}</span><button type="button">${esc(w('backLive'))}</button></div>`);
+    el.querySelector('.simband button').onclick = () => switchWorld('today');
+  }
+}
+function buildBody() {
+  const el = $('#card-body'), s = S.sel;
+  if (s.kind === 'map') {
+    const place = document.querySelector('.brand [data-w="place"]').textContent;
+    el.innerHTML = `<div class="mh"><h2>${esc(w('mMap'))}</h2><small>${esc(place)} · ${esc(w('uxMapSub'))}</small></div><div id="chips-slot"></div>
+      <label class="find"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m16 16 4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><input id="find" type="search" autocomplete="off" enterkeyhint="search" placeholder="${esc(w('uxFind'))}" aria-label="${esc(w('uxFind'))}"></label>
+      <div class="list" id="find-o" aria-live="polite"></div>
+      <h3 class="sec">${esc(w('uxHowH'))}</h3><p class="fine">${esc(w(coarse ? 'uxHowT' : 'uxHowTM'))}</p>
+      ${STORY.length ? `<button class="btn" id="tour-b">${esc(w('uxTourB'))}</button>` : ''}`;
+    el.querySelector('#chips-slot').replaceWith($('#chips'));
+    const f = $('#find');
+    f.addEventListener('focus', () => { if (MODE === 'tall') sheet('l'); });
+    f.addEventListener('input', () => findPlaces(f.value));
+    if ($('#tour-b')) $('#tour-b').onclick = () => { closeSheet(); tourOn(); };
+    return;
+  }
+  if (s.kind === 'alerts') {
+    el.innerHTML = `<div class="mh"><h2>${esc(w('mAlerts'))}</h2><small>${esc(w(REAL ? 'alSubT' : 'alSubS'))}</small></div><div id="al-list"></div>
+      <h3 class="sec">${esc(w('alHowH'))}</h3><p class="fine">${esc(REAL ? w('alHowT') : w('rainNote') + ' ' + w('dialNote'))}</p>`;
+    fillAlerts(); return;
+  }
+  if (s.kind === 'cams') {
+    const P = DATA.panos ? DATA.panos.panos : {};
+    el.innerHTML = `<div class="mh"><h2>${esc(w('mCams'))}</h2><small>${esc(w('camsSub', { n: sim.J.length }))}</small></div>
+      <div class="cams">${sim.J.map((j, i) => `<button class="cam" data-i="${i}">${P[j.id] && !panoFail.has(j.id) ? `<img class="th" alt="" loading="lazy" decoding="async" src="pano/${j.id}.jpg">` : '<span class="th"></span>'}<span class="cb"><span><b>${j.id}</b><br><small>${esc(nearName(j.x, j.y))}</small></span><span class="st" id="cs-${i}"></span></span></button>`).join('')}</div>`;
+    el.querySelectorAll('.cam img').forEach(im => im.addEventListener('error', () => { const sp = document.createElement('span'); sp.className = 'th'; im.replaceWith(sp); }));
+    el.querySelectorAll('.cam').forEach(b => b.onclick = () => { const i = +b.dataset.i; openCard({ kind: 'j', i, from: 'cams' }); world.flyTo(poseNear(sim.J[i]), 600, 'button'); });
+    updateCams(); return;
+  }
   if (s.kind === 'j') {
     const j = sim.J[s.i];
     const pn = DATA.panos && !panoFail.has(j.id) ? DATA.panos.panos[j.id] : null;
     if (!pn) S.jview = 'shield'; else if (!S.jview || REAL) S.jview = 'photo';
-    el.innerHTML = `<h2>${j.id} <span style="font-weight:400;color:var(--muted)">${esc(nearName(j.x, j.y))}</span></h2>
+    el.innerHTML = `${s.from === 'cams' ? `<button class="lab back" id="cams-back">${esc(w('camsBack'))}</button>` : ''}<h2>${j.id} <span style="font-weight:400;color:var(--muted)">${esc(nearName(j.x, j.y))}</span></h2>
       <div class="tabs" role="tablist">${pn ? `<button role="tab" data-v="photo">${w('vPhoto')}</button>` : ''}${REAL && pn ? '' : `<button role="tab" data-v="shield">${w('tShield')}</button>`}${pn && dive && dive.has(s.i) ? `<button class="go" id="dive-b">${w('standHere')}</button>` : ''}</div>
       <div class="street" id="street"><canvas></canvas><span class="hint">↔ ${esc(w('st1p').split(/[.។]/)[1] || '')}</span></div>
       <div class="credit" id="credit"></div>
@@ -285,6 +356,7 @@ function buildCard() {
       <p class="fine">${w('numbersOnly')}</p>
       <details class="raw"><summary>${w('raw')}</summary><pre class="pkt" id="pkt"></pre></details>`}`;
     if ($('#whatif-b')) $('#whatif-b').onclick = () => openCard({ kind: 'whatif' });
+    if ($('#cams-back')) $('#cams-back').onclick = () => openCard({ kind: 'cams' });
     const box = $('#street'), cv = box.querySelector('canvas');
     const dpr = Math.min(2, devicePixelRatio || 1), r = box.getBoundingClientRect();
     cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
@@ -468,6 +540,7 @@ function updateWater(C) {
 function updateCard(C) {
   const s = S.sel; if (!s) return;
   const m = S.m, k = C.k;
+  if (s.kind === 'cams') { updateCams(); return; }
   if (s.kind === 'j' && scene) {
     const j = sim.J[s.i];
     scene.set({ minute: m, volume: Math.round(j.flow[k]), rain: Math.round(j.rain[k] * 10) / 10, water: Math.round(j.water[k] * 10) / 10, pm25: Math.round(j.pm[k]), lang });
@@ -507,6 +580,45 @@ function updateCard(C) {
     if (shade) shade.update($('#card-body'), s.x, s.y, m);
   }
 }
+
+// each corner's state in the camera list: in the storm, what the corner is seeing; on the real day, whether it has a photo
+function updateCams() {
+  const P = DATA.panos ? DATA.panos.panos : {}, k = sim.idx(S.m);
+  sim.J.forEach((j, i) => {
+    const el = $('#cs-' + i); if (!el) return;
+    const st = REAL ? (P[j.id] && !panoFail.has(j.id) ? 'photo' : '') : jState(i, S.m, k).state;
+    if (el.dataset.st === st) return; el.dataset.st = st;
+    el.textContent = st ? w(st === 'photo' ? 'camPhoto' : camState[st]) : ''; el.style.setProperty('--sc', st === 'photo' ? 'var(--cyan)' : STATE_COL[st] || 'var(--muted)');
+  });
+}
+// a place or a camera by name, from the Map panel
+function findPlaces(q) {
+  const o = $('#find-o'); if (!o) return;
+  q = q.trim().toLowerCase(); if (!q) { o.innerHTML = ''; return; }
+  const name = l => (l[lang] || l.en).split(' · ')[0];
+  const hits = [...Object.values(LMK).filter(l => name(l).toLowerCase().includes(q) || (l.en || '').toLowerCase().includes(q)).map(l => ({ t: name(l), sub: '', go: () => { openLandmark(l.id); const p = toLocal(l.lng, l.lat); world.flyTo({ x: p.x, y: p.y, dist: Math.min(world.ctrl.dist, 3200), az: world.ctrl.az, el: Math.max(world.ctrl.el, 0.75) }, 600, 'button'); } })),
+    ...sim.J.map((j, i) => ({ j, i, near: nearName(j.x, j.y) })).filter(x => x.j.id.toLowerCase().includes(q) || x.near.toLowerCase().includes(q)).map(x => ({ t: x.j.id, sub: x.near, go: () => { openCard({ kind: 'j', i: x.i }); world.flyTo(poseNear(x.j), 600, 'button'); } }))].slice(0, 8);
+  o.innerHTML = hits.length ? hits.map((h, n) => `<div class="tapr" role="button" tabindex="0" data-n="${n}"><span>${esc(h.t)} <small>${esc(h.sub)}</small></span><b>›</b></div>`).join('') : `<p class="fine">${esc(w('uxFindNone'))}</p>`;
+  o.querySelectorAll('[data-n]').forEach(d => { const go = () => hits[+d.dataset.n].go(); d.onclick = go; d.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }; });
+}
+// the modes: a press opens that mode's panel; a press on the mode already open goes back to the map
+function pressMode(m) {
+  const cur = S.sel && cardOpen() ? modeOf(S.sel.kind) : null;
+  if (cur === m) { if (m === 'map') closeSheet(); else closeCard(); return; }
+  hideTitle();
+  openCard(m === 'map' ? { kind: 'map' } : m === 'alerts' ? { kind: 'alerts' } : m === 'cams' ? { kind: 'cams' } : m === 'weather' ? { kind: S.wxLast || 'air' } : { kind: 'whatif' });
+}
+// the time bar on a phone: a round button that opens across the top
+function tbLabel() {
+  const p = $('#play'); if (!p) return;
+  p.setAttribute('aria-label', MODE !== 'wide' && !tbIsOpen() ? w('tbOpen') : w(S.playing ? 'pause' : 'play'));
+}
+function openTb() {
+  if (MODE === 'wide' || tbIsOpen()) return;
+  document.documentElement.classList.add('tb-open'); areaV = null; tbLabel();
+  requestAnimationFrame(() => tbar.resize()); setTimeout(() => { tbar.resize(); areaV = null; }, reduced ? 0 : 360);
+}
+function closeTb() { if (!tbIsOpen()) return; document.documentElement.classList.remove('tb-open'); areaV = null; tbLabel(); }
 
 // ---------- real drive times from Mapbox, asked when a person taps ----------
 const KEYW = { low: 'kLow', moderate: 'kMod', heavy: 'kHeavy', severe: 'kSevere', unknown: 'kNone' };
@@ -802,6 +914,27 @@ function regionStep() {
 // itself"), and by a tap. A tab nobody is looking at asks nothing; when it is seen again and its reading is due, it asks at once.
 const FLOW_EVERY = 15 * 60000, FLOW_OLD = 16 * 60000;
 let flowAsked = 0, flowAuto = false;
+
+// ---------- light: older phones (8 Dec) ----------
+// every layer stays, on as before; what changes is the cost of each picture: 30 frames a second instead of 60, one pixel
+// drawn per screen pixel, fewer moving dots and a softer ground picture (the low tier). An older phone gets it by itself:
+// the browser reports little memory or few cores, or the phone draws under about 22 frames a second once settled.
+// "Light version" in the layers menu switches either way at the person's word (her ask, 8 Dec); the phone keeps the choice.
+// localStorage arun.light: '1' light chosen, '0' full chosen, 'slow' found slow here, none = decide by the device
+const LIGHT = { on: false, why: '', auto: false, probe: null,
+  choice() { try { return localStorage.getItem('arun.light'); } catch (e) { return null; } },
+  save(v) { try { localStorage.setItem('arun.light', v); } catch (e) { /* private mode: for this visit only */ } } };
+function goLight(why) {
+  if (LIGHT.on) return; LIGHT.on = true; LIGHT.why = why; LIGHT.auto = false;
+  world.renderer.setPixelRatio(1); world.resize();
+  if (why === 'slow') LIGHT.save('slow');
+}
+// the menu's switch: saved, then the page opens again at the same view (the dots and ground are made at the start)
+function chooseLight(on) {
+  LIGHT.save(on ? '1' : '0'); const u = viewLink();
+  // a link that differs only after its # would not open the page again by itself
+  if (u.split('#')[0] === location.href.split('#')[0]) { history.replaceState(history.state, '', u); location.reload(); } else location.replace(u);
+}
 function flowTick() {
   if (!flowAuto || !flow || flow.busy || document.visibilityState !== 'visible') return;
   if (!flowAsked || Date.now() - flowAsked >= FLOW_EVERY) runFlow();
@@ -868,6 +1001,7 @@ function renderStory(animate) {
   const t = $('#coach-t'), b = $('#coach-next'), last = S.story >= STORY.length - 1;
   t.textContent = STORY.length ? STORY[S.story].cap() : '';
   b.textContent = w(last ? 'done' : 'next'); b.classList.toggle('last', last);
+  $('#coach-n').textContent = STORY.length ? `${S.story + 1}/${STORY.length}` : '';
   if (animate) { t.classList.remove('in'); void t.offsetWidth; t.classList.add('in'); }
   renderSteps();
 }
@@ -904,8 +1038,8 @@ function storyNext() {
   storyGo(S.story + 1);
 }
 // the tour can be left at any step; this visit remembers it was seen
-function tourOff(remember) { if (region && region.active && S.tour && STORY[S.story] && STORY[S.story].region && remember !== 'stay') closeRegion(); S.tour = false; clearTimeout(tourT); clearTimeout(demoT); $('#coach').hidden = true; if (remember) store.set('arun.tour', 'seen'); renderSteps(); }
-function tourOn() { S.tour = true; $('#coach').hidden = false; storyGo(0); }
+function tourOff(remember) { document.documentElement.classList.remove('touring'); if (region && region.active && S.tour && STORY[S.story] && STORY[S.story].region && remember !== 'stay') closeRegion(); S.tour = false; clearTimeout(tourT); clearTimeout(demoT); $('#coach').hidden = true; if (remember) store.set('arun.tour', 'seen'); renderSteps(); }
+function tourOn() { document.documentElement.classList.add('touring'); S.tour = true; $('#coach').hidden = false; storyGo(0); }
 
 // ---------- the opening: day breaks over the city, and the buildings come up with the sun ----------
 // it starts low over the rooftops before first light, looking east-north-east into the sunrise across the river,
@@ -987,7 +1121,7 @@ let lastEtaM = 0;
 function placeEtas() {
   if (REAL) return;
   if (!etaEls.length) return;
-  const A = openArea(), top = MODE === 'tall' ? 118 : 52, fwd = S.m > lastEtaM && S.m - lastEtaM < 12; lastEtaM = S.m;
+  const A = openArea(), top = (MODE === 'tall' ? 100 : 52) + A.t, fwd = S.m > lastEtaM && S.m - lastEtaM < 12; lastEtaM = S.m;
   const act = []; let hit = false;
   etaEls.forEach((E, i) => {
     const e = S.layers.cams && !S.opening ? etaOf(i, S.m) : null, j = sim.J[i];
@@ -1031,6 +1165,8 @@ function menu(anchor, items, multi) {
       if (it.out) { a.target = '_blank'; a.rel = 'noopener'; }
       a.addEventListener('click', () => { if (it.go) it.go(); closeMenu(); }); m.append(a); continue;
     }
+    if (it.head) { const h = document.createElement('div'); h.className = 'mh-l'; h.textContent = it.head; m.append(h); continue; }
+    if (it.radio) { const b = document.createElement('button'); b.textContent = it.label; b.setAttribute('role', 'menuitemradio'); b.setAttribute('aria-checked', String(it.on)); b.onclick = () => { closeMenu(); it.fn(); }; m.append(b); continue; }
     const [label, on, fn, act] = it;
     const b = document.createElement('button'); b.textContent = label;
     if (act) { b.className = 'act'; b.setAttribute('role', 'menuitem'); b.onclick = () => { closeMenu(); fn(); }; m.append(b); continue; }
@@ -1207,12 +1343,12 @@ function labelAt(cx, cy) {
 }
 function labelText() { for (const L of labelEls) { if (L.id === 'sensor') continue; if (L.id === 'dc') { L.el.textContent = w('dc4'); L.w = 0; continue; } if (L.id === 'gauge') { const h = river.head(); L.el.textContent = w('rvGauge', { v: h.s.level === null ? '·' : h.s.level.toFixed(2) }) + (h.fresh.state === 'old' ? ' · ' + river.dShort(h.date) : ''); L.el.dataset.kind = h.kind; L.w = 0; continue; } const l = LMK[L.id]; L.el.textContent = (l[lang] || l.en).split(' · ')[0]; L.w = 0; } }
 function placeLabels() {
-  const A = openArea(), taken = etaBoxes.slice(), bottom = innerHeight - A.b - 6, top = MODE === 'tall' ? 130 : 58;
+  const A = openArea(), taken = etaBoxes.slice(), bottom = innerHeight - A.b - 6, top = (MODE === 'tall' ? 104 : MODE === 'side' ? 84 : 58) + A.t;
   const rr = $('#rail').getBoundingClientRect();
   for (const L of labelEls) {
     const q = world.project(L.p.x, L.p.y, L.h || 30), wd = L.w || (L.w = L.el.offsetWidth || 80);
     if (L.id === 'dc') q.y += 34;
-    let show = q.on && q.y > top && q.y < bottom && q.x > A.l + 12 && q.x < innerWidth - A.r - 12 && !(L.minor && world.ctrl.dist > 7000);
+    let show = q.on && q.y > top && q.y < bottom && q.x > A.l + 12 && q.x < innerWidth - A.r - 12 && !(L.minor && world.ctrl.dist > 7000) && (S.layers.names || L.id === 'dc' || L.id === 'gauge' || L.id === 'sensor');
     // a name stays whole: clear of the round buttons and of both edges
     if (show) { const edge = q.y > rr.top - 16 && q.y < rr.bottom + 16 ? rr.left - 8 : innerWidth - A.r - 10; if (q.x + wd / 2 > edge) q.x = edge - wd / 2; if (q.x - wd / 2 < A.l + 8) q.x = A.l + 8 + wd / 2; }
     if (show) for (const t of taken) if (Math.abs(t.x - q.x) < (t.w + wd) / 2 + 4 && Math.abs(t.y - q.y) < 22) { show = false; break; }
@@ -1227,8 +1363,10 @@ function applyLang(l) {
   $('#world').setAttribute('aria-label', w('simNote'));
   $('#layers').setAttribute('aria-label', w('layers')); $('#card-share').setAttribute('aria-label', w('share'));
   $('#now-b').querySelector('b').textContent = w('tdNowB'); $('#now-b').setAttribute('aria-label', w('tdNowA'));
-  $('#mode').textContent = w(REAL ? 'modeToday' : 'modeStorm'); $('#mode').setAttribute('aria-label', w(REAL ? 'whatIfB' : 'backToday'));
   if (!REAL) document.querySelector('.brand [data-w="place"]').textContent = w('placeStorm'); $('#loop-b').setAttribute('aria-label', w('loopOffA')); $('#compass').setAttribute('aria-label', w('north')); $('#orbit').setAttribute('aria-label', w('orbit'));
+  for (const [id, k] of [['#layers', 'layers'], ['#compass', 'north'], ['#home', 'home'], ['#orbit', 'orbit']]) $(id).dataset.tip = w(k);
+  $('#tb-x').setAttribute('aria-label', w('tbClose')); $('#sheet-grip').setAttribute('aria-label', w('sheetA')); $('#modes').setAttribute('aria-label', w('modesA')); tbLabel();
+  $('#modes [data-mode="sim"]').classList.toggle('sim-on', !REAL);
   $('#home').setAttribute('aria-label', w('home')); $('#coach-x').setAttribute('aria-label', w('skipTour')); $('#grip').setAttribute('aria-label', w('panelW')); $('#steps').setAttribute('aria-label', w('tour'));
   for (const E of etaEls) E.txt = '';
   if (STORY.length) renderStory(); labelText(); lastAlertKey = '';
@@ -1265,7 +1403,8 @@ function onTap(cx, cy) {
 function setPlaying(p, asked) {
   S.playing = !!p && (!reduced || !!asked);
   $('#play-i').setAttribute('d', S.playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 4v16l13-8z');
-  $('#play').setAttribute('aria-label', w(S.playing ? 'pause' : 'play'));
+  if (S.playing && S.ready) openTb();
+  tbLabel();
 }
 async function boot() {
   const t0 = performance.now(), T = {};
@@ -1285,6 +1424,7 @@ async function boot() {
   const picked = (() => { try { return localStorage.getItem('arun.lang'); } catch (e) { return null; } })();
   applyLang((LINK && LINK.lang) || Q.get('lang') || (WORDS[picked] ? picked : null) || (navigator.language || 'en').slice(0, 2).replace(/^(?!km|th).*/, 'en'));
   S.tour = Q.get('tour') === '1' && !(LINK || Q.has('nocoach') || Q.has('shot') || Q.has('m') || Q.has('open') || store.get('arun.tour') === 'seen');
+  document.documentElement.classList.toggle('touring', S.tour);
   // day breaks over the city the first time; later in the same visit, and for tests and pictures, straight in
   const nightNow = REAL && nightOf(START) > 0.5;      // after dark the real day opens where it is, without the sunrise
   const first = S.tour && !reduced && !Q.has('noopen');
@@ -1293,11 +1433,17 @@ async function boot() {
   BOOT.set(0.6, 1); await frame();
   const buildings = await gunzip(DATA.buildings); BLD = buildings; T.unzip = performance.now() - t0;
   const terrain = decodeTerrain(DATA.terrain);
-  const tier = Q.get('tier') || ((navigator.deviceMemory && navigator.deviceMemory <= 3) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ? 'low' : 'mid');
+  const lc = Q.has('tier') ? null : LIGHT.choice(), lightChosen = lc === '1' || lc === 'slow';
+  const tier = Q.get('tier') || (lc === '0' ? 'mid' : lightChosen ? 'low' : (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) ? 'low' : 'mid');
   world = createWorld($('#world'), { geo: DATA.geo, terrain, buildings }, { tier, look: 'city', shadows: true, lod: Q.has('lod') ? +Q.get('lod') : tier === 'low' ? 4000 : 6000, farRoofs: Q.has('far') ? +Q.get('far') : 0.5, lazyBuildings: 5200, get reducedMotion() { return reduced; }, preserve: Q.has('shot'), onTap, minDist: 300, twoFingerModes: true,
     onHold: holdStart, onHoldEnd: holdEnd, onZoomLimit: zoomLimit, maxDist: FAR, onZoomOutLimit: () => { if (S.ready && !S.opening && !(dive && dive.active >= 0)) openRegion('zoom'); } });
   // every move of the camera that is not under a finger goes through the motion policy: who asked, and for how long
   { const fly = world.flyTo; world.flyTo = (pose, ms = 1600, who = 'auto') => fly(pose, motion.ms(who, ms)); }
+  // light: ?tier=low, the person's choice, the phone found slow here before, or a low tier where the browser says how much memory it has (Chrome, so Android)
+  if (Q.get('tier') === 'low') goLight('asked');
+  else if (!Q.has('tier') && lightChosen) goLight(lc === '1' ? 'chosen' : 'before');
+  else if (!Q.has('tier') && lc === null && tier === 'low' && navigator.deviceMemory) goLight('device');
+  LIGHT.auto = !LIGHT.on && !Q.has('tier') && lc === null;      // the slow-phone check runs only while nobody has chosen
   world.setStorm(REAL ? { ...SIM.storm, cells: [] } : SIM.storm); world.setRise(1); world.flyTo(LINK && LINK.cam ? LINK.cam : POSE, 0);
   world.onFlash = k => buzz(k > 0.75 ? [24, 40, 70] : [18, 30, 40]);   // lightning, felt in the hand
   window.__world = world; window.__S = S;
@@ -1315,7 +1461,7 @@ async function boot() {
   BOOT.set(0.9); await frame();
   airBuf = new Float32Array(grid.nx * grid.ny);
   airLayer = createAir(world, grid);
-  traffic = createTraffic(world, DATA.geo, { count: tier === 'low' ? 2200 : 4200, extent: CITY.traffic_extent });
+  traffic = createTraffic(world, DATA.geo, { count: tier === 'low' ? 900 : 1800, extent: CITY.traffic_extent });
   junc = createJunctions(world, FX.junctions, DC);
   // dive: fall into the real street photo at a camera corner (src/touch/dive.js)
   dive = createDive({ root: $('#app'), world, getSim: () => sim, panos: DATA.panos, panosOld: DATA.panosOld, getLang: () => lang, getTime: () => S.m, reduced, calm: () => !motion.cine, nameOf: i => nearName(sim.J[i].x, sim.J[i].y), nightOf,
@@ -1368,7 +1514,13 @@ async function boot() {
   if (cine) startOpening(); else { setTime(S.m, 'force'); if (Q.has('shot') || first) $('#title').classList.remove('gone'); if (first && !Q.has('shot')) titleT = setTimeout(hideTitle, 4200); }
   let last = performance.now();
   const loop = now => {
+    if (LIGHT.on && now - last < 30) { requestAnimationFrame(loop); return; }      // light: every other frame at 60 Hz, every fourth at 120
     const dt = Math.min(0.1, (now - last) / 1000); last = now; frameNo++;
+    // once settled, 60 frames are timed; if the middle one took over 45 ms the light settings come on
+    if (LIGHT.auto && S.ready && !S.opening && !document.hidden && !world.blocksWaiting) {
+      const p = LIGHT.probe || (LIGHT.probe = { t0: now + 5000, d: [] });
+      if (now > p.t0) { p.d.push(dt); if (p.d.length >= 60) { p.d.sort((a, b) => a - b); LIGHT.auto = false; if (p.d[30] > 0.045) goLight('slow'); } }
+    }
     if (tween) { const u = Math.min(1, (now - tween.t0) / tween.ms), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; setTime(tween.from + (tween.to - tween.from) * e); if (u >= 1) tween = null; }
     if (rise) { const u = Math.max(0, Math.min(1, (now - rise.t0) / rise.ms)); world.setRise(0.02 + 0.98 * (1 - Math.pow(1 - u, 2.4))); if (u >= 1) rise = null; }
     if (sweep && scene && now > sweep.t0) { const u = Math.min(1, (now - sweep.t0) / 1800), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2; S.divider = 0.92 - 0.6 * e; scene.set({ divider: S.divider }); if (u >= 1) sweep = null; }
@@ -1377,14 +1529,15 @@ async function boot() {
     needle.setAttribute('transform', `rotate(${(world.ctrl.az * 180 / Math.PI).toFixed(1)} 12 12)`);
     if (signals) signals.frame(reduced ? 0 : now, S.layers.signals);
     if (drive) drive.frame(world.ctrl.dist, world.camera);
-    if (flow) flow.frame(reduced ? 0 : dt, world.ctrl.dist, world.camera);
+    const root = document.documentElement, still = reduced || root.classList.contains('sheet-drag') || root.classList.contains('gripping') || (MODE === 'tall' && root.dataset.sheet === 'l' && cardOpen());
+    if (flow) flow.frame(still ? 0 : dt, world.ctrl.dist, world.camera);
     if (things) things.frame(dt);
     if (buses) buses.frame(world.ctrl.dist, world.camera, S.layers.buses);
     if (area) area.frame(world.ctrl.dist, world.camera);
     if (S.playing) { const rate = S.m >= -30 && S.m <= 240 ? 5 : 30; setTime(S.m + dt * rate); if (S.loop && S.m >= S.loop.b) setTime(S.loop.a); else if (S.m >= SIM.M1) setPlaying(false); }
     const k = sim.idx(S.m);
     let qm = 0, rmax = 0; for (const j of sim.J) { qm += j.queue[k]; rmax = Math.max(rmax, j.rain[k]); } qm /= sim.J.length;
-    traffic.frame(reduced ? 0 : dt, SIM.trafficProfile(S.m) * (1 - 0.35 * Math.min(1, rmax / 40)), nightOf(S.m), 1 - Math.min(0.75, qm / 300), S.layers.traffic);
+    traffic.frame(still ? 0 : dt, SIM.trafficProfile(S.m) * (1 - 0.35 * Math.min(1, rmax / 40)), nightOf(S.m), 1 - Math.min(0.75, qm / 300), S.layers.traffic);
     airLayer.frame(reduced ? 0 : dt, S.layers.air);
     junc.frame(reduced ? 0 : dt, { cams: S.layers.cams, quiet: REAL });
     stepHold(dt);
@@ -1419,12 +1572,32 @@ async function boot() {
     if (LINK.loop && !REAL) playLoop(LINK.loop);
     if (river && LINK.hash && LINK.hash !== river.hash) toast(w('linkOld', { a: LINK.recordDate ? river.dLong(LINK.recordDate) : LINK.hash, b: river.dLong(river.recordDate) }));
   }
+  if (!S.sel && MODE !== 'side' && !Q.has('shot') && !(region && region.active) && !(dive && dive.active >= 0)) openCard({ kind: 'map' });
+  if (S.loop || S.playing) openTb();
 }
 
 $('#play').addEventListener('click', () => { tween = null; hideTitle(); if (S.m >= SIM.M1) setTime(SIM.M0); setPlaying(!S.playing, true); });
-$('#card-x').addEventListener('click', closeCard);
+$('#card-x').addEventListener('click', () => (S.sel && S.sel.kind === 'map' ? closeSheet() : closeCard()));
 $('#card-share').addEventListener('click', shareView);
-$('#mode').addEventListener('click', () => { if (!REAL) return switchWorld('today'); if (S.sel && S.sel.kind === 'whatif') closeCard(); else openCard({ kind: 'whatif' }); });
+document.querySelectorAll('#modes [data-mode]').forEach(b => b.addEventListener('click', () => pressMode(b.dataset.mode)));
+// folded on a phone, the time bar's first touch opens it; the play button plays once it is open
+$('#timebar').addEventListener('click', e => { if (MODE !== 'wide' && !tbIsOpen()) { e.stopPropagation(); e.preventDefault(); hideTitle(); openTb(); } }, true);
+$('#tb-x').addEventListener('click', closeTb);
+// the panel's top edge on a phone: drag it to small, half or full, or down to close; a tap steps through the sizes
+{
+  const g = $('#sheet-grip'), card = $('#card'), root = document.documentElement; let d = null;
+  const tops = () => { const tab = $('#modes').offsetHeight, top = tbIsOpen() ? $('#timebar').offsetHeight + 12 : 0; return { s: 150, m: Math.min(innerHeight * 0.56, card.scrollHeight), l: innerHeight - tab - top - 52 }; };
+  g.addEventListener('pointerdown', e => { if (MODE !== 'tall') return; e.preventDefault(); g.setPointerCapture(e.pointerId); d = { y: e.clientY, h: card.offsetHeight, moved: false }; root.classList.add('sheet-drag'); });
+  g.addEventListener('pointermove', e => { if (!d) return; const dy = e.clientY - d.y; if (Math.abs(dy) > 4) d.moved = true; if (d.moved) { card.style.height = Math.max(40, Math.min(tops().l, d.h - dy)) + 'px'; areaV = null; } });
+  const up = () => {
+    if (!d) return; root.classList.remove('sheet-drag'); const h = card.offsetHeight, moved = d.moved; d = null; card.style.height = ''; areaV = null;
+    if (!moved) { sheet({ s: 'm', m: 'l', l: 's' }[root.dataset.sheet] || 'm'); return; }
+    if (h < 100) { if (S.sel && S.sel.kind === 'map') closeSheet(); else closeCard(); return; }
+    const T = tops(); sheet(Object.entries(T).sort((a, b) => Math.abs(a[1] - h) - Math.abs(b[1] - h))[0][0]);
+  };
+  g.addEventListener('pointerup', up); g.addEventListener('pointercancel', up);
+  g.addEventListener('keydown', e => { const k = root.dataset.sheet; if (e.key === 'ArrowUp') { e.preventDefault(); sheet(k === 's' ? 'm' : 'l'); } else if (e.key === 'ArrowDown') { e.preventDefault(); sheet(k === 'l' ? 'm' : 's'); } });
+}
 $('#loop-b').addEventListener('click', () => setLoop(null));
 $('#now-b').addEventListener('click', () => { if (!REAL || !today) return; hideTitle(); setPlaying(false); tweenTime(Math.max(SIM.M0, Math.min(SIM.M1, Math.round(today.mNow())))); });
 const aboutSrc = id => ({ href: SITE + 'evidence/' + INDEX + '#src-' + id, out: !SITE_HERE });
@@ -1442,10 +1615,12 @@ addEventListener('pointerdown', e => {
   if (S.opening) { endOpening(true); e.stopPropagation(); return; }
   if (!e.target.closest('#coach')) hideTitle();
 }, { capture: true });
-$('#lang').addEventListener('click', e => menu(e.currentTarget, [['English', 'en'], ['ខ្មែរ', 'km'], ['ไทย', 'th']].map(([n, l]) => [n, l === lang, () => { applyLang(l); try { localStorage.setItem('arun.lang', l); } catch (err) { /* private mode */ } }])));
+$('#lang').addEventListener('click', e => menu(e.currentTarget, [['English', 'en'], ['ខ្មែរ', 'km'], ['ไทย', 'th']].map(([n, l]) => [n, l === lang, () => setLang(l)])));
 // the ARUN mark: one quiet menu to the other pages
 $('#brand').addEventListener('click', e => menu(e.currentTarget, WAYS.map(([path, k]) => ({ href: SITE + path + '/' + INDEX, label: w(k), out: !SITE_HERE, go: leaveFor }))));
-$('#layers').addEventListener('click', e => menu(e.currentTarget, [...[...(REAL ? [] : [['lAir', 'air'], ['lTraffic', 'traffic']]), ['lSignals', 'signals'], ['lBuses', 'buses'], [REAL ? 'lPhotos' : 'lCams', 'cams'], ['lShade', 'shade']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; if (id === 'shade') world.setShadows(S.layers.shade); }]), ...(motion.os ? [] : [[w('lCine'), motion.mode === 'cine', () => motion.set(motion.mode === 'cine' ? 'still' : 'cine')]]), [w('tour'), false, tourOn, true]], true));
+const setLang = l => { applyLang(l); try { localStorage.setItem('arun.lang', l); } catch (err) { /* private mode */ } };
+$('#layers').addEventListener('click', e => menu(e.currentTarget, [...[...(REAL ? [] : [['lAir', 'air'], ['lTraffic', 'traffic']]), ['lSignals', 'signals'], ['lNames', 'names'], ['lBusesZoom', 'buses'], [REAL ? 'lPhotos' : 'lCams', 'cams'], ['lShade', 'shade']].map(([k, id]) => [w(k), S.layers[id], () => { S.layers[id] = !S.layers[id]; if (id === 'shade') world.setShadows(S.layers.shade); }]), [w('lLight'), LIGHT.on, () => chooseLight(!LIGHT.on)], ...(motion.os ? [] : [[w('lCine'), motion.mode === 'cine', () => motion.set(motion.mode === 'cine' ? 'still' : 'cine')]]),
+  { head: w('lLang') }, ...[['English', 'en'], ['ខ្មែរ', 'km'], ['ไทย', 'th']].map(([n, l]) => ({ radio: true, label: n, on: l === lang, fn: () => setLang(l) })), [w('tour'), false, tourOn, true]], true));
 document.querySelectorAll('.cchip').forEach(b => b.addEventListener('click', () => {
   const k = b.dataset.k, same = S.sel && (S.sel.kind === k || (k === 'water' && WATER.has(S.sel.kind)));
   if (same) closeCard(); else openCard({ kind: k });
@@ -1457,17 +1632,17 @@ addEventListener('resize', relayout);
   const grip = $('#grip'), root = document.documentElement; let drag = null;
   const setShare = v => { if (v < 0.14) root.dataset.panel = 'off'; else { delete root.dataset.panel; store.set('arun.pw', String(Math.max(0.25, Math.min(0.5, v)))); } relayout(); };
   grip.addEventListener('pointerdown', e => { e.preventDefault(); grip.setPointerCapture(e.pointerId); drag = { x: e.clientX, moved: false }; root.classList.add('gripping'); });
-  grip.addEventListener('pointermove', e => { if (!drag) return; if (Math.abs(e.clientX - drag.x) > 3) drag.moved = true; if (drag.moved) setShare(e.clientX / innerWidth); });
+  grip.addEventListener('pointermove', e => { if (!drag) return; if (Math.abs(e.clientX - drag.x) > 3) drag.moved = true; if (drag.moved) setShare((e.clientX - RAIL) / (innerWidth - RAIL)); });
   const up = () => { if (!drag) return; root.classList.remove('gripping'); if (!drag.moved && root.dataset.panel === 'off') setShare(+(store.get('arun.pw') || 1 / 3)); drag = null; };
   grip.addEventListener('pointerup', up); grip.addEventListener('pointercancel', up);
-  grip.addEventListener('dblclick', () => { const v = PW / innerWidth; setShare(v < 0.29 ? 1 / 3 : v < 0.42 ? 0.5 : 0.25); });
-  grip.addEventListener('keydown', e => { const v = PW / innerWidth; if (e.key === 'ArrowLeft') setShare(v <= 0.26 ? 0 : v - 0.04); else if (e.key === 'ArrowRight' || e.key === 'Enter') setShare(root.dataset.panel === 'off' ? +(store.get('arun.pw') || 1 / 3) : v + 0.04); });
+  grip.addEventListener('dblclick', () => { const v = PW / (innerWidth - RAIL); setShare(v < 0.29 ? 1 / 3 : v < 0.42 ? 0.5 : 0.25); });
+  grip.addEventListener('keydown', e => { const v = PW / (innerWidth - RAIL); if (e.key === 'ArrowLeft') setShare(v <= 0.26 ? 0 : v - 0.04); else if (e.key === 'ArrowRight' || e.key === 'Enter') setShare(root.dataset.panel === 'off' ? +(store.get('arun.pw') || 1 / 3) : v + 0.04); });
 }
 // keys, for a laptop or a wall: space plays, arrows move time, + and − zoom, 0 shows the whole city, N is the tour's next step
 addEventListener('keydown', e => {
   const inStreet = !!(dive && dive.active >= 0);
   if (region && region.active) { if (e.key === 'Escape' || ((e.key === '+' || e.key === '=') && !/^(INPUT|BUTTON)$/.test(e.target.tagName))) { closeMenu(); closeRegion(); } return; }
-  if (e.key === 'Escape') { closeMenu(); if (inStreet) return; if (S.opening) endOpening(true); else if (S.sel) closeCard(); else clearHold(); return; }
+  if (e.key === 'Escape') { closeMenu(); if (inStreet) return; if (S.opening) endOpening(true); else if (tbIsOpen()) closeTb(); else if (S.sel) { if (S.sel.kind === 'map') closeSheet(); else closeCard(); } else clearHold(); return; }
   if (!S.ready || e.metaKey || e.ctrlKey || e.altKey || /^(INPUT|TEXTAREA|SELECT|BUTTON|A|SUMMARY)$/.test(e.target.tagName) || e.target.closest('#grip, .tn-h, #card')) return;
   if (S.opening) { endOpening(true); return; }
   const A = openArea(), cx = A.l + (innerWidth - A.l - A.r) / 2, cy = A.t + (innerHeight - A.t - A.b) / 2;
@@ -1480,7 +1655,7 @@ addEventListener('keydown', e => {
   else if (e.key === 'n' || e.key === 'N') { if (S.tour) storyNext(); }
 });
 
-window.__touch = { region: () => region, openRegion: f => openRegion(f || 'test'), closeRegion, record: () => viewRecord(viewLink()), leaveFor, things: () => things, what: WHAT, today: () => today, flow: () => flow, flowSum: () => flowSum, runFlow: () => runFlow(), flowTick: () => flowTick(), switchWorld, shade: () => shadeOf(), river: () => river, isRiver: (x, y) => { const c = prepR ? cellAt(prepR, x, y) : -1; return c >= 0 && prepR.t.water[c] === 1; }, link: () => viewLink(), share: () => shareView(), evidence: id => evidenceFor(id), panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
+window.__touch = { cityReady: () => !!(city && city.snap(0)), light: () => LIGHT.on, lightWhy: () => LIGHT.why, goLight, chooseLight, region: () => region, openRegion: f => openRegion(f || 'test'), closeRegion, record: () => viewRecord(viewLink()), leaveFor, things: () => things, what: WHAT, today: () => today, flow: () => flow, flowSum: () => flowSum, runFlow: () => runFlow(), flowTick: () => flowTick(), switchWorld, shade: () => shadeOf(), river: () => river, isRiver: (x, y) => { const c = prepR ? cellAt(prepR, x, y) : -1; return c >= 0 && prepR.t.water[c] === 1; }, link: () => viewLink(), share: () => shareView(), evidence: id => evidenceFor(id), panoBearing: () => pano ? pano.bearing() : null, busesNear: () => !!(buses && buses.near), underBlue: () => S.rise ? underBlue(mask).w : null, live: k => loadLive(k), drive: i => runDrive(i), dests: i => destsFor(i), route: () => !!(drive && drive.shown), next: storyNext, go: i => storyGo(i), story: () => STORY.length, S, setTime: m => setTime(m, true), open: sel => openCard(sel), close: closeCard, play: p => setPlaying(p), alerts: () => ALERTS, active: () => activeAlerts(S.m), sim: () => sim, project: (x, y, h) => world.project(x, y, h),
   motion, whatIf: () => whatIf, hyp: () => hypList(), pick: id => { const h = hypList().find(x => x.id === id); if (h) pickHyp(h); }, loop: () => S.loop, setLoop, playLoop, stopMoves,
-  mode: () => MODE, panel: () => PW, tourOn, tourOff, hold: (x, y, auto = 600) => holdAt(x, y, auto), holdEnd: () => holdEnd(false), eta: i => etaOf(i, S.m), endOpening: () => endOpening(true), pose: () => POSE };
+  mode: () => MODE, panel: () => PW, alertText: () => alertsNow().map(a => a.t1 + '\n' + a.t2), openTb, closeTb, sheet, pressMode, closeSheet, tourOn, tourOff, hold: (x, y, auto = 600) => holdAt(x, y, auto), holdEnd: () => holdEnd(false), eta: i => etaOf(i, S.m), endOpening: () => endOpening(true), pose: () => POSE };
 boot().catch(e => { console.error(e); window.__error = String(e && e.stack || e); BOOT.fail(w('bootFail')); });

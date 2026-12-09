@@ -16,9 +16,12 @@ const srv = serve(); const base = `http://localhost:${srv.address().port}/`;
 const browser = await chromium.launch({ executablePath: EXE, args: GPU_ARGS });
 const R = [], errs = [];
 const check = (name, ok, note = '') => { R.push({ name, ok: !!ok, note: String(note) }); console.log(ok ? 'ok  ' : 'FAIL', name, note); };
+const NOW = Date.parse('2026-11-30T05:00:00Z');
 const PHONE = { width: 390, height: 844 }, LAPTOP = { width: 1440, height: 900 };
 async function open(vp, q = '?lang=en&noflow=1', { touch = vp.width < 900, media = null } = {}) {
   const ctx = await browser.newContext({ viewport: vp, deviceScaleFactor: touch ? 2 : 1, hasTouch: touch, isMobile: touch, reducedMotion: media || 'no-preference' });
+  // the page's clock at 12:00 on 30 Nov 2026 in Phnom Penh, the day of the river and weather copies saved with it (8 Dec: B2 failed on any later day)
+  await ctx.addInitScript(t => { const real = Date.now.bind(Date), d = t - real(); Date.now = () => real() + d; }, NOW);
   const page = await ctx.newPage(); page.on('pageerror', e => errs.push(e.message)); page.on('console', m => { if (m.type() === 'error' && !/net::ERR|Failed to load resource/.test(m.text())) errs.push(m.text()); });
   await page.goto(base + q);
   await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 });
@@ -58,6 +61,7 @@ const watched = page => page.evaluate(() => { const W = window.__watch; W.on = f
   const p0 = await pose(page); await watch(page);
   for (const k of ['air', 'water', 'rain', 'river', 'traffic', 'dc', 'whatif']) { await page.evaluate(k => __touch.open({ kind: k }), k); await page.waitForTimeout(250); }
   await page.evaluate(() => __touch.close());
+  await page.evaluate(() => __touch.openTb()); await page.waitForTimeout(450);   // 7 Dec: the bar folds on a phone
   const tb = await (await page.$('#tb-cv')).boundingBox();
   await page.touchscreen.tap(tb.x + tb.width * 0.8, tb.y + 10); await page.waitForTimeout(300);
   await page.click('#now-b'); await page.waitForTimeout(2600);
@@ -110,12 +114,13 @@ const watched = page => page.evaluate(() => { const W = window.__watch; W.on = f
   }
 }
 
+const backLive = async page => { if (!(await page.$('.simband button:visible'))) { await page.click('#modes [data-mode="sim"]'); await page.waitForTimeout(400); } await Promise.all([page.waitForNavigation(), page.click('.simband button')]); };   // 7 Dec: the simulated band's Back to live (the Simulate tab opens it when no card is up)
 // ---------- C · What if ----------
 {
   const { ctx, page } = await open(PHONE, '?lang=en&noflow=1&nocoach=1');
   await page.evaluate(() => { __world.flyTo({ x: 300, y: -900, dist: 4100, az: 0.7, el: 0.8 }, 0); __touch.setTime(__touch.today().mNow() + 180); }); await page.waitForTimeout(200);
   const before = { pose: await pose(page), m: await page.evaluate(() => __S.m) };
-  await watch(page); await page.click('#mode'); await page.waitForTimeout(600);
+  await watch(page); await page.click('#modes [data-mode="sim"]'); await page.waitForTimeout(600);
   const w1 = await watched(page);
   const st = await page.evaluate(() => ({ sel: __S.sel.kind, m: __S.m, rows: [...document.querySelectorAll('.wi-row')].map(b => b.innerText.replace(/\s+/g, ' ').trim()), bars: document.querySelectorAll('.wi-row .wi-bar').length, a: document.querySelector('#wi-a').textContent, b: document.querySelector('#wi-b').textContent, say: document.querySelector('#wi-say').textContent, res: document.querySelector('#wi-res').textContent, tags: [...document.querySelectorAll('#wi .ev')].map(e => e.innerText.trim()), href: location.href }));
   check('C1 What if opens as a card: same page, same camera, same minute', st.sel === 'whatif' && (await pose(page)) === before.pose && st.m === before.m && w1.moved === 0 && !/what=storm/.test(st.href), `frames moved ${w1.moved}`);
@@ -155,17 +160,17 @@ const watched = page => page.evaluate(() => { const W = window.__watch; W.on = f
   const camBefore = await pose(page);
   await Promise.all([page.waitForNavigation(), page.evaluate(() => document.querySelector('.wi-row[data-i="0"]').click())]);
   await ready(page); await page.waitForTimeout(1200);
-  const storm = await page.evaluate(() => ({ what: __touch.what, loop: __touch.loop(), playing: __S.playing, m: __S.m, tour: __S.tour, toast: document.querySelector('#toast').textContent, loopB: !document.querySelector('#loop-b').hidden, place: document.querySelector('.brand [data-w="place"]').textContent, mode: document.querySelector('#mode').textContent }));
+  const storm = await page.evaluate(() => ({ what: __touch.what, loop: __touch.loop(), playing: __S.playing, m: __S.m, tour: __S.tour, toast: document.querySelector('#toast').textContent, loopB: !document.querySelector('#loop-b').hidden, place: document.querySelector('.brand [data-w="place"]').textContent }));
   check('C12 "A storm crosses the city" opens the simulated storm at the same camera, labelled, playing that stretch', storm.what === 'storm' && (await pose(page)) === camBefore && storm.loop && storm.loop.a === 40 && storm.loop.b === 124 && storm.playing && !storm.tour && /simulated/i.test(storm.toast) && storm.loopB && /Simulated/.test(storm.place), JSON.stringify(storm));
   await watch(page);
-  const seen = await page.evaluate(() => new Promise(res => { let max = -1e9, wraps = 0, last = __S.m, warn = false, heavy = false; const t0 = performance.now(); const f = () => { const m = __S.m; if (m < last - 20) wraps++; last = m; max = Math.max(max, m); for (const b of document.querySelectorAll('#alerts .al b')) { if (/coming/.test(b.textContent)) warn = true; if (/now/.test(b.textContent)) heavy = true; } if (wraps >= 2 || performance.now() - t0 > 40000) res({ wraps, max, warn, heavy, dials: document.querySelectorAll('.eta').length }); else requestAnimationFrame(f); }; f(); }));
+  const seen = await page.evaluate(() => new Promise(res => { let max = -1e9, wraps = 0, last = __S.m, warn = false, heavy = false; const t0 = performance.now(); const f = () => { const m = __S.m; if (m < last - 20) wraps++; last = m; max = Math.max(max, m); for (const t of __touch.alertText()) { const b = t.split('\n')[0]; if (/coming/.test(b)) warn = true; if (/now/.test(b)) heavy = true; } if (wraps >= 2 || performance.now() - t0 > 40000) res({ wraps, max, warn, heavy, dials: document.querySelectorAll('.eta').length }); else requestAnimationFrame(f); }; f(); }));
   const w2 = await watched(page);
   check('C13 the stretch repeats: the warning, then the event, then back to the start, with the camera still', seen.wraps >= 2 && seen.max <= 126 && seen.warn && seen.heavy && w2.moved === 0, JSON.stringify(seen) + ` frames moved ${w2.moved}`);
   await page.screenshot({ path: `${out}/c-storm-loop.png` });
   await page.click('#loop-b'); await page.waitForTimeout(200);
   check('C14 the loop button releases the stretch', await page.evaluate(() => __touch.loop() === null && document.querySelector('#loop-b').hidden), '');
   // one press back to today: the same camera, the What if card open again with the loom as it was left
-  await Promise.all([page.waitForNavigation(), page.click('#mode')]);
+  await backLive(page);
   await ready(page); await page.waitForTimeout(900);
   const back = await page.evaluate(() => ({ what: __touch.what, sel: __S.sel && __S.sel.kind, st: __touch.whatIf().state, now: Math.abs(__S.m - __touch.today().mNow()) < 12 }));
   check('C15 "‹ Today" returns to the real day at the same camera, What if open, the loom as it was left', back.what === 'today' && back.sel === 'whatif' && (await pose(page)) === camBefore && back.st.late === 12 && back.st.lead === 6 && back.now, JSON.stringify(back));
@@ -225,7 +230,7 @@ const watched = page => page.evaluate(() => { const W = window.__watch; W.on = f
   const inst = await page.evaluate(() => !__world.ctrl.anim && Math.abs(Math.sin(__world.ctrl.az)) < 0.01);
   await page.click('#layers'); const offered = await page.evaluate(() => [...document.querySelectorAll('.menu button')].some(b => /Camera moves/.test(b.textContent))); await page.keyboard.press('Escape');
   await page.evaluate(() => __touch.go(3)); await page.waitForTimeout(300); const auto = await page.evaluate(() => __S.playing);
-  await page.evaluate(() => __touch.tourOff(true)); await page.click('#play'); await page.waitForTimeout(400); const byHand = await page.evaluate(() => __S.playing); await page.click('#play');
+  await page.evaluate(() => { __touch.tourOff(true); __touch.openTb(); }); await page.waitForTimeout(450); await page.click('#play'); await page.waitForTimeout(400); const byHand = await page.evaluate(() => __S.playing); await page.click('#play');
   check('E1 with the device set to reduce motion: no easing, cinematic mode not offered, nothing plays by itself, the play button still plays', r.reduced && !r.cine && !r.opening && inst && !offered && !auto && byHand, JSON.stringify({ ...r, inst, offered, auto, byHand }));
   // the setting changes while the page is open
   await page.emulateMedia({ reducedMotion: 'no-preference' }); await page.waitForTimeout(200);

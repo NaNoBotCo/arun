@@ -95,7 +95,8 @@ test('the receipt has the schema, a machine, jobs, arms and the Calculated block
 // Changed since, and not timed again (a second timing run on 30 Nov was stopped by the machine's memory guard):
 //   src/kernels/shade.js, src/render/sun.js  the sun's place now comes from the city pack (the same place for Phnom Penh)
 //   src/kernels/river.js                     the range from past misses was added; the scoring that was timed is as it was
-const MEASURED_AT = 'b62b814', CHANGED_SINCE = ['src/kernels/shade.js', 'src/render/sun.js', 'src/kernels/river.js'];
+//   src/touch/reach.js                       8 Dec: buildings tied to streets 200 at a time instead of 1,500 (same result, smaller steps on a slow phone)
+const MEASURED_AT = 'b62b814', CHANGED_SINCE = ['src/kernels/shade.js', 'src/render/sun.js', 'src/kernels/river.js', 'src/touch/reach.js'];
 test('the receipt\'s kernel and input hashes are those of the commit that was timed', () => {
   const at = f => { try { return createHash('sha256').update(execFileSync('git', ['show', `${MEASURED_AT}:phnom-penh/${f}`], { cwd: D('.'), maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] })).digest('hex'); } catch (e) { return null; } };
   const now = f => createHash('sha256').update(readFileSync(D(f))).digest('hex');

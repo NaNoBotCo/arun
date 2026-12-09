@@ -39,14 +39,18 @@ for (const size of SIZES) {
   await page.waitForFunction(() => __dive.state().phase === 'in', null, { timeout: 8000 }); await page.waitForTimeout(330); await shot('1-iris');
   await isOpen(); await page.waitForTimeout(1100);
   let s = await st();
-  const box = await page.evaluate(() => { const r = document.querySelector('#dive').getBoundingClientRect(), tb = document.querySelector('#timebar').getBoundingClientRect(); return { w: r.width, h: r.height, bottom: r.bottom, tbTop: tb.top, clip: document.querySelector('#dive').style.clipPath }; });
-  check(P + 'the photo fills the map and leaves the time bar', box.w === size.w - (await page.evaluate(() => __touch.panel())) && Math.abs(box.bottom - box.tbTop) < 2 && !box.clip, `${box.w} × ${box.h}, bottom ${box.bottom}, time bar top ${box.tbTop}`);
+  // 7 Dec: the photo stops at the tab bar on a phone, starts after the mode rail on its side and on a laptop, and stops at the time bar on a laptop
+  const box = await page.evaluate(() => { const r = document.querySelector('#dive').getBoundingClientRect(), md = document.querySelector('#modes').getBoundingClientRect(), tb = document.querySelector('#timebar').getBoundingClientRect(), m = __touch.mode(); return { w: r.width, h: r.height, left: r.left, bottom: r.bottom, wantL: m === 'tall' ? 0 : md.right + (m === 'wide' ? __touch.panel() : 0), wantB: m === 'tall' ? md.top : m === 'side' ? innerHeight : tb.top, clip: document.querySelector('#dive').style.clipPath }; });
+  check(P + 'the photo fills the map and leaves the tabs and the time bar', Math.abs(box.left - box.wantL) < 2 && Math.abs(box.left + box.w - size.w) < 2 && Math.abs(box.bottom - box.wantB) < 2 && !box.clip, `${box.w} × ${box.h} from x=${box.left} (want ${box.wantL}), bottom ${box.bottom} (want ${box.wantB})`);
   check(P + 'the photo is drawn (not black)', s.lum > 25, `mean brightness ${s.lum.toFixed(0)}`);
   check(P + 'it faces the way the map faced', angle(s.bearing, mapBearing) < 1, `photo ${s.bearing.toFixed(1)}°, map ${mapBearing.toFixed(1)}°`);
   check(P + 'the view has levelled out', Math.abs(s.lat) < 0.5, `lat ${s.lat.toFixed(1)}°, fov ${s.fov.toFixed(0)}°`);
   const fits = await page.evaluate(() => { const B = document.querySelector('#dive').getBoundingClientRect(); return [...document.querySelectorAll('#dive .dv-strip, #dive .dv-up, #dive .dv-n, #dive .dv-credit')].every(e => { const r = e.getBoundingClientRect(); return r.left >= B.left - 0.5 && r.right <= B.right + 0.5 && r.bottom <= B.bottom + 0.5 && r.top >= B.top - 0.5; }); });
   const up = await page.evaluate(() => { const r = document.querySelector('.dv-up').getBoundingClientRect(); return [r.width, r.height, document.querySelector('.dv-up').getAttribute('aria-label')]; });
   check(P + 'readings and buttons sit inside the box; the way up is 48 px and named', fits && up[0] >= 44 && up[1] >= 44 && !!up[2], `up ${up[0]} × ${up[1]} "${up[2]}"`);
+  // 8 Dec: the folded time bar's round button stays over the photo; nothing of the photo's sits under it
+  const under = await page.evaluate(() => { const p = document.querySelector('#play').getBoundingClientRect(); if (!p.width) return []; return [...document.querySelectorAll('#dive button:not([hidden]), #dive a')].filter(e => { const r = e.getBoundingClientRect(); return r.width && r.right > p.left && r.left < p.right && r.bottom > p.top && r.top < p.bottom; }).map(e => e.className); });
+  check(P + 'no photo button sits under the time bar button', under.length === 0, under.join(' '));
   const credit = await page.evaluate(() => { const a = document.querySelector('.dv-credit'), r = a.getBoundingClientRect(); return { t: a.textContent, href: a.href, h: r.height }; });
   check(P + 'the photo credit links to Mapillary with its licence', /Mapillary · CC BY-SA 4\.0/.test(credit.t) && /mapillary\.com\/app\/\?pKey=\d+/.test(credit.href) && credit.h >= 44, `${credit.t} (${credit.h.toFixed(0)} px tall)`);
   const cut = await page.evaluate(() => [...document.querySelectorAll('#dive .dv-n b, #dive .dv-n span')].filter(e => e.scrollWidth > e.clientWidth + 0.5).map(e => e.textContent));

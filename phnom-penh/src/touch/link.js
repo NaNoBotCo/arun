@@ -1,7 +1,7 @@
 // A link to one view: the minute on the time bar, where the camera is, which card is open, the day on the river card,
 // the language, and which river record the page had when the link was made (its hash and date).
 // The page that opens the link shows the same view, and says so when its river record is a different one.
-const KINDS = new Set(['air', 'rain', 'water', 'traffic', 'dc', 'river', 'j', 'place', 'lmk', 'stop', 'bld', 'street', 'park', 'wat', 'lake', 'signal', 'bus', 'sky', 'region', 'whatif']);
+const KINDS = new Set(['air', 'rain', 'water', 'traffic', 'dc', 'river', 'j', 'place', 'lmk', 'stop', 'bld', 'street', 'park', 'wat', 'lake', 'signal', 'bus', 'sky', 'region', 'whatif', 'alerts', 'cams']);
 const AT = new Set(['place', 'bld', 'street', 'park', 'wat', 'lake']), NUM = new Set(['j', 'stop', 'signal', 'bus']);
 const f = (v, d) => (Math.round(v * 10 ** d) / 10 ** d).toString();
 

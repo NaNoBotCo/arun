@@ -36,17 +36,17 @@ const drag = async (cdp, page, pts) => {
   const { ctx, page, cdp } = await open({ width: 390, height: 844 }, '?lang=en');
   const r = await page.evaluate(() => window.__ready);
   check('opens on the simulated city with the cached world', r && r.junctions === 28 && r.alerts.length >= 4, `ready ${r.ms} ms, full ${r.full} ms, alerts ${r.alerts.map(a => a.kind).join(' ')}`);
-  const pill = await page.locator('#alerts .al').first().innerText().catch(() => '');
+  const pill = (await page.evaluate(() => __touch.alertText()))[0] || '';   // 7 Dec: alerts live in the Alerts tab
   check('07:40 Friday: an air alert is on screen, with its warning time', /Bad air/.test(pill) && /ahead/.test(pill), pill.replace(/\n/g, ' · '));
   // Day 3 rule: words on the first screen, not counting map labels, the simulation status, numbers and units
   const words = await page.evaluate(() => {
-    const parts = ['#alerts', '#coach', '#chips', '#timebar', '#rail', '#lang'].map(s => document.querySelector(s)).filter(e => e && e.offsetParent !== null).map(e => e.innerText).join(' ');
+    const parts = ['#status', '#coach', '#chips', '#timebar', '#rail', '#modes'].map(s => document.querySelector(s)).filter(e => e && e.offsetParent !== null).map(e => e.innerText).join(' ');
     return parts.split(/[\s·]+/).filter(t => t && !/^[\d.,:%+−-]+$/.test(t) && !/^(mm\/h|m|cm|h|min|AQI|EN)$/.test(t));
   });
   // the story bar and the four word tiles add words; the count is recorded, not gated (28 Nov test build)
   check('words on the first screen, counted', words.length > 0, `${words.length}: ${words.join(' ')}`);
-  const mapShare = await page.evaluate(() => { const tb = document.querySelector('#timebar').getBoundingClientRect(), ch = document.querySelector('#chips').getBoundingClientRect(); return (Math.min(tb.top, ch.top)) / innerHeight; });
-  check('map above the chips and time bar at rest', mapShare >= 0.75, `${(mapShare * 100).toFixed(0)}% of the screen height`);
+  const mapShare = await page.evaluate(() => { const md = document.querySelector('#modes').getBoundingClientRect(), cd = document.querySelector('#card'); return Math.min(md.top, cd.hidden ? innerHeight : cd.getBoundingClientRect().top) / innerHeight; });
+  check('map above the panel and the tabs at rest', mapShare >= 0.75, `${(mapShare * 100).toFixed(0)}% of the screen height`);
   // touch a junction camera on the map
   const p = await page.evaluate(() => { const J = __touch.sim().J; for (let i = 0; i < J.length; i++) { const q = __touch.project(J[i].x, J[i].y, 120); if (q.on && q.y > 200 && q.y < 560 && q.x > 40 && q.x < 330) return { i, x: q.x, y: q.y }; } return null; });
   await tap(cdp, page, p.x, p.y);
@@ -60,7 +60,8 @@ const drag = async (cdp, page, pts) => {
   const pkt = JSON.parse(await page.locator('#pkt').textContent());
   const keys = Object.keys(pkt).sort().join(',');
   check('what leaves the camera: numbers only', keys === 'node,peoplePerMin,pm25,quality,queueM,rainMmH,t,vehiclesPerMin,waterCm' && !/plate|face|track|"id"/.test(JSON.stringify(pkt)), keys);
-  // time: drag the bar to the storm
+  // time: open the folded bar, drag it to the storm
+  await page.evaluate(() => __touch.openTb()); await page.waitForTimeout(400);
   const tb = await page.locator('#tb-cv').boundingBox();
   const x = m => tb.x + 10 + (m + 900) / 2880 * (tb.width - 20);
   await drag(cdp, page, [[x(T(0, 12)), tb.y + 14], [x(T(0, 15)), tb.y + 14], [x(T(0, 16, 15)), tb.y + 14]]);
@@ -111,15 +112,15 @@ for (const vp of [{ width: 360, height: 780 }, { width: 412, height: 915 }, { wi
   const { ctx, page } = await open(vp, '?lang=en');
   await page.evaluate(() => __touch.open({ kind: 'j', i: 0 })); await page.waitForTimeout(400);
   const over = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
-  const tbOk = await page.evaluate(() => { const r = document.querySelector('#timebar').getBoundingClientRect(); return r.bottom <= innerHeight + 1 && r.height >= (innerHeight <= 520 ? 52 : 60); });
-  check(`${vp.width}×${vp.height}: no sideways scroll, time bar on screen with a card open`, !over && tbOk);
+  const tbOk = await page.evaluate(() => { const r = document.querySelector('#timebar').getBoundingClientRect(); return r.top >= -1 && r.bottom <= innerHeight + 1 && r.height >= 40; });   // the folded round button meets the 40 px rule for every control
+  check(`${vp.width}×${vp.height}: no sideways scroll, time bar (or its round button) on screen with a card open`, !over && tbOk);
   await page.screenshot({ path: `test/results/touch/check-${vp.width}x${vp.height}.png` });
   await ctx.close();
 }
 { const { ctx, page } = await open({ width: 390, height: 844 }, '?lang=en', { reducedMotion: 'reduce' });
   // 1 Dec: the page starts no playback itself under reduce-motion; the person's own press on Play still plays (a button that did nothing read as broken)
   const idle = await page.evaluate(() => { __touch.play(true); return !__S.playing; });
-  await page.click('#play'); await page.waitForTimeout(500);
+  await page.evaluate(() => __touch.openTb()); await page.waitForTimeout(300); await page.click('#play'); await page.waitForTimeout(500);
   check('reduced motion: nothing plays by itself; the Play button still plays', idle && await page.evaluate(() => __S.playing)); await ctx.close(); }
 { // a slower phone, roughly: the Mac's CPU slowed 4× (GPU not slowed)
   const { ctx, page } = await open({ width: 390, height: 844 }, '?lang=en&nocoach', {}, 4);

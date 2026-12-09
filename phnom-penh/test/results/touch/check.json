@@ -1,27 +1,27 @@
 {
- "when": "2026-12-02T13:01:43.941Z",
+ "when": "2026-12-08T01:30:14.046Z",
  "browser": "Chrome for Testing 1228 (playwright-core), macOS, Apple M2, GPU on",
  "note": "not an Android phone",
  "results": [
   {
    "name": "opens on the simulated city with the cached world",
    "ok": true,
-   "detail": "ready 673 ms, full 673 ms, alerts air rain water traffic"
+   "detail": "ready 647 ms, full 647 ms, alerts air rain water traffic"
   },
   {
    "name": "07:40 Friday: an air alert is on screen, with its warning time",
    "ok": true,
-   "detail": "● · Bad air now · 9 corners · warned 4 h 10 min ahead"
+   "detail": "Bad air now · 9 corners · warned 4 h 10 min ahead"
   },
   {
    "name": "words on the first screen, counted",
    "ok": true,
-   "detail": "16: ● Bad air now corners warned ahead Air Unhealthy Water Dry Traffic Heavy Fri Nov 360°"
+   "detail": "15: Simulated bad air Air Unhealthy Water Dry Traffic Heavy 360° Map Alerts Cameras Weather Simulate"
   },
   {
-   "name": "map above the chips and time bar at rest",
+   "name": "map above the panel and the tabs at rest",
    "ok": true,
-   "detail": "85% of the screen height"
+   "detail": "75% of the screen height"
   },
   {
    "name": "touching a camera on the map opens its street view",
@@ -91,7 +91,7 @@
   {
    "name": "touching the ground: facts here and how far from here",
    "ok": true,
-   "detail": "place Mapbox didn’t answer. Try again. Showing the tuk-tuk model instead: 54,022 buildings within 10 min by tuk-tuk"
+   "detail": "place Mapbox didn’t answer. Try again. Showing the tuk-tuk model instead: 62,764 buildings within 10 min by tuk-tuk"
   },
   {
    "name": "controls at least 40 px tall",
@@ -109,17 +109,17 @@
    "detail": ""
   },
   {
-   "name": "360×780: no sideways scroll, time bar on screen with a card open",
+   "name": "360×780: no sideways scroll, time bar (or its round button) on screen with a card open",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "412×915: no sideways scroll, time bar on screen with a card open",
+   "name": "412×915: no sideways scroll, time bar (or its round button) on screen with a card open",
    "ok": true,
    "detail": ""
   },
   {
-   "name": "844×390: no sideways scroll, time bar on screen with a card open",
+   "name": "844×390: no sideways scroll, time bar (or its round button) on screen with a card open",
    "ok": true,
    "detail": ""
   },
@@ -131,7 +131,7 @@
   {
    "name": "CPU slowed 4×: ready, one time step, frame rate with a street view open",
    "ok": true,
-   "detail": "first frame 2531 ms ({\"unzip\":645,\"world\":1805,\"sim\":253,\"layers\":2274,\"ground\":2440,\"city\":2455,\"ready\":2531}), all ready 2531 ms; one time step 76 ms; 37 fps"
+   "detail": "first frame 2421 ms ({\"unzip\":628,\"world\":1761,\"sim\":195,\"layers\":2169,\"ground\":2330,\"city\":2344,\"ready\":2421}), all ready 2421 ms; one time step 72 ms; 47 fps"
   },
   {
    "name": "no outside requests (live worker and Mapbox only on a tap, refused here)",

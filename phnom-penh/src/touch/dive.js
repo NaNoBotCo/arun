@@ -88,6 +88,7 @@ export function createDive({ root, world, getSim, panos, panosOld, getLang = () 
   let phase = 'closed', idx = -1, pano = null, thenPano = null, showThen = false, saved = null, from = '', pushed = false, skipPop = false;
   let tEnter = 0, tA = 0, lastNow = 0, loaded = false, touched = false, landed = false, base = 76, wide = 95, over = 0, cx = 0, cy = 0, px = 0, py = 0, curR = 0, outR0 = null, hintT = 0;
   let rainS = 0, waterS = 0, nightS = 0, lastK = -1, lastLang = '', wxOn = false, wxW = 0, wxH = 0, wxDpr = 1, lastTint = '';
+  let gyT = 0;
   const gy = { on: false, has: false, yaw0: null, pitch0: null, tLon: 0, tLat: 0, lon: 0, lat: 0, granted: false };
   const drops = [], rings = [];
 
@@ -173,8 +174,9 @@ export function createDive({ root, world, getSim, panos, panosOld, getLang = () 
     if (!reduced && !calm()) pano.setView({ lat: LAND });
     texts(); readings(getTime());
     hintEl.classList.remove('gone'); clearTimeout(hintT);
-    gyroB.hidden = !(needsAsk() && !gy.granted) || reduced;
-    if (!needsAsk() || gy.granted) listen();
+    // listen first: Android Chrome now has requestPermission too but sends readings without asking; the button shows only if none arrive (iPhone)
+    gyroB.hidden = true; listen();
+    clearTimeout(gyT); gyT = setTimeout(() => { if (phase !== 'closed' && !gy.has && !gy.granted && needsAsk() && !reduced) gyroB.hidden = false; }, 900);
     pushed = !(history.state && history.state.card);
     if (pushed) history.pushState({ ...(history.state || {}), dive: 1 }, '');
     if (!reduced && !calm()) world.flyTo({ x: j.x, y: j.y, dist: FLY.dist, az: c.az, el: FLY.el }, FLY.ms);      // calm: the map under the photo stays where it is

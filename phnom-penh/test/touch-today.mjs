@@ -33,7 +33,8 @@ async function open(q = '?lang=en&nocoach&what=today', { live = reply(), now = N
   return { ctx, page };
 }
 const txt = (page, sel) => page.evaluate(s => { const e = document.querySelector(s); return e ? e.textContent.trim() : null; }, sel);
-const front = page => page.evaluate(() => ({ what: __touch.what, m: __S.m, clock: document.getElementById('t-clock').textContent, day: document.getElementById('t-day').textContent, chips: Object.fromEntries([...document.querySelectorAll('.cchip')].map(c => [c.dataset.k, c.querySelector('b').textContent])), labels: [...document.querySelectorAll('.cchip .tl')].map(e => e.textContent), alerts: [...document.querySelectorAll('#alerts .al')].map(a => a.textContent), mode: document.getElementById('mode').textContent, traffic: __S.layers.traffic, air: __S.layers.air, dials: document.querySelectorAll('.eta').length }));
+const front = page => page.evaluate(() => ({ what: __touch.what, m: __S.m, clock: document.getElementById('t-clock').textContent, day: document.getElementById('t-day').textContent, chips: Object.fromEntries([...document.querySelectorAll('.cchip')].map(c => [c.dataset.k, c.querySelector('b').textContent])), labels: [...document.querySelectorAll('.cchip .tl')].map(e => e.textContent), alerts: __touch.alertText(), mode: document.getElementById('status-t').textContent, traffic: __S.layers.traffic, air: __S.layers.air, dials: document.querySelectorAll('.eta').length }));
+const backLive = async page => { if (!(await page.$('.simband button:visible'))) { await page.click('#modes [data-mode="sim"]'); await page.waitForTimeout(400); } await Promise.all([page.waitForNavigation(), page.click('.simband button')]); };   // 7 Dec: the simulated band's Back to live (the Simulate tab opens it when no card is up)
 const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.4, 101, 150], [55.5, 125.4, 151, 200], [125.5, 225.4, 201, 300], [225.5, 325.4, 301, 500]]; for (const [c0, c1, a0, a1] of B) if (pm <= c1) return Math.round(a0 + (pm - c0) / (c1 - c0) * (a1 - a0)); return 500; };
 
 // ---------- the front screen at noon on a quiet day ----------
@@ -42,7 +43,7 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
   const f = await front(page);
   check('the page opens on the real day, at now', f.what === 'today' && f.clock === '12:00' && /30 Nov/.test(f.day), `${f.day} ${f.clock}`);
   check('the date line says this is now', /^Now · /.test(f.day), f.day);
-  check('ahead of now the date line says Forecast, behind it Earlier, and a Now button leads back', await page.evaluate(async () => { const d = () => document.getElementById('t-day').textContent, nb = document.getElementById('now-b'), hid0 = nb.hidden; __touch.setTime(__S.m + 600); const a = d(), shown = !nb.hidden && nb.getBoundingClientRect().height >= 40; __touch.setTime(__S.m - 900); const b = d(); nb.click(); await new Promise(r => setTimeout(r, 1400)); return hid0 && shown && /^Forecast · /.test(a) && /^Earlier · /.test(b) && /^Now · /.test(d()) && nb.hidden; }));
+  check('ahead of now the date line says Forecast, behind it Earlier, and a Now button leads back', await page.evaluate(async () => { const d = () => document.getElementById('t-day').textContent, nb = document.getElementById('now-b'), hid0 = nb.hidden; /* 7 Dec: the bar folds on a phone; the Now button lives in it */ __touch.openTb(); await new Promise(r => setTimeout(r, 450)); __touch.setTime(__S.m + 600); const a = d(), shown = !nb.hidden && nb.getBoundingClientRect().height >= 40; __touch.setTime(__S.m - 900); const b = d(); nb.click(); await new Promise(r => setTimeout(r, 1400)); return hid0 && shown && /^Forecast · /.test(a) && /^Earlier · /.test(b) && /^Now · /.test(d()) && nb.hidden; }));
   check('no alert on a day when the sensors and the forecasts are calm', f.alerts.length === 0, f.alerts.join(' | ') || 'none');
   check('no simulated layers on the front: no modelled cars, no PM field, no dials', f.traffic === false && f.air === false && f.dials === 0);
   check('the air reading is the median of the sensors that reported (11.0 µg/m³ → Moderate)', f.chips.air === 'OK' || f.chips.air === 'Moderate', f.chips.air);
@@ -129,17 +130,17 @@ const aqiOf = pm => { const B = [[0, 9, 0, 50], [9.1, 35.4, 51, 100], [35.5, 55.
 // ---------- the door to the simulated storm, and back ----------
 {
   const { ctx, page } = await open();
-  check('the button at the top offers the what-if', await txt(page, '#mode') === 'What if ›');
+  check('the Simulate tab offers the what-if', await txt(page, '#modes [data-mode="sim"]') === 'Simulate');
   // 1 Dec: What if is a card on the same page; the simulated storm is one press further, from its list
-  await page.locator('#mode').tap(); await page.waitForTimeout(400);
+  await page.locator('#modes [data-mode="sim"]').tap(); await page.waitForTimeout(400);
   check('What if opens as a card on the real day, with its list', await page.evaluate(() => __S.sel && __S.sel.kind === 'whatif' && __touch.what === 'today' && document.querySelectorAll('.wi-row').length >= 4));
   await Promise.all([page.waitForNavigation(), page.evaluate(() => __touch.pick('air'))]);
   await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 });
   // the stretch starts half an hour before the warning and plays: the warning shows within a few seconds
-  await page.waitForFunction(() => [...document.querySelectorAll('#alerts .al')].some(a => /Bad air/.test(a.textContent)), null, { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => __touch.alertText().some(a => /Bad air/.test(a)), null, { timeout: 15000 }).catch(() => {});
   const s = await front(page);
-  check('“Bad air builds”: the simulated Friday opens, labelled, with its warnings', s.what === 'storm' && /Today/.test(s.mode) && /Simulated storm/.test(await txt(page, '.brand')) && /27 Nov/.test(s.day) && s.alerts.some(a => /Bad air/.test(a)), `${s.day} · ${s.mode} · ${s.alerts[0] || ''}`);
-  await Promise.all([page.waitForNavigation(), page.locator('#mode').tap()]);
+  check('“Bad air builds”: the simulated Friday opens, labelled, with its warnings', s.what === 'storm' && /Simulated/.test(s.mode) && /Simulated storm/.test(await txt(page, '.brand')) && /27 Nov/.test(s.day) && s.alerts.some(a => /Bad air/.test(a)), `${s.day} · ${s.mode} · ${s.alerts[0] || ''}`);
+  await backLive(page);
   await page.waitForFunction(() => (window.__ready && window.__ready.full) || window.__error, null, { timeout: 60000 }); await page.waitForTimeout(600);
   check('and back to today', (await front(page)).what === 'today');
   const small = await page.evaluate(() => [...document.querySelectorAll('button, input:not(.sr-range)')].filter(b => b.offsetParent && b.getBoundingClientRect().height < 40 && !b.closest('.menu')).map(b => b.textContent.trim().slice(0, 20) || b.id));

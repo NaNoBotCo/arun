@@ -5,9 +5,9 @@
   "note": ""
  },
  {
-  "name": "phone: the photo fills the map and leaves the time bar",
+  "name": "phone: the photo fills the map and leaves the tabs and the time bar",
   "ok": true,
-  "note": "390 × 770, bottom 770, time bar top 770"
+  "note": "390 × 786 from x=0 (want 0), bottom 786 (want 786)"
  },
  {
   "name": "phone: the photo is drawn (not black)",
@@ -28,6 +28,11 @@
   "name": "phone: readings and buttons sit inside the box; the way up is 48 px and named",
   "ok": true,
   "note": "up 48 × 48 \"Up to the sky\""
+ },
+ {
+  "name": "phone: no photo button sits under the time bar button",
+  "ok": true,
+  "note": ""
  },
  {
   "name": "phone: the photo credit links to Mapillary with its licence",
@@ -52,7 +57,7 @@
  {
   "name": "phone: 16:25: rain is drawn over the photo and said to be simulated",
   "ok": true,
-  "note": "rain 69.4 mm/h, water 11.3 cm, 168919 drawn samples"
+  "note": "rain 69.4 mm/h, water 11.3 cm, 172429 drawn samples"
  },
  {
   "name": "phone: readings follow the time bar",
@@ -125,14 +130,14 @@
   "note": ""
  },
  {
-  "name": "side: the photo fills the map and leaves the time bar",
+  "name": "side: the photo fills the map and leaves the tabs and the time bar",
   "ok": true,
-  "note": "844 × 334, bottom 334, time bar top 334"
+  "note": "780 × 390 from x=64 (want 64), bottom 390 (want 390)"
  },
  {
   "name": "side: the photo is drawn (not black)",
   "ok": true,
-  "note": "mean brightness 105"
+  "note": "mean brightness 101"
  },
  {
   "name": "side: it faces the way the map faced",
@@ -148,6 +153,11 @@
   "name": "side: readings and buttons sit inside the box; the way up is 48 px and named",
   "ok": true,
   "note": "up 48 × 48 \"Up to the sky\""
+ },
+ {
+  "name": "side: no photo button sits under the time bar button",
+  "ok": true,
+  "note": ""
  },
  {
   "name": "side: the photo credit links to Mapillary with its licence",
@@ -172,7 +182,7 @@
  {
   "name": "side: 16:25: rain is drawn over the photo and said to be simulated",
   "ok": true,
-  "note": "rain 69.4 mm/h, water 11.3 cm, 158567 drawn samples"
+  "note": "rain 69.4 mm/h, water 11.3 cm, 171113 drawn samples"
  },
  {
   "name": "side: readings follow the time bar",
@@ -245,14 +255,14 @@
   "note": ""
  },
  {
-  "name": "laptop: the photo fills the map and leaves the time bar",
+  "name": "laptop: the photo fills the map and leaves the tabs and the time bar",
   "ok": true,
-  "note": "911 × 694, bottom 694, time bar top 694"
+  "note": "860 × 694 from x=506 (want 506), bottom 694 (want 694)"
  },
  {
   "name": "laptop: the photo is drawn (not black)",
   "ok": true,
-  "note": "mean brightness 110"
+  "note": "mean brightness 115"
  },
  {
   "name": "laptop: it faces the way the map faced",
@@ -262,12 +272,17 @@
  {
   "name": "laptop: the view has levelled out",
   "ok": true,
-  "note": "lat 0.0°, fov 70°"
+  "note": "lat 0.0°, fov 80°"
  },
  {
   "name": "laptop: readings and buttons sit inside the box; the way up is 48 px and named",
   "ok": true,
   "note": "up 48 × 48 \"Up to the sky\""
+ },
+ {
+  "name": "laptop: no photo button sits under the time bar button",
+  "ok": true,
+  "note": ""
  },
  {
   "name": "laptop: the photo credit links to Mapillary with its licence",
@@ -292,7 +307,7 @@
  {
   "name": "laptop: 16:25: rain is drawn over the photo and said to be simulated",
   "ok": true,
-  "note": "rain 69.4 mm/h, water 11.3 cm, 158059 drawn samples"
+  "note": "rain 69.4 mm/h, water 11.3 cm, 149210 drawn samples"
  },
  {
   "name": "laptop: readings follow the time bar",
