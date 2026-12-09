@@ -1,4 +1,4 @@
-// Words for the control-room layout of 7 Dec 2026 (Wai Tun's UX review): five modes, the alert list, the camera grid,
+// Words for the control-room layout of 7 Dec 2026 (the UX review): five modes, the alert list, the camera grid,
 // the status pill, the folding time bar. English, Khmer and Thai; the Khmer and Thai wait for a native reader (ARUN-T03).
 import { WORDS } from './words.js';
 

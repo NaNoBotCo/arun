@@ -387,7 +387,7 @@ html[data-mode="wide"] #steps[hidden] { display: none; }
 /* Press feedback without automatic movement or new explanatory furniture. */
 .cchip:active, #rail .round:active { border-color: var(--gold); background: var(--ink2); }
 
-/* ---------- 7 Dec: the control-room layout (Wai Tun's review). One mode at a time in one panel; the map is not covered. ---------- */
+/* ---------- 7 Dec: the control-room layout (the UX review). One mode at a time in one panel; the map is not covered. ---------- */
 :root { --tabH: 58px; --railW: 0px; --tbo: 0px; --shS: 150px; --cardW: calc(min(400px, 44vw) + var(--sr)); }
 html[data-mode="tall"], html[data-mode="side"] { --tbH: 0px; }
 html[data-mode="side"] { --tabH: 0px; --railW: calc(64px + var(--sl)); }

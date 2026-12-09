@@ -245,7 +245,7 @@ function chips(C) {
 function killViews() { if (scene) { scene.destroy(); scene = null; } if (panoThen) { panoThen.destroy(); panoThen = null; } if (pano) { pano.destroy(); pano = null; } }
 const mapBearing = () => -world.ctrl.az * 180 / Math.PI;
 const fmtDate = d => { const [y, m, dd] = d.split('-').map(Number); return new Date(Date.UTC(y, m - 1, dd)).toLocaleDateString(lang === 'km' ? 'km-KH' : lang === 'th' ? 'th-TH' : 'en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }); };
-// the five modes (7 Dec, Wai Tun's review): each owns the one panel; the Map panel is the one under all the others
+// the five modes (7 Dec, the UX review): each owns the one panel; the Map panel is the one under all the others
 const WX = new Set(['air', 'rain', 'river', 'water', 'traffic']);
 const modeOf = k => (k === 'alerts' ? 'alerts' : k === 'cams' || k === 'j' ? 'cams' : WX.has(k) ? 'weather' : k === 'whatif' ? 'sim' : 'map');
 function setModes() { const m = S.sel ? modeOf(S.sel.kind) : null; document.querySelectorAll('#modes [data-mode]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === m))); document.documentElement.classList.toggle('based', !!(S.sel && S.sel.kind === 'map')); }
