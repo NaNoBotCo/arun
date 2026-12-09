@@ -1,5 +1,5 @@
 {
-  "at": "2026-12-02T00:15:14.388Z",
+  "at": "2026-12-02T00:31:42.232Z",
   "live": "https://nanobotco.github.io/arun/",
   "browser": "149.0.7827.55",
   "results": [
@@ -31,7 +31,7 @@
     {
       "name": "Observatory: river, air and weather are answered live; NASA’s rain frames load",
       "ok": true,
-      "detail": "{\"river\":\"ok\",\"air\":\"9.9 µg/m³ · median of 2 sensors · Observed 2 Dec, 06:00 ICT · fetched 2 Dec, 07:15 ICT\",\"wx\":\"27 °C · 0 mm · 15 km/h · Observed 2 Dec, 07:15 ICT · fetched 2 Dec, 07:15 ICT\",\"rain\":\"ok\",\"frames\":6,\"note\":\"Newest frame: 2 Dec, 01:30 ICT.\"}"
+      "detail": "{\"river\":\"ok\",\"air\":\"22 µg/m³ · median of 4 sensors · Observed 2 Dec, 07:00 ICT · fetched 2 Dec, 07:31 ICT\",\"wx\":\"27 °C · 0 mm · 14 km/h · Observed 2 Dec, 07:30 ICT · fetched 2 Dec, 07:31 ICT\",\"rain\":\"ok\",\"frames\":6,\"note\":\"Newest frame: 2 Dec, 01:30 ICT.\"}"
     },
     {
       "name": "Observatory: cloud frames load",
