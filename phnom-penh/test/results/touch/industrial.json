@@ -1,5 +1,5 @@
 {
- "when": "2026-12-08T01:38:41.633Z",
+ "when": "2026-12-09T15:51:18.341Z",
  "pass": 63,
  "of": 63,
  "results": [
@@ -21,7 +21,7 @@
   {
    "name": "leaving stores the view for the other pages, in the form they accept",
    "ok": true,
-   "detail": "#v=1&m=-380&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30"
+   "detail": "#v=1&m=470&c=900,-400,4300,0.6,0.8&k=river&w=today&d=2026-11-30&s=b4024e5a2dbd&r=2026-11-30"
   },
   {
    "name": "Back reopens the same card",
@@ -31,7 +31,7 @@
   {
    "name": "Back reopens the same minute",
    "ok": true,
-   "detail": "-380 → -380"
+   "detail": "470 → 470"
   },
   {
    "name": "Back reopens the same camera",
@@ -126,12 +126,12 @@
   {
    "name": "\"This place, now\" is the same card and camera without the moment or the record",
    "ok": true,
-   "detail": "v=1&m=-380&c=-1700,300,11500,-0.3,0.78&k=river&w=today&l=en"
+   "detail": "v=1&m=470&c=-1700,300,11500,-0.3,0.78&k=river&w=today&l=en"
   },
   {
    "name": "the record says what the page showed, each value with its label",
    "ok": true,
-   "detail": "{\"gauge\":\"Chaktomuk\",\"day\":\"2026-12-08\",\"level_m\":null,\"label\":\"No recent data\",\"by\":\"DHRW\",\"record_date\":\"2026-11-30\",\"record_sha256\":\"b4024e5a2dbd\"}"
+   "detail": "{\"gauge\":\"Chaktomuk\",\"day\":\"2026-12-09\",\"level_m\":null,\"label\":\"No recent data\",\"by\":\"DHRW\",\"record_date\":\"2026-11-30\",\"record_sha256\":\"b4024e5a2dbd\"}"
   },
   {
    "name": "the record carries no local path and no name",
@@ -256,7 +256,7 @@
   {
    "name": "a link made in the region names it and its cities",
    "ok": true,
-   "detail": "v=1&m=-380&c=273,543,30000,-0.3,0.78&k=region&n=3&w=today&at=2026-12-08T08:40&l=en&s=b4024e5a2dbd&r=2026-11-30"
+   "detail": "v=1&m=470&c=273,543,30000,-0.3,0.78&k=region&n=3&w=today&at=2026-12-09T22:50&l=en&s=b4024e5a2dbd&r=2026-11-30"
   },
   {
    "name": "the link opens the region with three cities",

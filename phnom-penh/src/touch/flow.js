@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { CONG } from './drive.js';
 
 export const LAPSE = 12;          // times faster than life
-const HEADWAY = 18;               // seconds of travel between two dots (10 until 7 Dec: fewer dots to draw, Wai Tun's review)
+const HEADWAY = 18;               // seconds of travel between two dots (10 until 7 Dec: fewer dots to draw, the UX review)
 const SIDE = 5;                   // metres to the right of the road's line: Cambodia drives on the right
 
 // The corners in an order that hops to the nearest one not yet visited, starting from the northernmost.

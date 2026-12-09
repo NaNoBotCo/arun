@@ -8,7 +8,7 @@
   {
    "name": "sitting still, the light page leaves the processor mostly free (under 45% of one core)",
    "ok": true,
-   "note": "9%"
+   "note": "21%"
   },
   {
    "name": "sitting still with nothing moving but the dots, it draws at most 31 frames a second",
@@ -18,7 +18,7 @@
   {
    "name": "panning still draws at least 20 frames a second",
    "ok": true,
-   "note": "29.8"
+   "note": "30.2"
   },
   {
    "name": "one screen pixel per pixel drawn",
@@ -68,38 +68,38 @@
  ],
  "out": {
   "auto": {
-   "boot": 8927,
-   "settle": 20225,
+   "boot": 8754,
+   "settle": 21261,
    "start": {
-    "busy": 0.40715227817745814,
-    "fps": 27.178257394084735,
-    "drawn": 136,
+    "busy": 0.46895022986208257,
+    "fps": 26.38416949830102,
+    "drawn": 132,
     "calls": 55,
     "tris": 312491,
     "px": 1,
-    "heap": 212611547,
+    "heap": 208497259,
     "tier": "low",
     "light": true
    },
    "still": {
-    "busy": 0.09023150739704115,
-    "fps": 29.98800479808077,
+    "busy": 0.2076888489208633,
+    "fps": 29.97601918465228,
     "drawn": 150,
     "calls": 55,
     "tris": 312491,
     "px": 1,
-    "heap": 202533851,
+    "heap": 207382131,
     "tier": "low",
     "light": true
    },
    "moving": {
-    "busy": 0.16898240703718514,
-    "fps": 29.788084766093565,
-    "drawn": 149,
-    "calls": 60,
-    "tris": 368063,
+    "busy": 0.2651973210715712,
+    "fps": 30.187924830067974,
+    "drawn": 151,
+    "calls": 59,
+    "tris": 348163,
     "px": 1,
-    "heap": 187914170,
+    "heap": 192872134,
     "tier": "low",
     "light": true
    },
